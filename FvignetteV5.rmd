@@ -1,0 +1,49 @@
+---
+title: "deconvolve full vignette"
+author:
+-   name: Maria Persico 
+    affiliation: RECETOX
+    email: Maria.Persico@RECETOX.MUNI.CZ
+-   name: Daniela De Canditiis 
+    affiliation: IAC (Istituto per le Applicazioni del Calcolo Mauro Picone)
+    email: d.decanditiis@iac.cnr.it   
+-   name: Eva Budinska
+    affiliation: RECETOX
+    email: eva.budinska@RECETOX.MUNI.CZ
+bibliography: "/home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/26Jan24.bib"
+link-citations: "true"
+date: '2024-05-08'
+output: "github_document" 
+ 
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+knitr::include_graphics("/home/maria/Deconvolve/QUICKSTART.vignette/TanoueGenerateTheReference/figs/")
+```
+
+# Introduction
+
+MICROBIOME_DECONVOLVE is a software tool enabling novel approaches to understand the impact of deregulated microbial metabolites on human host health. It is implemented as a chain of R workflows.
+
+
+
+```{r mainfig}
+knitr::include_graphics("/home/maria/Deconvolve/QUICKSTART.vignette/TanoueGenerateTheReference/figs/drawingMainFig.v6.png")
+```
+
+# Multiple Source Target
+
+To provide an example of how our tool can be applied in a cohort analysis when patients' microbial flora (multiple sources) needs to be `rebalanced` to approach healthy individuals' microbial flora (multiple targets) we leverage on a published metagenomics dataset provided by Wirbel and co-authors[ @wirbel_meta-analysis_2019 ]. 
+
+```{r figs, echo=FALSE}
+knitr::include_graphics("/home/maria/Deconvolve/mainFigure/HowToSmatDrefwithDictio.pdf")
+knitr::include_graphics("/home/maria/Deconvolve/mainFigure/deconvolveProjectSSTversusMSTwithPCAgrid.pdf")
+```
+# Session info {#sin}
+
+For reproducibility purposes, below is the `sessionInfo()` output:
+
+```{r thirteen}
+sessionInfo()
+```
