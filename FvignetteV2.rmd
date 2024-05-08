@@ -10,10 +10,9 @@ author:
 -   name: Eva Budinska
     affiliation: RECETOX
     email: eva.budinska@RECETOX.MUNI.CZ
-
 bibliography: "/home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/26Jan24.bib"
 link-citations: true
-date: "2024-05-08"
+date: '2024-05-08'
 output: github_document 
  
 ---
