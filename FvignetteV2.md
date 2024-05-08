@@ -11,7 +11,7 @@ author:
     affiliation: RECETOX
     email: eva.budinska@RECETOX.MUNI.CZ
 
-bibliography: "~/deconvolve_github_persicomaria/deconvolve_FULLvignette/26Jan24.bib"
+bibliography: "/home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/26Jan24.bib"
 link-citations: true
 date: "2024-05-08"
 output: github_document 
@@ -43,7 +43,7 @@ summary(cars)
 
 ## Multiple Source Target
 
-To provide an example of how our tool can be applied in a cohort analysis when patients' microbial flora (multiple sources) needs to be `rebalanced` to approach healthy individuals' microbial flora (multiple targets) we leverage on a published metagenomics dataset provided by Wirbel and co-authors[@wirbel_meta-analysis_2019]. 
+To provide an example of how our tool can be applied in a cohort analysis when patients' microbial flora (multiple sources) needs to be `rebalanced` to approach healthy individuals' microbial flora (multiple targets) we leverage on a published metagenomics dataset provided by Wirbel and co-authors[ @wirbel_meta-analysis_2019 ]. 
 
 ![plot of chunk pressure](figure/pressure-1.png)
 
