@@ -19,7 +19,7 @@ output: "github_document"
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
-knitr::include_graphics("/home/maria/Deconvolve/QUICKSTART.vignette/TanoueGenerateTheReference/figs/")
+knitr::include_graphics("/home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/figure/")
 ```
 
 # Introduction
@@ -29,7 +29,7 @@ MICROBIOME_DECONVOLVE is a software tool enabling novel approaches to understand
 
 
 ```{r mainfig}
-knitr::include_graphics("/home/maria/Deconvolve/QUICKSTART.vignette/TanoueGenerateTheReference/figs/drawingMainFig.v6.png")
+knitr::include_graphics("/home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/figure/drawingMainFig.v6.png")
 ```
 
 # Multiple Source Target

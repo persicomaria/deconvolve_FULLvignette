@@ -10,10 +10,10 @@ understand the impact of deregulated microbial metabolites on human host
 health. It is implemented as a chain of R workflows.
 
 ``` r
-knitr::include_graphics("/home/maria/Deconvolve/QUICKSTART.vignette/TanoueGenerateTheReference/figs/drawingMainFig.v6.png")
+knitr::include_graphics("/home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/figure/drawingMainFig.v6.png")
 ```
 
-<img src="../../Deconvolve/QUICKSTART.vignette/TanoueGenerateTheReference/figs/drawingMainFig.v6.png" width="1056" />
+<img src="figure/drawingMainFig.v6.png" width="1056" />
 
 # Multiple Source Target
 
