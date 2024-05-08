@@ -13,9 +13,8 @@ author:
 
 bibliography: "~/deconvolve_github_persicomaria/deconvolve_FULLvignette/26Jan24.bib"
 date: "2024-05-08"
-output: 
-  html_document:
-    keep_md: true
+output: github_document 
+ 
 ---
 
 ```{r setup, include=FALSE}
