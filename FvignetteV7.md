@@ -20,6 +20,7 @@ output:
    number_sections: true
    theme: united
    highlight: tango
+   fig_caption: yes
 fig_width: 7
 ---
 
@@ -28,7 +29,7 @@ fig_width: 7
 # Introduction {#intro}
 
 MICROBIOME_DECONVOLVE is a software tool enabling novel approaches to understand the impact of deregulated microbial metabolites on human host health. It is implemented as a chain of R workflows.
-
+Here is a reference to the plot below \ref{fig:inkscapefig}
 
 
 
@@ -36,7 +37,10 @@ MICROBIOME_DECONVOLVE is a software tool enabling novel approaches to understand
 knitr::include_graphics("./figure/drawingMainFig.v6.png")
 ```
 
-<img src="./figure/drawingMainFig.v6.png" width="1056" />
+<div class="figure">
+<img src="./figure/drawingMainFig.v6.png" alt="\label{fig:inkscapefig}test" width="1056" />
+<p class="caption">(\#fig:mainfig)\label{fig:inkscapefig}test</p>
+</div>
 
 ```r
 #"github_document" 
