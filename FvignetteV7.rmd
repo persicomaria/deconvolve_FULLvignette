@@ -16,6 +16,7 @@ date: '2024-05-08'
 output:
   bookdown::html_document2:
    keep_md: TRUE
+   keep_tex: yes
    toc_depth: 3
    number_sections: true
    theme: united
