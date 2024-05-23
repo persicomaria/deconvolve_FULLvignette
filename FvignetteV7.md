@@ -32,7 +32,7 @@ fig_width: 7
 # Introduction {#intro}
 
 MICROBIOME_DECONVOLVE is a software tool enabling novel approaches to understand the impact of deregulated microbial metabolites on human host health. It is implemented as a chain of R workflows.
-Here is a reference to the plot below \ref{fig:inkscapefig}
+Here is a reference to the plot below \@ref(fig:inkscapefig)
 
 
 
@@ -42,7 +42,7 @@ knitr::include_graphics("./figure/drawingMainFig.v6.png")
 
 <div class="figure">
 <img src="./figure/drawingMainFig.v6.png" alt="\label{fig:inkscapefig}test" width="1056" />
-<p class="caption">(\#fig:mainfig)\label{fig:inkscapefig}test</p>
+<p class="caption">(\#fig:inkscapefig)\label{fig:inkscapefig}test</p>
 </div>
 
 ```r
@@ -51,7 +51,7 @@ knitr::include_graphics("./figure/drawingMainFig.v6.png")
 
 # Multiple Source Target
 
-To provide an example of how our tool can be applied in a cohort analysis when patients' microbial flora (multiple sources) needs to be `rebalanced` to approach healthy individuals' microbial flora (multiple targets) we leverage on a published metagenomics dataset provided by Wirbel and co-authors[ @wirbel_meta-analysis_2019 ]. As explained in [Introduction](#intro) bla bla bla
+To provide an example of how our tool can be applied in a cohort analysis when patients' microbial flora (multiple sources) needs to be `rebalanced` to approach healthy individuals' microbial flora (multiple targets) we leverage on a published metagenomics dataset provided by Wirbel and co-authors[ @wirbel_meta-analysis_2019 ]. As explained in \@ref(intro) bla bla bla
 
 ![](../../Deconvolve/mainFigure/HowToSmatDrefwithDictio.pdf)<!-- -->![](../../Deconvolve/mainFigure/deconvolveProjectSSTversusMSTwithPCAgrid.pdf)<!-- -->
 # Session info {#sin}
@@ -108,7 +108,7 @@ Also see Equation \@ref(eq:mean).
 \bar{X} = \frac{\sum_{i=1}^n X_i}{n} (\#eq:mean)
 \end{equation}
 
-And see Table \@ref(tab:mtcars).
+And see Table \@ref(tab:mtcars).bla bla e.g., $f(k) = {n \choose k} p^{k} (1-p)^{n-k}$ 
 
 
 Table: (\#tab:mtcars)The mtcars data.
