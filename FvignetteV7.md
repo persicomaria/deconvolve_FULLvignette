@@ -14,7 +14,7 @@ bibliography: "/home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignett
 link-citations: "true"
 date: '2024-05-08'
 output:
-  html_document:
+  bookdown::html_document2:
    keep_md: TRUE
 ---
 
@@ -74,10 +74,10 @@ sessionInfo()
 ## [1] stats     graphics  grDevices utils     datasets  methods   base     
 ## 
 ## loaded via a namespace (and not attached):
-##  [1] digest_0.6.35     R6_2.5.1          fastmap_1.1.1     xfun_0.43        
-##  [5] cachem_1.0.8      knitr_1.46        htmltools_0.5.8.1 png_0.1-8        
-##  [9] rmarkdown_2.26    lifecycle_1.0.4   cli_3.6.2         sass_0.4.9       
-## [13] jquerylib_0.1.4   compiler_4.3.1    highr_0.10        rstudioapi_0.16.0
-## [17] tools_4.3.1       evaluate_0.23     bslib_0.7.0       yaml_2.3.8       
-## [21] rlang_1.1.3       jsonlite_1.8.8
+##  [1] digest_0.6.35     R6_2.5.1          bookdown_0.39     fastmap_1.1.1    
+##  [5] xfun_0.43         cachem_1.0.8      knitr_1.46        htmltools_0.5.8.1
+##  [9] png_0.1-8         rmarkdown_2.26    lifecycle_1.0.4   cli_3.6.2        
+## [13] sass_0.4.9        jquerylib_0.1.4   compiler_4.3.1    highr_0.10       
+## [17] rstudioapi_0.16.0 tools_4.3.1       evaluate_0.23     bslib_0.7.0      
+## [21] yaml_2.3.8        jsonlite_1.8.8    rlang_1.1.3
 ```
