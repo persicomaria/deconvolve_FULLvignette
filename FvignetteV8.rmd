@@ -1,0 +1,81 @@
+---
+title: "deconvolve full vignette"
+author:
+-   name: Maria Persico 
+    affiliation: RECETOX
+    email: Maria.Persico@RECETOX.MUNI.CZ
+-   name: Daniela De Canditiis 
+    affiliation: IAC (Istituto per le Applicazioni del Calcolo Mauro Picone)
+    email: d.decanditiis@iac.cnr.it   
+-   name: Eva Budinska
+    affiliation: RECETOX
+    email: eva.budinska@RECETOX.MUNI.CZ
+bibliography: "/home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/26Jan24.bib"
+link-citations: "true"
+date: '2024-05-08'
+output:
+
+   bookdown::html_document2:
+    keep_md: TRUE
+    keep_tex: yes
+    toc_depth: 3
+    number_sections: true
+    theme: united
+    highlight: tango
+    fig_caption: yes
+   bookdown::pdf_document2:
+    keep_tex: yes
+fig_width: 7
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+knitr::include_graphics("./figure/")
+```
+
+# Introduction {#intro}
+
+MICROBIOME_DECONVOLVE is a software tool enabling novel approaches to understand the impact of deregulated microbial metabolites on human host health. It is implemented as a chain of R workflows.
+Here is a reference to the plot below (ref:drawingMainFig).
+
+
+```{r inkscapefig, fig.cap='(ref:drawingMainFig)'}
+knitr::include_graphics("./figure/drawingMainFig.v6.png")
+#"github_document" 
+```
+
+# Multiple Source Target
+
+To provide an example of how our tool can be applied in a cohort analysis when patients' microbial flora (multiple sources) needs to be `rebalanced` to approach healthy individuals' microbial flora (multiple targets) we leverage on a published metagenomics dataset provided by Wirbel and co-authors[ @wirbel_meta-analysis_2019 ]. As explained in \@ref(intro) bla bla bla
+
+```{r figs, echo=FALSE}
+knitr::include_graphics("/home/maria/Deconvolve/mainFigure/HowToSmatDrefwithDictio.pdf")
+knitr::include_graphics("/home/maria/Deconvolve/mainFigure/deconvolveProjectSSTversusMSTwithPCAgrid.pdf")
+```
+# Session info {#sin}
+
+For reproducibility purposes, below is the `sessionInfo()` output:
+
+```{r thirteen}
+sessionInfo()
+```
+as explained in [si](#sin)
+
+See Figure \@ref(fig:cars-plot).
+
+```{r cars-plot, fig.cap="The cars data.", echo=FALSE}
+par(mar = c(4, 4, .2, .1))
+plot(cars)  # a scatterplot
+```
+
+Also see Equation \@ref(eq:mean).
+
+\begin{equation}
+\bar{X} = \frac{\sum_{i=1}^n X_i}{n} (\#eq:mean)
+\end{equation}
+
+And see Table \@ref(tab:mtcars).bla bla e.g., $f(k) = {n \choose k} p^{k} (1-p)^{n-k}$ 
+For details about the mathematical formulation of the problem see here: [Mathematical Formulation](DOCS/mathformula.md)
+```{r mtcars, echo=FALSE}
+knitr::kable(mtcars[1:5, 1:5], caption = "The mtcars data.")
+```
