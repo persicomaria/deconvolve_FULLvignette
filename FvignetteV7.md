@@ -39,7 +39,7 @@ knitr::include_graphics("./figure/drawingMainFig.v6.png")
 
 # Multiple Source Target
 
-To provide an example of how our tool can be applied in a cohort analysis when patients' microbial flora (multiple sources) needs to be `rebalanced` to approach healthy individuals' microbial flora (multiple targets) we leverage on a published metagenomics dataset provided by Wirbel and co-authors[ @wirbel_meta-analysis_2019 ]. As explained in \@ref(intro) bla bla
+To provide an example of how our tool can be applied in a cohort analysis when patients' microbial flora (multiple sources) needs to be `rebalanced` to approach healthy individuals' microbial flora (multiple targets) we leverage on a published metagenomics dataset provided by Wirbel and co-authors[ @wirbel_meta-analysis_2019 ]. As explained in [Introduction](#intro) bla bla bla
 
 ![](../../Deconvolve/mainFigure/HowToSmatDrefwithDictio.pdf)<!-- -->![](../../Deconvolve/mainFigure/deconvolveProjectSSTversusMSTwithPCAgrid.pdf)<!-- -->
 # Session info {#sin}
