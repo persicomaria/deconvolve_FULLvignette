@@ -17,6 +17,16 @@ output:
    github_document:
     toc: true
     toc_depth: 3
+   bookdown::html_document2:
+    keep_md: TRUE
+    keep_tex: yes
+    toc_depth: 3
+    number_sections: true
+    theme: united
+    highlight: tango
+    fig_caption: yes
+   bookdown::pdf_document2:
+    keep_tex: yes
 fig_width: 7
 ---
 
