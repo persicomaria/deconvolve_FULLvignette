@@ -14,8 +14,13 @@ bibliography: "/home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignett
 link-citations: "true"
 date: '2024-05-08'
 output:
-  bookdown::html_document2:
+  html_document:
    keep_md: TRUE
+   toc_depth: 3
+   number_sections: true
+   theme: united
+   highlight: tango
+fig_width: 7
 ---
 
 ```{r setup, include=FALSE}
