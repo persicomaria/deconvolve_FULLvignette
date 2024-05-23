@@ -22,6 +22,8 @@ output:
    theme: united
    highlight: tango
    fig_caption: yes
+  bookdown::pdf_document2:
+   keep_tex: yes
 fig_width: 7
 ---
 
@@ -92,3 +94,29 @@ sessionInfo()
 ## [21] yaml_2.3.8        jsonlite_1.8.8    rlang_1.1.3
 ```
 as explained in [si](#sin)
+
+See Figure \@ref(fig:cars-plot).
+
+<div class="figure">
+<img src="FvignetteV7_files/figure-html/cars-plot-1.png" alt="The cars data."  />
+<p class="caption">(\#fig:cars-plot)The cars data.</p>
+</div>
+
+Also see Equation \@ref(eq:mean).
+
+\begin{equation}
+\bar{X} = \frac{\sum_{i=1}^n X_i}{n} (\#eq:mean)
+\end{equation}
+
+And see Table \@ref(tab:mtcars).
+
+
+Table: (\#tab:mtcars)The mtcars data.
+
+|                  |  mpg| cyl| disp|  hp| drat|
+|:-----------------|----:|---:|----:|---:|----:|
+|Mazda RX4         | 21.0|   6|  160| 110| 3.90|
+|Mazda RX4 Wag     | 21.0|   6|  160| 110| 3.90|
+|Datsun 710        | 22.8|   4|  108|  93| 3.85|
+|Hornet 4 Drive    | 21.4|   6|  258| 110| 3.08|
+|Hornet Sportabout | 18.7|   8|  360| 175| 3.15|

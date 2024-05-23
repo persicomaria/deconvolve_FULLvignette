@@ -22,6 +22,8 @@ output:
    theme: united
    highlight: tango
    fig_caption: yes
+  bookdown::pdf_document2:
+   keep_tex: yes
 fig_width: 7
 ---
 
@@ -57,3 +59,22 @@ For reproducibility purposes, below is the `sessionInfo()` output:
 sessionInfo()
 ```
 as explained in [si](#sin)
+
+See Figure \@ref(fig:cars-plot).
+
+```{r cars-plot, fig.cap="The cars data.", echo=FALSE}
+par(mar = c(4, 4, .2, .1))
+plot(cars)  # a scatterplot
+```
+
+Also see Equation \@ref(eq:mean).
+
+\begin{equation}
+\bar{X} = \frac{\sum_{i=1}^n X_i}{n} (\#eq:mean)
+\end{equation}
+
+And see Table \@ref(tab:mtcars).
+
+```{r mtcars, echo=FALSE}
+knitr::kable(mtcars[1:5, 1:5], caption = "The mtcars data.")
+```
