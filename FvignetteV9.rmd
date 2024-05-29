@@ -52,6 +52,31 @@ To provide an example of how our tool can be applied in a cohort analysis when p
 knitr::include_graphics("/home/maria/Deconvolve/mainFigure/HowToSmatDrefwithDictio.pdf")
 knitr::include_graphics("/home/maria/Deconvolve/mainFigure/deconvolveProjectSSTversusMSTwithPCAgrid.pdf")
 ```
+
+# Usability in personalized medicine: workflow MST {#advceupm}
+
+Microbial consortia of interest may also stem from a contrast between experimental groups. To meet the needs of users interested in a tool dealing simultaneusly with multiple source target microbial community we have implemented specific workflows collectively named `DECONVOLVE in personalized medicine`.
+Details about the cohort that we have chosen to develop our implementation can be found here:[Wirbel Cohort](DOCS/wirbelCohort.md)
+
+```{r smat, echo=FALSE}
+load("./Data/CorrANDsmat300.rda")
+dim(Smat)
+
+ls()
+```
+
+# The cohort study published by Wirbel and co-authors in 2019
+With regard the module completeness 
+```{r loadwirbel, warning=FALSE, message=TRUE, results='asis',fig.width=8, fig.height=8}
+#@loadwirbelstart
+load("./Data/Wirbel2019_H.final.corrected.rda")
+load("./Data/Wirbel2019_CRC.final.corrected.rda")
+
+knitr::kable(head(Wirbel2019_CRC.final.df[1:6,1:6]))
+
+knitr::kable(head(Wirbel2019_H.final.df[1:6,1:6]))
+#@loadwirbelend
+```
 # Session info {#sin}
 
 For reproducibility purposes, below is the `sessionInfo()` output:
@@ -80,14 +105,3 @@ For details about the mathematical formulation of the problem see here: [Mathema
 knitr::kable(mtcars[1:5, 1:5], caption = "The mtcars data.")
 ```
 
-# Usability in personalized medicine: workflow MST {#advceupm}
-
-Microbial consortia of interest may also stem from a contrast between experimental groups. To meet the needs of users interested in a tool dealing simultaneusly with multiple source target microbial community we have implemented specific workflows collectively named `DECONVOLVE in personalized medicine`.
-Details about the cohort that we have chosen to develop our implementation can be found here:[Wirbel Cohort](DOCS/wirbelCohort.md)
-
-```{r smat, echo=FALSE}
-load("./Data/CorrANDsmat300.rda")
-dim(Smat)
-
-ls()
-```

@@ -55,6 +55,61 @@ knitr::include_graphics("./figure/drawingMainFig.v6.png")
 To provide an example of how our tool can be applied in a cohort analysis when patients' microbial flora (multiple sources) needs to be `rebalanced` to approach healthy individuals' microbial flora (multiple targets) we leverage on a published metagenomics dataset provided by Wirbel and co-authors[ @wirbel_meta-analysis_2019 ]. As explained in \@ref(intro) bla bla bla
 
 ![](../../Deconvolve/mainFigure/HowToSmatDrefwithDictio.pdf)<!-- -->![](../../Deconvolve/mainFigure/deconvolveProjectSSTversusMSTwithPCAgrid.pdf)<!-- -->
+
+# Usability in personalized medicine: workflow MST {#advceupm}
+
+Microbial consortia of interest may also stem from a contrast between experimental groups. To meet the needs of users interested in a tool dealing simultaneusly with multiple source target microbial community we have implemented specific workflows collectively named `DECONVOLVE in personalized medicine`.
+Details about the cohort that we have chosen to develop our implementation can be found here:[Wirbel Cohort](DOCS/wirbelCohort.md)
+
+
+```
+## [1] 1320  311
+```
+
+```
+## [1] "COR"  "Smat"
+```
+
+# The cohort study published by Wirbel and co-authors in 2019
+With regard the module completeness 
+
+```r
+#@loadwirbelstart
+load("./Data/Wirbel2019_H.final.corrected.rda")
+load("./Data/Wirbel2019_CRC.final.corrected.rda")
+
+knitr::kable(head(Wirbel2019_CRC.final.df[1:6,1:6]))
+```
+
+
+
+|   |X                              | SAMEA4817899| SAMEA4817900| SAMEA4817901| SAMEA4817906| SAMEA4817917|
+|:--|:------------------------------|------------:|------------:|------------:|------------:|------------:|
+|1  |s__Abiotrophia_defectiva       |    0.0000000|     0.000000|     0.000000|    0.0000000|    0.0000000|
+|4  |s__Actinomyces_graevenitzii    |    0.0000000|     0.000000|     0.000000|    0.0000000|    0.0011092|
+|5  |s__Actinomyces_odontolyticus   |    0.1042919|     0.000000|     0.000000|    0.0059059|    0.0000000|
+|6  |s__Actinomyces_oris            |    0.0000000|     0.000000|     0.000000|    0.0000000|    0.0000000|
+|7  |s__Actinomyces_turicensis      |    0.0000000|     0.590987|     0.191024|    0.0000000|    0.0000000|
+|9  |s__Adlercreutzia_equolifaciens |    0.1274115|     0.000000|     0.000000|    0.0628379|    0.0000000|
+
+```r
+knitr::kable(head(Wirbel2019_H.final.df[1:6,1:6]))
+```
+
+
+
+|   |X                              | SAMEA4817895| SAMEA4817896| SAMEA4817897| SAMEA4817902| SAMEA4817904|
+|:--|:------------------------------|------------:|------------:|------------:|------------:|------------:|
+|2  |s__Acidaminococcus_fermentans  |            0|    0.0000000|    0.0000000|     0.000000|    0.0000000|
+|3  |s__Acidaminococcus_intestini   |            0|    0.0000000|    0.0000000|     0.000000|    0.0000000|
+|5  |s__Actinomyces_odontolyticus   |            0|    0.0011862|    0.0019313|     0.000000|    0.0000000|
+|7  |s__Actinomyces_turicensis      |            0|    0.0000000|    0.0000000|     0.000000|    0.0000000|
+|9  |s__Adlercreutzia_equolifaciens |            0|    0.0000000|    0.0241348|     1.174970|    0.1593559|
+|11 |s__Akkermansia_muciniphila     |            0|    0.0059054|    8.2854057|     0.636538|    0.6483430|
+
+```r
+#@loadwirbelend
+```
 # Session info {#sin}
 
 For reproducibility purposes, below is the `sessionInfo()` output:
@@ -122,16 +177,3 @@ Table: (\#tab:mtcars)The mtcars data.
 |Hornet 4 Drive    | 21.4|   6|  258| 110| 3.08|
 |Hornet Sportabout | 18.7|   8|  360| 175| 3.15|
 
-# Usability in personalized medicine: workflow MST {#advceupm}
-
-Microbial consortia of interest may also stem from a contrast between experimental groups. To meet the needs of users interested in a tool dealing simultaneusly with multiple source target microbial community we have implemented specific workflows collectively named `DECONVOLVE in personalized medicine`.
-Details about the cohort that we have chosen to develop our implementation can be found here:[Wirbel Cohort](DOCS/wirbelCohort.md)
-
-
-```
-## [1] 1320  311
-```
-
-```
-## [1] "COR"  "Smat"
-```
