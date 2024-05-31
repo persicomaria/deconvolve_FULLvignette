@@ -15,7 +15,7 @@ link-citations: "true"
 date: '2024-05-31'
 output:
   bookdown::html_document2: default
-
+  keep_md: TRUE
 fig_width: 7
 ---
 
