@@ -13,9 +13,11 @@ author:
 bibliography: "/home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/26Jan24.bib"
 link-citations: "true"
 date: '2024-05-31'
+toc: true
 output:
-  bookdown::html_document2: default
-  keep_md: TRUE
+  md_document:
+    variant: markdown_github
+
 fig_width: 7
 ---
 
