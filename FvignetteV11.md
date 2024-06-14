@@ -626,66 +626,65 @@ For reproducibility purposes, below is the `sessionInfo()` output:
 sessionInfo()
 ```
 
-    ## R version 4.4.0 (2024-04-24)
-    ## Platform: x86_64-pc-linux-gnu
-    ## Running under: Ubuntu 22.04.4 LTS
+    ## R version 4.3.1 (2023-06-16)
+    ## Platform: x86_64-pc-linux-gnu (64-bit)
+    ## Running under: Debian GNU/Linux 10 (buster)
     ## 
     ## Matrix products: default
-    ## BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.10.0 
-    ## LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.10.0
+    ## BLAS/LAPACK: /usr/lib/x86_64-linux-gnu/libopenblasp-r0.3.5.so;  LAPACK version 3.8.0
     ## 
     ## locale:
     ##  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
-    ##  [3] LC_TIME=cs_CZ.UTF-8        LC_COLLATE=en_US.UTF-8    
-    ##  [5] LC_MONETARY=cs_CZ.UTF-8    LC_MESSAGES=en_US.UTF-8   
-    ##  [7] LC_PAPER=cs_CZ.UTF-8       LC_NAME=C                 
+    ##  [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    
+    ##  [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=C             
+    ##  [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
     ##  [9] LC_ADDRESS=C               LC_TELEPHONE=C            
-    ## [11] LC_MEASUREMENT=cs_CZ.UTF-8 LC_IDENTIFICATION=C       
+    ## [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
     ## 
-    ## time zone: Europe/Prague
+    ## time zone: Europe/Vienna
     ## tzcode source: system (glibc)
     ## 
     ## attached base packages:
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] PCAtools_2.5.15 ggrepel_0.9.5   ggplot2_3.5.1  
+    ## [1] PCAtools_2.14.0 ggrepel_0.9.5   ggplot2_3.5.0  
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] dqrng_0.4.1               utf8_1.2.4               
-    ##  [3] generics_0.1.3            SparseArray_1.4.8        
-    ##  [5] stringi_1.8.4             lattice_0.22-6           
+    ##  [1] dqrng_0.3.2               utf8_1.2.4               
+    ##  [3] generics_0.1.3            SparseArray_1.2.4        
+    ##  [5] stringi_1.8.3             lattice_0.22-6           
     ##  [7] digest_0.6.35             magrittr_2.0.3           
-    ##  [9] sparseMatrixStats_1.16.0  evaluate_0.23            
-    ## [11] grid_4.4.0                fastmap_1.2.0            
-    ## [13] plyr_1.8.9                Matrix_1.7-0             
+    ##  [9] sparseMatrixStats_1.14.0  evaluate_0.23            
+    ## [11] grid_4.3.1                fastmap_1.1.1            
+    ## [13] plyr_1.8.9                Matrix_1.6-5             
     ## [15] fansi_1.0.6               scales_1.3.0             
     ## [17] codetools_0.2-20          abind_1.4-5              
     ## [19] cli_3.6.2                 rlang_1.1.3              
-    ## [21] crayon_1.5.2              XVector_0.44.0           
+    ## [21] crayon_1.5.2              XVector_0.42.0           
     ## [23] cowplot_1.1.3             munsell_0.5.1            
-    ## [25] withr_3.0.0               DelayedArray_0.30.1      
-    ## [27] yaml_2.3.8                S4Arrays_1.4.1           
-    ## [29] beachmat_2.20.0           tools_4.4.0              
-    ## [31] parallel_4.4.0            reshape2_1.4.4           
-    ## [33] BiocParallel_1.38.0       dplyr_1.1.4              
-    ## [35] colorspace_2.1-0          BiocGenerics_0.50.0      
+    ## [25] withr_3.0.0               DelayedArray_0.28.0      
+    ## [27] yaml_2.3.8                S4Arrays_1.2.1           
+    ## [29] beachmat_2.18.1           tools_4.3.1              
+    ## [31] parallel_4.3.1            reshape2_1.4.4           
+    ## [33] BiocParallel_1.36.0       dplyr_1.1.4              
+    ## [35] colorspace_2.1-0          BiocGenerics_0.48.1      
     ## [37] rsvd_1.0.5                vctrs_0.6.5              
     ## [39] R6_2.5.1                  png_0.1-8                
-    ## [41] matrixStats_1.3.0         stats4_4.4.0             
+    ## [41] matrixStats_1.3.0         stats4_4.3.1             
     ## [43] lifecycle_1.0.4           stringr_1.5.1            
-    ## [45] zlibbioc_1.50.0           S4Vectors_0.42.0         
-    ## [47] BiocSingular_1.20.0       IRanges_2.38.0           
-    ## [49] irlba_2.3.5.1             ScaledMatrix_1.12.0      
+    ## [45] zlibbioc_1.48.2           S4Vectors_0.40.2         
+    ## [47] BiocSingular_1.18.0       IRanges_2.36.0           
+    ## [49] irlba_2.3.5.1             ScaledMatrix_1.10.0      
     ## [51] pkgconfig_2.0.3           pillar_1.9.0             
-    ## [53] gtable_0.3.5              glue_1.7.0               
-    ## [55] Rcpp_1.0.12               xfun_0.44                
+    ## [53] gtable_0.3.4              glue_1.7.0               
+    ## [55] Rcpp_1.0.12               xfun_0.43                
     ## [57] tibble_3.2.1              tidyselect_1.2.1         
-    ## [59] highr_0.11                rstudioapi_0.16.0        
-    ## [61] MatrixGenerics_1.16.0     knitr_1.47               
-    ## [63] farver_2.1.2              htmltools_0.5.8.1        
-    ## [65] DelayedMatrixStats_1.26.0 rmarkdown_2.27           
-    ## [67] compiler_4.4.0
+    ## [59] highr_0.10                rstudioapi_0.16.0        
+    ## [61] MatrixGenerics_1.14.0     knitr_1.46               
+    ## [63] farver_2.1.1              htmltools_0.5.8.1        
+    ## [65] DelayedMatrixStats_1.24.0 rmarkdown_2.26           
+    ## [67] compiler_4.3.1
 
 as explained in [si](#sin)
 
