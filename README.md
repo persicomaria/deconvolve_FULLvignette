@@ -8,9 +8,9 @@ From the 60 controls, we selected only 32 healthy subjects that were not overwei
 
 We used the already published species resolution data on microbial composition of the samples, as published in the Gupta et al. 2020 (). Since from the biological point of view, strain-level resolution is of utmost importance in terms of differences in the biological functions with respect to the disease, we used the AGORA catalogue to assign strains to the species in the dataset. The algorithm of assignment is as follows:
 
-1. 
-2.
-3.
+1. In case of one-to-one correspondece of species from our dataset to AGORA strain, that strain is selected
+2. In case of one-to-many correspondence of a species from our dataset to AGORA strains, a randomly selected strain is chosen
+3.  
 4.
 5.
 
