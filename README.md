@@ -10,8 +10,16 @@ We used the already published species resolution data on microbial composition o
 
 1. In case of one-to-one correspondece of species from our dataset to AGORA strain, that strain is selected
 2. In case of one-to-many correspondence of a species from our dataset to AGORA strains, a randomly selected strain is chosen
-3.  
-4.
-5.
+3. In case of no strain available in the AGORA catalogue for our species, a manual selection was performed by a microbiologist to select the most common gut strain
+  
+This resolved in the following table of strains:
+
+TABLE OF STRAIN TO SPECIES
+
+OUR SPECIES NAME       |            STRAIN NAME       |  TAXON ID |  ORIGIN OF SELECTION |  ADDITIONAL INFO |
+Bacteroides fragilis   | Bacterioides fragilis STM183 |    52010  |         AGORA        |  one-to-one      |
+Bacteroides uniformis  | Bacterioides uniformis STG52 |    12568  |         AGORA        |  one-to-one      |
+Lactobacillus reuterii | Lactobacillus reuterii AG526 |    54863  |         MANUAL       |                  |
+
 
 
