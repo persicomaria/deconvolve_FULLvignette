@@ -17,8 +17,11 @@ This resolved in the following table of strains:
 TABLE OF STRAIN TO SPECIES
 
 OUR SPECIES NAME       |            STRAIN NAME       |  TAXON ID |  ORIGIN OF SELECTION |  ADDITIONAL INFO |
+
 Bacteroides fragilis   | Bacterioides fragilis STM183 |    52010  |         AGORA        |  one-to-one      |
+
 Bacteroides uniformis  | Bacterioides uniformis STG52 |    12568  |         AGORA        |  one-to-one      |
+
 Lactobacillus reuterii | Lactobacillus reuterii AG526 |    54863  |         MANUAL       |                  |
 
 
