@@ -1,0 +1,447 @@
+#### first you have to find the set overlap wirbel tanoue (seven bacteria, see R script checkIfDisjoReverseInt.R )
+# second set overlap wirbel probiotics (only one bacteria, see R script checkIfDisjoReverseInt.R ) )
+#length(intersect(c( "435591", "411479", "483217" ,"762982", "657322" ,"UP000004923" ,"UP000002861"),colnames(SmatTgtQSexp)))
+# ok!
+#intersect(c(  "626939" ,"435590"),colnames(SmatTgtQSexp))
+#colnames(SmatTgtQSexp)
+
+# THE OVERLAPS HAVE BEEN EVALUATED BASED ON TAXON IDS NOW WE WANT CORRESPONDING SCIENTIFIC NAMES OF "IN COMMON" AND OF "SETDIFFS"
+#length(intersect(Probiotics10.ncbitxids,wirbelmapped2agoraNCBItaxonIDs))
+#intersect(Probiotics10.ncbitxids,wirbelmapped2agoraNCBItaxonIDs)
+#Lactiplantibacillus plantarum (strain JDM1) ncbi taxon id:644042
+#intersect(tanoue15.ncbitxids,wirbelmapped2agoraNCBItaxonIDs)
+#[1] "435591" "411479" "483217" "762982" "657322" "626939:UP000004923" "435590:UP000002861"
+
+
+setwd("~/deconvolve_github_persicomaria/FULL/codechuncks/")
+load("S.mat.keep.ntarget.nsou.QS.rda")
+ls()
+#[1] "SmatSouQSexp" "SmatTgtQSexp"
+dim(SmatTgtQSexp)
+#3578   15 Tanoue set
+
+dim(SmatSouQSexp)
+#[1] 3578  296
+
+load("~/Deconvolve/Data/probiotics.10.rda")
+probiotics
+#[1] "316435"      "252598"      "644042"      "UP000307517" "2100482"     "1256225"     "326425"      "405566"      "1408260"    
+#[10] "1042402" 
+
+"%w/o%" <- function(x, y) x[!x %in% y] #--  x without y
+
+bacteria.wirbel.WithoutProbs.withoutProbiotics= colnames(SmatSouQSexp) %w/o% probiotics
+length(bacteria.wirbel.WithoutProbs.withoutProbiotics)
+# 286
+tanoueOVERLAPwirbel=c( "435591", "411479", "483217" ,"762982", "657322" ,"UP000004923" ,"UP000002861")
+
+intersect(bacteria.wirbel.WithoutProbs.withoutProbiotics,tanoueOVERLAPwirbel)
+#character(0)
+intersect(bacteria.wirbel.WithoutProbs.withoutProbiotics,"644042")
+#character(0)
+bacteria.exp1.expreverse1=c(bacteria.wirbel.WithoutProbs.withoutProbiotics,"644042",tanoueOVERLAPwirbel )
+length(bacteria.exp1.expreverse1)
+# 294 
+S.mat<-cbind(SmatSouQSexp[,c(bacteria.wirbel.WithoutProbs.withoutProbiotics,"644042")],SmatTgtQSexp[,tanoueOVERLAPwirbel])
+dim(S.mat)
+#[1] 3578  294
+save(S.mat,file="~/deconvolve_github_persicomaria/deconvolve_FULLvignette/Data/Smat_294bacteria.fullWirbel.rda")
+dim(S.mat)
+###################################### pairing #######################################################################
+################################## find closest prototype ###############################################################
+
+load("~/Deconvolve/Data/reordered.listOfDataFramesBoth.rda")
+# or load("~/Deconvolve/Data/WirbelAsListOfDFwithTXNids.rda")
+
+# this is useless because MAIN function for Deconvolve actually generates dref ReverseInternally...but I can use this part of the script as test for MAIN function
+d.vec.referenceH_restrictedScenario1_2=matrix(0,dim(S.mat)[1],length(reordered.listOfDataFramesH),dimnames = list(rownames(S.mat)))
+d.vec.referenceCRC_restrictedScenario1_2=matrix(0,dim(S.mat)[1],length(reordered.listOfDataFramesCRC))
+
+for(l in 1:length(reordered.listOfDataFramesH)){
+  #this is character 
+  
+  idxActiveSpeciesH=which(reordered.listOfDataFramesH[[l]]$ V2!=0) 
+  
+  COMMON2=intersect(colnames(S.mat),rownames(reordered.listOfDataFramesH[[l]])[idxActiveSpeciesH] )
+  #COMMONX=intersect(colnames(S.mat),rownames(reordered.listOfDataFramesH[[l]])[idxActiveSpeciesH] )
+  
+  d.vec.referenceH_restrictedScenario1_2[,l] = as.matrix(S.mat[,COMMON2])%*%as.matrix(reordered.listOfDataFramesH[[l]][COMMON2,2])#
+}
+
+rownames(d.vec.referenceH_restrictedScenario1_2)<-rownames(S.mat)
+colnames(d.vec.referenceH_restrictedScenario1_2)<-paste0('pat',1:32)
+
+# CRC 
+for(m in 1:length(reordered.listOfDataFramesCRC)){
+  #this is character vector
+  idxActiveSpeciesCRC=which(reordered.listOfDataFramesCRC[[m]]$ V2!=0) 
+  COMMON3=intersect(colnames(S.mat),rownames(reordered.listOfDataFramesCRC[[m]])[idxActiveSpeciesCRC] )
+  
+  d.vec.referenceCRC_restrictedScenario1_2[,m] = as.matrix(S.mat[,COMMON3])%*%as.matrix(reordered.listOfDataFramesCRC[[m]][COMMON3,2])#
+}
+rownames(d.vec.referenceCRC_restrictedScenario1_2)<-rownames(S.mat)
+colnames(d.vec.referenceCRC_restrictedScenario1_2)<-paste0('pat',1:22)
+#View(d.vec.referenceCRC_restrictedScenario1_2[which(rowSums(d.vec.referenceCRC_restrictedScenario1_2) != 0),])
+
+dim(d.vec.referenceCRC_restrictedScenario1_2)
+#[1] 3578   22
+dim(d.vec.referenceH_restrictedScenario1_2)
+#[1] 3578   32
+head(d.vec.referenceH_restrictedScenario1_2)
+
+############################ THEN GENERATE APPROPRIATE D REFERENCES ############################
+prototype_scenario1_2_reverse=vector("numeric",length=32)
+
+diff_list<-list()
+
+for(k in 1:dim(d.vec.referenceH_restrictedScenario1_2)[2]){ # d.vec.referenceCRC_restrictedScenario1_2
+  
+  VecToExtractMinimum=vector("numeric",length=22)
+  for(j in 1:dim(d.vec.referenceCRC_restrictedScenario1_2)[2]){
+    
+    Diff<-as.matrix(d.vec.referenceCRC_restrictedScenario1_2[,j])-as.matrix(d.vec.referenceH_restrictedScenario1_2[,k])
+    VecToExtractMinimum[j]=norm(Diff,"F")
+    diff_list[[paste0(k,"_",j)]]=Diff
+    
+    #rm(Diff)
+  }
+  
+  idxMin=which(VecToExtractMinimum==min(VecToExtractMinimum))
+  prototype_scenario1_2_reverse[k]=idxMin 
+  
+}
+prototype_scenario1_2_reverse
+save(prototype_scenario1_2_reverse,file="~/deconvolve_github_persicomaria/deconvolve_FULLvignette/Data/prototype_scenario1_2_reverse_afterKOSbySPEnorm.rda")
+
+
+##############################################################################################
+#cvxrCall(Smat_new,dVec,l,a)
+cvxrCallWrapper2 = function(Smat,wstart,wref) { # it can be also a mock community
+  #### main (wrapper for cvxrCall)
+  # deupMeann per patient 
+  
+  #the pairing between the predicted metabolome of a certain patient 
+  # with its closest prototype is assumed to have already take place
+  
+  # letter R in string "commonSpeciesR" stands for reference
+  
+  # substring SC in "commonSpeciesSC" stands for starting community;
+  
+  # if you wish to pursue ReverseIntervention in silico, then you have to imagine 
+  # your wstart community as wpatient + some zeroed probiotics entries;
+  # these zeroed positions in vector wstart, constitute what you ask cvx to estimate 
+  #(i.e. probiotics is a species set with initial relative abundance set to 0; some of them
+  # can be selected and provided as output of function cvxcall)
+  
+  l=0
+  a=0
+  
+  pathForSRC="./src/"
+  
+  #cvxrCall_scenario3_3constraReverseInts.R was originally developed by MP and EB Tue 6-6-23, inspired by a chat with chatGBT; 
+  #EB and MP decided then to use this function for all the scenarios (sce1,sce2,sce 3)
+  
+  cvxcall=paste(pathForSRC,"cvxrCall_EB.R",sep="")#cvxrCall_scenario1_2_3constraints.R
+  #whatpostproc=paste(pathForSRC,"wHatPostProcessing.R",sep="") #removes very small species
+  
+  source(cvxcall)
+  #source(whatpostproc)
+  
+  thresWHATPostProc=10^-2
+  
+  output<-list()
+  
+  commonSpeciesR<-intersect(colnames(Smat), names(wref)) 
+  commonSpeciesSC<-intersect(colnames(Smat), names(wstart)) 
+  
+  #dref = as.matrix(Smat[,commonSpeciesR]) %*% as.matrix(wref[which(names(wref) %in% commonSpeciesR)])
+  dref = as.matrix(Smat[,commonSpeciesR]) %*% as.matrix(wref[commonSpeciesR])
+  names(dref)<-rownames(Smat)
+  #dstart = as.matrix(Smat[,commonSpeciesSC]) %*% as.matrix(wstart[which(names(wstart) %in% commonSpeciesSC) ])  
+  dstart = as.matrix(Smat[,commonSpeciesSC]) %*% as.matrix(wstart[commonSpeciesSC])  
+  names(dstart)<-rownames(Smat)
+  
+  #cvx call
+  wHat_ReverseORReverseInt<-cvxrCall(Smat[,commonSpeciesSC],dref,l,a) #cvxrCall(Smat[,commonSpeciesSC],dref,"yes") #cvxrCall(Smat_new,dVec,l,a)
+  #result=list()   
+  
+  #Smat<-as.matrix(SmatHealthyIndSpeciesPlusReverseIntervention[,intersect(colnames(Smat), names(wstart_alternative))])
+  #p=dim(Smat)[2]
+  #p is 80 length()
+  dVec=as.matrix(dref)
+  #betahat <- Variable(p) 
+  #objective <- Minimize(norm(Smat %*% betahat-dVec,"F")) 
+  #constraReverseInt1<- betahat >= 0   
+  #constraReverseInt2<- sum(abs(betahat))<=100
+  #problem <- Problem(objective, constraReverseInts = list(constraReverseInt1, constraReverseInt2))  #
+  #result <- solve(problem)
+  #whatRaw=result$getValue(betahat)
+  
+  names(wHat_ReverseORReverseInt)<-commonSpeciesSC
+  
+  dHat_ReverseORReverseInt = as.matrix(Smat[,commonSpeciesSC]) %*% as.matrix(wHat_ReverseORReverseInt) 
+  names(dHat_ReverseORReverseInt)<-rownames(Smat)
+  
+  output[["wHat_ReverseORReverseInt"]]<-wHat_ReverseORReverseInt
+  output[["wref"]]<-wref
+  output[["wstart"]]<-wstart
+  output[["dHat_ReverseORReverseInt"]]<-dHat_ReverseORReverseInt
+  output[["dref"]]<-dref
+  output[["dstart"]]<-dstart
+  output[["prederr"]]<-norm(as.matrix(dHat_ReverseORReverseInt-dref),"F")/norm(as.matrix(dref),"F")  #PredErr[i]=norm(as.matrix(dHat-d),"F")/norm(as.matrix(d),"F")
+  return(output)
+}
+
+################################################################################
+library(CVXR)
+
+deconvolveResultScenario1_Reverse<-list()
+deconvolveResultScenario2_ReverseIntervention<-list()
+toplotByHindScenario1_reverse=list()
+
+#toTableReverse=list()
+
+for (i in 1:32){
+  #toTableReverse[[i]]=list()
+  
+  heaString=paste('hea',i,sep="") 
+  
+  keep=which(rownames(reordered.listOfDataFramesH[[i]]) %in% colnames(S.mat))
+  
+  myWstartReordered=which(reordered.listOfDataFramesH[[i]]$ V2[keep] !=0)
+  
+  speciesInHealthyInd=rownames(reordered.listOfDataFramesH[[i]])[keep][myWstartReordered]
+  
+  wstart_Reverse<-reordered.listOfDataFramesH[[i]]$ V2[keep][myWstartReordered] 
+  names(wstart_Reverse)<-speciesInHealthyInd 
+  
+  SmatHealthyIndSpecies=S.mat[,names(wstart_Reverse)]
+  
+  keepRef=which(rownames(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]) %in% colnames(S.mat))
+  
+  myWrefReordered=which(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]$ V2[keepRef] !=0)
+  
+  speciesInDiseasedProto=rownames(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]])[keepRef][myWrefReordered]
+  
+  wref<-reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]$ V2[keepRef][myWrefReordered] # [myWstartReordered]
+  
+  names(wref)<-speciesInDiseasedProto
+  
+  ### ReverseANCING  
+  
+  deconvolveResultScenario1_Reverse[[heaString]]<-list()
+  deconvolveResultScenario1_Reverse[[heaString]]<-cvxrCallWrapper2(
+    SmatHealthyIndSpecies,# the dictionary of functions for the healthy individual closest to a certain CRC individual
+    wstart_Reverse, # the healthy individual we want to convert in diseased individual
+    wref)# the diseased metabolome
+  # data structure for arrays of PCA plots
+  
+  toplotByHindScenario1_reverse[[i]]=cbind(
+    as.vector(deconvolveResultScenario1_Reverse[[heaString]][["dref"]]) , #dref dHprototype.mat[,i]
+    as.vector(deconvolveResultScenario1_Reverse[[heaString]][["dstart"]]),    #dstart  d_orig.mat[,i]
+    as.vector(deconvolveResultScenario1_Reverse[[heaString]][["dHat_ReverseORReverseInt"]]),
+    
+    as.vector(toplotByHindScenario1_reverse[[heaString]][["dHat_ReverseORReverseInt"]])
+    
+  )
+  
+  colnames(toplotByHindScenario1_reverse[[i]] ) <- c(paste0("dref_",heaString),
+                                                                                       paste0("dstart_",heaString),
+                                                                                       paste0("drebal_",heaString)#,
+                                                                                       #paste0("dint_",heaString)
+                                                                                       
+  )
+  
+  #col.group <- c(rep("light green", times=1), # close proto
+  #              rep("black", times=1),      #orig
+  #             rep("dark green", times=1),  #hat1
+  #            rep("orange", times=1)#,   #hat2
+  
+  
+  
+}
+
+
+
+
+########### which are the maxes in the set of closest diseased patients ?
+load("~/Deconvolve/Data/newNAMSandINVnams.updated.rda")
+load("~/Deconvolve/Data/CHEMnamsKEGGCMPDwithGlycansWithInv.rda")
+
+DIFFSsce1rev_wHats_Worig_rebal<-lapply(deconvolveResultScenario1_Reverse,function(x)
+  
+{
+  stopifnot(identical(names(x$wstart),names(x$wHat_ReverseORReverseInt)));
+  
+  x$wHat_ReverseORReverseInt[,1] - x$wstart;
+  #names(tmp)<-names(x$wstart);
+}
+
+)
+head(DIFFSsce1rev_wHats_Worig_rebal)
+############### based on THRESHOLDING 0r top 5 up and down Or species of interest ####################################
+################# extract species names (the species most targeted by the procedure  )
+threshListUP=list()
+all.threshListUP.u.vec<-vector()
+for (thresh in c(0.2,1,2,5,10)){# 0.001,0.01,0.05,0.1,0.15,
+  
+  threshListUP[[as.character(thresh)]]=list()
+  for(i in 1:32){
+    heaString=paste("hea",i,sep="")
+    threshListUP[[as.character(thresh)]][[heaString]]=list()
+    
+    #heaString=paste('pat',i,sep="")
+    threshListUP[[as.character(thresh)]][[heaString]]<-names(DIFFSsce1rev_wHats_Worig_rebal[[heaString]])[DIFFSsce1rev_wHats_Worig_rebal[[heaString]]>thresh]
+    # names(DIFFSsce3_wHats_Worig_rebal[["pat1"]])[DIFFSsce3_wHats_Worig_rebal[["pat1"]]>10]
+    #[1] "411466"  "1203611" "717959"  "679935" 
+    all.threshListUP.u.vec<-unique(c(all.threshListUP.u.vec,threshListUP[[as.character(thresh)]][[heaString]]))
+  } 
+  
+}
+head(all.threshListUP.u.vec)
+length(all.threshListUP.u.vec)
+str(threshListUP)
+newNAMS[threshListUP[["10"]][["hea5"]]]
+#657322 
+#"Faecalibacterium_prausnitzii" 
+
+newNAMS[threshListUP[["10"]][["hea22"]]]
+#657322                         657317 
+# "Faecalibacterium_prausnitzii"          "Eubacterium_rectale" 
+newNAMS[threshListUP[["10"]][["hea11"]]]
+#428128                                626939 
+#"Eubacterium_siraeum" "Phascolarctobacterium_succinatutens" 
+
+threshListDOWN=list()
+all.threshListDOWN.u.vec=vector()
+for (thresh in c(-0.2,-1,-2,-5,-10)){ # 0.001,0.01,0.05,0.1,0.15,
+  
+  threshListDOWN[[as.character(thresh)]]=list()
+  for(i in 1:32){
+    
+    heaString=paste('hea',i,sep="")
+    threshListDOWN[[as.character(thresh)]][[heaString]]<-names(DIFFSsce1rev_wHats_Worig_rebal[[heaString]])[DIFFSsce1rev_wHats_Worig_rebal[[heaString]] < thresh]
+    all.threshListDOWN.u.vec<-unique(c(all.threshListDOWN.u.vec,threshListDOWN[[as.character(thresh)]][[heaString]]))
+  }
+}
+
+length(all.threshListDOWN.u.vec)
+head(all.threshListDOWN.u.vec) 
+str(threshListDOWN)
+newNAMS[threshListDOWN[["-10"]][["hea11"]]]
+#657322                         451640 
+#"Faecalibacterium_prausnitzii"    "Catenibacterium_mitsuokai" 
+
+nR=length(all.threshListDOWN.u.vec)
+nC=length(names(whichmaxListreverse))
+getTrajectoriesDOWN_reverseScenario1_2=matrix(0,nrow=nR, ncol=nC, dimnames = list(all.threshListDOWN.u.vec,names(whichmaxListreverse) ))
+#d.vec.referenceCRC_restrictedScenario1_2=matrix(0,dim(S.mat)[1],)
+
+thresh="-0.2"
+for(i in 1:32){
+  
+  heaString=paste('hea',i,sep="")
+  matches=rownames(getTrajectoriesDOWN_reverseScenario1_2) %in% threshListDOWN[[as.character(thresh)]][[heaString]]
+  getTrajectoriesDOWN_reverseScenario1_2[,i][matches]<-1
+  
+}
+View(getTrajectoriesDOWN_reverseScenario1_2)
+commontjDOWN.csum.vec=rowSums(getTrajectoriesDOWN_reverseScenario1_2)
+head(commontjDOWN.csum.vec)
+sort(commontjDOWN.csum.vec)
+newNAMS[c( "585394" , "411461",  "411487")]
+
+nR=length(all.threshListUP.u.vec)
+nC=length(names(whichmaxListreverse))
+getTrajectoriesUP_reverseScenario1_2=matrix(0,nrow=nR, ncol=nC, dimnames = list(all.threshListUP.u.vec,names(whichmaxListreverse) ))
+#d.vec.referenceCRC_restrictedScenario1_2=matrix(0,dim(S.mat)[1],)
+
+thresh="0.2"
+for(i in 1:32){
+  
+  heaString=paste('hea',i,sep="")
+  matches=rownames(getTrajectoriesUP_reverseScenario1_2) %in% threshListUP[[as.character(thresh)]][[heaString]]
+  getTrajectoriesUP_reverseScenario1_2[,i][matches]<-1
+  
+}
+View(getTrajectoriesUP_reverseScenario1_2)
+commontjUP.csum.vec=rowSums(getTrajectoriesUP_reverseScenario1_2)
+head(commontjUP.csum.vec)
+sort(commontjUP.csum.vec)
+newNAMS[c( "1384484" , "411901",  "657317","411479")]
+#1384484                        411901                        657317                        411479 
+#"Adlercreutzia_equolifaciens"          "Bacteroides_caccae"         "Eubacterium_rectale"       "Bacteroides_uniformis" 
+################################################## old code ######################################
+whichmaxListreverse=list()
+whichmaxListreverse<-lapply(deconvolveResultScenario1_Reverse, function(x) which.max(x$wHat_ReverseORReverseInt[,1]))
+whichmaxListreverse
+whichmax.wref.txid.vec<-vector()
+for(i in 1:length(names(whichmaxListreverse))){
+  hname=names(whichmaxListreverse)[i]
+  cat(hname,"\n")
+  id= which.max(as.vector(deconvolveResultScenario1_Reverse[[hname]]$wref))
+  whichmax.wref.txid.vec[i]<-names(deconvolveResultScenario1_Reverse[[hname]]$wref)[id]
+  
+}
+
+
+newNAMS[whichmax.wref.txid.vec]
+
+##########################################  which are the maxes in the set of closest PERTURBED (REBALANCED) HEALTHY IND
+whichmax.what.txid.vec<-vector()
+#names(whichmax.txid.vec) <-names(whichmaxListreverse)
+for(i in 1:length(whichmaxListreverse)){
+  hname=names(whichmaxListreverse)[i]
+  id=unlist(whichmaxListreverse[[hname]])
+  whichmax.what.txid.vec[i]<-names(deconvolveResultScenario1_Reverse[[hname]]$wHat_ReverseORReverseInt)[id]
+  
+}
+
+whichmax.what.txid.vec
+#load("~/Deconvolve/Data/newNAMSandINVnams.updated.rda")
+newNAMS[whichmax.what.txid.vec]
+#1125630                          657317                          428128                          742726 
+#"Klebsiella_pneumoniae"           "Eubacterium_rectale"           "Eubacterium_siraeum"  "Barnesiella_intestinihominis" 
+#657322                          483216                          411479                          742726 
+#"Faecalibacterium_prausnitzii"         "Bacteroides_eggerthii"         "Bacteroides_uniformis"  "Barnesiella_intestinihominis" 
+#742726                          742726                          511680                          657322 
+#"Barnesiella_intestinihominis"  "Barnesiella_intestinihominis"        "Butyrivibrio_crossotus"  "Faecalibacterium_prausnitzii" 
+#742726                          445970                          657322                          657322 
+#"Barnesiella_intestinihominis"          "Alistipes_putredinis"  "Faecalibacterium_prausnitzii"  "Faecalibacterium_prausnitzii" 
+#657322                          657322                          751585                          657322 
+#"Faecalibacterium_prausnitzii"  "Faecalibacterium_prausnitzii"        "Coprococcus_sp_ART55_1"  "Faecalibacterium_prausnitzii" 
+#657322                          428128                          411479                          543734 
+#"Faecalibacterium_prausnitzii"           "Eubacterium_siraeum"         "Bacteroides_uniformis" "Lactobacillus_casei_paracasei" 
+#657322                          657317                          428127                          751585 
+#"Faecalibacterium_prausnitzii"           "Eubacterium_rectale"          "Eubacterium_dolichum"        "Coprococcus_sp_ART55_1" 
+#657322                          367928                          657317                          657322 
+#"Faecalibacterium_prausnitzii"  "Bifidobacterium_adolescentis"           "Eubacterium_rectale"  "Faecalibacterium_prausnitzii" 
+
+################################# HOW WAS THAT (before becoming a crc)
+
+whichmax.wstart.txid.vec<-vector()
+#names(whichmax.txid.vec) <-names(whichmaxListreverse)
+for(i in 1:length(names(whichmaxListreverse))){
+  hname=names(whichmaxListreverse)[i]
+  id= which.max(as.vector(deconvolveResultScenario1_Reverse[[hname]]$wstart))
+  whichmax.wstart.txid.vec[i]<-names(deconvolveResultScenario1_Reverse[[hname]]$wstart)[id]
+  
+}
+
+newNAMS[whichmax.wstart.txid.vec]
+#511145                         657317                         657317                        2585118 
+#"Escherichia_coli"          "Eubacterium_rectale"          "Eubacterium_rectale"  "Bacteroidales_bacterium_ph8" 
+#511145                         483216                         435590                         537011 
+#"Escherichia_coli"        "Bacteroides_eggerthii"         "Bacteroides_vulgatus"             "Prevotella_copri" 
+#537011                         411479                         511680                         657322 
+#"Prevotella_copri"        "Bacteroides_uniformis"       "Butyrivibrio_crossotus" "Faecalibacterium_prausnitzii" 
+#483216                         445970                         537011                         657322 
+#"Bacteroides_eggerthii"         "Alistipes_putredinis"             "Prevotella_copri" "Faecalibacterium_prausnitzii" 
+#657322                         657322                         537011                         428128 
+#"Faecalibacterium_prausnitzii" "Faecalibacterium_prausnitzii"             "Prevotella_copri"          "Eubacterium_siraeum" 
+#657322                         428128                         537011                         449673 
+#"Faecalibacterium_prausnitzii"          "Eubacterium_siraeum"             "Prevotella_copri"        "Bacteroides_stercoris" 
+#657317                         657322                         411477                         751585 
+#"Eubacterium_rectale" "Faecalibacterium_prausnitzii"       "Parabacteroides_merdae"       "Coprococcus_sp_ART55_1" 
+#657317                         367928                         657317                         657322 
+#"Eubacterium_rectale" "Bifidobacterium_adolescentis"          "Eubacterium_rectale" "Faecalibacterium_prausnitzii" 
