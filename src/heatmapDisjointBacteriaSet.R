@@ -1,4 +1,5 @@
 heatmapDisjointBacteriaSet = function(
+    indiID,
     datareduced2plot,
     col_fun,
     dend,
@@ -6,14 +7,14 @@ heatmapDisjointBacteriaSet = function(
     labelcolors.row,
     ffaces.row,
     row_ha,
-    column_ha_bottom.1,
-    column_ha_bottom.2,
+    
+    column_ha_bottom,
     nClBact,
     nClCPDS)
 {
 
  hmD<-Heatmap(  datareduced2plot,
-    name="W_Smat",
+    name=indiID,
     col=col_fun,
     #na_col = "black",
 
@@ -55,7 +56,7 @@ heatmapDisjointBacteriaSet = function(
 
     right_annotation = row_ha,
 
-    bottom_annotation  = column_ha_bottom.1,
+    bottom_annotation  = column_ha_bottom,
 
     heatmap_height = unit(22, "cm") ,
 
