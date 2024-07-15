@@ -13,7 +13,8 @@ generateLasagnaFromWSmat = function(
 
                                     ExperimentWithExtra,
 
-                                    WSmat,# it is generated inside main script with cbind(SmatTarget,SmatSource)
+                                    WSmat1,# it is generated inside main script with cbind(SmatTarget,SmatSource)
+                                    WSmat2,
                                     setA,# disjoint set for bacteria belonging to REF COMMUNITY only
                                     setB,# disjoint set for bacteria belonging to SOURCE COMMUNITY only
                                     setC, # NULL or overlap set of bacteria that have been detected both in REF COMMUNITY and SOURCE COMMUNITY
@@ -52,7 +53,7 @@ define_colFun<-function(x)
 uni2=unique(c(setA,setB,ExperimentWithExtra))
 
 #WSmat=inputdata #@
-WSmatDisj=WSmat[,uni2]#,c(setA,setB)
+WSmatDisj=WSmat1 #WSmat[,uni2]#,c(setA,setB)
 #dim(WSmatDisj)
 #length(uni2)
 inputData.1<-t(as.matrix(WSmatDisj)) ######## after transposing
@@ -115,7 +116,7 @@ names(labelcolors.row)[which(rownames(inputData.1) %in% ExperimentWithExtra)]<-"
 
 ################## generate row ANNOTATION (bacteria )
 
-tmpVec2wHatBARPLOT=rep(0,len=length(uni2)) #dim(datareduced2plot)[1])
+tmpVec2wHatBARPLOT=rep(0,len=length(colnames(WSmatDisj))) #dim(datareduced2plot)[1])
 names(tmpVec2wHatBARPLOT)<-rownames(inputData.1)
 #wHat=deconvolveResultScenario1_Reverse[[heaString]][["wHat_ReverseORReverseInt"]] #@
 
@@ -123,17 +124,19 @@ names.wHatWithoutCommon=names(wHat) %w/o% setC #--  x without y
 #@
 
 wHatWithoutCommon=wHat[names.wHatWithoutCommon]
-length(wHatWithoutCommon)
+#length(wHatWithoutCommon)
 
-idxSourceSpec <- which(names(tmpVec2wHatBARPLOT) %in% names.wHatWithoutCommon )
+idxSourceSpec <- which(names(tmpVec2wHatBARPLOT) %in% setA )
 #idxSourceSpec
 tmpVec2wHatBARPLOT[idxSourceSpec] <- as.vector(wHatWithoutCommon)
 
-tmpVec2wRefBarplot=rep(0,len=length(uni2)) # remeber that in this code the ref is the PATIENT
+tmpVec2wRefBarplot=rep(0,len=length(colnames(WSmatDisj))) # remeber that in this code the ref is the PATIENT
 names(tmpVec2wRefBarplot)<-rownames(inputData.1)
-wRef = deconvolveResultScenario1_Reverse[[heaString]][["wref"]] #@
+#wRef = deconvolveResultScenario1_Reverse[[heaString]][["wref"]] #@
+
 names.wRefWithoutCommon=names(wRef) %w/o% setC #--  x without y
 wRefWithoutCommon=wRef[names.wRefWithoutCommon]
+
 idxRefSpec<-which(names(tmpVec2wRefBarplot) %in% names(wRefWithoutCommon))
 tmpVec2wRefBarplot[idxRefSpec] <- wRefWithoutCommon
 
@@ -195,7 +198,7 @@ if(length(setC)>0){
   #WSmatOvl=WSmat[,setC]#,c(setA,setB)
   #idxOvlSet=grep('ref_', colnames(WSmat))
   #setCref=colnames(WSmat)[idxOvlSet]
-WSmatOvlTargetSource=WSmat[,c(paste0('ref_',setC),colnames(setC))]
+WSmatOvlTargetSource= WSmat2#WSmat[,c(paste0('ref_',setC),colnames(setC))]
 inputData.2<-t(as.matrix(WSmatOvlTargetSource)) ######## after transposing
   ############################ compounds are in col names ,
   ############################ species as rownames
