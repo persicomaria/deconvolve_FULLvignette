@@ -35,7 +35,7 @@ library("ComplexHeatmap")
 source("./src/heatmapDisjointBacteriaSet.R") 
 source("./src/heatmapOvlBacteriaSet.R")
 
-load("~/deconvolve_newgithub/deconvolve_FULLvignette/Data/NAMSandNAMSinv.updated.rda")
+load("~/deconvolve_github_persicomaria/deconvolve_FULLvignette/Data/NAMSandNAMSinv.updated.rda")
 
 stopifnot(length(cmpdsSet)>=4)
 

@@ -12,7 +12,7 @@ heatmapOvlBacteriaSet = function(
     nClBact,
     nClCPDS)
 {
-
+cat("drawing heatmap for overlap set\n")
  hmD<-Heatmap(  datareduced2plot,
     name=indiID,
     col=col_fun,

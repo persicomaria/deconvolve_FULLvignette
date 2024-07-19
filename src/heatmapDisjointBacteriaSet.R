@@ -10,7 +10,8 @@ heatmapDisjointBacteriaSet = function(
     
     column_ha_bottom,
     nClBact,
-    nClCPDS)
+    nClCPDS
+    )
 {
 
  hmD<-Heatmap(  datareduced2plot,
@@ -54,7 +55,7 @@ heatmapDisjointBacteriaSet = function(
 
     column_names_rot = 45,
 
-    right_annotation = row_ha,
+    left_annotation = row_ha,
 
     bottom_annotation  = column_ha_bottom,
 
