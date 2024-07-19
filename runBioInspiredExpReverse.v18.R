@@ -770,7 +770,7 @@ library("dendextend")
 #load("./Data/deconvolveResultScenario1b_rev.rda")
 #load("./Data/toplotByHindScenario1b_rev.rda")
 
-source("./src/generateLasagnaSSTorMST.v10.R") 
+source("./src/generateLasagnaSSTorMST.v11.R") 
 
 nClBact=4
 nClCPDS=4
