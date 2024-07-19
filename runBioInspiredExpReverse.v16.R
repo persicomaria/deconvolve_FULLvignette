@@ -633,6 +633,7 @@ for(i in 1:length(inputdataLasagnaDisj)){
   #i=7
   heaString= names(inputdataLasagnaDisj)[i]
   compounds2LASAGNA[[heaString]]=list()
+  # here I am including also part of the reference to be measured as information content of the pair healthy diseased ....
 tmp.df=cbind(inputdataLasagnaOvl[[heaString]][,setA_setB_setC[[heaString]][["setC"]]],inputdataLasagnaDisj[[heaString]])
 dim(tmp.df)
 #measuring the "information content" inside the union of all WS matrices
@@ -654,17 +655,22 @@ for(i in 1:length(compoundsDefinitionInKEGGmodules)){
   l2NormMat[[heaString]][[paste0(keggModID,'_cm')]]=list()
   
   l2NormMat[[heaString]][[paste0(keggModID,'_cm')]]<-norm(as.matrix(tmp.df[incommoncpd,]),type="F")
-  
+}
   keggModID.top1=names(sort(unlist(l2NormMat[[heaString]]),decreasing=T) )[1]
   
   compounds2LASAGNA[[heaString]]<-union(allcmpdfFromPCsLdgs[[heaString]],compoundsSubset[[keggModID.top1]])
   
+
 }
-}
-
-lapply(l2NormMat,function(x)names(sort(x,decreasing=T) )[c(1:5)] )
 
 
+top5=list()
+top5<-lapply(l2NormMat,function(x) names(sort(unlist(x),decreasing=T))[c(1:5)] )
+str(top5)
+sorted=list()
+sorted<-lapply(l2NormMat,function(x) sort(unlist(x),decreasing=T))
+str(sorted)
+str(compounds2LASAGNA)
 
 # if i= 7 then
 #keggModID.top1=names(sort(unlist(l2NormMat[[heaString]]),decreasing=T) )[1];
@@ -680,114 +686,30 @@ library(RColorBrewer)
 library(viridisLite)
 library(circlize)
 library("dendextend")
-#heaString is 
-#[1] "hea32"
-# dim(SmatHealthyIndSpecies)
-#[1] 3578   73
-# length( deconvolveResultScenario1b_Reverse[[heaString]][["wHat_ReverseORReverseInt"]][,1])
-# [1] 73
-
-### also creating the input SW matrices for the generateLASAGNAplot function
+#
 
 
-load("./Data/Smat_23Extras.rda")
+#load("./Data/deconvolveResultScenario1b_rev.rda")
+#load("./Data/toplotByHindScenario1b_rev.rda")
 
-
-for(i in 1:32){
-  heaString=paste('hea',i,sep="") 
-  l2NomrMat[[heaString]]=list()
-  ### source community the healthy individual ####################
-  keep=which(rownames(reordered.listOfDataFramesH[[i]]) %in% colnames(S.mat))
-  
-  myWstartReordered=which(reordered.listOfDataFramesH[[i]]$ V2[keep] !=0)
-  
-  speciesInHealthyInd=rownames(reordered.listOfDataFramesH[[i]])[keep][myWstartReordered]
-  
-  #speciesInHealthyInd=rownames(reordered.listOfDataFramesH[[i]])[keep][myWstartReordered]
-  
-  wstart_Reverse<-reordered.listOfDataFramesH[[i]]$ V2[keep][myWstartReordered] 
-  names(wstart_Reverse)<-speciesInHealthyInd 
-  #
-  EXTRAS=setdiff(colnames(Smat23),names(wstart_Reverse))
- 
-  #################################################################
-  
-  keepRef=which(rownames(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]) %in% colnames(S.mat))
-  
-  myWrefReordered=which(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]$ V2[keepRef] !=0)
-  
-  speciesInDiseasedProto=rownames(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]])[keepRef][myWrefReordered]
- 
-  setA=setdiff(speciesInDiseasedProto,speciesInHealthyInd)
-  length(setA)
-  setB=setdiff(speciesInHealthyInd,speciesInDiseasedProto)# peculiar hea indi
-  length(setB)
-  setC=intersect(speciesInDiseasedProto,speciesInHealthyInd)
-  length(setC)
-  
-  #<->
-  solutionSet=names(deconvolveResultScenario1b_Reverse[[heaString]][["wHat_ReverseORReverseInt"]])
-  
-  inputSW.hea=t(t(S.mat[,solutionSet]) * as.vector(deconvolveResultScenario1b_Reverse[[heaString]][["wHat_ReverseORReverseInt"]][,1]))
-  dim(inputSW.hea)
-  #length(as.vector(deconvolveResultScenario1b_Reverse[[heaString]][["wHat_ReverseORReverseInt"]][,1]))
-  
-  #<->
-  refSet=names(deconvolveResultScenario1b_Reverse[[heaString]][["wref"]])
-  
-  inputSW.ref=t(t(S.mat[,refSet]) * as.vector(deconvolveResultScenario1b_Reverse[[heaString]][["wref"]]))
-  dim(inputSW.ref)
-  
-  inputSW.1.hea<-inputSW.hea[,unique(c(setB,EXTRAS))] # set B is inside hea individual setA is inside reference (diseased individual)
-  dim(inputSW.1.hea) # for i=32 this MUST BE 58       !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
- 
-  inputSW.2.hea=inputSW.hea[,setC]
-  colnames(inputSW.2.hea)<-paste0('ref_',colnames(inputSW.2.hea))
-  dim(inputSW.2.hea)
- 
-  
-  wHat=deconvolveResultScenario1b_Reverse[[heaString]][["wHat_ReverseORReverseInt"]]
-  length(wHat)
-  wref=deconvolveResultScenario1b_Reverse[[heaString]][["wref"]]
-  length(wref)
-  dref=deconvolveResultScenario1b_Reverse[[heaString]][["dref"]][,1]
-  length(dref)  
-  dhat=deconvolveResultScenario1b_Reverse[[heaString]][["dHat_ReverseORReverseInt"]][,1]
-  length(dhat)
-  
-  inputdataLasagnaDisj[[heaString]]<-cbind(inputSW.ref[,setA],inputSW.1.hea) # setA is inside reference (diseased individual)
-  dim(inputdataLasagnaDisj[[heaString]])
-  length(setA)
-  length(setB)
-  
-  inputdataLasagnaOvl[[heaString]]<-cbind(inputSW.ref[,setC],inputSW.2.hea)
-  #dim(inputdataLasagnaOvl[[heaString]])
-  
- 
-  
-}  
-
-sort(unlist(l2NomrMat[[heaString]]),decreasing=T)
-M00019       M00060       M00432       M00801       M00003       M00165       M00631       M00001       M00344       M00570 
-8.753847e+01 8.263612e+01 7.691811e+01 7.526406e+01 7.213593e+01 6.977077e+01 6.836048e+01 6.804361e+01 6.640002e+01 6.489730e+01 
-M00119       M00173       M00048       M00009       M00740       M00012       M00010       M00038       M00053       M00052 
-6.466621e+01 6.307038e+01 6.293877e+01 6.219457e+01 6.180907e+01 6.126110e+01 6.061789e+01 5.989267e+01 5.890619e+01 5.873205e+01 
-
-compoundsDefinitionInKEGGmodules[["M00019"]]
-union(compoundsDefinitionInKEGGmodules[["M00019"]],allcmpdfFromPCsLdgs[[heaString]])
-allcmpdfFromPCsLdgs[[heaString]]
-View(tmp.df[incommoncpd,])
-load("./Data/deconvolveResultScenario1b_rev.rda")
-load("./Data/toplotByHindScenario1b_rev.rda")
 source("./src/generateLasagnaSSTorMST.v9.R") 
-
 
 nClBact=4
 nClCPDS=4
 
-  for(i in 32:32){
+  for(i in 1:2){
     #do you have all these?
     heaString=paste('hea',i,sep="") 
+   
+    wHat=deconvolveResultScenario1b_Reverse[[heaString]][["wHat_ReverseORReverseInt"]]
+    length(wHat)
+    wref=deconvolveResultScenario1b_Reverse[[heaString]][["wref"]]
+    length(wref)
+    dref=deconvolveResultScenario1b_Reverse[[heaString]][["dref"]][,1]
+    length(dref)  
+    dhat=deconvolveResultScenario1b_Reverse[[heaString]][["dHat_ReverseORReverseInt"]][,1]
+    length(dhat)
+    
   hm<-generateLasagnaFromWSmat(#sSTnoOvl_nSTwithOvl='sSTnoOvl',
     indiIDstring=heaString,#'hea32',
     EXTRAS,
@@ -800,13 +722,13 @@ nClCPDS=4
     wRef=wref,
     dref=dref,
     dhat=dhat,
-    cmpdsSet=union(compoundsDefinitionInKEGGmodules[["M00019"]],allcmpdfFromPCsLdgs[[heaString]]),
+    cmpdsSet=compounds2LASAGNA[[heaString]],
     4,
     4
   )
 
 }
-
+View(inputdataLasagnaDisj[[heaString]][compounds2LASAGNA[[heaString]],])
 
 # lasagna plot hea 32:
 CHEMnamsKEGGCMPD[c("C06124","C01120","C02047","C03090","C06156")]
