@@ -13,7 +13,11 @@
 #[1] "435591" "411479" "483217" "762982" "657322" "626939:UP000004923" "435590:UP000002861"
 rm(list=ls())
 ls()
+<<<<<<< HEAD
+setwd("~/deconvolve_newgithub/FULL/codechuncks/")
+=======
 setwd("~/deconvolve_github_persicomaria/FULL/codechuncks/")
+>>>>>>> 6ea78b464508117202e1270832a58bf5577d9d17
 getwd()
 load("Data/S.mat.keep.ntarget.nsou.QS.rda")
 ls()
@@ -225,14 +229,23 @@ cvxrCallWrapper2 = function(Smat,wstart,wref) { # it can be also a mock communit
 
 ################################################################################
 library(CVXR)
+<<<<<<< HEAD
+
+=======
 load("./Data/NAMSandNAMSinv.updated.rda")
+>>>>>>> 6ea78b464508117202e1270832a58bf5577d9d17
 deconvolveResultScenario1b_Reverse<-list()
 
 toplotByHindScenario1b_reverse=list()
 
+<<<<<<< HEAD
+EXTRAS.list=list()
+EXTRAS.setdiffpat.list=list() # do we have extras in patients (so it would mean that extras are not always a disjoint set)
+=======
 EXTRAS.list=list()# do we have extras in the healthy individual we want to perturb (if yes, it would mean that extras are not always a disjoint set)
 EXTRAS.setdiffpat.list=list() # do we have extras in reference patients (if yes, it would mean that extras are not always a disjoint set)
 #### DECISION : THE OVERLAP BACTERIA SET WILL STAY IN REFERENCE AND HEALTHY BUT WE WILL REFINE AND EDIT THE EXTRAS SET IN A SUCH WAY THAT IT WILL BE A DISJOINT SET
+>>>>>>> 6ea78b464508117202e1270832a58bf5577d9d17
 
 for (i in 1:32){
   
@@ -256,15 +269,23 @@ for (i in 1:32){
   extraSpecies=rep(0,length( EXTRAS.list[[heaString]]))
   
   names(extraSpecies)<- EXTRAS.list[[heaString]]
+<<<<<<< HEAD
+  cat("len of NOT overlapping extras is: ",length( EXTRAS.list[[heaString]]),"\n")
+=======
   cat("len of NOT overlapping extras in healthy indiv. is: ",length( EXTRAS.list[[heaString]]),"\n")
   
   cat("WHO ARE THEY? ",newNAMS[intersect(colnames(Smat23),names(wstart_Reverse))],"\n")
   
+>>>>>>> 6ea78b464508117202e1270832a58bf5577d9d17
   wstart_Reverse<-c(wstart_Reverse,extraSpecies) # THE EXTRAS ARE ASSIGNED THE VALUES OF ZEROS ...WILL THIS CHANGE AFTER APPLY THE PROCEDURE?
   
   SmatHealthyIndSpeciesPlusExtras=cbind(SmatHealthyIndSpecies,Smat23[,EXTRAS.list[[heaString]]])
   
+<<<<<<< HEAD
+  # reference
+=======
   #
+>>>>>>> 6ea78b464508117202e1270832a58bf5577d9d17
   keepRef=which(rownames(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]) %in% colnames(S.mat))
   
   myWrefReordered=which(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]$ V2[keepRef] !=0)
@@ -274,6 +295,32 @@ for (i in 1:32){
   wref<-reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]$ V2[keepRef][myWrefReordered] # [myWstartReordered]
   
   names(wref)<-speciesInDiseasedProto
+<<<<<<< HEAD
+  
+  EXTRAS.setdiffpat.list[[heaString]]=setdiff(colnames(Smat23),names(wref))
+  
+  if(length(EXTRAS.setdiffpat.list[[heaString]]) < length(colnames(Smat23))){
+    cat("we have an overlap in ref set of len: ",length(intersect(colnames(Smat23),names(wref) )),"\n")
+    shared = intersect(colnames(Smat23),names(wref) )
+    pippo=which(names(wref) == shared )
+    wref.new=wref[-pippo]
+    deconvolveResultScenario1b_Reverse[[heaString]]<-list()
+    deconvolveResultScenario1b_Reverse[[heaString]]<-cvxrCallWrapper2(
+      
+      SmatHealthyIndSpeciesPlusExtras,# the dictionary of functions for the healthy individual closest to a certain CRC individual
+      wstart_Reverse, # the healthy individual we want to convert in diseased individual
+      wref.new)# the diseased metabolome
+  }else{
+    deconvolveResultScenario1b_Reverse[[heaString]]<-list()
+    deconvolveResultScenario1b_Reverse[[heaString]]<-cvxrCallWrapper2(
+      
+      SmatHealthyIndSpeciesPlusExtras,# the dictionary of functions for the healthy individual closest to a certain CRC individual
+      wstart_Reverse, # the healthy individual we want to convert in diseased individual
+      wref)# the diseased metabolome
+    
+    }
+### Reverse AND adding extras bad guys to appraoch the disease
+=======
   EXTRAS.setdiffpat.list[[heaString]]=setdiff(colnames(Smat23),names(wref))
   cat("len of NOT overlapping extras in reference patient is: ",length( EXTRAS.setdiffpat.list[[heaString]] ),"\n")
   
@@ -287,6 +334,7 @@ for (i in 1:32){
     SmatHealthyIndSpeciesPlusExtras,# the dictionary of functions for the healthy individual closest to a certain CRC individual
     wstart_Reverse, # the healthy individual we want to convert in diseased individual
     wref)# the diseased metabolome
+>>>>>>> 6ea78b464508117202e1270832a58bf5577d9d17
   
 # data structure for arrays of PCA plots
   
@@ -319,9 +367,15 @@ for (i in 1:32){
 save(deconvolveResultScenario1b_Reverse,file="./Data/deconvolveResultScenario1b_rev.rda")
 save(toplotByHindScenario1b_reverse,file="./Data/toplotByHindScenario1b_rev.rda")
 
+<<<<<<< HEAD
+save(EXTRAS.list,file="./Data/EXTRAS.list.rda")
+save(EXTRAS.setdiffpat.list,file="./Data/EXTRAS.setdiffpat.list.rda")
+str(toplotByHindScenario1b_reverse)
+=======
 save(EXTRAS.list,file="./Data/EXTRAS.list.rda")# HERE YOU SEE IF SOME HEALTHY IND. CONTAINED THE BAD GUYS ALREADY 
 save(EXTRAS.setdiffpat.list,file="./Data/EXTRAS.setdiffpat.list.rda")# HERE YOU SEE IF SOME PATIENTS CONTAINED THE BAD GUYS ALREADY BEFORE ASKYING CVX TO TAKE SOME BAD GUYS FROM EXTRAS
 
+>>>>>>> 6ea78b464508117202e1270832a58bf5577d9d17
 #head(toplotByHindScenario1b_reverse[[i]])
 #         dref_hea32 dstart_hea32 drebal_hea32
 #C00469   0.000000   0.00000000    0.0000000
@@ -343,7 +397,11 @@ InPatients
 #pat4  pat9 pat10  pat3 pat17  pat7 pat21 pat10 pat16 
 #22    23    22    20    23    23    20    22    22 
 
+<<<<<<< HEAD
+str(deconvolveResultScenario1b_Reverse)
+=======
 
+>>>>>>> 6ea78b464508117202e1270832a58bf5577d9d17
 load("./Data/NAMSandNAMSinv.updated.rda")
 
 unlist(lapply(deconvolveResultScenario1b_Reverse, function(x) which(grepl("Fusobac",newNAMS[names(x$wref)]))))
@@ -675,8 +733,13 @@ for(i in 1:32){
   inputSW.ref=t(t(S.mat[,refSet]) * as.vector(deconvolveResultScenario1b_Reverse[[heaString]][["wref"]]))
   dim(inputSW.ref)
 
+<<<<<<< HEAD
+  inputSW.1.pat<-inputSW.ref[,intersect(setA,refSet)]
+  inputSW.2.pat<-inputSW.ref[,intersect(setC,refSet)]
+=======
   inputSW.1.pat<-inputSW.ref[,setA]
   inputSW.2.pat<-inputSW.ref[,setC]
+>>>>>>> 6ea78b464508117202e1270832a58bf5577d9d17
   colnames(inputSW.2.pat)<-paste0('ref_',colnames(inputSW.2.pat))
   dim(inputSW.2.pat)
   head(colnames(inputSW.2.pat))
@@ -735,7 +798,11 @@ for(i in 1:length(compoundsDefinitionInKEGGmodules)){
 }
   #keggModID.top1=names(sort(unlist(l2NormMat[[heaString]]),decreasing=T) )[1]
 
+<<<<<<< HEAD
+N=3
+=======
 N=2
+>>>>>>> 6ea78b464508117202e1270832a58bf5577d9d17
   keggModID.topN=names(sort(unlist(l2NormMat[[heaString]]),decreasing=T) )[1:N]
   
   finalCmpdsSet=c()
@@ -760,7 +827,11 @@ str(top5)
 sorted=list()
 sorted<-lapply(l2NormMat,function(x) sort(unlist(x),decreasing=T))
 str(sorted)
+<<<<<<< HEAD
+str(compounds2LASAGNA)
+=======
 #str(compounds2LASAGNA)
+>>>>>>> 6ea78b464508117202e1270832a58bf5577d9d17
 
 # if i= 7 then
 #keggModID.top1=names(sort(unlist(l2NormMat[[heaString]]),decreasing=T) )[1];
@@ -787,9 +858,15 @@ source("./src/generateLasagnaSSTorMST.v12.R")
 nClBact=4
 nClCPDS=4
 
+<<<<<<< HEAD
+  for(i in 1:5){
+    
+    
+=======
   for(i in 1:32){
     
     #i=32
+>>>>>>> 6ea78b464508117202e1270832a58bf5577d9d17
     #do you have all these?
     heaString=paste('hea',i,sep="") 
    
@@ -819,6 +896,9 @@ nClCPDS=4
     4
   )
 
+<<<<<<< HEAD
+}
+=======
   }
 which(grepl("Prevotella",newNAMS[names(deconvolveResultScenario1b_Reverse[[heaString]]$wHat_ReverseORReverseInt)])) 
 deconvolveResultScenario1b_Reverse[[heaString]]$wHat_ReverseORReverseInt[c(43,74)]
@@ -827,6 +907,7 @@ deconvolveResultScenario1b_Reverse[[heaString]]$wHat_ReverseORReverseInt[c(76, 7
 
 
 
+>>>>>>> 6ea78b464508117202e1270832a58bf5577d9d17
 View(inputdataLasagnaDisj[[heaString]][compounds2LASAGNA[[heaString]], setA_setB_setC_setdiffEXTRAS[[heaString]][["EXTRAS"]]])
 sort(colSums(inputdataLasagnaDisj[[heaString]][compounds2LASAGNA[[heaString]], setA_setB_setC_setdiffEXTRAS[[heaString]][["EXTRAS"]]]),decreasing=T)
 newNAMS[names(sort(colSums(inputdataLasagnaDisj[[heaString]][compounds2LASAGNA[[heaString]], setA_setB_setC_setdiffEXTRAS[[heaString]][["EXTRAS"]]]),decreasing=T))[1:4]]
