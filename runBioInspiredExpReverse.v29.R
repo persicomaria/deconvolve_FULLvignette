@@ -13,7 +13,7 @@
 #[1] "435591" "411479" "483217" "762982" "657322" "626939:UP000004923" "435590:UP000002861"
 rm(list=ls())
 ls()
-setwd("~/deconvolve_newgithub_persicomaria/FULL/codechuncks/")
+setwd("~/deconvolve_github_persicomaria/FULL/codechuncks/")
 getwd()
 load("Data/S.mat.keep.ntarget.nsou.QS.rda")
 ls()
@@ -616,15 +616,17 @@ load("./Data/toplotByHindScenario1b_rev.rda")
 
 ####################### LIST OF DISJ AND OVL ################################################
 
-extras_exp1b<-colnames(Smat17)
+extras_exp1b<-colnames(Smat23)
 EXTRAS.list<-list()
 inputdataLasagnaDisj_rev=list()
 inputdataLasagnaOvl_rev=list()
 setA_setB_setC_setdiffEXTRAS=list()
 
+toplotByHindScenario1b_reverse_digitalizedBacteria=list()
+
 for(i in 1:32){
   
-  heaString=paste('pat',i,sep="") 
+  heaString=paste('hea',i,sep="") 
   setA_setB_setC_setdiffEXTRAS[[heaString]]=list()
   EXTRAS.list[[heaString]]<-list()
   #################################################################
@@ -663,23 +665,41 @@ for(i in 1:32){
   
   
   #<-> solutionSet INCLUDES THE SETDIFF, THE COMMON AND THE EXTRAS
-  solutionSet=names(deconvolveResultScenario1b_Reverse[[heaString]][["wHat_ReverseORReverseInt"]])
+  solutionSet=names(deconvolveResultScenario1b_Reverse[[heaString]]$wHat_ReverseORReverseInt)
   
-  inputSW.hea=t(t(S.mat[,solutionSet]) * as.vector(deconvolveResultScenario1b_Reverse[[heaString]][["wHat_ReverseORReverseInt"]][,1]))
+  inputSW.hea=t(t(S.mat[,solutionSet]) * as.vector(deconvolveResultScenario1b_Reverse[[heaString]]$wHat_ReverseORReverseInt[,1]))
   dim(inputSW.hea)
   
-  inputSW.1.hea<-inputSW.hea[,unique(c(setB,EXTRAS))] # set B is inside hea individual setA is inside reference (diseased individual)
+  inputSW.1.hea<-inputSW.hea[,unique(c(setB,setA_setB_setC_setdiffEXTRAS[[heaString]][["EXTRAS"]]))] # set B is inside hea individual setA is inside reference (diseased individual)
   dim(inputSW.1.hea) # INPUT FOR DRAWING THE DISJOINT SET LASAGNA PLOT (setB plus set C plus extras)
   
   inputSW.2.hea=inputSW.hea[,setC]
   dim(inputSW.2.hea)
+  #<-> SolutionSet INCLUDES THE SETDIFF, THE COMMON AND THE EXTRAS
   
-  #<-> REFERENCE Set IN REVERSE EXPERIMENT (ALIAS BACTERIA IN PATIENT) INCLUDES THE SETDIFF AND THE "IN COMMON WITH ASSOCIATED patLTHY " 
+  ## create input for pca showing shift bacteria start/estimated plus important compounds in shift #########
+  
+  beforeSolutionSet= names(deconvolveResultScenario1b_Reverse[[heaString]]$wstart)
+  
+  inputSW.start.hea=t(t(S.mat[,beforeSolutionSet]) * as.vector(deconvolveResultScenario1b_Reverse[[heaString]]$wstart))
+  #head(inputSW.start.hea)
+                      
+   inputSW.1.start.hea<-inputSW.start.hea[,unique(c(setB,setA_setB_setC_setdiffEXTRAS[[heaString]][["EXTRAS"]]))] # set B is inside hea individual setA is inside reference (diseased individual)
+   colnames(inputSW.1.start.hea)<-paste0(colnames(inputSW.1.start.hea),'_start') # INPUT FOR DRAWING THE DISJOINT SET LASAGNA PLOT (setB plus set C plus extras)
+                      
+   inputSW.2.start.hea=inputSW.start.hea[,setC]
+   colnames(inputSW.2.start.hea)<-paste0(colnames(inputSW.2.start.hea),'_start')
+    
+  toplotByHindScenario1b_reverse_digitalizedBacteria[[i]]<-cbind(inputSW.1.start.hea,inputSW.2.start.hea,inputSW.1.hea,inputSW.2.hea)
+#head(toplotByHindScenario1b_reverse_digitalizedBacteria)
+################## end input gen for pca plot  
+  
+#<-> REFERENCE Set IN REVERSE EXPERIMENT (ALIAS BACTERIA IN PATIENT) INCLUDES THE SETDIFF AND THE "IN COMMON WITH ASSOCIATED patLTHY " 
   refSet=names(deconvolveResultScenario1b_Reverse[[heaString]][["wref"]])
   
   refSet=names(deconvolveResultScenario1b_Reverse[[heaString]][["wref"]])
   
-  inputSW.ref=t(t(S.mat[,refSet]) * as.vector(deconvolveResultScenario1b_Reverse[[heaString]][["wref"]]))
+  inputSW.ref=t(t(S.mat[,refSet]) * as.vector(deconvolveResultScenario1b_Reverse[[heaString]]$wref))
   dim(inputSW.ref)
   
   inputSW.1.pat<-inputSW.ref[,setA]
@@ -698,22 +718,22 @@ for(i in 1:32){
 str(inputdataLasagnaOvl_rev)
 str(inputdataLasagnaDisj_rev)
 str(setA_setB_setC_setdiffEXTRAS)
-
+save(toplotByHindScenario1b_reverse_digitalizedBacteria,file="Data/toplotByHindScenario1b_reverse_digitalizedBacteria")
 save(inputdataLasagnaOvl_rev,inputdataLasagnaDisj_rev,setA_setB_setC_setdiffEXTRAS,file="Data/inputData2LASAGNAplotAllCompounds.rda")
 
 dim(inputdataLasagnaDisj_rev[[heaString]])
-#[1] 3578   91
+#[1] 3578   98
 #> 40+34+17
 #[1] 91
 
 dim(inputdataLasagnaOvl_rev[[heaString]])
-# 40 + 40 , two times the overlap set
+# 38 + 38, two times the overlap set
 
 #compoundsFromModules.list.rda
 
 load("Data/compoundsFromModules.list.rda")
 length(compoundsFromModules.list) # 482 MODULES IN KEGG, https://www.genome.jp/kegg/docs/module_statistics.html
-
+compoundsFromModules.list
 #########
 
 ################################# KEGG MODULE INCLUSION #######################################
@@ -727,7 +747,7 @@ cmpLdgsOverlapWithcmpsInKeggModule=list()
 
 for(i in 1:32){ # 
   
-  heaString=paste('pat',i,sep="") 
+  heaString=paste('hea',i,sep="") 
   
   
   for(j in 1:length(compoundsFromModules.list)){
@@ -751,17 +771,17 @@ which(unlist(lapply(cmpLdgsOverlapWithcmpsInKeggModule,function(x) length(x) >2 
 #M00060_pat4  M00060_pat5 M00019_pat14 M00060_pat14 M00060_pat16 M00019_pat17 M00060_pat19 
 #1504         1986         6285         6324         7288         7731         8734 
 
-cmpLdgsOverlapWithcmpsInKeggModule[["M00060_pat16"]]
-#[1] "C06022" "C04652" "C04824" "C04932"
-#M00060 KDO2-lipid A biosynthesis, Raetz pathway, LpxL-LpxM type
-# M00064 ADP-L-glycero-D-manno-heptose biosynthesis
+ cmpLdgsOverlapWithcmpsInKeggModule[["M00060_hea8"]]
+#[1] "C04824" "C04932" "C06251"
+ names(cmpLdgsOverlapWithcmpsInKeggModule)[3432]
+#[1] "M00060_hea8"
 
-#M00019 Valine/isoleucine biosynthesis, pyruvate => valine / 2-oxobutanoate => isoleucine
+#
 
 length(which(unlist(lapply(cmpLdgsOverlapWithcmpsInKeggModule,function(x) length(x) >1 ))))
-## 110
+## 85
 
-which(unlist(lapply(cmpLdgsOverlapWithcmpsInKeggModule,function(x) length(x) ==0 )))
+#which(unlist(lapply(cmpLdgsOverlapWithcmpsInKeggModule,function(x) length(x) ==0 )))
 
 #########  MEASURE INFO CONTENT WITH L2 NORM ###############################################
 # IN DISJ SET
@@ -778,11 +798,11 @@ df.zeroOne.disj_rev.list=list()
 
 moduleHits.tmp=names(which(unlist(lapply(cmpLdgsOverlapWithcmpsInKeggModule,function(x) length(x) >0 ))))
 moduleHits=unique(unlist(lapply(moduleHits.tmp, function(x) strsplit(x, split = "_",fixed=T)[[1]][1])))
-moduleHits # 125 kegg modules having overlap == at least 1 with componds set derived from oadings analysis
-
+length(moduleHits) # 120 kegg modules having overlap == at least 1 with componds set derived from oadings analysis
+#inputdataLasagnaDisj_rev
 for(i in 1:32){ # length(inputdataLasagnadisj_rev)
   
-  heaString=paste('pat',i,sep="") 
+  heaString=paste('hea',i,sep="") 
   
   finalCmpdsSet[[heaString]]=list()
   #
@@ -790,7 +810,7 @@ for(i in 1:32){ # length(inputdataLasagnadisj_rev)
   topNmodule[[heaString]]=list()
   
   # 
-  tmp.df=inputdataLasagnadisj_rev[[heaString]]
+  tmp.df=inputdataLasagnaDisj_rev[[heaString]]
   #dim(tmp.df)
   #measuring the "information content" inside the union of all WS matrices
   #
@@ -856,13 +876,13 @@ for(i in 1:32){ # length(inputdataLasagnadisj_rev)
 str(df.zeroOne.disj_rev.list)
 str(compounds2LASAGNAdsj)
 
-fNameTopNcompounds=paste('compounds2LASAGNAdsj_top',N,'exp1b.rda',sep="")
+fNameTopNcompounds=paste('compounds2LASAGNAdsj_top',N,'exp1b_rev.rda',sep="")
 
 save(compounds2LASAGNAdsj,file=paste("Data/",fNameTopNcompounds,sep=""))
 
-save(compoundsSubset,file="Data/compoundsSubset.dsj.exp1b.rda")
+save(compoundsSubset,file="Data/compoundsSubset.dsj.exp1b_rev.rda")
 
-save(topNmodule,file="Data/topNmodule.dsj.exp1b.rda")
+save(topNmodule,file="Data/topNmodule.dsj.exp1b_rev.rda")
 
 save(df.zeroOne.disj_rev.list,file="Data/df.zeroOne.disj_rev.list.exp1bREV.rda")
 
@@ -886,9 +906,9 @@ df.zeroOne.ovl_rev.list=list()
 # we have already this:
 #moduleHits
 
-for(i in 1:22){ # length(inputdataLasagnaDisj)
+for(i in 1:32){ # length(inputdataLasagnaDisj)
   
-  heaString=paste('pat',i,sep="") 
+  heaString=paste('hea',i,sep="") 
   
   finalCmpdsSet[[heaString]]=list()
   
@@ -896,7 +916,7 @@ for(i in 1:22){ # length(inputdataLasagnaDisj)
   topNmoduleovl_rev[[heaString]]=list()
   
   # here I am including also part of the reference to be measured as information content of the pair patlthy diseased ....
-  tmp.df=inputdataLasagnaovl_rev[[heaString]][,setA_setB_setC_setdiffEXTRAS[[heaString]][["setC"]]]
+  tmp.df=inputdataLasagnaOvl_rev[[heaString]][,setA_setB_setC_setdiffEXTRAS[[heaString]][["setC"]]]
   dim(tmp.df)
   #measuring the "information content" inside the union of all WS matrices
   #l2NomrMat[[heaString]]=list()
@@ -969,12 +989,12 @@ N=2
 
 for(i in 1:32){
   
-  heaString=paste('pat',i,sep="") 
+  heaString=paste('hea',i,sep="") 
   df2hm.ovl.rev[[heaString]]=list()
   
-  df2hm.ovl.rev[[heaString]]<-do.call(cbind,df.zeroOne.Ovl.list[[heaString]] )
+  df2hm.ovl.rev[[heaString]]<-do.call(cbind,df.zeroOne.ovl_rev.list[[heaString]] )
   
-  rownames(df2hm.ovl.rev[[heaString]])<-compounds2LASAGNAovl[[heaString]]
+  rownames(df2hm.ovl.rev[[heaString]])<-compounds2LASAGNAovl_rev[[heaString]]
   
   #colnames(df.temp)<-keggModID.topN
   
@@ -997,7 +1017,7 @@ for(i in 1:32){
   heaString=paste('hea',i,sep="") 
   df2hm.dsj.rev[[heaString]]=list()
   
-  df2hm.dsj.rev[[heaString]]<-do.call(cbind,df.zeroOne.Disj.list[[heaString]] )
+  df2hm.dsj.rev[[heaString]]<-do.call(cbind,df.zeroOne.disj_rev.list[[heaString]] )
   #rownames(df2hm.ovl[[heaString]])<-compounds2LASAGNAovl[[heaString]]
   rownames(df2hm.dsj.rev[[heaString]])<-compounds2LASAGNAdsj[[heaString]]
   
@@ -1015,9 +1035,105 @@ str(df2hm.dsj.rev)
 #View(lasagna01Toplot[[heaString]]) 
 save(df2hm.dsj.rev,file="df2hm.dsj.rev.rda")
 
-###
+############################################ PCA PLOT TO UNDERSTAND THE SHIFT AND ASSOCIATIONS BETWEEN COMPOUND AND CHOSEN BACTERIA ####
 
 
+
+load("./Data/CHEMnamsKEGGCMPDwithGlycansWithInv.rda")
+library(PCAtools)
+
+pcatoolsRes=list()
+allcmpdfFromPCsLdgs=list()
+
+for (i in 1:32){
+  
+  heaString=paste('hea',i,sep="") 
+  
+  toplotByHindScenario1b_reverse_digitalizedBacteria[[i]]<-cbind(inputSW.1.start.hea,inputSW.2.start.hea,inputSW.1.hea,inputSW.2.hea)
+  
+  NEWdataDvectors= t(as.matrix(toplotByHindScenario1b_reverse_digitalizedBacteria[[i]]))  
+  #NEWdataDvectors[,1:5]
+  #              C00469     C00084    C00473 C00376 C05577
+  #dref_hea32        0 0.00000000 -2.075876      0      0
+  #dstart_hea32      0 0.01842088 -5.584506      0      0
+  #drebal_hea32      0 0.77007171 -2.383792      0      0
+  
+  
+  
+  groups1<-rep("turquoise", len=length(setA_setB_setC_setdiffEXTRAS[[heaString]][["setB"]]))# the metabolic potential for the closest diseased patient (CRC patient)
+  
+  groups2<-rep("grey40", len=length(setA_setB_setC_setdiffEXTRAS[[heaString]][["EXTRAS"]]))# the metabolic potential for originally healthy individual
+  
+  groups3<-rep("darkgreen",len=length(setA_setB_setC_setdiffEXTRAS[[heaString]][["setC"]])) #the metabolic potential for the individual who shifted towards the disease
+  
+  groups4<-rep("blue", len=length(setA_setB_setC_setdiffEXTRAS[[heaString]][["setB"]]))# the metabolic potential for the closest diseased patient (CRC patient)
+  
+  groups5<-rep("orange", len=length(setA_setB_setC_setdiffEXTRAS[[heaString]][["EXTRAS"]]))# the metabolic potential for originally healthy individual
+  
+  groups6<-rep("lightgreen",len=length(setA_setB_setC_setdiffEXTRAS[[heaString]][["setC"]])) #the me
+  #groups3<-"brown" turquoise grey70 darkgreen blue orange lightgreen
+  groups <-c(groups1,groups2,groups3,groups4,groups5,groups6)# dim(NEWdataDvectors)[1])
+  names(groups)<-rownames(NEWdataDvectors)
+  
+  mymetadata=data.frame('groups'=groups)
+  
+  pcadata <-as.matrix(toplotByHindScenario1b_reverse_digitalizedBacteria[[i]]) 
+  
+  #-- removing the lower 10% of variables based on variance
+  pcatoolsRes[[i]] <- pca(pcadata, metadata = mymetadata, removeVar = 0.1)
+  rownames(pcatoolsRes[[i]]$loadings)<-rownames(pcatoolsRes[[i]]$loadings)
+  
+  pcatoolsRes[[i]][["plot"]]=list()
+  
+  minV<-ceiling(min(pcatoolsRes[[i]]$rotated[,1:2]))
+  maxV<-floor(max(pcatoolsRes[[i]]$rotated[,1:2]))
+  
+  pl<-biplot(pcatoolsRes[[i]],
+             showLoadings = T,
+             labSize = 3,
+             pointSize = 3,
+             sizeLoadingsNames = 3,
+             max.overlaps = 16,
+             
+             lab=c(paste0('drefPatient_',prototype_scenario1_2_reverse[i]),
+                   paste0('dstart_',i),
+                   paste0('dperturbed_',i)
+             ), 
+             colLoadingsArrows="grey", 
+             colby = 'groups', # turquoise grey40 darkgreen blue orange lightgreen
+             colkey = c(turquoise = "turquoise", grey40 = 'grey40',darkgreen='darkgreen',blue='blue',orange='orange',lightgreen='lightgreen'),
+             ylim=c(minV-10, maxV+10),
+             xlim=c(minV-10, maxV+10)
+  )
+  pcatoolsRes[[i]][["plot"]]<-pl
+  
+  loadings <- getLoadings(pcatoolsRes[[i]])
+  
+  # Extract loadings for PC1, PC2, and PC3
+  PC1_loadings <- abs(loadings$PC1)
+  PC2_loadings <- abs(loadings$PC2)
+  PC3_loadings <- abs(loadings$PC3)
+  
+  # Get the indices that meet the conditions for each principal component
+  indices_PC1 <- which(PC1_loadings > 0.1)
+  indices_PC2 <- which(PC2_loadings > 0.1)
+  indices_PC3 <- which(PC3_loadings > 0.1)
+  
+  # Combine the indices using union
+  combined_indices <- union(indices_PC1, union(indices_PC2, indices_PC3))
+  
+  # Get the row names that correspond to the combined indices
+  final_variables <- rownames(loadings)[combined_indices]
+  allcmpdfFromPCsLdgs[[heaString]] <-final_variables
+  # Print the final variables
+  #print(final_variables)
+  
+}
+str(allcmpdfFromPCsLdgs)
+
+
+
+##############################################################################################################################
 library(gplots)
 library(ggplot2)
 library(dendextend)
