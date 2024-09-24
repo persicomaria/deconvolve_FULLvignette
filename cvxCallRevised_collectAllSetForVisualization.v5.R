@@ -440,7 +440,7 @@ save("pcatoolsRes",file = "pcatoolsRes.rda")
 #@
 
 # creating weighted matrix loadings*original data matrix of samples
-i=11
+i=1
 
 heaString=paste('hea',i,sep="") 
 patString=paste('pat',prototype_scenario1_2_reverse[i],sep="")
@@ -451,6 +451,7 @@ Afin<-A1+A2 #sum of PCA1+PCA2
 dim(Afin)
 
 # creating groups of trajectories based on PC1 and PC2
+# should I evaluate also intersect(intersec.ref.extras[[patString]],intersec.case.extras[[heaString]] ) ?!
 
 toplot<-as.matrix(pcatoolsRes[[i]]$rotated[,1:2])
 wrefSet<-c(ref.specific[[patString]],shared[[heaString]],intersec.ref.extras[[patString]]) ### names of the rows from the reference
@@ -471,11 +472,14 @@ rownames(MstartSet)<-gsub("_start","",rownames(MstartSet))
 MhatSet<-toplot[whatSet,]
 rownames(MhatSet)<-gsub("_hat","",rownames(MhatSet))
 
-tmp<-merge(MrefSet, MstartSet, all=TRUE, by=rownames)
-toplot_fin<-merge(tmp,MhatSet, all=TRUE, by=rownames)
-
+tmp<-merge(MrefSet, MstartSet,  by = 'row.names', all = TRUE)
+rownames(tmp)<-tmp$Row.names
+tmp=tmp[,-1]
+toplot_fin<-merge(tmp, MhatSet, by = 'row.names', all = TRUE)
+toplot_fin[is.na(toplot_fin)] <- 0 
+library("clValid")
 reshclust<-hclust(dist(toplot_fin))
-resvalid<-clValid(as.matrix(toplot_fin), nClust=2:8, method="ward")
+resvalid<-clValid(as.matrix(toplot_fin), nClust=2:8, method="ward.D")
 bestK<-as.numeric(names(which.max(table(as.numeric(optimalScores(resvalid)[,3])))))
 
 plot(as.dendrogram(reshclust)) #just plotting the dendrogram
