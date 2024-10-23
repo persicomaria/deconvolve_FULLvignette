@@ -527,6 +527,7 @@ clValidTrajectories[[heaString]]$num
 # 1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 
 #36 10  2  1  4  1 15  1  1  3  4  3  2  2  1  1  1  1  2  1  1  1  1  1  1  1  1  1  1  1
 
+################################## CLUSTER 7 ##############################################################################
 cl_id= 7 #15 members
 cl_id
 names( which(clValidTrajectories[[heaString]]$memberships == cl_id ))
@@ -759,6 +760,545 @@ library(gplots)
 fileName=paste('heatmap_SWmat_filtered_Wed23Oct24_', clID,'_',heaString,'.pdf',sep="")
 pdf(fileName, width =8, height=4)
 heatmap.2(df_filtered2, col=colorRampPalette(c("blue","white","red"))(100), trace="none",Rowv = FALSE,dendrogram = "column", # Only column dendrogram
+          cexRow = 0.45,          # Reduce the size of row labels
+          cexCol = 0.45,
+          srtCol = 45,           # Set column labels at 45-degree angle
+          adjCol = c(1, 1),
+          margins = c(10, 10),
+          lhei=c(3,10), keysize=0.8, #key.par = list(cex=0.5),
+          #keysize = 0.8,           # Reduce the size of the color key
+          #lwid=c(1,9),
+          key.par = list(cex = 0.5))
+#mtext(side = 2, at = seq(from = 0.5, to = 3.5, length.out = length(row2_labels)),
+#text =as.vector(newNAMS[row2_labels]), las = 1, cex = 0.8, adj = 1,line=-2)
+
+dev.off()
+#
+
+################################## CLUSTER 5 ##############################################################################
+clValidTrajectories[[heaString]]$num
+
+ #1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 
+#36 10  2  1  4  1 15  1  1  3  4  3  2  2  1  1  1  1  2  1  1  1  1  1  1  1  1  1  1  1 
+
+cl_id= 5 #4 members
+cl_id
+names( which(clValidTrajectories[[heaString]]$memberships == cl_id ))
+# are there 4 names? yes there are 
+#[1] "204516" "226186" "28118"  "451640"
+# YES THERE ARE
+
+mysel_clX=paste('mysel_',cl_id,sep="")
+mysel_clX=which(newnams %in% names( which(clValidTrajectories[[heaString]]$memberships == cl_id )))
+rownames(A)[mysel_clX]# 4*3=12 BUT i SEE 10
+#[1] "226186_hat"   "28118_hat"    "204516_hat"   "451640_hat"   "226186_start" "28118_start"  "204516_start" "451640_start"
+#[9] "226186_ref"   "28118_ref"  
+
+cl_id
+i
+dim(toplot_FIN[[i]])# 102, there are NA because of ref missing in hat&start and hat&start missing in ref
+
+View(toplot_FIN[[i]][names( which(clValidTrajectories[[heaString]]$memberships ==cl_id )), ])
+plt<-mybiplotdebug( pcatoolsRes[[i]],
+                    mysel_clX,#vector of indices
+                    showLoadings = T,
+                    labSize = 3.5,
+                    pointSize = 3,
+                    sizeLoadingsNames = 2.5,
+                    lengthLoadingsArrowsFactor = 0.5,
+                    ntopLoadings = 5,
+                    max.overlaps = 100,
+                    
+                    lab = rownames(pcatoolsRes[[i]]$rotated),
+                    selectLab=rownames(pcatoolsRes[[i]]$rotated)[mysel_clX],#rownames(pcatoolsRes[[i]]$rotated)[ which(newnams %in% names(which(hclusgrp==cl_id)))],
+                    #c(newNAMS[ s1],
+                    #     newNAMS[ s2],
+                    #    newNAMS[ s1],
+                    #   newNAMS[ s2]
+                    #), 
+                    colLoadingsArrows="grey", 
+                    colby = 'subgroups',#pcatoolsRes[[i]]$metadata$subgroups[which(newnams %in% names(which(hclusgrp==cl_id)))], # turquoise grey40 darkgreen blue orange lightgreen
+                    colkey = c(
+                      hat_shrd = "darkolivegreen3",
+                      #hat_intxtrs = 'gold3',
+                      hat_spcfc='blue',
+                      hat_xtrs= 'orange',
+                      
+                      start_shrd='darkgreen',
+                      #start_intxtrs='salmon',
+                      start_spcfc='navy',
+                      start_xtrs='gray40', #they were zeros
+                      
+                      ref_shrd='lightgreen',
+                      #ref_intxtrs='gold',
+                      ref_spcfc='violet'),
+                    
+                    #colkey = c(hat = "darkolivegreen3", start = 'darkgreen',ref='lightgreen'),
+                    ylim=c(-5, 2.5),
+                    xlim=c(-15, 0)
+)
+
+clID=paste('cl',cl_id,sep = "")
+clID
+pcatoolsRes[[i]][[clID]]<-plt
+
+fileName=paste('pca_SWmat_reverseA_Wed23Oct24_', clID,'_',heaString,'.pdf',sep="")
+pdf(fileName, width =20, height=26)
+#return(list( hm.disj, )
+plot(pcatoolsRes[[i]][[clID]])
+dev.off()
+
+# faceting with ggplot
+LastC=dim(toplot_FIN[[i]])[2]
+colnames(toplot_FIN[[i]])[LastC]<-"PC1.z";colnames(toplot_FIN[[i]])[LastC-1]<-"PC2.z"
+
+df<-data.frame(id=rownames(toplot_FIN[[i]]),
+               clIDS=as.vector(clValidTrajectories[[heaString]]$memberships),
+               toplot_FIN[[i]])
+
+
+# Reshape from wide to long, ensuring the id column is retained
+df_long <- pivot_longer(
+  df,
+  cols = starts_with("PC"),  # Columns to reshape
+  names_to = c(".value", "status"),  # Split column names into value and status
+  names_pattern = "PC(\\d)\\.(.*)",  # Extract PC number and status
+  values_drop_na = TRUE  # In case there are any missing values
+)
+
+df_long$status <- recode(df_long$status, x = "reference", y = "start", z = "hat")
+# Ensure that the original `id` column is retained during the reshaping process
+
+
+# Print the reshaped data
+print(df_long)
+# Load required libraries
+
+fileName=paste('trajectories_SWmat_Wed23Oct24_allClusters_',heaString,'.pdf',sep="")
+
+pdf(fileName, width =20, height=36)
+# Plot the trajectories with arrows using geom_segment
+ggplot(df_long, aes(x = `1`, y = `2`, color = status, group = id)) +
+  geom_point(size = 3) +  # Plot points for each status
+  # Add arrows between the statuses (start -> hat -> reference)
+  geom_segment(aes(xend = lead(`1`), yend = lead(`2`)), 
+               arrow = arrow(length = unit(0.3, "cm")),  # Add arrowhead
+               show.legend = FALSE) +                   # Hide line legend
+  theme_minimal() +                                     # Apply a minimal theme
+  labs(title = "Item Trajectories with Arrows",
+       x = "PC1",
+       y = "PC2") +
+  scale_color_manual(values = c("start" = "blue", "intermediate" = "orange", "reference" = "green", "hat" = "red")) +
+  facet_wrap(~ clIDS, nrow = 15, ncol = 2) +  # Arrange facets in a grid with M rows and N columns
+  theme(legend.position = "right")           # Position the legend to the right
+dev.off()
+
+
+##################################### heatmap showing association compounds bacteria, which compounds contributed more in a specific cluster
+######################### heatmap showing association bw compounds and bacteria in cluster bestK[i] ##########################################################
+######################### in individual hea2 , compounds most contributing for trajectory bestK[i] ##########################################################
+#### inspired by http://
+# we have already Afin and impbact
+
+# cl_id is 5
+#clID=paste('cl',cl_id,sep = "")
+clID
+df<-Afin[which(clValidTrajectories[[heaString]]$memberships ==cl_id ),unique(as.vector(impbact))]
+df<-as.data.frame(df)
+View(df[2,])
+View(df)
+threshold=0.02
+#df_filtered <- df[apply(df, 1, function(row) all(abs(row) >= threshold)), ]
+#dim(df_filtered)
+# Step 1: Zero out values below the threshold (in absolute value)
+df[df < threshold & df > -threshold] <- 0
+View(df)
+# Step 2: Remove rows where all values are zero
+rowSums(df) != 0
+idx=as.numeric(which(rowSums(df) !=0))
+
+df_filtered1 <- df[idx, ]
+dim(df_filtered1)
+
+df_filtered2 <- df_filtered1[,colSums(df_filtered1) > 0 ]
+dim(df_filtered2)
+
+# Print the filtered data frame
+str(df_filtered2)
+load("./Data/CHEMnamsKEGGCMPDwithGlycansWithInv.rda")
+load("./Data/NAMSandNAMSinv.updated.rda")
+colnames(df_filtered2)<-CHEMnamsKEGGCMPD[colnames(df_filtered2)]
+row2_labels<-gsub("_hat","",gsub("_ref","",gsub("_start","",rownames(df_filtered2)) ) )
+newNAMS[row2_labels]
+rownames(df_filtered2)<-paste(newNAMS[row2_labels],'_',rownames(df_filtered2),sep="")
+
+library(gplots)
+
+fileName=paste('heatmap_SWmat_filtered_Wed23Oct24_', clID,'_',heaString,'.pdf',sep="")
+pdf(fileName, width =8, height=4)
+heatmap.2(as.matrix(df_filtered2), col=colorRampPalette(c("blue","white","red"))(100), trace="none",Rowv = FALSE,dendrogram = "column", # Only column dendrogram
+          cexRow = 0.45,          # Reduce the size of row labels
+          cexCol = 0.45,
+          srtCol = 45,           # Set column labels at 45-degree angle
+          adjCol = c(1, 1),
+          margins = c(10, 10),
+          lhei=c(3,10), keysize=0.8, #key.par = list(cex=0.5),
+          #keysize = 0.8,           # Reduce the size of the color key
+          #lwid=c(1,9),
+          key.par = list(cex = 0.5))
+#mtext(side = 2, at = seq(from = 0.5, to = 3.5, length.out = length(row2_labels)),
+#text =as.vector(newNAMS[row2_labels]), las = 1, cex = 0.8, adj = 1,line=-2)
+
+dev.off()
+#
+################################## CLUSTER 2 ##############################################################################
+clValidTrajectories[[heaString]]$num
+
+#1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 
+#36 10  2  1  4  1 15  1  1  3  4  3  2  2  1  1  1  1  2  1  1  1  1  1  1  1  1  1  1  1 
+
+cl_id= 2 #10 members
+cl_id
+names( which(clValidTrajectories[[heaString]]$memberships == cl_id ))
+# are there 10 names? yes there are 
+
+# YES THERE ARE
+
+mysel_clX=paste('mysel_',cl_id,sep="")
+mysel_clX=which(newnams %in% names( which(clValidTrajectories[[heaString]]$memberships == cl_id )))
+rownames(A)[mysel_clX]# 10*3=30 BUT i SEE 22
+#[1] "657314_hat"    "649757_hat"    "1295826_hat"   "518635_hat"    "537006_hat"    "471875_hat"   
+#[7] "1121101_hat"   "411474_hat"    "762966_hat"    "457412_hat"    "657314_start"  "649757_start" 
+#[13] "1295826_start" "518635_start"  "537006_start"  "471875_start"  "1121101_start" "411474_start" 
+#[19] "762966_start"  "457412_start"  "657314_ref"    "649757_ref"   
+
+cl_id
+i
+dim(toplot_FIN[[i]])# 102, there are NA because of ref missing in hat&start and hat&start missing in ref
+
+View(toplot_FIN[[i]][names( which(clValidTrajectories[[heaString]]$memberships ==cl_id )), ])
+plt<-mybiplotdebug( pcatoolsRes[[i]],
+                    mysel_clX,#vector of indices
+                    showLoadings = T,
+                    labSize = 3.5,
+                    pointSize = 3,
+                    sizeLoadingsNames = 2.5,
+                    lengthLoadingsArrowsFactor = 0.5,
+                    ntopLoadings = 5,
+                    max.overlaps = 100,
+                    
+                    lab = rownames(pcatoolsRes[[i]]$rotated),
+                    selectLab=rownames(pcatoolsRes[[i]]$rotated)[mysel_clX],#rownames(pcatoolsRes[[i]]$rotated)[ which(newnams %in% names(which(hclusgrp==cl_id)))],
+                    #c(newNAMS[ s1],
+                    #     newNAMS[ s2],
+                    #    newNAMS[ s1],
+                    #   newNAMS[ s2]
+                    #), 
+                    colLoadingsArrows="grey", 
+                    colby = 'subgroups',#pcatoolsRes[[i]]$metadata$subgroups[which(newnams %in% names(which(hclusgrp==cl_id)))], # turquoise grey40 darkgreen blue orange lightgreen
+                    colkey = c(
+                      hat_shrd = "darkolivegreen3",
+                      #hat_intxtrs = 'gold3',
+                      hat_spcfc='blue',
+                      hat_xtrs= 'orange',
+                      
+                      start_shrd='darkgreen',
+                      #start_intxtrs='salmon',
+                      start_spcfc='navy',
+                      start_xtrs='gray40', #they were zeros
+                      
+                      ref_shrd='lightgreen',
+                      #ref_intxtrs='gold',
+                      ref_spcfc='violet'),
+                 
+                    ylim=c(-12.5, 12.5),
+                    xlim=c(-12.5, 12.5)
+)
+
+clID=paste('cl',cl_id,sep = "")
+clID
+pcatoolsRes[[i]][[clID]]<-plt
+
+fileName=paste('pca_SWmat_reverseA_Wed23Oct24_zoominVersion', clID,'_',heaString,'.pdf',sep="")
+pdf(fileName, width =20, height=26)
+#return(list( hm.disj, )
+plot(pcatoolsRes[[i]][[clID]])
+dev.off()
+
+#this was already done for previous clusters
+# faceting with ggplot
+#LastC=dim(toplot_FIN[[i]])[2]
+#colnames(toplot_FIN[[i]])[LastC]<-"PC1.z";colnames(toplot_FIN[[i]])[LastC-1]<-"PC2.z"
+
+#df<-data.frame(id=rownames(toplot_FIN[[i]]),
+#               clIDS=as.vector(clValidTrajectories[[heaString]]$memberships),
+#               toplot_FIN[[i]])
+
+
+# Reshape from wide to long, ensuring the id column is retained
+#df_long <- pivot_longer(
+#  df,
+#  cols = starts_with("PC"),  # Columns to reshape
+#  names_to = c(".value", "status"),  # Split column names into value and status
+#  names_pattern = "PC(\\d)\\.(.*)",  # Extract PC number and status
+#  values_drop_na = TRUE  # In case there are any missing values
+#)
+
+#df_long$status <- recode(df_long$status, x = "reference", y = "start", z = "hat")
+# Ensure that the original `id` column is retained during the reshaping process
+
+
+# Print the reshaped data
+#print(df_long)
+# Load required libraries
+
+#fileName=paste('trajectories_SWmat_Wed23Oct24_allClusters_',heaString,'.pdf',sep="")
+
+#pdf(fileName, width =20, height=36)
+# Plot the trajectories with arrows using geom_segment
+#ggplot(df_long, aes(x = `1`, y = `2`, color = status, group = id)) +
+ # geom_point(size = 3) +  # Plot points for each status
+  # Add arrows between the statuses (start -> hat -> reference)
+#  geom_segment(aes(xend = lead(`1`), yend = lead(`2`)), 
+ #              arrow = arrow(length = unit(0.3, "cm")),  # Add arrowhead
+  #             show.legend = FALSE) +                   # Hide line legend
+  #theme_minimal() +                                     # Apply a minimal theme
+  #labs(title = "Item Trajectories with Arrows",
+   #    x = "PC1",
+  #     y = "PC2") +
+  #scale_color_manual(values = c("start" = "blue", "intermediate" = "orange", "reference" = "green", "hat" = "red")) +
+  #facet_wrap(~ clIDS, nrow = 15, ncol = 2) +  # Arrange facets in a grid with M rows and N columns
+  #theme(legend.position = "right")           # Position the legend to the right
+#dev.off()
+View(pcatoolsRes[[i]]$rotated[mysel_clX,])
+
+##################################### heatmap showing association compounds bacteria, which compounds contributed more in a specific cluster
+######################### heatmap showing association bw compounds and bacteria in cluster bestK[i] ##########################################################
+######################### in individual hea2 , compounds most contributing for trajectory bestK[i] ##########################################################
+#### inspired by http://
+# we have already Afin and impbact
+rownames(Afin)
+newnamsAfin<-gsub("_hat","",gsub("_ref","",gsub("_start","",rownames(Afin)) ) )
+Afin.copy<-Afin
+
+rownames(Afin.copy)<-newnamsAfin
+idxOfClX=which(rownames(Afin.copy) %in% names(which(clValidTrajectories[[heaString]]$memberships ==cl_id )))
+# cl_id is 2
+#clID=paste('cl',cl_id,sep = "")
+idxOfClX
+df2hm<-Afin[idxOfClX,unique(as.vector(impbact))]
+df2hm<-as.data.frame(df2hm)
+#View(df2hm[2,])
+View(df2hm)
+threshold=0.02
+#df2hm_filtered <- df2hm[apply(df2hm, 1, function(row) all(abs(row) >= threshold)), ]
+#dim(df2hm_filtered)
+# Step 1: Zero out values below the threshold (in absolute value)
+df2hm[df2hm < threshold & df2hm > -threshold] <- 0
+View(df2hm)
+# Step 2: Remove rows where all values are zero
+rowSums(df2hm) != 0
+idx=as.numeric(which(rowSums(df2hm) !=0))
+idx
+df2hm_filtered1 <- df2hm[idx, ]
+View(df2hm_filtered1)
+
+df2hm_filtered2 <- df2hm_filtered1[,colSums(df2hm_filtered1) > 0 ]
+View(df2hm_filtered2)
+
+# Print the filtered data frame
+str(df2hm_filtered2)
+load("./Data/CHEMnamsKEGGCMPDwithGlycansWithInv.rda")
+load("./Data/NAMSandNAMSinv.updated.rda")
+colnames(df2hm_filtered2)<-CHEMnamsKEGGCMPD[colnames(df2hm_filtered2)]
+row2_labels<-gsub("_hat","",gsub("_ref","",gsub("_start","",rownames(df2hm_filtered2)) ) )
+newNAMS[row2_labels]
+rownames(df2hm_filtered2)<-paste(newNAMS[row2_labels],'_',rownames(df2hm_filtered2),sep="")
+
+library(gplots)
+
+fileName=paste('heatmap_SWmat_filtered_Wed23Oct24_', clID,'_',heaString,'.pdf',sep="")
+pdf(fileName, width =8, height=4)
+heatmap.2(as.matrix(df2hm_filtered2), col=colorRampPalette(c("blue","white","red"))(100), trace="none",Rowv = FALSE,dendrogram = "column", # Only column dendrogram
+          cexRow = 0.45,          # Reduce the size of row labels
+          cexCol = 0.45,
+          srtCol = 45,           # Set column labels at 45-degree angle
+          adjCol = c(1, 1),
+          margins = c(10, 10),
+          lhei=c(3,10), keysize=0.8, #key.par = list(cex=0.5),
+          #keysize = 0.8,           # Reduce the size of the color key
+          #lwid=c(1,9),
+          key.par = list(cex = 0.5))
+#mtext(side = 2, at = seq(from = 0.5, to = 3.5, length.out = length(row2_labels)),
+#text =as.vector(newNAMS[row2_labels]), las = 1, cex = 0.8, adj = 1,line=-2)
+
+dev.off()
+#
+################################## CLUSTER 1 ##############################################################################
+clValidTrajectories[[heaString]]$num
+
+#1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 
+#36 10  2  1  4  1 15  1  1  3  4  3  2  2  1  1  1  1  2  1  1  1  1  1  1  1  1  1  1  1 
+
+cl_id= 1 #36 members
+cl_id
+names( which(clValidTrajectories[[heaString]]$memberships == cl_id ))
+# are there 10 names? yes there are 
+
+# YES THERE ARE
+
+mysel_clX=paste('mysel_',cl_id,sep="")
+mysel_clX=which(newnams %in% names( which(clValidTrajectories[[heaString]]$memberships == cl_id )))
+rownames(A)[mysel_clX]# 10*3=30 BUT i SEE 22
+#[1] "657314_hat"    "649757_hat"    "1295826_hat"   "518635_hat"    "537006_hat"    "471875_hat"   
+#[7] "1121101_hat"   "411474_hat"    "762966_hat"    "457412_hat"    "657314_start"  "649757_start" 
+#[13] "1295826_start" "518635_start"  "537006_start"  "471875_start"  "1121101_start" "411474_start" 
+#[19] "762966_start"  "457412_start"  "657314_ref"    "649757_ref"   
+
+cl_id
+i
+dim(toplot_FIN[[i]])# 102, there are NA because of ref missing in hat&start and hat&start missing in ref
+
+View(toplot_FIN[[i]][names( which(clValidTrajectories[[heaString]]$memberships ==cl_id )), ])
+plt<-mybiplotdebug( pcatoolsRes[[i]],
+                    mysel_clX,#vector of indices
+                    showLoadings = T,
+                    labSize = 3.5,
+                    pointSize = 3,
+                    sizeLoadingsNames = 2.5,
+                    lengthLoadingsArrowsFactor = 0.5,
+                    ntopLoadings = 5,
+                    max.overlaps = 100,
+                    
+                    lab = rownames(pcatoolsRes[[i]]$rotated),
+                    selectLab=rownames(pcatoolsRes[[i]]$rotated)[mysel_clX],#rownames(pcatoolsRes[[i]]$rotated)[ which(newnams %in% names(which(hclusgrp==cl_id)))],
+                    #c(newNAMS[ s1],
+                    #     newNAMS[ s2],
+                    #    newNAMS[ s1],
+                    #   newNAMS[ s2]
+                    #), 
+                    colLoadingsArrows="grey", 
+                    colby = 'subgroups',#pcatoolsRes[[i]]$metadata$subgroups[which(newnams %in% names(which(hclusgrp==cl_id)))], # turquoise grey40 darkgreen blue orange lightgreen
+                    colkey = c(
+                      hat_shrd = "darkolivegreen3",
+                      #hat_intxtrs = 'gold3',
+                      hat_spcfc='blue',
+                      hat_xtrs= 'orange',
+                      
+                      start_shrd='darkgreen',
+                      #start_intxtrs='salmon',
+                      start_spcfc='navy',
+                      start_xtrs='gray40', #they were zeros
+                      
+                      ref_shrd='lightgreen',
+                      #ref_intxtrs='gold',
+                      ref_spcfc='violet')#,
+                    
+                    #colkey = c(hat = "darkolivegreen3", start = 'darkgreen',ref='lightgreen'),
+                    #ylim=c(-5, 2.5),
+                    #xlim=c(-15, 0)
+)
+
+clID=paste('cl',cl_id,sep = "")
+clID
+pcatoolsRes[[i]][[clID]]<-plt
+
+fileName=paste('pca_SWmat_reverseA_Wed23Oct24_', clID,'_',heaString,'.pdf',sep="")
+pdf(fileName, width =20, height=26)
+#return(list( hm.disj, )
+plot(pcatoolsRes[[i]][[clID]])
+dev.off()
+
+#this was already done for previous clusters
+# faceting with ggplot
+#LastC=dim(toplot_FIN[[i]])[2]
+#colnames(toplot_FIN[[i]])[LastC]<-"PC1.z";colnames(toplot_FIN[[i]])[LastC-1]<-"PC2.z"
+
+#df<-data.frame(id=rownames(toplot_FIN[[i]]),
+#               clIDS=as.vector(clValidTrajectories[[heaString]]$memberships),
+#               toplot_FIN[[i]])
+
+
+# Reshape from wide to long, ensuring the id column is retained
+#df_long <- pivot_longer(
+#  df,
+#  cols = starts_with("PC"),  # Columns to reshape
+#  names_to = c(".value", "status"),  # Split column names into value and status
+#  names_pattern = "PC(\\d)\\.(.*)",  # Extract PC number and status
+#  values_drop_na = TRUE  # In case there are any missing values
+#)
+
+#df_long$status <- recode(df_long$status, x = "reference", y = "start", z = "hat")
+# Ensure that the original `id` column is retained during the reshaping process
+
+
+# Print the reshaped data
+#print(df_long)
+# Load required libraries
+
+#fileName=paste('trajectories_SWmat_Wed23Oct24_allClusters_',heaString,'.pdf',sep="")
+
+#pdf(fileName, width =20, height=36)
+# Plot the trajectories with arrows using geom_segment
+#ggplot(df_long, aes(x = `1`, y = `2`, color = status, group = id)) +
+# geom_point(size = 3) +  # Plot points for each status
+# Add arrows between the statuses (start -> hat -> reference)
+#  geom_segment(aes(xend = lead(`1`), yend = lead(`2`)), 
+#              arrow = arrow(length = unit(0.3, "cm")),  # Add arrowhead
+#             show.legend = FALSE) +                   # Hide line legend
+#theme_minimal() +                                     # Apply a minimal theme
+#labs(title = "Item Trajectories with Arrows",
+#    x = "PC1",
+#     y = "PC2") +
+#scale_color_manual(values = c("start" = "blue", "intermediate" = "orange", "reference" = "green", "hat" = "red")) +
+#facet_wrap(~ clIDS, nrow = 15, ncol = 2) +  # Arrange facets in a grid with M rows and N columns
+#theme(legend.position = "right")           # Position the legend to the right
+#dev.off()
+
+
+##################################### heatmap showing association compounds bacteria, which compounds contributed more in a specific cluster
+######################### heatmap showing association bw compounds and bacteria in cluster bestK[i] ##########################################################
+######################### in individual hea2 , compounds most contributing for trajectory bestK[i] ##########################################################
+#### inspired by http://
+# we have already Afin and impbact
+
+# cl_id is 2
+#clID=paste('cl',cl_id,sep = "")
+clID
+df<-Afin[which(clValidTrajectories[[heaString]]$memberships ==cl_id ),unique(as.vector(impbact))]
+df<-as.data.frame(df)
+#View(df[2,])
+View(df)
+threshold=0.02
+#df_filtered <- df[apply(df, 1, function(row) all(abs(row) >= threshold)), ]
+#dim(df_filtered)
+# Step 1: Zero out values below the threshold (in absolute value)
+df[df < threshold & df > -threshold] <- 0
+View(df)
+# Step 2: Remove rows where all values are zero
+rowSums(df) != 0
+idx=as.numeric(which(rowSums(df) !=0))
+idx
+df_filtered1 <- df[idx, ]
+dim(df_filtered1)
+
+df_filtered2 <- df_filtered1[,colSums(df_filtered1) > 0 ]
+dim(df_filtered2)
+
+# Print the filtered data frame
+str(df_filtered2)
+load("./Data/CHEMnamsKEGGCMPDwithGlycansWithInv.rda")
+load("./Data/NAMSandNAMSinv.updated.rda")
+colnames(df_filtered2)<-CHEMnamsKEGGCMPD[colnames(df_filtered2)]
+row2_labels<-gsub("_hat","",gsub("_ref","",gsub("_start","",rownames(df_filtered2)) ) )
+newNAMS[row2_labels]
+rownames(df_filtered2)<-paste(newNAMS[row2_labels],'_',rownames(df_filtered2),sep="")
+
+library(gplots)
+
+fileName=paste('heatmap_SWmat_filtered_Wed23Oct24_', clID,'_',heaString,'.pdf',sep="")
+pdf(fileName, width =8, height=4)
+heatmap.2(as.matrix(df_filtered2), col=colorRampPalette(c("blue","white","red"))(100), trace="none",Rowv = FALSE,dendrogram = "column", # Only column dendrogram
           cexRow = 0.45,          # Reduce the size of row labels
           cexCol = 0.45,
           srtCol = 45,           # Set column labels at 45-degree angle
