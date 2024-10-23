@@ -1,0 +1,1203 @@
+---
+title: |
+  "Trajectories_getBactSets_getCVXoutExpRevWithWithout"
+author:
+-   name: Maria Persico 
+    affiliation: RECETOX
+    email: Maria.Persico@RECETOX.MUNI.CZ
+-   name: Daniela De Canditiis 
+    affiliation: IAC (Istituto per le Applicazioni del Calcolo Mauro Picone)
+    email: d.decanditiis@iac.cnr.it   
+-   name: Eva Budinska
+    affiliation: RECETOX
+    email: eva.budinska@RECETOX.MUNI.CZ
+output: html_document
+date: "2024-10-22"
+fig_width: 7
+---
+
+
+```{r setup, include=FALSE,dev = 'CairoPNG'}
+knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_knit$set(root.dir = "~/deconvolve_github_persicomaria/FULL/")
+#setwd("~/deconvolve_github_persicomaria/FULL/")
+#knitr::include_graphics("~/deconvolve_github_persicomaria/FULL/codechuncks/figure")
+#knitr::opts_chunk$set(dev = "svglite")
+
+```
+
+
+# Person specific trajectories towards the disease {#introtraj}
+
+MICROBIOME_DECONVOLVE is a software tool enabling novel approaches to understand the relation between shifts in bacterial compositions in user selected microbial consortia and changes in estimated metabolism based on gene content of the same microbial consortia. This topic is quite important given the huge number of publications showing the impact of deregulated microbial metabolites on human host health. 
+MICROBIOME_DECONVOLVE is implemented as a chain of R workflows. Here the graphical abstract showing the main workflows of `Deconvolve method` (ref:drawingMainFig). 
+Here we will discuss a particular application of `MST workflow`: we describe this particular scenario or use case as a procedure to identify person specific trajectories towards a disease looking at both shifts in bacterial compositions in user selected microbial consortia and changes in estimated metabolism.
+In the use case we provide here the disease is the colorectal cancer but by using the appropriate S matrix dictionary, the tool can be applied to any other disease. 
+
+## Description of the computational experiment "Reverse" and of its three variations: reverse A, reverse B, reverse C
+How can the estimated microbial metabolome of an healthy individual approach the one of a diseased individual ? Which shifts in bacterial compositions are needed to obtain those changes in the estimated metabolome that are observed in the metabolic potential of diseased individuals? As variation of the same basic experiment that we named "Reverse A" we illustrate also the experiment "Reverse B" where we imagine that the intestinal flora of each healthy individual in the cohort is enriched by the presence of other bacteria from external environment and or from abnormal behaviour of the healthy individual: for example we might hypothesize that the healthy individual did not brush its teeth correctly and for this reason its intestinal flora becomes enriched by pathogenic bacteria; we illustrate also the experiment "Reverse C" where we imagine that the intestinal flora of each healthy individual in the cohort is enriched by the presence of both pathogenic bacteria and bacteria with probiotical features or therapeutical properties. 
+
+## Data description for experiment reverse A 
+To illustrate this particular use case scenario we have assembled an S matrix dictionary where the digitalized microbes described in Appendix section belong to the following set: 
+1.__the union set of bacteria found in individual metagenomics samples named 'Wirbel's cohort metagenomic dataset'.
+See Material and Methods section in the main publication for `Deconvolve method` .
+ 
+```{r Trajectories2DiseaseReverseA, dev = 'CairoPNG'}
+#see vignette Prerequisites ....
+load("./Data/Smat_reverseA.rda")
+load("./Data/Smat23.rda")
+#load("~/deconvolve_github_persicomaria/FULL/Data/Smat_Wirbel_segata2019_16fusobac.rda")
+#dim(Smat)
+#load("Smat_Wirbel_segata2019_16fusobac.rda")
+# then you will have in R env the r data structure Smat
+
+load("./Data/reordered.listOfDataFramesBoth.rda")
+load("./Data/prototype_scenario1_2_reverse_afterKOSbySPEnorm.rda")
+load("./Data/newNAMSandINVnams.updated.rda")
+Smat<-S_reverseA
+```
+
+
+## Generate results for  `experiment reverse A `
+We have implemented a wrapper function calling the core function named `cvx_call` (see `Appendix` section). The call to the cvx based procedure is preceded by the call to an ancillary function generating list of bacteria set of interest usefull in the visualization of the results.
+
+```{r reverseA, include=FALSE, dev = 'CairoPNG'}
+##############################################################################################
+#cvxrCall(Smat_new,dVec,l,a)
+cvxrCallWrapper2 = function(Smat,wstart,wref) { # it can be also a mock community
+  #### main (wrapper for cvxrCall)
+  # deupMeann per patient 
+  
+  #the pairing between the predicted metabolome of a certain patient 
+  # with its closest prototype is assumed to have already take place
+  
+  # letter R in string "commonSpeciesR" stands for reference
+  
+  # substring SC in "commonSpeciesSC" stands for starting community;
+  
+  # if you wish to pursue ReverseIntervention in silico, then you have to imagine 
+  # your wstart community as wpatient + some zeroed probiotics entries;
+  # these zeroed positions in vector wstart, constitute what you ask cvx to estimate 
+  #(i.e. probiotics is a species set with initial relative abundance set to 0; some of them
+  # can be selected and provided as output of function cvxcall)
+  
+  l=0
+  a=0
+  
+  pathForSRC="./src/"
+  
+  #cvxrCall_scenario3_3constraReverseInts.R was originally developed by MP and EB Tue 6-6-23, inspired by a chat with chatGBT; 
+  #EB and MP decided then to use this function for all the scenarios (sce1,sce2,sce 3)
+  
+  cvxcall=paste(pathForSRC,"cvxrCall_EB.R",sep="")#cvxrCall_scenario1_2_3constraints.R
+  #whatpostproc=paste(pathForSRC,"wHatPostProcessing.R",sep="") #removes very small species
+  
+  source(cvxcall)
+  #source(whatpostproc)
+  
+  thresWHATPostProc=10^-4
+  
+  output<-list()
+  
+  commonSpeciesR<-intersect(colnames(Smat), names(wref)) 
+  commonSpeciesSC <- intersect(colnames(Smat), names(wstart)) 
+  
+  #dref = as.matrix(Smat[,commonSpeciesR]) %*% as.matrix(wref[which(names(wref) %in% commonSpeciesR)])
+  dref = as.matrix(Smat[,commonSpeciesR]) %*% as.matrix(wref[commonSpeciesR])
+  names(dref)<-rownames(Smat)
+  #dstart = as.matrix(Smat[,commonSpeciesSC]) %*% as.matrix(wstart[which(names(wstart) %in% commonSpeciesSC) ])  
+  dstart = as.matrix(Smat[,commonSpeciesSC]) %*% as.matrix(wstart[commonSpeciesSC])  
+  names(dstart)<-rownames(Smat)
+  
+  #cvx call
+  wHat_ReverseORReverseInt<-cvxrCall(Smat[,commonSpeciesSC],dref,l,a) #cvxrCall(Smat[,commonSpeciesSC],dref,"yes") #cvxrCall(Smat_new,dVec,l,a)
+  #result=list()   
+  
+  #Smat<-as.matrix(SmatHealthyIndSpeciesPlusReverseIntervention[,intersect(colnames(Smat), names(wstart_alternative))])
+  #p=dim(Smat)[2]
+  #p is 80 length()
+  dVec=as.matrix(dref)
+  #betahat <- Variable(p) 
+  #objective <- Minimize(norm(Smat %*% betahat-dVec,"F")) 
+  #constraReverseInt1<- betahat >= 0   
+  #constraReverseInt2<- sum(abs(betahat))<=100
+  #problem <- Problem(objective, constraReverseInts = list(constraReverseInt1, constraReverseInt2))  #
+  #result <- solve(problem)
+  #whatRaw=result$getValue(betahat)
+  
+  names(wHat_ReverseORReverseInt)<-commonSpeciesSC
+  
+  dHat_ReverseORReverseInt = as.matrix(Smat[,commonSpeciesSC]) %*% as.matrix(wHat_ReverseORReverseInt) 
+  names(dHat_ReverseORReverseInt)<-rownames(Smat)
+  
+  output[["wHat_ReverseORReverseInt"]]<-wHat_ReverseORReverseInt
+  output[["wref"]]<-wref
+  output[["wstart"]]<-wstart
+  output[["dHat_ReverseORReverseInt"]]<-dHat_ReverseORReverseInt
+  output[["dref"]]<-dref
+  output[["dstart"]]<-dstart
+  output[["prederr"]]<-norm(as.matrix(dHat_ReverseORReverseInt-dref),"F")/norm(as.matrix(dref),"F")  #PredErr[i]=norm(as.matrix(dHat-d),"F")/norm(as.matrix(d),"F")
+  return(output)
+}
+#################################################################################################################################
+###############################   wrapper for CVX BASED ROUTINE #################################################################
+library(CVXR)
+load("./Data/NAMSandNAMSinv.updated.rda")
+deconvolveResultScenario_ReverseA<-list()
+
+toplotByHindScenario_reverseA=list()
+
+#here we want to create the conditions to pass to cvx a real extra set (no overlap WITH CASE's set)
+#extras must be a disjoint set in our software design that we provide to the algorithm set with weights = 0
+#...if there is overlap with ref set, that is fine, if there is an overlap with case's set the original weight is kept
+# then this overlap is further evaluated: it can be labelled as shared (with ref) or specific (case specific)
+
+#setdiffhea.EXTRAS.list=list()
+setdiffEXTRAS.hea.list=list()
+
+setdiffpat.EXTRAS.list=list() # do we have extras in reference patients (if yes, it would mean that extras are not always a disjoint set)
+#setdiffEXTRAS.pat.list=list() I do not need to collect this
+
+# we want just to record this information for access later
+intersec.case.extras <-list()
+intersec.ref.extras <-list()
+
+shared<-list()
+case.specific<-list()
+ref.specific<-list()
+speciesZerosInDiseasedProto.update<-list()
+speciesZerosInHealthyInd.update <-list()
+
+inputdata2VisualFxPCAtraj<-list()
+#### THE OVERLAP BACTERIA SET WILL STAY IN REFERENCE AND HEALTHY BUT WE WILL REFINE AND EDIT THE EXTRAS SET IN A SUCH WAY THAT IT WILL BE A DISJOINT SET
+"%w/o%" <- function(x, y) x[!x %in% y] #--  x without y
+for (i in 1:32){
+  
+  heaString=paste('hea',i,sep="") 
+  patString=paste('pat',prototype_scenario1_2_reverse[i],sep="")
+  
+  inputdata2VisualFxPCAtraj[[heaString]]<-list()
+  
+  #setdiffhea.EXTRAS.list[[heaString]]=list()
+  setdiffEXTRAS.hea.list[[heaString]]=list()
+  
+  #setdiffpat.EXTRAS.list[[heaString]]=list()
+  
+  shared[[heaString]]<-list()
+  case.specific[[heaString]]<-list()
+  
+  ref.specific[[patString]]<-list()
+  
+  speciesZerosInDiseasedProto.update[[heaString]]<-list()
+  speciesZerosInHealthyInd.update[[heaString]] <-list()
+  #  assembling set of species reference (for disease because this is 1 b reverse workflow)
+  keepRef = which(rownames(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]) %in% colnames(Smat))
+  
+  myWrefReordered=which(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]$ V2[keepRef] !=0)
+  myWrefReordered.complementar=which(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]$ V2[keepRef] ==0)
+  
+  speciesInDiseasedProto = rownames(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]])[keepRef][myWrefReordered]
+  speciesZerosInDiseasedProto = rownames(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]])[keepRef][myWrefReordered.complementar]
+  
+  wref <- reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]$ V2[keepRef][myWrefReordered] # [myWstartReordered]
+  
+  names(wref) <- speciesInDiseasedProto
+  #@
+  cat("overlap set in comparing ref and extra sets: ",newNAMS[intersect(colnames(Smat23),names(wref))],"\n")
+  # I want that the overlap with extras weightes according to data become part of the mathematical formulation of the problem as dref
+  
+  intersec.ref.extras[[patString]]<-list()
+  intersec.ref.extras[[patString]]<-intersect(colnames(Smat23),names(wref))
+  
+  # not interested in this
+  #setdiffpat.EXTRAS.list[[patString]]=setdiff(names(wref), colnames(Smat23))
+ 
+  #  assembling set of species for healthy ind (this is 1 b reverse workflow, we want to make healthy ind an diseased ind)
+  keep=which(rownames(reordered.listOfDataFramesH[[i]]) %in% colnames(Smat))
+  
+  myWstartReordered=which(reordered.listOfDataFramesH[[i]]$ V2[keep] !=0)
+  myWstartReordered.complementar=which(reordered.listOfDataFramesH[[i]]$ V2[keep] ==0)
+  
+  speciesInHealthyInd=rownames(reordered.listOfDataFramesH[[i]])[keep][myWstartReordered]
+  speciesZerosInHealthyInd=rownames(reordered.listOfDataFramesH[[i]])[keep][myWstartReordered.complementar]
+  
+  wstart_Reverse<-reordered.listOfDataFramesH[[i]]$ V2[keep][myWstartReordered] 
+  names(wstart_Reverse)<-speciesInHealthyInd 
+  
+  #setdiffhea.EXTRAS.list[[heaString]]=setdiff(names(wstart_Reverse),colnames(Smat23))
+  setdiffEXTRAS.hea.list[[heaString]]=setdiff(colnames(Smat23),names(wstart_Reverse))
+  
+  extraSpecies=rep(0,length(setdiffEXTRAS.hea.list[[heaString]]))
+  
+  names(extraSpecies)<-setdiffEXTRAS.hea.list[[heaString]]
+  cat("len of NOT overlapping extras in healthy indiv. is: ",length( setdiffEXTRAS.hea.list[[heaString]]),"\n")
+  
+  cat("overlap set: ",newNAMS[intersect(colnames(Smat23),names(wstart_Reverse))],"\n")
+  
+  intersec.case.extras[[heaString]]<-list()
+  intersec.case.extras[[heaString]]<-intersect(colnames(Smat23),names(wstart_Reverse))
+  
+  #shared[[heaString]]<-intersect(setdiffpat.EXTRAS.list[[patString]],setdiffhea.EXTRAS.list[[heaString]])
+  shared[[heaString]]<-intersect(names(wstart_Reverse),names(wref))
+  
+  case.specific[[heaString]] <- names(wstart_Reverse) %w/o% shared[[heaString]] #setdiff(setdiffhea.EXTRAS.list[[heaString]],setdiffpat.EXTRAS.list[[patString]])
+  
+  ref.specific[[patString]]<- names(wref) %w/o% shared[[heaString]] #,setdiffhea.EXTRAS.list[[heaString]])
+  
+  cat("intersection with zeros set\n")
+  cat(intersect(speciesZerosInHealthyInd,shared[[heaString]]),"\n")
+  cat(intersect(speciesZerosInDiseasedProto,shared[[heaString]]),"\n")
+  
+  speciesZerosInDiseasedProto.update[[heaString]] <- speciesZerosInDiseasedProto[speciesZerosInDiseasedProto %in% shared[[heaString]]]
+  speciesZerosInHealthyInd.update[[heaString]] <- speciesZerosInHealthyInd[speciesZerosInHealthyInd %in% shared[[heaString]]]
+  
+  #@
+  #updated.names.wref_Reverse<- names(wref)[names(wref) %in% c(shared[[heaString]],intersec.ref.extras[[patString]],ref.specific[[patString]])]
+  #updated.names.wref_Reverse <- c(shared[[heaString]],intersec.ref.extras[[patString]],ref.specific[[patString]])
+  #wref_Reverse <- wref[updated.names.wref_Reverse]
+  #@
+  #updated.names.wstart_Reverse<-names(wstart_Reverse)[names(wstart_Reverse) %in% c(shared[[heaString]],intersec.case.extras[[heaString]],case.specific[[heaString]])]
+  #wstart_Reverse <- wstart_Reverse[names(wstart_Reverse) %in% updated.names.wstart_Reverse]
+  
+  #wstart_Reverse <- c(wstart_Reverse,extraSpecies) # 
+  
+  #wstart_Reverse_fin=
+  SmatHealthyIndSpecies=Smat[,names(wstart_Reverse)]
+  #SmatHealthyIndSpeciesPlusExtras=cbind(SmatHealthyIndSpecies,Smat23[,names(extraSpecies)])
+  
+  ### Reverse AND adding extras bad guys to appraoch the disease
+  
+  deconvolveResultScenario_ReverseA[[heaString]]<-list()
+  deconvolveResultScenario_ReverseA[[heaString]]<-cvxrCallWrapper2(
+    
+    SmatHealthyIndSpecies,# the dictionary of functions for the healthy individual closest to a certain CRC individual
+    wstart_Reverse, # the healthy individual we want to convert in diseased individual
+    wref)# the diseased metabolome, this is the wrapper for reverse experiment
+  
+  # data structure for arrays of PCA plots
+  cat("create toplot\n")
+  toplotByHindScenario_reverseA[[i]]=cbind(
+    as.vector(deconvolveResultScenario_ReverseA[[heaString]][["dref"]]) , #dref dHprototype.mat[,i]
+    as.vector(deconvolveResultScenario_ReverseA[[heaString]][["dstart"]]),    #dstart  d_orig.mat[,i]
+    as.vector(deconvolveResultScenario_ReverseA[[heaString]][["dHat_ReverseORReverseInt"]])#,
+    
+    #as.vector(toplotByHindScenario_reverseA[[heaString]][["dHat_ReverseORReverseInt"]])
+    
+  )
+  
+  colnames(toplotByHindScenario_reverseA[[i]] ) <- c(paste0("dref_",heaString),
+                                                      paste0("dstart_",heaString),
+                                                      paste0("dhat1br_",heaString)#,
+                                                      #paste0("dint_",heaString)
+  )
+  rownames(toplotByHindScenario_reverseA[[i]])<-rownames(SmatHealthyIndSpecies)
+
+#############################################################################################  
+  cat("create data structure for SWmat\n")
+  cat("SWmat will be input for PCA trajectory visualization\n")
+  #<-> solutionSet INCLUDES THE case Specific, THE COMMON AND THE EXTRAS
+  
+  solutionSet=names(deconvolveResultScenario_ReverseA[[heaString]]$wHat_ReverseORReverseInt)
+  SWmat.hat.case=t(t(SmatHealthyIndSpecies[,solutionSet]) * as.vector(deconvolveResultScenario_ReverseA[[heaString]]$wHat_ReverseORReverseInt[,1]))
+  colnames(SWmat.hat.case)<-paste0(colnames(SWmat.hat.case),'_hat',sep='')
+  #SWmat.hat.case=SWmat.hat.case[,unique(colnames(SWmat.hat.case))]
+  
+  hat_shrd<-paste0(shared[[heaString]],'_hat',sep='')
+  SWmat.hat.case.shrd<-SWmat.hat.case[,hat_shrd]
+  
+  #hat_intxtrs<-paste0(intersec.case.extras[[heaString]],'_hat',sep='')
+  #if(length(hat_intxtrs) ==1 && hat_intxtrs=='_hat'){SWmat.hat.case.intxtrs<-NULL}else if(length(hat_intxtrs) > 1){
+    #SWmat.hat.case.intxtrs<-SWmat.hat.case[,hat_intxtrs]
+  #}else if(length(hat_intxtrs) == 1){
+    #SWmat.hat.case.intxtrs<-data.frame(tmp=SWmat.hat.case[,hat_intxtrs])
+    #colnames(SWmat.hat.case.intxtrs)<-hat_intxtrs
+  #}
+  
+  hat_spcfc<-paste0(case.specific[[heaString]],'_hat',sep='')
+  SWmat.hat.case.spcfc<-SWmat.hat.case[,hat_spcfc]
+  
+  hat_xtrs<-paste0(setdiffEXTRAS.hea.list[[heaString]],'_hat',sep='')
+  SWmat.hat.case.xtrs<-NULL#SWmat.hat.case[,hat_xtrs]
+  
+  #<-> original weights before calling the algorithm
+  beforeSolutionSet= names(deconvolveResultScenario_ReverseA[[heaString]]$wstart)
+  SWmat.start.case=t(t(SmatHealthyIndSpecies[,beforeSolutionSet]) * as.vector(deconvolveResultScenario_ReverseA[[heaString]]$wstart))
+  colnames(SWmat.start.case)<-paste0(colnames(SWmat.start.case),'_start',sep='')
+  #SWmat.start.case=SWmat.start.case[,unique(colnames(SWmat.start.case))]
+  
+  #Wed9-10
+  start_shrd.0<-paste0(shared[[heaString]],'_start',sep='')
+  
+  if(length(speciesZerosInHealthyInd.update[[heaString]]) >=1){
+  start_shrd.1<-paste0(shared[[heaString]],'_start',sep='')
+  SWmat.start.case.shrd.1<-SWmat.start.case[,start_shrd.1]
+  
+  start_shrd.2<-paste0(speciesZerosInHealthyInd.update[[heaString]],'_start',sep='')
+  SWmat.start.case.2<- matrix(0,nrow = length(rownames(SWmat.start.case.shrd.1)), ncol = length(speciesZerosInHealthyInd.update[[heaString]]), dimnames = list(rownames(SWmat.start.case.shrd.1), speciesZerosInHealthyInd.update[[heaString]]))
+  SWmat.start.case.shrd<-cbind(SWmat.start.case[,start_shrd.1],SWmat.start.case[,start_shrd.2])
+  
+  }else{
+    
+    SWmat.start.case.shrd<-SWmat.start.case[,start_shrd.0]
+  }
+  
+  #start_intxtrs<-paste0(intersec.case.extras[[heaString]],'_start',sep='')
+  #if(length(start_intxtrs)==1 && start_intxtrs == '_start'){SWmat.start.case.intxtrs<-NULL}else if(length(start_intxtrs) > 1){
+    #SWmat.start.case.intxtrs<-SWmat.start.case[,start_intxtrs] 
+  #}else if(length(start_intxtrs) == 1){
+    #SWmat.start.case.intxtrs<-data.frame(tmp=SWmat.start.case[,start_intxtrs])
+    #colnames(SWmat.start.case.intxtrs)<-start_intxtrs
+  #}
+  
+  start_spcfc<-paste0(case.specific[[heaString]],'_start',sep='')
+  SWmat.start.case.spcfc<-SWmat.start.case[,start_spcfc]
+  
+  start_xtrs<-paste0(setdiffEXTRAS.hea.list[[heaString]],'_start',sep='')
+  SWmat.start.case.xtrs<-NULL#SWmat.start.case[,start_xtrs]
+  
+  refSet=names(deconvolveResultScenario_ReverseA[[heaString]][["wref"]])
+  SWmat.ref=t(t(Smat[,refSet]) * as.vector(deconvolveResultScenario_ReverseA[[heaString]]$wref))
+  colnames(SWmat.ref)<-paste0(colnames(SWmat.ref),'_ref',sep='')
+  #SWmat.ref=SWmat.ref[,unique(colnames(SWmat.ref))]
+  
+  #Wed9-10
+  ref_shrd.0<-paste0(shared[[heaString]],'_ref',sep='')
+  if(length(speciesZerosInDiseasedProto.update[[heaString]]) >=1){
+    ref_shrd.1<-paste0(shared[[heaString]],'_ref',sep='')
+   
+    ref_shrd.2<-paste0(speciesZerosInDiseasedProto.update[[heaString]],'_ref',sep='')
+    SWmat.ref.shrd.1<-SWmat.ref[,ref_shrd.1]
+    #SWmat.ref.shrd.2<-SWmat.ref[,ref_shrd.2]
+    SWmat.ref.shrd.2<- matrix(0,nrow = length(rownames(SWmat.ref.shrd.1)), ncol = length(speciesZerosInDiseasedProto.update[[heaString]]), dimnames = list(rownames(SWmat.ref.shrd.1), speciesZerosInDiseasedProto.update[[heaString]]))
+    SWmat.ref.shrd<-cbind(SWmat.ref[,ref_shrd.1],SWmat.ref[,ref_shrd.2]) 
+  }else{
+    
+    SWmat.ref.shrd<-SWmat.ref[,ref_shrd.0]
+  }
+  
+  
+  #ref_intxtrs=paste0(intersec.ref.extras[[patString]] ,'_ref',sep='') 
+  #if(length(ref_intxtrs) == 1 && ref_intxtrs == '_ref' ){SWmat.ref.intxtrs<-NULL}else if(length(ref_intxtrs) > 1){
+    #SWmat.ref.intxtrs<-SWmat.ref[,ref_intxtrs]
+  #}else if(length(ref_intxtrs) == 1){
+    #SWmat.ref.intxtrs<-data.frame(tmp=SWmat.ref[,ref_intxtrs])
+    #colnames(SWmat.ref.intxtrs)<-ref_intxtrs
+  #}
+  
+  ref_spcfc=paste0(ref.specific[[patString]],'_ref',sep='') 
+  SWmat.ref.spcfc<-SWmat.ref[,ref_spcfc]
+  
+  #estimated community
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.shrd"]]=list()
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.shrd"]]<-SWmat.hat.case.shrd
+  
+  #inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.intxtrs"]]=list()
+  #inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.intxtrs"]]<-SWmat.hat.case.intxtrs
+                                                       
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.spcfc"]]=list()                                                     
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.spcfc"]] <-SWmat.hat.case.spcfc
+  
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.xtrs"]]=list()                                                     
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.xtrs"]] <-SWmat.hat.case.xtrs
+                                                       
+  #start community
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.shrd"]]=list()
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.shrd"]] <- SWmat.start.case.shrd
+  
+  #inputdata2VisualFxPCAtraj[[heaString]][["start.hea.intxtrs"]]=list()
+  #inputdata2VisualFxPCAtraj[[heaString]][["start.hea.intxtrs"]] <- SWmat.start.case.intxtrs
+  
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.spcfc"]]=list()                                                     
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.spcfc"]] <- SWmat.start.case.spcfc
+  
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.xtrs"]]=list()                                                     
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.xtrs"]] <- SWmat.start.case.xtrs   # set to 0 zeros                                                 
+  
+  #reference
+  inputdata2VisualFxPCAtraj[[heaString]][["ref.shrd"]]=list()   
+  inputdata2VisualFxPCAtraj[[heaString]][["ref.shrd"]]<-SWmat.ref.shrd
+  
+  #inputdata2VisualFxPCAtraj[[heaString]][["ref.intxtrs"]]=list()
+  #inputdata2VisualFxPCAtraj[[heaString]][["ref.intxtrs"]]<-SWmat.ref.intxtrs
+  
+  inputdata2VisualFxPCAtraj[[heaString]][["ref.spcfc"]]=list()
+  inputdata2VisualFxPCAtraj[[heaString]][["ref.spcfc"]]<-SWmat.ref.spcfc
+  #
+  
+  #col.group <- c(rep("light green", times=1), # close proto
+  #              rep("black", times=1),      #orig
+  #             rep("dark green", times=1),  #hat1
+  #            rep("orange", times=1)#,   #hat2
+  
+}
+save(deconvolveResultScenario_ReverseA,file="deconvolveResultScenario_reverseA.rda")
+
+save(inputdata2VisualFxPCAtraj,file="inputdata2VisualFxPCAtraj_reverseA.rda")
+
+save(toplotByHindScenario_reverseA,file="toplotByHindScenario_reverseA.rda")
+
+#save(setdiffhea.EXTRAS.list,file="setdiffhea.EXTRAS.rda")# do we have extras in the healthy individual we want to perturb (if yes, it would mean that extras are not always a disjoint set)
+save(setdiffEXTRAS.hea.list,file="setdiffEXTRAS.hea.list_reverseA.rda")# do we have extras in the healthy individual we want to perturb (if yes, it would mean that extras are not always a disjoint set)
+
+#save(setdiffpat.EXTRAS.list ,file="setdiffpat.EXTRAS.rda")# do we have extras in reference patients (if yes, it would mean that extras are not always a disjoint set)
+# I do not need extras without overlap set with ref
+
+#save(int.ref.EXTRAS.list,file="int.ref.EXTRAS.list.rda") # do we have
+
+save(intersec.case.extras,file="intersec.case.extras_reverseA.rda")
+save(intersec.ref.extras,file="intersec.ref.extras_reverseA.rda")
+
+save(shared, file="shared_reverseA.rda")
+save(case.specific, file="case.specific_reverseA.rda")
+save(ref.specific, file="ref.specific_reverseA.rda")
+#save(setdiffEXTRAS.hea.list,file="setdiffEXTRAS.hea.list.rda")
+
+
+
+
+
+```
+## Data description and experiment reverse B
+To illustrate this particular use case scenario we have assembled an S matrix dictionary where the digitalized microbes described in Appendix section belong to the following set: 
+1.__the union set of bacteria found in individual metagenomics samples named 'Wirbel's cohort metagenomic dataset' 
+2.__the set of bacteria from literature search, found quite often associated to colorectal cancer.
+
+```{r, dev = 'CairoPNG'}
+load("./Data/Smat_reverseB.rda")
+Smat<-S_reverseB
+
+library(CVXR)
+load("./Data/NAMSandNAMSinv.updated.rda")
+deconvolveResultScenario1b_Reverse<-list()
+
+toplotByHindScenarioreverseB=list()
+
+#here we want to create the conditions to pass to cvx a real extra set (no overlap WITH CASE's set)
+#extras must be a disjoint set in our software design that we provide to the algorithm set with weights = 0
+#...if there is overlap with ref set, that is fine, if there is an overlap with case's set the original weight is kept
+# then this overlap is further evaluated: it can be labelled as shared (with ref) or specific (case specific)
+
+#setdiffhea.EXTRAS.list=list()
+setdiffEXTRAS.hea.list=list()
+
+setdiffpat.EXTRAS.list=list() # do we have extras in reference patients (if yes, it would mean that extras are not always a disjoint set)
+#setdiffEXTRAS.pat.list=list() I do not need to collect this
+
+# we want just to record this information for access later
+intersec.case.extras <-list()
+intersec.ref.extras <-list()
+
+shared<-list()
+case.specific<-list()
+ref.specific<-list()
+speciesZerosInDiseasedProto.update<-list()
+speciesZerosInHealthyInd.update <-list()
+
+inputdata2VisualFxPCAtraj<-list()
+#### THE OVERLAP BACTERIA SET WILL STAY IN REFERENCE AND HEALTHY BUT WE WILL REFINE AND EDIT THE EXTRAS SET IN A SUCH WAY THAT IT WILL BE A DISJOINT SET
+"%w/o%" <- function(x, y) x[!x %in% y] #--  x without y
+for (i in 1:32){
+  
+  heaString=paste('hea',i,sep="") 
+  patString=paste('pat',prototype_scenario1_2_reverse[i],sep="")
+  
+  inputdata2VisualFxPCAtraj[[heaString]]<-list()
+  
+  #setdiffhea.EXTRAS.list[[heaString]]=list()
+  setdiffEXTRAS.hea.list[[heaString]]=list()
+  
+  #setdiffpat.EXTRAS.list[[heaString]]=list()
+  
+  shared[[heaString]]<-list()
+  case.specific[[heaString]]<-list()
+  
+  ref.specific[[patString]]<-list()
+  
+  speciesZerosInDiseasedProto.update[[heaString]]<-list()
+  speciesZerosInHealthyInd.update[[heaString]] <-list()
+  #  assembling set of species reference (for disease because this is 1 b reverse workflow)
+  keepRef = which(rownames(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]) %in% colnames(Smat))
+  
+  myWrefReordered=which(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]$ V2[keepRef] !=0)
+  myWrefReordered.complementar=which(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]$ V2[keepRef] ==0)
+  
+  speciesInDiseasedProto = rownames(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]])[keepRef][myWrefReordered]
+  speciesZerosInDiseasedProto = rownames(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]])[keepRef][myWrefReordered.complementar]
+  
+  wref <- reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]$ V2[keepRef][myWrefReordered] # [myWstartReordered]
+  
+  names(wref) <- speciesInDiseasedProto
+  #@
+  cat("overlap set in comparing ref and extra sets: ",newNAMS[intersect(colnames(Smat23),names(wref))],"\n")
+  # I want that the overlap with extras weightes according to data become part of the mathematical formulation of the problem as dref
+  
+  intersec.ref.extras[[patString]]<-list()
+  intersec.ref.extras[[patString]]<-intersect(colnames(Smat23),names(wref))
+  
+  # not interested in this
+  #setdiffpat.EXTRAS.list[[patString]]=setdiff(names(wref), colnames(Smat23))
+ 
+  #  assembling set of species for healthy ind (this is 1 b reverse workflow, we want to make healthy ind an diseased ind)
+  keep=which(rownames(reordered.listOfDataFramesH[[i]]) %in% colnames(Smat))
+  
+  myWstartReordered=which(reordered.listOfDataFramesH[[i]]$ V2[keep] !=0)
+  myWstartReordered.complementar=which(reordered.listOfDataFramesH[[i]]$ V2[keep] ==0)
+  
+  speciesInHealthyInd=rownames(reordered.listOfDataFramesH[[i]])[keep][myWstartReordered]
+  speciesZerosInHealthyInd=rownames(reordered.listOfDataFramesH[[i]])[keep][myWstartReordered.complementar]
+  
+  wstart_Reverse<-reordered.listOfDataFramesH[[i]]$ V2[keep][myWstartReordered] 
+  names(wstart_Reverse)<-speciesInHealthyInd 
+  
+  #setdiffhea.EXTRAS.list[[heaString]]=setdiff(names(wstart_Reverse),colnames(Smat23))
+  setdiffEXTRAS.hea.list[[heaString]]=setdiff(colnames(Smat23),names(wstart_Reverse))
+  
+  extraSpecies=rep(0,length(setdiffEXTRAS.hea.list[[heaString]]))
+  
+  names(extraSpecies)<-setdiffEXTRAS.hea.list[[heaString]]
+  cat("len of NOT overlapping extras in healthy indiv. is: ",length( setdiffEXTRAS.hea.list[[heaString]]),"\n")
+  
+  cat("overlap set: ",newNAMS[intersect(colnames(Smat23),names(wstart_Reverse))],"\n")
+  
+  intersec.case.extras[[heaString]]<-list()
+  intersec.case.extras[[heaString]]<-intersect(colnames(Smat23),names(wstart_Reverse))
+  
+  #shared[[heaString]]<-intersect(setdiffpat.EXTRAS.list[[patString]],setdiffhea.EXTRAS.list[[heaString]])
+  shared[[heaString]]<-intersect(names(wstart_Reverse),names(wref))
+  
+  case.specific[[heaString]] <- names(wstart_Reverse) %w/o% shared[[heaString]] #setdiff(setdiffhea.EXTRAS.list[[heaString]],setdiffpat.EXTRAS.list[[patString]])
+  
+  ref.specific[[patString]]<- names(wref) %w/o% shared[[heaString]] #,setdiffhea.EXTRAS.list[[heaString]])
+  
+  cat("intersection with zeros set\n")
+  cat(intersect(speciesZerosInHealthyInd,shared[[heaString]]),"\n")
+  cat(intersect(speciesZerosInDiseasedProto,shared[[heaString]]),"\n")
+  
+  speciesZerosInDiseasedProto.update[[heaString]] <- speciesZerosInDiseasedProto[speciesZerosInDiseasedProto %in% shared[[heaString]]]
+  speciesZerosInHealthyInd.update[[heaString]] <- speciesZerosInHealthyInd[speciesZerosInHealthyInd %in% shared[[heaString]]]
+  
+  #@
+  #updated.names.wref_Reverse<- names(wref)[names(wref) %in% c(shared[[heaString]],intersec.ref.extras[[patString]],ref.specific[[patString]])]
+  #updated.names.wref_Reverse <- c(shared[[heaString]],intersec.ref.extras[[patString]],ref.specific[[patString]])
+  #wref_Reverse <- wref[updated.names.wref_Reverse]
+  #@
+  #updated.names.wstart_Reverse<-names(wstart_Reverse)[names(wstart_Reverse) %in% c(shared[[heaString]],intersec.case.extras[[heaString]],case.specific[[heaString]])]
+  #wstart_Reverse <- wstart_Reverse[names(wstart_Reverse) %in% updated.names.wstart_Reverse]
+  
+  wstart_Reverse <- c(wstart_Reverse,extraSpecies) # THE EXTRAS ARE ASSIGNED THE VALUES OF ZEROS ...WILL THIS CHANGE AFTER APPLY THE PROCEDURE?
+  
+  #wstart_Reverse_fin=
+  SmatHealthyIndSpecies=Smat[,names(wstart_Reverse)]
+  SmatHealthyIndSpeciesPlusExtras=cbind(SmatHealthyIndSpecies,Smat23[,names(extraSpecies)])
+  
+  ### Reverse AND adding extras bad guys to appraoch the disease
+  
+  deconvolveResultScenario1b_Reverse[[heaString]]<-list()
+  deconvolveResultScenario1b_Reverse[[heaString]]<-cvxrCallWrapper2(
+    
+    SmatHealthyIndSpeciesPlusExtras,# the dictionary of functions for the healthy individual closest to a certain CRC individual
+    wstart_Reverse, # the healthy individual we want to convert in diseased individual
+    wref)# the diseased metabolome, this is the wrapper for reverse experiment
+  
+  # data structure for arrays of PCA plots
+  cat("create toplot\n")
+  toplotByHindScenarioreverseB[[i]]=cbind(
+    as.vector(deconvolveResultScenario1b_Reverse[[heaString]][["dref"]]) , #dref dHprototype.mat[,i]
+    as.vector(deconvolveResultScenario1b_Reverse[[heaString]][["dstart"]]),    #dstart  d_orig.mat[,i]
+    as.vector(deconvolveResultScenario1b_Reverse[[heaString]][["dHat_ReverseORReverseInt"]])#,
+    
+    #as.vector(toplotByHindScenarioreverseB[[heaString]][["dHat_ReverseORReverseInt"]])
+    
+  )
+  
+  colnames(toplotByHindScenarioreverseB[[i]] ) <- c(paste0("dref_",heaString),
+                                                      paste0("dstart_",heaString),
+                                                      paste0("dhat1br_",heaString)#,
+                                                      #paste0("dint_",heaString)
+  )
+  rownames(toplotByHindScenarioreverseB[[i]])<-rownames(SmatHealthyIndSpecies)
+
+#############################################################################################  
+  cat("create data structure for SWmat\n")
+  cat("SWmat will be input for PCA trajectory visualization\n")
+  #<-> solutionSet INCLUDES THE case Specific, THE COMMON AND THE EXTRAS
+  
+  solutionSet=names(deconvolveResultScenario1b_Reverse[[heaString]]$wHat_ReverseORReverseInt)
+  SWmat.hat.case=t(t(SmatHealthyIndSpeciesPlusExtras[,solutionSet]) * as.vector(deconvolveResultScenario1b_Reverse[[heaString]]$wHat_ReverseORReverseInt[,1]))
+  colnames(SWmat.hat.case)<-paste0(colnames(SWmat.hat.case),'_hat',sep='')
+  #SWmat.hat.case=SWmat.hat.case[,unique(colnames(SWmat.hat.case))]
+  
+  hat_shrd<-paste0(shared[[heaString]],'_hat',sep='')
+  SWmat.hat.case.shrd<-SWmat.hat.case[,hat_shrd]
+  
+  #hat_intxtrs<-paste0(intersec.case.extras[[heaString]],'_hat',sep='')
+  #if(length(hat_intxtrs) ==1 && hat_intxtrs=='_hat'){SWmat.hat.case.intxtrs<-NULL}else if(length(hat_intxtrs) > 1){
+    #SWmat.hat.case.intxtrs<-SWmat.hat.case[,hat_intxtrs]
+  #}else if(length(hat_intxtrs) == 1){
+    #SWmat.hat.case.intxtrs<-data.frame(tmp=SWmat.hat.case[,hat_intxtrs])
+    #colnames(SWmat.hat.case.intxtrs)<-hat_intxtrs
+  #}
+  
+  hat_spcfc<-paste0(case.specific[[heaString]],'_hat',sep='')
+  SWmat.hat.case.spcfc<-SWmat.hat.case[,hat_spcfc]
+  
+  hat_xtrs<-paste0(setdiffEXTRAS.hea.list[[heaString]],'_hat',sep='')
+  SWmat.hat.case.xtrs<-SWmat.hat.case[,hat_xtrs]
+  
+  #<-> original weights before calling the algorithm
+  beforeSolutionSet= names(deconvolveResultScenario1b_Reverse[[heaString]]$wstart)
+  SWmat.start.case=t(t(SmatHealthyIndSpeciesPlusExtras[,beforeSolutionSet]) * as.vector(deconvolveResultScenario1b_Reverse[[heaString]]$wstart))
+  colnames(SWmat.start.case)<-paste0(colnames(SWmat.start.case),'_start',sep='')
+  #SWmat.start.case=SWmat.start.case[,unique(colnames(SWmat.start.case))]
+  
+  #Wed9-10
+  start_shrd.0<-paste0(shared[[heaString]],'_start',sep='')
+  
+  if(length(speciesZerosInHealthyInd.update[[heaString]]) >=1){
+  start_shrd.1<-paste0(shared[[heaString]],'_start',sep='')
+  SWmat.start.case.shrd.1<-SWmat.start.case[,start_shrd.1]
+  
+  start_shrd.2<-paste0(speciesZerosInHealthyInd.update[[heaString]],'_start',sep='')
+  SWmat.start.case.2<- matrix(0,nrow = length(rownames(SWmat.start.case.shrd.1)), ncol = length(speciesZerosInHealthyInd.update[[heaString]]), dimnames = list(rownames(SWmat.start.case.shrd.1), speciesZerosInHealthyInd.update[[heaString]]))
+  SWmat.start.case.shrd<-cbind(SWmat.start.case[,start_shrd.1],SWmat.start.case[,start_shrd.2])
+  
+  }else{
+    
+    SWmat.start.case.shrd<-SWmat.start.case[,start_shrd.0]
+  }
+  
+  #start_intxtrs<-paste0(intersec.case.extras[[heaString]],'_start',sep='')
+  #if(length(start_intxtrs)==1 && start_intxtrs == '_start'){SWmat.start.case.intxtrs<-NULL}else if(length(start_intxtrs) > 1){
+    #SWmat.start.case.intxtrs<-SWmat.start.case[,start_intxtrs] 
+  #}else if(length(start_intxtrs) == 1){
+    #SWmat.start.case.intxtrs<-data.frame(tmp=SWmat.start.case[,start_intxtrs])
+    #colnames(SWmat.start.case.intxtrs)<-start_intxtrs
+  #}
+  
+  start_spcfc<-paste0(case.specific[[heaString]],'_start',sep='')
+  SWmat.start.case.spcfc<-SWmat.start.case[,start_spcfc]
+  
+  start_xtrs<-paste0(setdiffEXTRAS.hea.list[[heaString]],'_start',sep='')
+  SWmat.start.case.xtrs<-SWmat.start.case[,start_xtrs]
+  
+  refSet=names(deconvolveResultScenario1b_Reverse[[heaString]][["wref"]])
+  SWmat.ref=t(t(Smat[,refSet]) * as.vector(deconvolveResultScenario1b_Reverse[[heaString]]$wref))
+  colnames(SWmat.ref)<-paste0(colnames(SWmat.ref),'_ref',sep='')
+  #SWmat.ref=SWmat.ref[,unique(colnames(SWmat.ref))]
+  
+  #Wed9-10
+  ref_shrd.0<-paste0(shared[[heaString]],'_ref',sep='')
+  if(length(speciesZerosInDiseasedProto.update[[heaString]]) >=1){
+    ref_shrd.1<-paste0(shared[[heaString]],'_ref',sep='')
+   
+    ref_shrd.2<-paste0(speciesZerosInDiseasedProto.update[[heaString]],'_ref',sep='')
+    SWmat.ref.shrd.1<-SWmat.ref[,ref_shrd.1]
+    #SWmat.ref.shrd.2<-SWmat.ref[,ref_shrd.2]
+    SWmat.ref.shrd.2<- matrix(0,nrow = length(rownames(SWmat.ref.shrd.1)), ncol = length(speciesZerosInDiseasedProto.update[[heaString]]), dimnames = list(rownames(SWmat.ref.shrd.1), speciesZerosInDiseasedProto.update[[heaString]]))
+    SWmat.ref.shrd<-cbind(SWmat.ref[,ref_shrd.1],SWmat.ref[,ref_shrd.2]) 
+  }else{
+    
+    SWmat.ref.shrd<-SWmat.ref[,ref_shrd.0]
+  }
+  
+  
+  #ref_intxtrs=paste0(intersec.ref.extras[[patString]] ,'_ref',sep='') 
+  #if(length(ref_intxtrs) == 1 && ref_intxtrs == '_ref' ){SWmat.ref.intxtrs<-NULL}else if(length(ref_intxtrs) > 1){
+    #SWmat.ref.intxtrs<-SWmat.ref[,ref_intxtrs]
+  #}else if(length(ref_intxtrs) == 1){
+    #SWmat.ref.intxtrs<-data.frame(tmp=SWmat.ref[,ref_intxtrs])
+    #colnames(SWmat.ref.intxtrs)<-ref_intxtrs
+  #}
+  
+  ref_spcfc=paste0(ref.specific[[patString]],'_ref',sep='') 
+  SWmat.ref.spcfc<-SWmat.ref[,ref_spcfc]
+  
+  #estimated community
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.shrd"]]=list()
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.shrd"]]<-SWmat.hat.case.shrd
+  
+  #inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.intxtrs"]]=list()
+  #inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.intxtrs"]]<-SWmat.hat.case.intxtrs
+                                                       
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.spcfc"]]=list()                                                     
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.spcfc"]] <-SWmat.hat.case.spcfc
+  
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.xtrs"]]=list()                                                     
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.xtrs"]] <-SWmat.hat.case.xtrs
+                                                       
+  #start community
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.shrd"]]=list()
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.shrd"]] <- SWmat.start.case.shrd
+  
+  #inputdata2VisualFxPCAtraj[[heaString]][["start.hea.intxtrs"]]=list()
+  #inputdata2VisualFxPCAtraj[[heaString]][["start.hea.intxtrs"]] <- SWmat.start.case.intxtrs
+  
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.spcfc"]]=list()                                                     
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.spcfc"]] <- SWmat.start.case.spcfc
+  
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.xtrs"]]=list()                                                     
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.xtrs"]] <- SWmat.start.case.xtrs   # set to 0 zeros                                                 
+  
+  #reference
+  inputdata2VisualFxPCAtraj[[heaString]][["ref.shrd"]]=list()   
+  inputdata2VisualFxPCAtraj[[heaString]][["ref.shrd"]]<-SWmat.ref.shrd
+  
+  #inputdata2VisualFxPCAtraj[[heaString]][["ref.intxtrs"]]=list()
+  #inputdata2VisualFxPCAtraj[[heaString]][["ref.intxtrs"]]<-SWmat.ref.intxtrs
+  
+  inputdata2VisualFxPCAtraj[[heaString]][["ref.spcfc"]]=list()
+  inputdata2VisualFxPCAtraj[[heaString]][["ref.spcfc"]]<-SWmat.ref.spcfc
+  #
+  
+  #col.group <- c(rep("light green", times=1), # close proto
+  #              rep("black", times=1),      #orig
+  #             rep("dark green", times=1),  #hat1
+  #            rep("orange", times=1)#,   #hat2
+  
+}
+save(deconvolveResultScenario1b_Reverse,file="deconvolveResultScenarioReverseB.rda")
+
+save(inputdata2VisualFxPCAtraj,file="inputdata2VisualFxPCAtraj_ReverseB.rda")
+
+save(toplotByHindScenarioreverseB,file="toplotByHindScenarioReverseB.rda")
+
+#save(setdiffhea.EXTRAS.list,file="setdiffhea.EXTRAS.rda")# do we have extras in the healthy individual we want to perturb (if yes, it would mean that extras are not always a disjoint set)
+save(setdiffEXTRAS.hea.list,file="setdiffEXTRAS.hea.list_ReverseB.rda")# do we have extras in the healthy individual we want to perturb (if yes, it would mean that extras are not always a disjoint set)
+
+#save(setdiffpat.EXTRAS.list ,file="setdiffpat.EXTRAS.rda")# do we have extras in reference patients (if yes, it would mean that extras are not always a disjoint set)
+# I do not need extras without overlap set with ref
+
+#save(int.ref.EXTRAS.list,file="int.ref.EXTRAS.list.rda") # do we have
+
+save(intersec.case.extras,file="intersec.case.extras_ReverseB.rda")
+save(intersec.ref.extras,file="intersec.ref.extras_ReverseB.rda")
+
+save(shared, file="shared_ReverseB.rda")
+save(case.specific, file="case.specific_ReverseB.rda")
+save(ref.specific, file="ref.specific_ReverseB.rda")
+#save(setdiffEXTRAS.hea.list,file="setdiffEXTRAS.hea.list.rda")
+
+
+
+```
+
+## Data description and experiment reverse C
+To illustrate this particular use case scenario we have assembled an S matrix dictionary where the digitalized microbes described in Appendix section belong to the following set: 
+1.__the union set of bacteria found in individual metagenomics samples named 'Wirbel's cohort metagenomic dataset' 
+2.__the set of bacteria from literature search, found quite often associated to colorectal cancer
+3.__the set of bacteria from literature search, having therapeutical effects (probiotics and microbes constituting therapeutical microbial communities in ad hoc experiments). See Material and Methods section in the main publication for `Deconvolve method` .
+
+```{r generateBactSets, dev = 'CairoPNG', include=FALSE}
+load("./Data/Smat_reverseC.rda")
+Smat<-S_reverseC
+
+deconvolveResultScenarioReverseC<-list()
+
+toplotByHindScenarioReverseC=list()
+
+#here we want to create the conditions to pass to cvx a real extra set (no overlap WITH CASE's set)
+#extras must be a disjoint set in our software design that we provide to the algorithm set with weights = 0
+#...if there is overlap with ref set, that is fine, if there is an overlap with case's set the original weight is kept
+# then this overlap is further evaluated: it can be labelled as shared (with ref) or specific (case specific)
+
+#setdiffhea.EXTRAS.list=list()
+setdiffEXTRAS.hea.list=list()
+
+setdiffpat.EXTRAS.list=list() # do we have extras in reference patients (if yes, it would mean that extras are not always a disjoint set)
+#setdiffEXTRAS.pat.list=list() I do not need to collect this
+
+# we want just to record this information for access later
+intersec.case.extras <-list()
+intersec.ref.extras <-list()
+
+shared<-list()
+case.specific<-list()
+ref.specific<-list()
+speciesZerosInDiseasedProto.update<-list()
+speciesZerosInHealthyInd.update <-list()
+
+inputdata2VisualFxPCAtraj<-list()
+#### THE OVERLAP BACTERIA SET WILL STAY IN REFERENCE AND HEALTHY BUT WE WILL REFINE AND EDIT THE EXTRAS SET IN A SUCH WAY THAT IT WILL BE A DISJOINT SET
+"%w/o%" <- function(x, y) x[!x %in% y] #--  x without y
+for (i in 1:32){
+  
+  heaString=paste('hea',i,sep="") 
+  patString=paste('pat',prototype_scenario1_2_reverse[i],sep="")
+  
+  inputdata2VisualFxPCAtraj[[heaString]]<-list()
+  
+  #setdiffhea.EXTRAS.list[[heaString]]=list()
+  setdiffEXTRAS.hea.list[[heaString]]=list()
+  
+  #setdiffpat.EXTRAS.list[[heaString]]=list()
+  
+  shared[[heaString]]<-list()
+  case.specific[[heaString]]<-list()
+  
+  ref.specific[[patString]]<-list()
+  
+  speciesZerosInDiseasedProto.update[[heaString]]<-list()
+  speciesZerosInHealthyInd.update[[heaString]] <-list()
+  #  assembling set of species reference (for disease because this is 1 b reverse workflow)
+  keepRef = which(rownames(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]) %in% colnames(Smat))
+  
+  myWrefReordered=which(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]$ V2[keepRef] !=0)
+  myWrefReordered.complementar=which(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]$ V2[keepRef] ==0)
+  
+  speciesInDiseasedProto = rownames(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]])[keepRef][myWrefReordered]
+  speciesZerosInDiseasedProto = rownames(reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]])[keepRef][myWrefReordered.complementar]
+  
+  wref <- reordered.listOfDataFramesCRC[[prototype_scenario1_2_reverse[i]]]$ V2[keepRef][myWrefReordered] # [myWstartReordered]
+  
+  names(wref) <- speciesInDiseasedProto
+  #@
+  cat("overlap set in comparing ref and extra sets: ",newNAMS[intersect(colnames(Smat23),names(wref))],"\n")
+  # I want that the overlap with extras weightes according to data become part of the mathematical formulation of the problem as dref
+  
+  intersec.ref.extras[[patString]]<-list()
+  intersec.ref.extras[[patString]]<-intersect(colnames(Smat23),names(wref))
+  
+  # not interested in this
+  #setdiffpat.EXTRAS.list[[patString]]=setdiff(names(wref), colnames(Smat23))
+  
+  #  assembling set of species for healthy ind (this is 1 b reverse workflow, we want to make healthy ind an diseased ind)
+  keep=which(rownames(reordered.listOfDataFramesH[[i]]) %in% colnames(Smat))
+  
+  myWstartReordered=which(reordered.listOfDataFramesH[[i]]$ V2[keep] !=0)
+  myWstartReordered.complementar=which(reordered.listOfDataFramesH[[i]]$ V2[keep] ==0)
+  
+  speciesInHealthyInd=rownames(reordered.listOfDataFramesH[[i]])[keep][myWstartReordered]
+  speciesZerosInHealthyInd=rownames(reordered.listOfDataFramesH[[i]])[keep][myWstartReordered.complementar]
+  
+  wstart_Reverse<-reordered.listOfDataFramesH[[i]]$ V2[keep][myWstartReordered] 
+  names(wstart_Reverse)<-speciesInHealthyInd 
+  
+  #setdiffhea.EXTRAS.list[[heaString]]=setdiff(names(wstart_Reverse),colnames(Smat23))
+  setdiffEXTRAS.hea.list[[heaString]]=setdiff(colnames(Smat23),names(wstart_Reverse))
+  
+  extraSpecies=rep(0,length(setdiffEXTRAS.hea.list[[heaString]]))
+  
+  names(extraSpecies)<-setdiffEXTRAS.hea.list[[heaString]]
+  cat("len of NOT overlapping extras in healthy indiv. is: ",length( setdiffEXTRAS.hea.list[[heaString]]),"\n")
+  
+  cat("overlap set: ",newNAMS[intersect(colnames(Smat23),names(wstart_Reverse))],"\n")
+  
+  intersec.case.extras[[heaString]]<-list()
+  intersec.case.extras[[heaString]]<-intersect(colnames(Smat23),names(wstart_Reverse))
+  
+  #shared[[heaString]]<-intersect(setdiffpat.EXTRAS.list[[patString]],setdiffhea.EXTRAS.list[[heaString]])
+  shared[[heaString]]<-intersect(names(wstart_Reverse),names(wref))
+  
+  case.specific[[heaString]] <- names(wstart_Reverse) %w/o% shared[[heaString]] #setdiff(setdiffhea.EXTRAS.list[[heaString]],setdiffpat.EXTRAS.list[[patString]])
+  
+  ref.specific[[patString]]<- names(wref) %w/o% shared[[heaString]] #,setdiffhea.EXTRAS.list[[heaString]])
+  
+  cat("intersection with zeros set\n")
+  cat(intersect(speciesZerosInHealthyInd,shared[[heaString]]),"\n")
+  cat(intersect(speciesZerosInDiseasedProto,shared[[heaString]]),"\n")
+  
+  speciesZerosInDiseasedProto.update[[heaString]] <- speciesZerosInDiseasedProto[speciesZerosInDiseasedProto %in% shared[[heaString]]]
+  speciesZerosInHealthyInd.update[[heaString]] <- speciesZerosInHealthyInd[speciesZerosInHealthyInd %in% shared[[heaString]]]
+  
+  #@
+  #updated.names.wref_Reverse<- names(wref)[names(wref) %in% c(shared[[heaString]],intersec.ref.extras[[patString]],ref.specific[[patString]])]
+  #updated.names.wref_Reverse <- c(shared[[heaString]],intersec.ref.extras[[patString]],ref.specific[[patString]])
+  #wref_Reverse <- wref[updated.names.wref_Reverse]
+  #@
+  #updated.names.wstart_Reverse<-names(wstart_Reverse)[names(wstart_Reverse) %in% c(shared[[heaString]],intersec.case.extras[[heaString]],case.specific[[heaString]])]
+  #wstart_Reverse <- wstart_Reverse[names(wstart_Reverse) %in% updated.names.wstart_Reverse]
+  
+  wstart_Reverse <- c(wstart_Reverse,extraSpecies) # THE EXTRAS ARE ASSIGNED THE VALUES OF ZEROS ...WILL THIS CHANGE AFTER APPLY THE PROCEDURE?
+  
+  #wstart_Reverse_fin=
+  SmatHealthyIndSpecies=Smat[,names(wstart_Reverse)]
+  SmatHealthyIndSpeciesPlusExtras=cbind(SmatHealthyIndSpecies,Smat23[,names(extraSpecies)])
+  
+  ### Reverse AND adding extras bad guys to appraoch the disease
+  
+  deconvolveResultScenarioReverseC[[heaString]]<-list()
+  deconvolveResultScenarioReverseC[[heaString]]<-cvxrCallWrapper2(
+    
+    SmatHealthyIndSpeciesPlusExtras,# the dictionary of functions for the healthy individual closest to a certain CRC individual
+    wstart_Reverse, # the healthy individual we want to convert in diseased individual
+    wref)# the diseased metabolome, this is the wrapper for reverse experiment
+  
+  # data structure for arrays of PCA plots
+  cat("create toplot\n")
+  toplotByHindScenarioReverseC[[i]]=cbind(
+    as.vector(deconvolveResultScenarioReverseC[[heaString]][["dref"]]) , #dref dHprototype.mat[,i]
+    as.vector(deconvolveResultScenarioReverseC[[heaString]][["dstart"]]),    #dstart  d_orig.mat[,i]
+    as.vector(deconvolveResultScenarioReverseC[[heaString]][["dHat_ReverseORReverseInt"]])#,
+    
+    #as.vector(toplotByHindScenarioReverseC[[heaString]][["dHat_ReverseORReverseInt"]])
+    
+  )
+  
+  colnames(toplotByHindScenarioReverseC[[i]] ) <- c(paste0("dref_",heaString),
+                                                      paste0("dstart_",heaString),
+                                                      paste0("dhat1br_",heaString)#,
+                                                      #paste0("dint_",heaString)
+  )
+  rownames(toplotByHindScenarioReverseC[[i]])<-rownames(SmatHealthyIndSpecies)
+  
+  #############################################################################################  
+  cat("create data structure for SWmat\n")
+  cat("SWmat will be input for PCA trajectory visualization\n")
+  #<-> solutionSet INCLUDES THE case Specific, THE COMMON AND THE EXTRAS
+  
+  solutionSet=names(deconvolveResultScenarioReverseC[[heaString]]$wHat_ReverseORReverseInt)
+  SWmat.hat.case=t(t(SmatHealthyIndSpeciesPlusExtras[,solutionSet]) * as.vector(deconvolveResultScenarioReverseC[[heaString]]$wHat_ReverseORReverseInt[,1]))
+  colnames(SWmat.hat.case)<-paste0(colnames(SWmat.hat.case),'_hat',sep='')
+  #SWmat.hat.case=SWmat.hat.case[,unique(colnames(SWmat.hat.case))]
+  
+  hat_shrd<-paste0(shared[[heaString]],'_hat',sep='')
+  SWmat.hat.case.shrd<-SWmat.hat.case[,hat_shrd]
+  
+  #hat_intxtrs<-paste0(intersec.case.extras[[heaString]],'_hat',sep='')
+  #if(length(hat_intxtrs) ==1 && hat_intxtrs=='_hat'){SWmat.hat.case.intxtrs<-NULL}else if(length(hat_intxtrs) > 1){
+  #SWmat.hat.case.intxtrs<-SWmat.hat.case[,hat_intxtrs]
+  #}else if(length(hat_intxtrs) == 1){
+  #SWmat.hat.case.intxtrs<-data.frame(tmp=SWmat.hat.case[,hat_intxtrs])
+  #colnames(SWmat.hat.case.intxtrs)<-hat_intxtrs
+  #}
+  
+  hat_spcfc<-paste0(case.specific[[heaString]],'_hat',sep='')
+  SWmat.hat.case.spcfc<-SWmat.hat.case[,hat_spcfc]
+  
+  hat_xtrs<-paste0(setdiffEXTRAS.hea.list[[heaString]],'_hat',sep='')
+  SWmat.hat.case.xtrs<-SWmat.hat.case[,hat_xtrs]
+  
+  #<-> original weights before calling the algorithm
+  beforeSolutionSet= names(deconvolveResultScenarioReverseC[[heaString]]$wstart)
+  SWmat.start.case=t(t(SmatHealthyIndSpeciesPlusExtras[,beforeSolutionSet]) * as.vector(deconvolveResultScenarioReverseC[[heaString]]$wstart))
+  colnames(SWmat.start.case)<-paste0(colnames(SWmat.start.case),'_start',sep='')
+  #SWmat.start.case=SWmat.start.case[,unique(colnames(SWmat.start.case))]
+  
+  #Wed9-10
+  start_shrd.0<-paste0(shared[[heaString]],'_start',sep='')
+  
+  if(length(speciesZerosInHealthyInd.update[[heaString]]) >=1){
+    start_shrd.1<-paste0(shared[[heaString]],'_start',sep='')
+    SWmat.start.case.shrd.1<-SWmat.start.case[,start_shrd.1]
+    
+    start_shrd.2<-paste0(speciesZerosInHealthyInd.update[[heaString]],'_start',sep='')
+    SWmat.start.case.2<- matrix(0,nrow = length(rownames(SWmat.start.case.shrd.1)), ncol = length(speciesZerosInHealthyInd.update[[heaString]]), dimnames = list(rownames(SWmat.start.case.shrd.1), speciesZerosInHealthyInd.update[[heaString]]))
+    SWmat.start.case.shrd<-cbind(SWmat.start.case[,start_shrd.1],SWmat.start.case[,start_shrd.2])
+    
+  }else{
+    
+    SWmat.start.case.shrd<-SWmat.start.case[,start_shrd.0]
+  }
+  
+  #start_intxtrs<-paste0(intersec.case.extras[[heaString]],'_start',sep='')
+  #if(length(start_intxtrs)==1 && start_intxtrs == '_start'){SWmat.start.case.intxtrs<-NULL}else if(length(start_intxtrs) > 1){
+  #SWmat.start.case.intxtrs<-SWmat.start.case[,start_intxtrs] 
+  #}else if(length(start_intxtrs) == 1){
+  #SWmat.start.case.intxtrs<-data.frame(tmp=SWmat.start.case[,start_intxtrs])
+  #colnames(SWmat.start.case.intxtrs)<-start_intxtrs
+  #}
+  
+  start_spcfc<-paste0(case.specific[[heaString]],'_start',sep='')
+  SWmat.start.case.spcfc<-SWmat.start.case[,start_spcfc]
+  
+  start_xtrs<-paste0(setdiffEXTRAS.hea.list[[heaString]],'_start',sep='')
+  SWmat.start.case.xtrs<-SWmat.start.case[,start_xtrs]
+  
+  refSet=names(deconvolveResultScenarioReverseC[[heaString]][["wref"]])
+  SWmat.ref=t(t(Smat[,refSet]) * as.vector(deconvolveResultScenarioReverseC[[heaString]]$wref))
+  colnames(SWmat.ref)<-paste0(colnames(SWmat.ref),'_ref',sep='')
+  #SWmat.ref=SWmat.ref[,unique(colnames(SWmat.ref))]
+  
+  #Wed9-10
+  ref_shrd.0<-paste0(shared[[heaString]],'_ref',sep='')
+  if(length(speciesZerosInDiseasedProto.update[[heaString]]) >=1){
+    ref_shrd.1<-paste0(shared[[heaString]],'_ref',sep='')
+    
+    ref_shrd.2<-paste0(speciesZerosInDiseasedProto.update[[heaString]],'_ref',sep='')
+    SWmat.ref.shrd.1<-SWmat.ref[,ref_shrd.1]
+    #SWmat.ref.shrd.2<-SWmat.ref[,ref_shrd.2]
+    SWmat.ref.shrd.2<- matrix(0,nrow = length(rownames(SWmat.ref.shrd.1)), ncol = length(speciesZerosInDiseasedProto.update[[heaString]]), dimnames = list(rownames(SWmat.ref.shrd.1), speciesZerosInDiseasedProto.update[[heaString]]))
+    SWmat.ref.shrd<-cbind(SWmat.ref[,ref_shrd.1],SWmat.ref[,ref_shrd.2]) 
+  }else{
+    
+    SWmat.ref.shrd<-SWmat.ref[,ref_shrd.0]
+  }
+  
+  
+  #ref_intxtrs=paste0(intersec.ref.extras[[patString]] ,'_ref',sep='') 
+  #if(length(ref_intxtrs) == 1 && ref_intxtrs == '_ref' ){SWmat.ref.intxtrs<-NULL}else if(length(ref_intxtrs) > 1){
+  #SWmat.ref.intxtrs<-SWmat.ref[,ref_intxtrs]
+  #}else if(length(ref_intxtrs) == 1){
+  #SWmat.ref.intxtrs<-data.frame(tmp=SWmat.ref[,ref_intxtrs])
+  #colnames(SWmat.ref.intxtrs)<-ref_intxtrs
+  #}
+  
+  ref_spcfc=paste0(ref.specific[[patString]],'_ref',sep='') 
+  SWmat.ref.spcfc<-SWmat.ref[,ref_spcfc]
+  
+  #estimated community
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.shrd"]]=list()
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.shrd"]]<-SWmat.hat.case.shrd
+  
+  #inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.intxtrs"]]=list()
+  #inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.intxtrs"]]<-SWmat.hat.case.intxtrs
+  
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.spcfc"]]=list()                                                     
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.spcfc"]] <-SWmat.hat.case.spcfc
+  
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.xtrs"]]=list()                                                     
+  inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.xtrs"]] <-SWmat.hat.case.xtrs
+  
+  #start community
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.shrd"]]=list()
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.shrd"]] <- SWmat.start.case.shrd
+  
+  #inputdata2VisualFxPCAtraj[[heaString]][["start.hea.intxtrs"]]=list()
+  #inputdata2VisualFxPCAtraj[[heaString]][["start.hea.intxtrs"]] <- SWmat.start.case.intxtrs
+  
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.spcfc"]]=list()                                                     
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.spcfc"]] <- SWmat.start.case.spcfc
+  
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.xtrs"]]=list()                                                     
+  inputdata2VisualFxPCAtraj[[heaString]][["start.hea.xtrs"]] <- SWmat.start.case.xtrs   # set to 0 zeros                                                 
+  
+  #reference
+  inputdata2VisualFxPCAtraj[[heaString]][["ref.shrd"]]=list()   
+  inputdata2VisualFxPCAtraj[[heaString]][["ref.shrd"]]<-SWmat.ref.shrd
+  
+  #inputdata2VisualFxPCAtraj[[heaString]][["ref.intxtrs"]]=list()
+  #inputdata2VisualFxPCAtraj[[heaString]][["ref.intxtrs"]]<-SWmat.ref.intxtrs
+  
+  inputdata2VisualFxPCAtraj[[heaString]][["ref.spcfc"]]=list()
+  inputdata2VisualFxPCAtraj[[heaString]][["ref.spcfc"]]<-SWmat.ref.spcfc
+  #
+  
+  #col.group <- c(rep("light green", times=1), # close proto
+  #              rep("black", times=1),      #orig
+  #             rep("dark green", times=1),  #hat1
+  #            rep("orange", times=1)#,   #hat2
+  
+}
+save(deconvolveResultScenarioReverseC,file="deconvolveResultScenarioReverseC.rda")
+
+save(inputdata2VisualFxPCAtraj,file="inputdata2VisualFxPCAtraj_ReverseC.rda")
+
+save(toplotByHindScenarioReverseC,file="toplotByHindScenarioReverseC.rda")
+
+#save(setdiffhea.EXTRAS.list,file="setdiffhea.EXTRAS.rda")# do we have extras in the healthy individual we want to perturb (if yes, it would mean that extras are not always a disjoint set)
+save(setdiffEXTRAS.hea.list,file="setdiffEXTRAS.hea.list_ReverseC.rda")# do we have extras in the healthy individual we want to perturb (if yes, it would mean that extras are not always a disjoint set)
+
+#save(setdiffpat.EXTRAS.list ,file="setdiffpat.EXTRAS.rda")# do we have extras in reference patients (if yes, it would mean that extras are not always a disjoint set)
+# I do not need extras without overlap set with ref
+
+#save(int.ref.EXTRAS.list,file="int.ref.EXTRAS.list.rda") # do we have
+
+save(intersec.case.extras,file="intersec.case.extras_ReverseC.rda")
+save(intersec.ref.extras,file="intersec.ref.extras_ReverseC.rda")
+
+save(shared, file="shared_ReverseC.rda")
+save(case.specific, file="case.specific_ReverseC.rda")
+save(ref.specific, file="ref.specific_ReverseC.rda")
+#save(setdiffEXTRAS.hea.list,file="setdiffEXTRAS.hea.list.rda")
+
+
+
+```
+
+
+# Session info {#sin}
+
+For reproducibility purposes, below is the `sessionInfo()` output:
+  
+```{r sessioninfo ,dev = 'CairoPNG', }
+sessionInfo()
+```
+
+
+
+# Appendix {#apdx}
+
+For reproducibility purposes, below is the `sessionInfo()` output:
+  
+```{r apdx, dev = 'CairoPNG', }
+##############################################################################################
+#cvxrCall(Smat_new,dVec,l,a)
+cvxrCallWrapper2 = function(Smat,wstart,wref) { # it can be also a mock community
+  #### main (wrapper for cvxrCall)
+  # deupMeann per patient 
+  
+  #the pairing between the predicted metabolome of a certain patient 
+  # with its closest prototype is assumed to have already take place
+  
+  # letter R in string "commonSpeciesR" stands for reference
+  
+  # substring SC in "commonSpeciesSC" stands for starting community;
+  
+  # if you wish to pursue ReverseIntervention in silico, then you have to imagine 
+  # your wstart community as wpatient + some zeroed probiotics entries;
+  # these zeroed positions in vector wstart, constitute what you ask cvx to estimate 
+  #(i.e. probiotics is a species set with initial relative abundance set to 0; some of them
+  # can be selected and provided as output of function cvxcall)
+  
+  l=0
+  a=0
+  
+  pathForSRC="./src/"
+  
+  #cvxrCall_scenario3_3constraReverseInts.R was originally developed by MP and EB Tue 6-6-23, inspired by a chat with chatGBT; 
+  #EB and MP decided then to use this function for all the scenarios (sce1,sce2,sce 3)
+  
+  cvxcall=paste(pathForSRC,"cvxrCall_EB.R",sep="")#cvxrCall_scenario1_2_3constraints.R
+  #whatpostproc=paste(pathForSRC,"wHatPostProcessing.R",sep="") #removes very small species
+  
+  source(cvxcall)
+  #source(whatpostproc)
+  
+  thresWHATPostProc=10^-4
+  
+  output<-list()
+  
+  commonSpeciesR<-intersect(colnames(Smat), names(wref)) 
+  commonSpeciesSC <- intersect(colnames(Smat), names(wstart)) 
+  
+  #dref = as.matrix(Smat[,commonSpeciesR]) %*% as.matrix(wref[which(names(wref) %in% commonSpeciesR)])
+  dref = as.matrix(Smat[,commonSpeciesR]) %*% as.matrix(wref[commonSpeciesR])
+  names(dref)<-rownames(Smat)
+  #dstart = as.matrix(Smat[,commonSpeciesSC]) %*% as.matrix(wstart[which(names(wstart) %in% commonSpeciesSC) ])  
+  dstart = as.matrix(Smat[,commonSpeciesSC]) %*% as.matrix(wstart[commonSpeciesSC])  
+  names(dstart)<-rownames(Smat)
+  
+  #cvx call
+  wHat_ReverseORReverseInt<-cvxrCall(Smat[,commonSpeciesSC],dref,l,a) #cvxrCall(Smat[,commonSpeciesSC],dref,"yes") #cvxrCall(Smat_new,dVec,l,a)
+  #result=list()   
+  
+  #Smat<-as.matrix(SmatHealthyIndSpeciesPlusReverseIntervention[,intersect(colnames(Smat), names(wstart_alternative))])
+  #p=dim(Smat)[2]
+  #p is 80 length()
+  dVec=as.matrix(dref)
+  #betahat <- Variable(p) 
+  #objective <- Minimize(norm(Smat %*% betahat-dVec,"F")) 
+  #constraReverseInt1<- betahat >= 0   
+  #constraReverseInt2<- sum(abs(betahat))<=100
+  #problem <- Problem(objective, constraReverseInts = list(constraReverseInt1, constraReverseInt2))  #
+  #result <- solve(problem)
+  #whatRaw=result$getValue(betahat)
+  
+  names(wHat_ReverseORReverseInt)<-commonSpeciesSC
+  
+  dHat_ReverseORReverseInt = as.matrix(Smat[,commonSpeciesSC]) %*% as.matrix(wHat_ReverseORReverseInt) 
+  names(dHat_ReverseORReverseInt)<-rownames(Smat)
+  
+  output[["wHat_ReverseORReverseInt"]]<-wHat_ReverseORReverseInt
+  output[["wref"]]<-wref
+  output[["wstart"]]<-wstart
+  output[["dHat_ReverseORReverseInt"]]<-dHat_ReverseORReverseInt
+  output[["dref"]]<-dref
+  output[["dstart"]]<-dstart
+  output[["prederr"]]<-norm(as.matrix(dHat_ReverseORReverseInt-dref),"F")/norm(as.matrix(dref),"F")  #PredErr[i]=norm(as.matrix(dHat-d),"F")/norm(as.matrix(d),"F")
+  return(output)
+}
+#################################################################################################################################
+###############################   wrapper for CVX BASED ROUTINE #################################################################
+```
+
