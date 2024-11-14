@@ -1,18 +1,19 @@
+library(PCAtools)
 rm(list=ls())
 ls()
-setwd("~/deconvolve_github_persicomaria/FULL/codechuncks/")
+#setwd("~/deconvolve_github_persicomaria/FULL/codechuncks/")
 getwd()
 
 load("./Data/newNAMSandINVnams.updated.rda")
 load("./Data/prototype_scenario1_2_reverse_afterKOSbySPEnorm.rda")
 
-load("./Data/deconvolveResultScenario_reverseA.rda")
-load("./Data/inputdata2VisualFxPCAtraj_reverseA.rda")
+load("./Data-NotInGithub/deconvolveResultScenario_reverseA.rda")
+load("./Data-NotInGithub/inputdata2VisualFxPCAtraj_reverseA.rda")
 
-load("./Data/shared_reverseA.rda")
-load("./Data/case.specific_reverseA.rda")
-load("./Data/ref.specific_reverseA.rda")
-load("./Data/setdiffEXTRAS.hea.list_reverseA.rda")
+load("./Data-NotInGithub/shared_reverseA.rda")
+load("./Data-NotInGithub/case.specific_reverseA.rda")
+load("./Data-NotInGithub/ref.specific_reverseA.rda")
+load("./Data-NotInGithub/setdiffEXTRAS.hea.list_reverseA.rda")
 
 heaString='hea2'
 dim(inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.xtrs"]])
@@ -51,27 +52,10 @@ str(diff.vec)
 ############################## VISUALIZE BY PCA ON SWMAT #################################################################################################
 ############################################ PCA PLOT TO UNDERSTAND THE SHIFT AND ASSOCIATIONS BETWEEN COMPOUND AND CHOSEN BACTERIA ######################
 ##########################################################################################################################################################
-#load("deconvolveResultScenario1b_rev_25Sept24.rda")
+
 #### first create a selection based on an arbitrary cutoff to filter out the species whose rel abundances did not change more than the chosen cutoff
 
-#load("C:\\Users\\user\\Desktop\\deconvolve_OnGithub_persicomaria\\FULL\\chunksOfCode\\Data\\CHEMnamsKEGGCMPDwithGlycansWithInv.rda")
-#load("./Data/deconvolveResultScenario1b_rev_7Oct24.rda")
 
-#load("./Data/inputdata2VisualFxPCAtraj_1b_rev_7Oct24.rda")
-
-#load("./Data/toplotByHindScenario1b_rev_7Oct24.rda")
-
-#load("./Data/prototype_scenario1_2_reverse_afterKOSbySPEnorm.rda")
-
-#load("./Data/intersec.case.extras.rda")
-#load("./Data/intersec.ref.extras.rda")
-
-#load("./Data/shared.rda")
-
-#load("./Data/case.specific.rda")
-#load("./Data/ref.specific.rda")
-
-#load("./Data/setdiffEXTRAS.hea.list.rda")
 library(PCAtools)
 
 pcatoolsRes=list()
@@ -82,8 +66,7 @@ Afin.list<-list()
 toplot_FIN<-list()
 
 for (i in 1:32){
-  
-  
+
   toplotByHindScenario1b_reverse_digitalizedBacteria[[i]]<-list()
   heaString=paste('hea',i,sep="") 
   patString=paste('pat',prototype_scenario1_2_reverse[i],sep="")
@@ -279,9 +262,10 @@ for (i in 1:32){
   #483217_hat    hat  hat_shrd
   
   pcadata <-as.matrix(toplotByHindScenario1b_reverse_digitalizedBacteria[[i]]) 
-  
+  pcadata <- pcadata[which(rowSums(pcadata)!=0),]
   #-- removing the lower 10% of variables based on variance
-  pcatoolsRes[[i]] <- pca(pcadata, metadata = mymetadata, removeVar = 0.1)
+
+  pcatoolsRes[[i]] <- PCAtools::pca(pcadata, metadata = mymetadata, removeVar = 0.1)
   #rownames(pcatoolsRes[[i]]$loadings)<-rownames(pcatoolsRes[[i]]$loadings)
   
   pcatoolsRes[[i]][["plot"]]=list()
@@ -494,17 +478,13 @@ library(RColorBrewer)
 #library(viridisLite)
 library(circlize)
 
-source("./src/generateLasagnaSSTorMST.v35.R")
+source("./generateLasagnaSSTorMST.v38.R")
 
-#for(i in 1:32){
-  
-  
-#}
 ############## generating selection for ref ################################################################
 refComponent=cbind(inputdata2VisualFxPCAtraj[[heaString]][["ref.shrd"]] , 
                    #inputdata2VisualFxPCAtraj[[heaString]][["ref.intxtrs"]] ,
                    inputdata2VisualFxPCAtraj[[heaString]][["ref.spcfc"]])
-sel<-which(abs(colSums(refComponent))>30)
+sel<-which(abs(colSums(refComponent))>20)
 sel
 
 selbactNamsRef<-unique(stringr::str_split_fixed(colnames(refComponent)[sel],"_",2)[,1])
@@ -512,68 +492,44 @@ selbactNamsRef
 selbactNamsRefstring<-colnames(refComponent)[which(stringr::str_split_fixed(colnames(refComponent),"_",2)[,1]%in%selbactNamsRef)]
 selbactNamsRefstring
 
-
 #iid.shrd=which(colnames(inputdata2VisualFxPCAtraj[[heaString]][["ref.shrd"]]) %in% selbactNamsAll)
 
 #iid.spcfc=which(colnames(inputdata2VisualFxPCAtraj[[heaString]][["ref.spcfc"]])%in% selbactNamsAll)
 
 #ref.sel=union(colnames(inputdata2VisualFxPCAtraj[[heaString]][["ref.shrd"]])[iid.shrd],
       #colnames(inputdata2VisualFxPCAtraj[[heaString]][["ref.spcfc"]])[iid.spcfc] )
-choosenThresh=2.5
-source("./src/generateLasagnaSSTorMST.v38.R")
+choosenThresh=2
+
 hm<-generateLasagnaFromWSmat(#sSTnoOvl_nSTwithOvl='sSTnoOvl',
  #'hea2',
  #'
-  tolasagnaplot,
-  NULL, # here I am in reverse A
+  WSmat1 = tolasagnaplot,
+  ExtraSpeciesSet = NULL, # here I am in reverse A
   
-  #inputdataLasagnaDisj[[patString]],
-  #inputdataLasagnaOvl[[patString]],
-  
-  
-colnames(inputdata2VisualFxPCAtraj[[heaString]][["start.hea.shrd"]]),
+  start_shrd=colnames(inputdata2VisualFxPCAtraj[[heaString]][["start.hea.shrd"]]),
+  start_spcfc=colnames(inputdata2VisualFxPCAtraj[[heaString]][["start.hea.spcfc"]]) ,
+  start_xtrs=colnames(inputdata2VisualFxPCAtraj[[heaString]][["start.hea.xtrs"]]),
 
-colnames(inputdata2VisualFxPCAtraj[[heaString]][["start.hea.spcfc"]]) ,
+  hat_shrd=colnames(inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.shrd"]]) ,
+  hat_spcfc=colnames(inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.spcfc"]]),
+  hat_xtrs=colnames(inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.xtrs"]]),
 
-colnames(inputdata2VisualFxPCAtraj[[heaString]][["start.hea.xtrs"]]),
+  ref_shrd=colnames(inputdata2VisualFxPCAtraj[[heaString]][["ref.shrd"]])  ,
+  ref_spcfc=colnames(inputdata2VisualFxPCAtraj[[heaString]][["ref.spcfc"]]) ,  
 
-colnames(inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.shrd"]]) ,
-
-colnames(inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.spcfc"]]),
-
-colnames(inputdata2VisualFxPCAtraj[[heaString]][["hat.hea.xtrs"]]),
-
-colnames(inputdata2VisualFxPCAtraj[[heaString]][["ref.shrd"]])  ,
-
-colnames(inputdata2VisualFxPCAtraj[[heaString]][["ref.spcfc"]] ),  
-
-  wstart , #?
+  wstart , 
   wHat,
   wref,
   dstart,
   dHat,
   dref,
-PCAbacteria_allcmpdFromPCsLdgs[[heaString]],
+  cmpdsSetLdgs01=PCAbacteria_allcmpdFromPCsLdgs[[heaString]],
   #compounds2LASAGNAovl[[patString]],
-  4,
-  4,
-diff.vec[[heaString]][[as.character(choosenThresh)]],
-selbactNamsRefstring
-
+  nClBact = 4,
+  nClCPDS = 4,
+  selectedSpeciesByRelAbuChangeStartHat = diff.vec[[heaString]][[as.character(choosenThresh)]],
+  selectedSpeciesByColSumsThreshRef = selbactNamsRefstring
 )
-#inputData.1=t(tolasagnaplot)
-#myRefs.idx=grep('_ref',rownames(inputData.1))
-
-#tmpVec.ref=rownames(inputData.1)[myRefs.idx]
-#iid.ref=which(tmpVec.ref%in%selbactNamsRefAll)
-#refSetRestricted=rownames(inputData.1)[myRefs.idx][iid.ref]
-#refSetRestricted
-#myRefs.idx=grep('_ref',rownames(inputData.1))
-#myRefs.idx
-#refSetRestricted=rownames(inputData.1)[myRefs.idx][selbactNamsRefAll]
-#refSetRestricted
-#selbactNamsRefAll
-
 
 choosenThresh=as.character(2.5)
 fileName=paste(heaString,'lasagnaplot_',choosenThresh,'.pdf',sep="")
