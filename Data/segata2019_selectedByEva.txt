@@ -1,7 +1,0 @@
-562982  Gemella_moribillum_M424
-411465  Parvimonas_micra_ATCC_33270
-596315  Peptostreptococcus_stomatis_DSM_17678
-242619  Porphyromonas_gingivalis_W83
-1122984 Prevotella_intermedia_ATCC_25611
-1123263 Solobacterium_moorei_DSM_22971
-706433  Solobacterium_moorei_F0204
