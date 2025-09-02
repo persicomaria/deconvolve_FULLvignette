@@ -212,6 +212,12 @@ res <- approx_biclustering(
 head(res$row_clusters)  # individuals → cluster ID
 head(res$col_clusters)  # modules → cluster ID
 
+
+pdf("ApproxBiclustGapMatrix.pdf",width=16,height=26)
+plot(res$heatmap)
+dev.off()
+
+
 ```
 
 
@@ -235,6 +241,13 @@ p<-ggplot(scores, aes(PC1, PC2, color = cluster)) +
 
 
 plot(p)
+
+
+pdf("pca_on_gaps_coloredApproxRowClust.pdf",width=16,height=26)
+plot(p)
+dev.off()
+
+
 ```
 
 
@@ -255,7 +268,7 @@ loadings$PC2 <- loadings$PC2 * 10
 
 library(ggrepel)
 
-ggplot() +
+p<-ggplot() +
   geom_point(data = scores, aes(x = PC1, y = PC2), color = "steelblue", alpha = 0.7) +
   geom_segment(data = loadings, aes(x = 0, y = 0, xend = PC1, yend = PC2),
                arrow = arrow(length = unit(0.2, "cm")), color = "darkred") +
@@ -263,6 +276,11 @@ ggplot() +
                   color = "darkred", size = 3) +
   theme_minimal() +
   labs(title = "PCA biplot: individuals (points) and KEGG modules (arrows)")
+
+
+pdf("pca_on_gaps.pdf",width=16,height=26)
+plot(p)
+dev.off()
 
 ```
 
@@ -298,6 +316,9 @@ library(ComplexHeatmap)
   draw(ht)
 
 
+pdf("ProximityHM.pdf",width=16,height=26)
+draw(ht)
+dev.off()
 ```
 
 

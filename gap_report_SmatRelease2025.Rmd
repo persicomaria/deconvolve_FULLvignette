@@ -1,0 +1,97 @@
+
+---
+title: "Gap Matrix Analysis Report S mat release 2025"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    toc_float: true
+    theme: readable
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 5)
+knitr::opts_knit$set(root.dir = "~/deconvolve_github_persicomaria/FULL/codechuncks/")
+knitr::opts_chunk$set(cache=TRUE, autodep = TRUE)
+
+library(dplyr);
+#install.packages("pheatmap")
+#install.packages("ComplexHeatmap")
+library(tidyr);
+library(ggplot2);
+library(pheatmap);
+library(readr);
+library(tibble);
+library(stringr)
+#setwd("~/deconvolve_github_persicomaria/FULL/codechuncks/")
+#source("./src/gap_pipeline.R")
+```
+
+# Overview
+
+This report describes how to derive a **gap matrix** and how to visualize and analyze it.
+In a **gap matrix** the rows are individual pairs (e.g., `hea1_pat11`) and columns are KEGG module IDs. Entries represent differences in metabolic potential between *start* and *ref* restricted to metabolites in each module.
+# load Input Data Wirbel's Cohort Example
+
+```{r loadInputDataWirbelCohortExample}
+
+
+load("./Data/reordered.listOfDataFramesBoth.rda")
+load("./DataRR/S_reverseDnodupl.rda")
+load("./DataRR/Smat23.rda")
+load("./DataRR/newNAMSnewNAMSinv.rda")
+
+Smat<-S_reverseDnodupl
+dim(Smat)
+
+
+
+```
+
+# Derive D vectors
+
+```{r session}
+
+knitr::opts_chunk$set(cache=TRUE, autodep = TRUE)
+source("./scripts/d0_deriveDvectors_WirbelCohort.R")
+```
+
+
+# Pairing, all ordered pairs
+
+```{r d1a_pairing,echo=TRUE,include=TRUE,warning=FALSE, message=FALSE, results='asis',cache=TRUE}
+knitr::opts_chunk$set(cache=TRUE, autodep = TRUE)
+source("./scripts/d1a_pairing_allOrderedPairs.R")
+```
+
+# Pairing, centroids based
+```{r d1b_pairing,echo=TRUE,include=TRUE,warning=FALSE, message=FALSE, results='asis',cache=TRUE}
+knitr::opts_chunk$set(cache=TRUE, autodep = TRUE)
+source("./scripts/d1b_pairing_centroidsBased.R")
+
+
+# Cluster assignments of patients
+print(result$cluster_labels)
+print(result$pair_indices)
+print(names(result$pair_indices))
+print(as.vector(result$pair_indices))
+dim(result$centroids)
+head(result$centroids[1:5,1:16])
+
+
+```
+
+
+# Centroids based pairing visualization
+```{r visual_centroids_pairing,echo=TRUE,include=TRUE,warning=FALSE, message=FALSE, results='asis',figure=T,fig.align="center", fig.cap=c("pca of dVec, health individuals paired with centroid representative of CRC individuals"),fig.width=16,fig.height=26,cache=TRUE}
+#knitr::opts_chunk$set(cache=TRUE, autodep = TRUE)
+source("./scripts/d1d_visual_pairing_centroidsBased.R")
+```
+
+
+# Session Info
+
+```{r session3}
+sessionInfo()
+```

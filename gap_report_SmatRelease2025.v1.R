@@ -275,9 +275,72 @@ km_res <- kmeans_rows(gap_mat, k = kmeans_k, top_modules = pca_top_modules)
   #threshold_direction     = "abs"   # "abs", "pos", or "neg"
 #)
 
+source("./scripts/d0_deriveDvectors_WirbelCohort.R")
+u.pair_vector<-colnames(df)#c(names(pair_vector),unique(as.vector(pair_vector)))
+
+PRMTsumKeggModuleRestricted_matrix_fromSmat28July2025<-matrix(NA, nrow=length(u.pair_vector), ncol=length(names(keggModuleDataListOf3Slots[[1]])),
+                                                              dimnames = list(u.pair_vector,
+                                                                              names(keggModuleDataListOf3Slots[[1]]))
+)
+rownames(PRMTsumKeggModuleRestricted_matrix_fromSmat28July2025)<-u.pair_vector
+
+colnames(PRMTsumKeggModuleRestricted_matrix_fromSmat28July2025)<-names(keggModuleDataListOf3Slots[[1]])
 
 
-
+for (i in u.pair_vector){
+  if(length(grep(i,names(pair_vector))) != 0){
+    dStart.tmp<-df[,i]
+    for(j in names(keggModuleDataListOf3Slots[[1]])){
+      #j=7
+      cmpds.sel<-keggModuleDataListOf3Slots[[1]][[j]]
+      #incommoncpd.ref=intersect(cmpds.sel, names(dRef.tmp))
+      incommoncpd.start=intersect(cmpds.sel, names(dStart.tmp))
+      #cat("how many cmpds in common start community and in module ",j,"? ",length(incommoncpd.start),"\n")
+      #cat("how many cmpds in common ref community and in module ",j,"? ",length(incommoncpd.ref),"\n")
+      #union.common=union(incommoncpd.ref,incommoncpd.start)
+      
+      #gap_dref_dstart_norm2<-norm(as.matrix(result$dRef[union.common,] - result$dStart[union.common]),"F")
+      
+      #cat(gap_dref_dstart_norm2,"\n")
+      #dVec2KEGGmod[[i]] <- sum(dStart.tmp[union.common])
+      #dVec2KEGGmod[[target]]<- sum(dRef.tmp[union.common])
+      
+      #gap_dref_dstart_algebricSum<- sum(dRef.tmp[union.common])- sum(dStart.tmp[union.common])
+      #gap_dRef_dStart_matrix_fromSmat28July2025[i,j] <- gap_dref_dstart_algebricSum #dVec2KEGGmod[[i]]
+      PRMTsumKeggModuleRestricted_matrix_fromSmat28July2025[i,j]<-sum(dStart.tmp[incommoncpd.start]) #dVec2KEGGmod[[full.key.2]]
+        #listOfH[[heaString]][[key]][["hNegmoreNeg"]]<-hNegmoreNeg[[key]]
+        
+    }
+    
+  }else if(length(grep(i,as.vector(pair_vector))) != 0){
+    dRef.tmp<-df[,i]
+    for(j in names(keggModuleDataListOf3Slots[[1]])){
+      #j=7
+      cmpds.sel<-keggModuleDataListOf3Slots[[1]][[j]]
+      incommoncpd.ref=intersect(cmpds.sel, names(dRef.tmp))
+      #incommoncpd.start=intersect(cmpds.sel, names(dStart.tmp))
+      #cat("how many cmpds in common start community and in module ",j,"? ",length(incommoncpd.start),"\n")
+      #cat("how many cmpds in common ref community and in module ",j,"? ",length(incommoncpd.ref),"\n")
+      #union.common=union(incommoncpd.ref,incommoncpd.start)
+      
+      #gap_dref_dstart_norm2<-norm(as.matrix(result$dRef[union.common,] - result$dStart[union.common]),"F")
+      
+      #cat(gap_dref_dstart_norm2,"\n")
+      #dVec2KEGGmod[[i]] <- sum(dStart.tmp[union.common])
+      #dVec2KEGGmod[[target]]<- sum(dRef.tmp[union.common])
+      
+      #gap_dref_dstart_algebricSum<- sum(dRef.tmp[union.common])- sum(dStart.tmp[union.common])
+      #gap_dRef_dStart_matrix_fromSmat28July2025[i,j] <- gap_dref_dstart_algebricSum #dVec2KEGGmod[[i]]
+      PRMTsumKeggModuleRestricted_matrix_fromSmat28July2025[i,j]<-sum(dRef.tmp[incommoncpd.ref]) 
+  }
+  
+  #target=as.character(pair_vector[i])
+  #clusterID=as.character(result$cluster_labels[target])
+  #dRef.tmp<-result$centroids[clusterID,]
+  #dVec2KEGGmod<-hash()
+}
+}
+View(PRMTsumKeggModuleRestricted_matrix_fromSmat28July2025)
 
 ## ----session3-----------------------------------------------------------------
 sessionInfo()
