@@ -1,0 +1,322 @@
+
+---
+title: "dVec2KEGGmod"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    toc_float: true
+    theme: readable
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 5)
+knitr::opts_knit$set(root.dir = "~/deconvolve_github_persicomaria/FULL/codechuncks/")
+knitr::opts_chunk$set(cache=TRUE, autodep = TRUE)
+#knitr::purl("dvec2KEGGmod_mat_report_SmatRelease2025.Rmd")
+library(dplyr);
+#install.packages("pheatmap")
+#install.packages("ComplexHeatmap")
+library(tidyr);
+library(ggplot2);
+library(pheatmap);
+library(readr);
+library(tibble);
+library(stringr)
+#setwd("~/deconvolve_github_persicomaria/FULL/codechuncks/")
+#source("./src/gap_pipeline.R")
+```
+
+# Overview
+
+This report describes how to derive a **dvec2KEGGmod matrix** and how to visualize and analyze it.
+In a **dvec2KEGGmod matrix** the rows are the individuals in our showcase cohort and the columns are KEGG module IDs. Entries represent algebric sum of PRMT scores stored respectively in **d vectors** of type *start* for healthy individuals of the cohort and **d vectors** of type *ref* for CRC individuals of the cohort; both type of **d vectors** are restricted to metabolites assigned to a specific KEGG module before deriving the alebric sum as representative of summary metabolic potential for that specific KEGG module.
+
+# load Input Data Wirbel's Cohort Example
+
+```{r loadInputDataWirbelCohortExample}
+
+
+load("./Data/reordered.listOfDataFramesBoth.rda")
+#load("./DataRR/S_reverseDnodupl.rda")
+load("~/deconvolve_github_persicomaria/SMATpipeline/newSMATfromNewEMMmatrixJulyAugust2025/DataRR/newSmatrix2025nodupl.rda")
+load("./DataRR/Smat23.rda")
+load("./DataRR/newNAMSnewNAMSinv.rda")
+
+Smat<-SMAT2025nodupl
+dim(Smat)
+
+```
+
+
+# Derive D vectors
+
+```{r session}
+
+knitr::opts_chunk$set(cache=TRUE, autodep = TRUE)
+source("./scripts/d0_deriveDvectors_WirbelCohort.R")
+
+ dim(WvectorsCollectorDF_rescaled)
+ dim(d.vec.references_WvecRescaled)
+```
+
+
+# Derive the dVec2KEGGmod matrix 
+
+```{r deriveDvec2KEGGmodMatrix}
+
+load("./DataRR/keggModuleData.rda")
+
+library(factoextra)
+library("FactoMineR")
+
+
+source("./scripts/d0_deriveDvectors_WirbelCohort.R")
+df<-d.vec.references_WvecRescaled
+
+groupX_index<-1:32
+groupY_index<-33:54
+
+hea.indi <- colnames(df)[groupX_index]#
+pat.indi <- colnames(df)[groupY_index]
+
+u.pair_vector<-colnames(df)#c(hea.indi,unique(pat.indi))
+
+PRMTsumKeggModuleRestricted_matrix_fromSmat28July2025<-matrix(NA, nrow=length(u.pair_vector), ncol=length(names(keggModuleDataListOf3Slots[[1]])),
+                                                  dimnames = list(u.pair_vector,
+                                                                  names(keggModuleDataListOf3Slots[[1]]))
+                                                  )
+rownames(PRMTsumKeggModuleRestricted_matrix_fromSmat28July2025)<-u.pair_vector
+
+colnames(PRMTsumKeggModuleRestricted_matrix_fromSmat28July2025)<-names(keggModuleDataListOf3Slots[[1]])
+
+for (i in u.pair_vector){
+  if(length(grep(i,hea.indi)) != 0){
+    dStart.tmp<-df[,i]
+    for(j in names(keggModuleDataListOf3Slots[[1]])){
+     
+      cmpds.sel<-keggModuleDataListOf3Slots[[1]][[j]]
+      
+      incommoncpd.start=intersect(cmpds.sel, names(dStart.tmp))
+      
+      PRMTsumKeggModuleRestricted_matrix_fromSmat28July2025[i,j]<-sum(dStart.tmp[incommoncpd.start]) 
+        
+    }
+    
+  }else if(length(grep(i,pat.indi)) != 0){
+    dRef.tmp<-df[,i]
+    for(j in names(keggModuleDataListOf3Slots[[1]])){
+    
+      cmpds.sel<-keggModuleDataListOf3Slots[[1]][[j]]
+      incommoncpd.ref=intersect(cmpds.sel, names(dRef.tmp))
+    
+      PRMTsumKeggModuleRestricted_matrix_fromSmat28July2025[i,j]<-sum(dRef.tmp[incommoncpd.ref]) 
+  }
+  
+ 
+}
+}
+dim(PRMTsumKeggModuleRestricted_matrix_fromSmat28July2025)
+
+
+
+```
+# Approximative biclustering of dvec2KEGGmod matrix
+
+```{r approx_biclustering,echo=TRUE,include=TRUE,warning=FALSE, message=FALSE, results='asis',figure=T,fig.align="center", fig.cap=c("approx_biclustering dvec2KEGGmod matrix health individuals dstart representative of CRC as dref  individuals"),fig.width=16,fig.height=26,cache=TRUE}
+
+variances <- apply(as.matrix(PRMTsumKeggModuleRestricted_matrix_fromSmat28July2025), 2, var)
+  non_constant <- which(variances > 10000)
+dvec2KEGGmod_mat<-PRMTsumKeggModuleRestricted_matrix_fromSmat28July2025[,non_constant]
+dim(dvec2KEGGmod_mat)
+
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+  library(pheatmap)
+  library(readr)
+  library(tibble)
+  library(stringr)
+  library(stats)
+})
+######### approx biclustering
+# Suppose you already loaded your matrix
+
+source("./src/approx_biclustering.R")
+res <- approx_biclustering(dvec2KEGGmod_mat, n_row_clusters = 5, n_col_clusters = 8, file_prefix = "dvec2KEGGmod_biclust_approx")
+
+# Inspect row cluster assignments (individuals → cluster)
+head(res$row_clusters)
+
+ #Inspect col cluster assignments (modules → cluster)
+head(res$col_clusters)
+
+### with complexHM included
+#install.packages("ComplexHeatmap")
+#library(devtools)
+#install_github("jokergoo/ComplexHeatmap")
+library(ComplexHeatmap)
+source("./src/approx_biclustering_csvExport_HM.v2.R")
+# Load your matrix
+# dvec2KEGGmod_mat <- load_dvec2KEGGmod_matrix("dvec2KEGGmod_matrix.csv", rownames_col = 1)
+
+res <- approx_biclustering(
+  dvec2KEGGmod_mat, 
+  n_row_clusters = 8, 
+  n_col_clusters = 8,
+  file_prefix = "dvec2KEGGmod_approx",
+ plot_heatmap = TRUE
+)
+
+# Row and column cluster memberships
+head(res$row_clusters)  # individuals → cluster ID
+head(res$col_clusters)  # modules → cluster ID
+
+
+pdf("ApproxBiclust_dvec2KEGGmod_mat.pdf",width=36,height=26)
+plot(res$heatmap)
+dev.off()
+
+
+```
+```{r tableDvec2keggModMat}
+rownames(keggModuleDataListOf3Slots[[2]])<-keggModuleDataListOf3Slots[[2]]$keggModulID
+x<-keggModuleDataListOf3Slots[[2]][colnames(dvec2KEGGmod_mat),]
+
+knitr::kable(x, "simple", digits = getOption("digits"), row.names = NA,
+  col.names = NA, align="c", caption = "kegg module description for kegg modules in filtered dvec2KEGGmod matrix",
+  label = NULL, format.args = list(), escape = TRUE)
+
+```
+
+```{r stratificationInPCA2,echo=TRUE,include=TRUE,warning=FALSE, message=FALSE, results='asis',figure=TRUE,fig.align="center", fig.cap=c("PCA algebraic sum of dVectors of type Dstart (for health individuals) and Dref (for CRC individuals ). Each dVector is first restricted to metabolites belonging to a specific kegg Module; the final matrix is a individuals by kegg module matrix"),fig.width=16,fig.height=18,cache=TRUE}
+
+
+source("~/deconvolve_github_persicomaria/FULL/codechuncks/src/pca_on_gaps.R")
+############# stratification with loadings kegg modules 
+source("~/deconvolve_github_persicomaria/FULL/codechuncks/src/pca_on_gaps_biplot.R")
+
+#variances <- apply(as.matrix(PRMTsumKeggModuleRestricted_matrix_fromSmat28July2025), 2, var)
+  #non_constant <- which(variances > 5.5)
+#dvec2KEGGmod_mat<-PRMTsumKeggModuleRestricted_matrix_fromSmat28July2025[,non_constant]
+
+dim(dvec2KEGGmod_mat)
+
+pca_res <- pca_on_gaps(dvec2KEGGmod_mat, top_modules = 50)
+
+# Individuals (scores)
+
+scores <- pca_res$scores
+scores$group <- ifelse(grepl("^hea", scores$pair), "Healthy", "CRC")
+
+# Modules (loadings, scaled for plotting)
+loadings <- pca_res$loadings
+loadings$PC1 <- loadings$PC1 * 10   # scale arrows to be visible
+loadings$PC2 <- loadings$PC2 * 10
+
+library(ggrepel)
+
+p<-ggplot() +
+  geom_point(data = scores, aes(x = PC1, y = PC2), color = "steelblue", alpha = 0.7) +
+  geom_segment(data = loadings, aes(x = 0, y = 0, xend = PC1, yend = PC2),
+               arrow = arrow(length = unit(0.2, "cm")), color = "grey40") + # darkred
+ geom_text_repel(data = scores, aes(x = PC1, y = PC2, label = pair, color = group), max.overlaps = Inf)+#,
+                    #+ #color = "blue")
+         # ellipses around groups
+  stat_ellipse(data = scores, aes(x = PC1, y = PC2, color = group),
+               type = "norm", linetype = 2, size = 1) +           #+ 
+                    
+  geom_text_repel(data = loadings, aes(x = PC1, y = PC2, label = kegg_module),
+                  color = "grey40", size = 3) +
+  scale_color_manual(values = c("Healthy" = "blue", "CRC" = "darkred")) +
+  theme_minimal() +
+  labs(title = "PCA biplot: individuals (points) and KEGG modules (arrows)",
+       x = "PC1", 
+       y = "PC2",
+       color = "Group")
+plot(p)
+
+pdf("pca_on_dvec2KEGGmod_mat.pdf",width=16,height=26)
+plot(p)
+dev.off()
+
+```
+
+
+# Proximity indi modules as heatmap
+
+```{r ProxiHM,echo=TRUE,include=TRUE,warning=FALSE, message=FALSE, results='asis',figure=T,fig.align="center", fig.cap=c("Proximity analysis in PCA space health individuals as observations in scoreplot"),fig.width=14,fig.height=26,cache=TRUE}
+mat<-pca_res$proximity
+
+mat[1:5,1:5]
+
+n_row_clusters<-5
+n_col_clusters<-12
+# --- Row clustering
+d_rows <- dist(mat, method = "euclidean")
+hc_rows <- hclust(d_rows, method = "ward.D2")
+row_clusters <- cutree(hc_rows, k = n_row_clusters)
+
+# --- Column clustering
+d_cols <- dist(t(mat), method = "euclidean")
+hc_cols <- hclust(d_cols, method = "ward.D2")
+col_clusters <- cutree(hc_cols, k = n_col_clusters)
+library(ComplexHeatmap)
+  row_anno <- rowAnnotation(Cluster = factor(row_clusters))
+  col_anno <- HeatmapAnnotation(Cluster = factor(col_clusters))
+  
+  ht <- Heatmap(mat,
+                cluster_rows = hc_rows,
+                cluster_columns = hc_cols,
+                top_annotation = col_anno,
+                left_annotation = row_anno,
+               show_row_names = TRUE,
+                  show_column_names = TRUE,
+                  row_names_gp = gpar( fontfamily="sans",#
+                                       fontsize = 7.5  #
+                  ),
+                  
+                  column_names_gp = gpar(fontfamily="sans",##
+                    fontsize = 7.1,
+                    col = 'black'
+                  ),
+                  
+                  
+                  row_names_side="left",
+                  column_names_rot = 45,
+                name = "gap matrix proximity ")
+  draw(ht)
+
+
+pdf("ProximityHM_dvec2KEGGmat.pdf",width=36,height=22)
+draw(ht)
+dev.off()
+```
+
+# Table of KEGG module description for modules in proximity matrix
+
+```{r tableProxDvec2keggModMat}
+
+dim(mat)
+
+rownames(keggModuleDataListOf3Slots[[2]])<-keggModuleDataListOf3Slots[[2]]$keggModulID
+x<-keggModuleDataListOf3Slots[[2]][colnames(mat),]
+
+knitr::kable(x, "simple", digits = getOption("digits"), row.names = NA,
+  col.names = NA, align="c", caption = "kegg module description for kegg modules in proximity matrix",
+  label = NULL, format.args = list(), escape = TRUE)
+
+```
+
+
+
+
+# Session Info
+
+```{r session3}
+sessionInfo()
+
+```
+
