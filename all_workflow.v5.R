@@ -622,13 +622,15 @@ for (i in 1:32)
 # to derive such values, derive the diff bw SW_start and SW_ref (required data structure: proc_res_SWmats)
 ## ----FocusOnXTRS_hm_indi_keggModMapPRMTshifts------------------------------------ block IV B----------------------------------------------------------------------
 # this is a cohort level analysis; based on algorithmic choices operated on extras set of bacteria, build a matrix 
-#rows-> indi col-> keggModulesMappedPRMTShifts 
+#rows-> keggModulesMappedPRMTShifts  col-> individual paired with patient prototype
+# variant: rows-> keggModules_metabolite PRMTShifts (dstart_dhat or the other possible shifts)
+# col-> individual paired with patient prototype
 # this matrix will be input for an heatmap where the values are
-# prmt scores shifts mapped at the level of kegg modules 
+# prmt scores shifts mapped at the level of kegg modules (or metabolite belonging to module X)
 # to derive such values, derive the diff bw SW_start and SW_ref
 # original script:exploreXTRSselCohortLevel.v8.R
 #-rw-rw-r-- 1 maria maria 18768 Jul 17 21:05 ./exploreXTRSselCohortLevel.v8.R
 # original pdf : hm_wSmatStart_minus_wSmatHat_ss_KeggModules_Xtrs33.pdf
 # laptop: ./PairwiseWirbellCohortDeconvolution/hm_PRMTscoreswSmatStartXtrs33_minus_PRMTscoreswSmatHatXtrs33_KEGGModules_groupBy.pdf
 #./PairwiseWirbellCohortDeconvolution/hm_PRMTscoreswSmatStartXtrs33_minus_PRMTscoreswSmatHatXtrs33_metabs2KEGGModules.pdf
-
+# todos : reducing the size of input matrix by restricting the analysis only to metabolites as main drivers of the change
