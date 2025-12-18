@@ -347,3 +347,311 @@ View(scan_output)
 #18 PoslessPos hea30_pat10  met
 
 metabolite_bact_patterns[["PoslessPos"]]$ `hea32_pat8`$"met"[["C00169"]]  
+
+#####
+load("./DataRR/kosANDcmpdsInEach_KEGG_ModuleID.list.rda")
+#load("./DataRR/")
+load("~/deconvolve_github_persicomaria/FULL/codechuncks/DataRR/kosbyspe_25816_331.rda")
+
+# step 1
+# build or load kosInkeggModID ; it will be a named list: moduleID -> vector of KOs
+
+
+#kosInkeggModID<-list()
+#for(i in 1:557){
+
+# modID<-as.character(detailed_flat[[i]][[1]]$ENTRY)
+#  kosInkeggModID[[modID]]<-list()
+#  tmp1<-detailed_flat[[i]][[1]]$DEFINITION
+# Extract all KO identifiers (K + 5 digits)
+#  tmp2 <- unlist(regmatches(tmp1, gregexpr("K\\d{5}", tmp1)))
+#  kosInkeggModID[[modID]]<-tmp2
+#}
+
+#length(names(kosInkeggModID))
+#head(names(kosInkeggModID))
+
+#kosInkeggModID[["M00168"]]
+#kosInkeggModID[["M00006"]]
+#[1] "K13937" "K00036" "K19243" "K01057" "K07404" "K00033"
+#save(kosInkeggModID,file="./DataRR/kosInEach_KEGG_ModuleID.list.rda")
+
+# step 2
+# Reverse mapping: KO -> modules
+ko2module <- list()
+
+for (mod in names(kosInkeggModID)) {
+  for (ko in kosInkeggModID[[mod]]) {
+    ko2module[[ko]] <- unique(c(ko2module[[ko]], mod))
+  }
+}
+head(names(ko2module))
+ko2module[["K00600"]]
+#[1] "M00140" "M00141" "M00346" "M00532" "M00975"
+
+head(unlist(lapply(ko2module, function(x) length(x))))
+#K00844 K12407 K00845 K25026 K00886 K08074 
+#     3      2      2      2      2      1 
+ko2module[c(1,5,7)]
+ko2module[names(ko2module)[c(1,5,7)]]
+#$K00844
+#[1] "M00001" "M00549" "M01015"
+
+#$K00886
+#[1] "M00001" "M00549"
+
+#$K00918
+#[1] "M00001" 
+
+kos <- rownames(kosbyspe)
+library(hash)
+library(stringr)
+h <- list()
+
+for (col in colnames(kosbyspe)) {
+  
+  # KOs present in the column
+  present_kos <- kos[kosbyspe[, col] > 0]
+  
+  # Look up modules for each present KO
+  mods <- unique(unlist(ko2module[present_kos], use.names = FALSE))
+  
+  # Build desired string: "module_KO"
+  assoc <- unlist(
+    lapply(mods, function(m) paste(m, kosInkeggModID[[m]], sep = "_"))
+  )
+  #tmp<-stringr::str_split_fixed(assoc, "_",2)[,2]
+  #assoc_restricted_kos_completeness_of_bact<- tmp[tmp %in%  present_kos] 
+  # store in hash
+  h[[col]] <- assoc#assoc_restricted_kos_completeness_of_bact #
+}
+
+head(h[["1278306"]])
+head(h[["316435"]])
+head(h[["596315"]])
+head(h[["UP000307517"]])
+head(h[["1278306"]])
+#[1] "M00050_K00088" "M00050_K01951" "M00050_K00942" "M00050_K00940" "M00050_K18533" "M00096_K01662"
+#> head(h[["316435"]])
+#[1] "M00014_K00012" "M00014_K12447" "M00014_K16190" "M00014_K00699" "M00014_K01195" "M00014_K14756"
+#> head(h[["596315"]])
+#[1] "M00017_K00928" "M00017_K12524" "M00017_K12525" "M00017_K00133" "M00017_K00003" "M00017_K12524"
+#> head(h[["UP000307517"]])
+#[1] "M00026_K00765" "M00026_K02502" "M00026_K01523" "M00026_K01496" "M00026_K11755" "M00026_K14152"
+# generalised ... 3 cat
+build_presence_matrix3 <- function(bacteriaA, bacteriaB, bacteriaC, h) {
+  
+  # Collect union of substrings for each category
+  setA <- unique(unlist(h[bacteriaA], use.names = FALSE))
+  setB <- unique(unlist(h[bacteriaB], use.names = FALSE))
+  setC <- unique(unlist(h[bacteriaC], use.names = FALSE))
+  
+  # Universe of substrings
+  universe <- sort(unique(c(setA, setB, setC)))
+  
+  # Build 01 presence matrix
+  mat <- data.frame(
+    substrings = universe,
+    A = as.integer(universe %in% setA),
+    B = as.integer(universe %in% setB),
+    C = as.integer(universe %in% setC),
+    row.names = universe,
+    stringsAsFactors = FALSE
+  )
+  
+  # Add pattern column like "001", "110", "101", etc.
+  mat$pattern <- apply(mat[,c("A","B","C")], 1, paste, collapse = "")
+  
+  return(mat)
+}
+
+setA<-metabolite_bact_patterns[["PosmorePos"]][["hea11_pat18"]]$met[["C00169"]] 
+setB<-metabolite_bact_patterns[["PosmorePos"]][["hea9_pat1"]]$met[["C00169"]]
+setC<-metabolite_bact_patterns[["PosmorePos"]][["hea30_pat10"]]$met[["C00169"]]
+
+pm3 <- build_presence_matrix3(
+  bacteriaA = setA,# ref specific
+  bacteriaB = setB,# xtrs
+  bacteriaC = setC,# shared
+  h = h
+)
+View(pm3)
+### choosing 110 pattern, comb of module-ko is in the ref spec and xtrs not in shared bact
+# M00169_K01006
+
+#Mental summary
+
+#expand.grid() → define the universe
+
+#loop / lapply() → query the structure
+
+#union() / Reduce() → collapse to a final set
+
+#You now have a general-purpose extraction engine built on top of metabolite_bact_patterns.
+
+tCats <- c("PosmorePos", "PoslessPos")
+
+individuals <- c("hea11_pat18", "hea9_pat1", "hea30_pat10")
+
+compounds <- c("C00169", "C00021", "C00014", "C00019")
+
+combos <- expand.grid(
+  tCat = tCats,
+  individual = individuals,
+  compound = compounds,
+  stringsAsFactors = FALSE
+)
+
+setA <- character()
+
+for (i in seq_len(nrow(combos))) {
+  
+  tCat <- combos$tCat[i]
+  ind  <- combos$individual[i]
+  cmp  <- combos$compound[i]
+  
+  h_met <- metabolite_bact_patterns[[tCat]][[ind]]$met
+  
+  if (has.key(cmp, h_met)) {
+    setA <- union(setA, h_met[[cmp]])
+  }
+}
+### vectorized version
+setA.bis <- Reduce(
+  union,
+  lapply(seq_len(nrow(combos)), function(i) {
+    
+    tCat <- combos$tCat[i]
+    ind  <- combos$individual[i]
+    cmp  <- combos$compound[i]
+    
+    h_met <- metabolite_bact_patterns[[tCat]][[ind]]$met
+    
+    if (has.key(cmp, h_met)) h_met[[cmp]] else character()
+  }),
+  init = character()
+)
+
+identical(setA,setA.bis)
+
+# defensive programming
+safe_get <- function(obj, tCat, ind, cmp) {
+  if (!tCat %in% names(obj)) return(character())
+  if (!ind %in% names(obj[[tCat]])) return(character())
+  
+  h <- obj[[tCat]][[ind]]$met
+  if (!has.key(cmp, h)) return(character())
+  
+  h[[cmp]]
+}
+setA.tris <- Reduce(
+  union,
+  Map(
+    safe_get,
+    MoreArgs = list(obj = metabolite_bact_patterns),
+    tCat = combos$tCat,
+    ind  = combos$individual,
+    cmp  = combos$compound
+  ),
+  init = character()
+)
+identical(setA.tris,setA.bis)
+
+####################### let's design a code so that every combo carries its cluster identity.
+# dshifts matrix  is essentially:
+  
+#rows = compounds
+#columns = individuals
+#values = categorical transitions (PosmorePos, NeglessNeg, …)
+
+#You want to automatically find coherent blocks like:
+  
+#  “These compounds behave similarly across these individuals
+#→ therefore generate meaningful (tCat × individuals × compounds) combos”
+
+#This is a biclustering / co-clustering problem, 
+# but we can start with compound-side clustering, which is already very informative.
+
+dim(myDshifts_factor) # see drawDshifts
+# 85compounds 32
+
+big_transition_matrix<-myDshifts_factor
+
+source("./src/build_numeric_matrix.R")
+num_mat <- build_numeric_matrix(big_transition_matrix)
+
+d <- dist(num_mat, method = "euclidean")
+hc <- hclust(d, method = "ward.D2")
+
+# sanity check
+plot(hc, cex = 0.6, main = "Compound clustering by transition patterns")
+
+compound_clusters <- cutree(hc, h = 11)  # choose k or use height
+#compound_clusters <- cutree(hc, k = 5)
+
+
+cluster_labels <- paste0("cluster_", sort(unique(compound_clusters)))
+names(cluster_labels) <- sort(unique(compound_clusters))
+
+
+# usage
+source("./src/derive_cluster_combos.R")
+
+head(myDshifts_factor.bis) # see script drawDshifts
+
+
+cluster_combos <- derive_cluster_combos(
+  big_transition_matrix,
+  compound_clusters,
+  cluster_labels
+)
+
+str(cluster_combos)
+
+################# Instead of returning a flat list, we build a named list keyed by cluster label.
+source("./src/collect_sets_by_clusters.R")
+#usage
+bacteria_sets <- collect_sets_by_cluster(
+  cluster_combos,
+  metabolite_bact_patterns
+)
+
+names(bacteria_sets)
+# [1] "cluster_1" "cluster_2" "cluster_3" "cluster_4" "cluster_5"
+
+bacteria_sets[["cluster_3"]]
+
+bacteria_sets[["cluster_4"]]
+
+
+setA<-bacteria_sets[["cluster_3"]] #metabolite_bact_patterns[["PosmorePos"]][["hea11_pat18"]]$met[["C00169"]] 
+setB<-bacteria_sets[["cluster_4"]]#metabolite_bact_patterns[["PosmorePos"]][["hea9_pat1"]]$met[["C00169"]]
+#setC<-metabolite_bact_patterns[["PosmorePos"]][["hea30_pat10"]]$met[["C00169"]]
+
+source("./src/build_presence_matrix.v8.R")
+pm <- build_presence_matrix(
+  bacteriaA = setA,# ref specific
+  bacteriaB = setB,# xtrs
+  #bacteriaC = setC,# shared
+  h = h
+)
+View(pm)
+ss=pm[which( paste0(pm$categoryA,pm$categoryB,sep = "") == "10"),]
+library(stringr)
+#stringr::str_split_fixed(colnames(final_toplot_FINAL),"_",2)
+
+mods<-unique(stringr::str_split_fixed(ss$substrings,"_",2)[,1])
+
+load("./DataRR/keggModules_detailed_flat.rda")
+source("./src/extract_module_names.R")
+#mods <- unique(unlist(cmp2module[names(idx.intriguing.cmpds)], use.names = FALSE))
+
+#ids<-mods
+#ids <- c("M00104", "M00110", "M00346")
+
+df_Cluster3vsCluster4Metabolites_Comparison_DshiftsMatrix_1_0_patternOfModulePresence <- extract_module_names(detailed_flat, mods)
+print(df_Cluster3vsCluster4Metabolites_Comparison_DshiftsMatrix_1_0_patternOfModulePresence)
+
+View(df_Cluster3vsCluster4Metabolites_Comparison_DshiftsMatrix_1_0_patternOfModulePresence)
+
+      

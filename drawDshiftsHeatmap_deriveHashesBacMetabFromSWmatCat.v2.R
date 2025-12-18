@@ -231,4 +231,6 @@ result2$wSmatDiffCateg["C00169",]
  #"No change"  "No change"  "No change"  "No change"  "No change"  "No change"  "No change"  "No change" 
  #252598  UP000307517      2100482      1256225       326425       405566      1408260      1042402 
  #"No change"  "No change"  "No change"  "No change"  "No change"  "No change"       "0Pos"       "0Pos"
+ tail(myDshifts_factor)
+ row_dist
  
