@@ -1,7 +1,7 @@
 approx_biclustering <- function(mat, 
                                 n_row_clusters = 5, 
                                 n_col_clusters = 5, 
-                                file_prefix = "approx_biclust",
+                                file_prefix = "approx_biclust_Smat5Sept2025",
                                 plot_heatmap = TRUE) {
   suppressPackageStartupMessages({
     library(ComplexHeatmap)
