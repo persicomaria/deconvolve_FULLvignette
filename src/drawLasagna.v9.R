@@ -127,20 +127,14 @@ drawLasagna<-function(inputData,
   #names(dref)
   myDref<-myDref[finalSelectionOfMetabs]
   names(myDref)<-finalSelectionOfMetabs
-  #log10_myDstart
-  #log10_myDstart<-log10forPlot(myDstart)
-  #l#og10_myDhat<-log10forPlot(myDhat)
-  #log10_myDref<-log10forPlot(myDref)
-  
-  #log10_inputData<-log10forPlot(inputData)
+
   cat("apply col_fun to inputData\n")
-  log10_inputData<-inputData
-  #col_fun<-define_colFun(x=as.vector(log10_inputData))
   cat("apply col_fun to D vectors\n")
-  #col_fun_Dboth<-define_colFun(x=c(myDstart,myDhat,myDref))
-  col_fun_Dstart=define_colFun(myDstart)
-  col_fun_myDhat=define_colFun(myDhat)
-  col_fun_myDref=define_colFun(myDref)
+
+  myDstart_t <- symlog(myDstart)
+  myDhat_t   <- symlog(myDhat)
+  myDref_t   <- symlog(myDref)
+
   ############################## generate COL ANNOTATION (METABOLITES OF THE METABOLIC POTENTIAL OF TWO MICROBIAL CONSORTIA, THE SOLUTION CONSORTIUM AND THE REFERENCE CONSORTIUM )
   #column_ha_bottom = columnAnnotation(
   # "Dstart" = myDstart,
@@ -149,12 +143,14 @@ drawLasagna<-function(inputData,
   #col = list("Dstart" = col_fun, "Dhat" = col_fun, "Dref" = col_fun)
   #)
   #ranges_bottom<-attr(col_fun,"breaks")
-  column_ha_bottom=columnAnnotation("Dstart"=myDstart,
-                                    "Dhat"=myDhat,
-                                    "Dref"=myDref,
-                                    col = list("Dstart"= define_colFun,#col_fun_Dstart,
-                                               "Dhat" = define_colFun,
-                                               "Dref" = define_colFun),
+  column_ha_bottom=columnAnnotation(
+    "Dstart" = myDstart_t,
+    "Dhat"   = myDhat_t,
+    "Dref"   = myDref_t,
+      col = list("Dstart"= define_colFun,#col_fun_Dstart,
+                 "Dhat" = define_colFun,
+                 "Dref" = define_colFun
+                 ),
                                     #simple_anno_size = unit(0.5, "cm"))#,
                                     #annotation_legend_param = list(legend_direction = "vertical",
                                     # legend_width = unit(2,   "cm"),
@@ -223,6 +219,7 @@ drawLasagna<-function(inputData,
   
   
   datareduced3plot<-t_mat
+
   rownames(datareduced3plot)<- paste0(as.vector(newNAMS[stringr::str_split_fixed(rownames(datareduced3plot), "_", 2)[,1]]),"_", stringr::str_split_fixed(rownames(datareduced3plot), "_", 2)[,2])
   
   rowlabels <- rownames(datareduced3plot)
@@ -239,7 +236,7 @@ drawLasagna<-function(inputData,
   #ranges<-attr(col_fun,"breaks")
   
   hmD1<-Heatmap(
-    t_mat,
+    datareduced3plot,
     name="PRMT scores",
     col=define_colFun,
     #na_col = "black",
@@ -279,7 +276,7 @@ drawLasagna<-function(inputData,
     column_names_rot = 45,
     left_annotation = row_ha,
     bottom_annotation  = column_ha_bottom,
-    heatmap_height = unit(28, "cm") ,
+    heatmap_height = unit(34, "cm") ,
     heatmap_legend_param = list(
       legend_direction = "vertical",
       legend_width = unit(6, "cm"),
@@ -316,7 +313,7 @@ drawLasagna<-function(inputData,
   ############################## ROW LABELS COLOR AND FONT#####################################################
   
   hmD2<-Heatmap(
-    t_mat,
+    datareduced3plot,
     name="PRMT scores",
     col=define_colFun,
     #na_col = "black",
@@ -356,7 +353,7 @@ drawLasagna<-function(inputData,
     column_names_rot = 45,
     left_annotation = row_ha,
     bottom_annotation  = column_ha_bottom,
-    heatmap_height = unit(28, "cm") ,
+    heatmap_height = unit(34, "cm") ,
     heatmap_legend_param = list(
       legend_direction = "vertical",
       legend_width = unit(6, "cm"),
@@ -370,8 +367,8 @@ drawLasagna<-function(inputData,
   )
   
   
-  fileName=paste(labelText,'_lasagnaPlotNewDesignSetCategoriesAsFactor.pdf',sep="")#"new_ZoomInMetabsBacts_hea27_pat8_withMetabsFromLdgsCustomBacts_0.5BactThresh.pdf"
-  pdf(fileName, width = 24, height = 24)
+  fileName=paste(labelText,'_lasagnaPlotNewDesignSetCategoriesAsFactorEvaColorScale.pdf',sep="")#"new_ZoomInMetabsBacts_hea27_pat8_withMetabsFromLdgsCustomBacts_0.5BactThresh.pdf"
+  pdf(fileName, width = 26, height = 32)
   plot(hmD2)
   dev.off()
   return(list(hmD1=hmD1,hmD2=hmD2))
