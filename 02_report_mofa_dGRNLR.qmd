@@ -4,7 +4,7 @@ subtitle: "A latent factor framework for integrating deconvolution-derived multi
 author: "Maria Persico"
 date: today
 format:
-  gfm:
+  html:
     theme: cosmo
     toc: true
     toc-depth: 3
