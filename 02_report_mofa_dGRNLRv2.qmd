@@ -190,8 +190,7 @@ correlation in Option B and validates the pair selection criterion.
 # FACTOR DIAGNOSTICS {#sec-factor-dia}
 
 
-```{r var_exp, echo=FALSE, eval=TRUE,fig.width=18, fig.height=14, fig.cap="loadings derived from raw features;secondary label on each bar shows the raw feature ID
-so traceability back to dGRNLR_<keggID>_<taxonID> is preserved."}
+```{r var_exp, echo=FALSE, eval=TRUE,fig.width=18, fig.height=14, fig.cap="loadings derived from raw features;secondary label on each bar shows the raw feature ID so traceability back to dGRNLR_<keggID>_<taxonID> is preserved."}
 
 var_exp <- get_variance_explained(mofa_obj)$r2_per_factor[[1]]
 total_r2 <- get_variance_explained(mofa_obj)$r2_total[[1]]
@@ -206,7 +205,7 @@ factors_matrix <- get_factors(mofa_obj)[[1]]  # samples × factors
 n_factors <- ncol(factors_matrix)
 cat("Factors retained after training:", n_factors, "\n")
 
-# Variance explained heatmap ───────────────────────────────────────────
+# Variance explained
 plot_variance_explained(mofa_obj, x = "view", y = "factor",
                         plot_total = TRUE)
 # Reading guide:
@@ -220,7 +219,7 @@ plot_variance_explained(mofa_obj, x = "view", y = "factor",
 #   A factor explaining variance in trajectory only OR convergence only
 #   → captures MODALITY-SPECIFIC variation
 
-# ── 6.3  Loading plots per factor ─────────────────────────────────────────────
+# ── Loading plots per factor ─────────────────────────────────────────────
 # Axis labels show "SpeciesName | ChemName" (readable_label column).
 # Raw IDs are used as fallback when a lookup returns NA.
 # The tooltip-style secondary label on each bar shows the raw feature ID
@@ -284,9 +283,9 @@ plot_factor_loadings <- function(factor_name, n_show = 15) {
     )
 }
 
-#pdf("hea27_FactorLoadings_2views.pdf", width = 20, height = 12)
+
 lapply(colnames(factors_matrix), function(f) print(plot_factor_loadings(f)))
-#dev.off()
+
 
 ```
 # Factor score plot: the 2D picture of our dGRNLR data 

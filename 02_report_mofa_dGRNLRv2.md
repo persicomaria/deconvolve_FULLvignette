@@ -176,100 +176,188 @@ print(round(sort(convergence_ratio), 3))
 
 # FACTOR DIAGNOSTICS
 
-\`\`\`{r var_exp, echo=FALSE, eval=TRUE,fig.width=18, fig.height=14,
-fig.cap=“loadings derived from raw features;secondary label on each bar
-shows the raw feature ID so traceability back to
-dGRNLR\_<keggID>\_<taxonID> is preserved.”}
 
-var_exp \<- get_variance_explained(mofa_obj)$r2_per_factor[[1]]
-total_r2 <- get_variance_explained(mofa_obj)$r2_total\[\[1\]\]
+    Variance explained per factor per view:
 
-cat(“explained per factor per view:”) print(round(var_exp, 4)) cat(“R²
-per view:”) print(round(total_r2, 4)) \#@
-
-factors_matrix \<- get_factors(mofa_obj)\[\[1\]\] \# samples × factors
-n_factors \<- ncol(factors_matrix) cat(“Factors retained after
-training:”, n_factors, “”)
-
-# Variance explained heatmap ───────────────────────────────────────────
-
-plot_variance_explained(mofa_obj, x = “view”, y = “factor”, plot_total =
-TRUE) \# Reading guide: \# Row = factor \# Column = view \# Color = R²
-(proportion of variance explained) \# \# A factor explaining variance in
-BOTH trajectory AND convergence \# → captures COORDINATED microbiome …
-\# \# A factor explaining variance in trajectory only OR convergence
-only \# → captures MODALITY-SPECIFIC variation
-
-# ── 6.3 Loading plots per factor ─────────────────────────────────────────────
-
-# Axis labels show “SpeciesName \| ChemName” (readable_label column).
-
-# Raw IDs are used as fallback when a lookup returns NA.
-
-# The tooltip-style secondary label on each bar shows the raw feature ID
-
-# so traceability back to dGRNLR\_<keggID>\_<taxonID> is preserved.
-
-plot_factor_loadings \<- function(factor_name, n_show = 15) { df \<-
-all_factor_drivers\[\[factor_name\]\] %\>% group_by(signal_type) %\>%
-slice_max(abs(loading), n = n_show) %\>% ungroup() %\>% mutate(
-signal_label = case_when( signal_type == “trajectory” ~ “Patient-driven
-shift (hat212start)”, signal_type == “attractor” ~ “Attractor distance
-from hea27 (ref212start)” ), \# Make labels unique within each
-signal_type panel before factoring: \# if two features share the same
-“Species \| Compound” string (e.g. two \# taxon IDs resolving to the
-same species name carrying the same compound), \# append the raw
-feature_clean ID in parentheses to disambiguate. readable_label =
-make.unique(readable_label, sep = ” @@“), readable_label = ifelse(
-grepl(” @@“, readable_label), paste0(sub(” @@.\*“,”“, readable_label),”
-(“, feature_clean,”)“), readable_label ), \# Now safe to factor for
-ordered axis readable_label = factor(readable_label, levels =
-unique(readable_label\[order(loading)\])) )
-
-ggplot(df, aes(x = readable_label, y = loading, fill = direction)) +
-geom_col(width = 0.7, alpha = 0.85) + \# Overlay the raw feature ID as
-small grey text inside each bar for \# traceability — suppressed when
-bars are very short geom_text(aes(label = feature_clean, hjust =
-ifelse(loading \>= 0, 1.05, -0.05)), size = 2.2, color = “grey30”,
-fontface = “italic”) + coord_flip() + facet_wrap(~ signal_label, scales
-= “free_y”) + scale_fill_manual(values = c(“positive” = “\#D73027”,
-“negative” = “\#4575B4”)) + labs( title = paste(“Feature loadings 014”,
-factor_name), subtitle = paste0( “Class:”,
-factor_classes\[factor_name\], “”, “Patient-driven view (hat-start) 014
-red: feature INCREASED in hea27 shift towards this patient, blue:
-DECREASED”, “Attractor view (ref-start) 014 red: hea27 closer to this
-patient, blue: hea27 farther (strong pull)”, “Axis label: Species \|
-Compound \| grey text: raw dGRNLR feature ID” ), x = “Species \|
-Compound”, y = “Loading”, fill = “Direction” ) + theme_classic(base_size
-= 11) + theme( strip.text = element_text(face = “bold”), axis.text.y =
-element_text(size = 8), \# readable_label can be long plot.subtitle =
-element_text(size = 8) ) }
-
-\#pdf(“hea27_FactorLoadings_2views.pdf”, width = 20, height = 12)
-lapply(colnames(factors_matrix), function(f)
-print(plot_factor_loadings(f))) \#dev.off()
-
-    # Factor score plot: the 2D picture of our dGRNLR data 
-
-    ## Clustering the factor matrix
+             hat_minus_start hat_minus_ref
+    Factor1          12.9341       10.5446
+    Factor2           7.5093        1.4882
+    Factor3           3.7865        0.6762
+    Factor4           0.9784        2.4476
+    Factor5           3.0907        0.0017
+    Factor6           1.3933        0.9471
+    Factor7           1.6331        0.0090
+    Factor8           0.6284        0.0000
+    Factor9           0.2562        0.3212
+    Factor10          0.0440        0.0000
 
 
-    ::: {.cell}
+    Total R² per view:
 
-    ```{.r .cell-code}
-    factors_matrix      <- get_factors(mofa_B)[[1]]
+    hat_minus_start   hat_minus_ref 
+            32.4520         16.2999 
 
-    meta_aligned <- metadata[match(rownames(factors_matrix), metadata$sample), ]
-    colnames(meta_aligned)
+    Factors retained after training: 10 
 
-<div class="cell-output cell-output-stdout">
+    [[1]]
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-1.png)
+
+
+    [[2]]
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-2.png)
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-3.png)
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-4.png)
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-5.png)
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-6.png)
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-7.png)
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-8.png)
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-9.png)
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-10.png)
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-11.png)
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-12.png)
+
+    [[1]]
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-13.png)
+
+
+    [[2]]
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-14.png)
+
+
+    [[3]]
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-15.png)
+
+
+    [[4]]
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-16.png)
+
+
+    [[5]]
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-17.png)
+
+
+    [[6]]
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-18.png)
+
+
+    [[7]]
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-19.png)
+
+
+    [[8]]
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-20.png)
+
+
+    [[9]]
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-21.png)
+
+
+    [[10]]
+
+![loadings derived from raw features;secondary label on each bar shows
+the raw feature ID so traceability back to dGRNLR\_<keggID>\_<taxonID>
+is
+preserved.](02_report_mofa_dGRNLRv2_files/figure-commonmark/var_exp-22.png)
+
+# Factor score plot: the 2D picture of our dGRNLR data
+
+## Clustering the factor matrix
+
+``` r
+factors_matrix      <- get_factors(mofa_B)[[1]]
+
+meta_aligned <- metadata[match(rownames(factors_matrix), metadata$sample), ]
+colnames(meta_aligned)
+```
 
      [1] "sample"        "healthy_id"    "patient"       "pred_err"     
      [5] "ajcc"          "tnm"           "age"           "age_category" 
      [9] "gender"        "BMI"           "CRC_stage"     "stage_num"    
     [13] "high_pred_err" "route"        
-
-</div>
 
 ``` r
 factor_meta_df <- as.data.frame(factors_matrix) %>%
@@ -287,18 +375,12 @@ factor_meta_cor <- sapply(colnames(factors_matrix), function(f) {
 cat("\nFactor ~ metadata Spearman correlations:\n")
 ```
 
-<div class="cell-output cell-output-stdout">
-
 
     Factor ~ metadata Spearman correlations:
-
-</div>
 
 ``` r
 print(round(factor_meta_cor, 3))
 ```
-
-<div class="cell-output cell-output-stdout">
 
               Factor1 Factor2 Factor3 Factor4 Factor5 Factor6 Factor7 Factor8
     stage_num   0.232   0.579   0.376   0.029  -0.178  -0.049  -0.070  -0.071
@@ -306,8 +388,6 @@ print(round(factor_meta_cor, 3))
               Factor9 Factor10
     stage_num  -0.046   -0.201
     pred_err   -0.109    0.059
-
-</div>
 
 ``` r
 noisy   <- names(which(abs(factor_meta_cor["pred_err", ]) > 0.8)) # before it was 0.4 and this was the reason why factor 2 was excluded
@@ -318,22 +398,14 @@ factors_to_use <- setdiff(colnames(factors_matrix), exclude)
 cat("\nFactors used for clustering :", paste(factors_to_use, collapse = ", "), "\n")
 ```
 
-<div class="cell-output cell-output-stdout">
-
 
     Factors used for clustering : Factor1, Factor2, Factor3, Factor4, Factor5, Factor6, Factor7, Factor8, Factor9, Factor10 
-
-</div>
 
 ``` r
 cat("Factors excluded             :", paste(exclude,         collapse = ", "), "\n")
 ```
 
-<div class="cell-output cell-output-stdout">
-
     Factors excluded             :  
-
-</div>
 
 ``` r
 #Factors excluded             : Factor2 
@@ -358,16 +430,10 @@ ROUTE_COLOURS <- c(
 rect.hclust(hc_final, k = HC_K, border = unname(ROUTE_COLOURS[1:HC_K]))
 ```
 
-<div class="cell-output-display">
-
 ![in factor_matrix the rows are healthy–patient pairs;we derive groups
 by clustering then we explore options for optimal number of clusters by
 using a
 dendrogram.](02_report_mofa_dGRNLRv2_files/figure-commonmark/dendrogram-draw-1.png)
-
-</div>
-
-:::
 
 ![routes in low rank
 space](02_report_mofa_dGRNLRv2_files/figure-commonmark/umap_factor_score_plot-1.png)
@@ -470,8 +536,8 @@ sessionInfo()
      [4] S7_0.2.1              fastmap_1.2.0         digest_0.6.39        
      [7] lifecycle_1.0.5       cluster_2.1.8.2       Cairo_1.7-0          
     [10] magrittr_2.0.4        compiler_4.5.3        tools_4.5.3          
-    [13] yaml_2.3.12           corrplot_0.95         labeling_0.4.3       
-    [16] askpass_1.2.1         S4Arrays_1.8.1        DelayedArray_0.34.1  
+    [13] yaml_2.3.12           corrplot_0.95         askpass_1.2.1        
+    [16] S4Arrays_1.8.1        labeling_0.4.3        DelayedArray_0.34.1  
     [19] plyr_1.8.9            abind_1.4-8           HDF5Array_1.36.0     
     [22] Rtsne_0.17            withr_3.0.2           purrr_1.2.1          
     [25] BiocGenerics_0.54.1   stats4_4.5.3          colorspace_2.1-2     
