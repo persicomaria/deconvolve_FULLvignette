@@ -1,0 +1,361 @@
+---
+title: "MOFA-based decomposition of microbiome-metabolome trajectories"
+subtitle: "A latent factor framework for integrating deconvolution-derived multi-omics views"
+author: "Maria Persico"
+date: today
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    number-sections: true
+    code-fold: true
+    code-tools: true
+    fig-width: 10
+    fig-height: 7
+    self-contained: true
+bibliography: references.bib
+execute:
+  echo: true
+  warning: false
+  message: false
+  cache: false
+---
+
+```{r setup, include=FALSE}
+# ── Working directory & libraries ────────────────────────────────────────────
+# Adjust this path to match your project root before rendering.
+setwd("/home/maria/deconvolve_github_persicomaria/FULL/codechuncks/")
+
+library(reticulate)
+use_condaenv("mofa_env", required = TRUE)
+
+library(rlang)
+library(MOFA2)
+library(ggplot2)
+library(ggrepel)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(RColorBrewer)
+library(ComplexHeatmap)
+library(circlize)
+library(grid)
+library(knitr)
+
+# ── Load all pre-computed objects (produced by 01_preprocess_mofa_dGRNLR.R) ──
+load("metadata_optimal_trajectories.rda")
+load("vec_store_allHealthyWithClosestPatient.rda")
+load("mofa_dGRNLR_automatic_viewComb_allHeaPairedClosest.rda")
+load("convergence_ratio_summary.rda")
+load("heatmap_inputs.rda")
+load("mofa_labeled.rda")
+```
+
+# Overview {#sec-overview}
+
+Factor-based multi-omics integration approaches provide a powerful strategy for
+identifying coordinated biological variation across molecular modalities.  In
+particular, latent variable frameworks such as Multi-Omics Factor Analysis
+(MOFA) [@Argelaguet2018] allow the decomposition of heterogeneous datasets into
+interpretable latent factors capturing shared variation across molecular layers
+while preserving modality-specific information.
+
+We applied MOFA within a statistical framework designed to integrate
+metagenomic and metabolomic profiles derived from cohort-scale studies. Samples
+are represented along computational trajectories that capture transitions
+between physiological states. Multiple data **views** describe complementary
+aspects of system dynamics: how microbial communities and metabolic profiles
+move along inferred trajectories, and how far samples lie from reference states
+associated with disease progression.
+
+The specific application presented here focuses on 32 healthy individuals
+(**hea1...hea32**) paired computationally with a subset of colorectal cancer
+(CRC) patients from the Wirbel et al. cohort [@Wirbel2019], (**pat1, pat6**).
+This subset of patients are those for which the prediction error after applying
+the deconvolution procedure was very small — they have therefore been labelled
+the *closest* to the associated healthy individual.
+
+# Input data and trajectory representation {#sec-input}
+
+A **post-deconvolution procedure** enables derivation of the SWmat — a weighted
+sum matrix with dimensions (KEGG compound IDs) × (NCBI taxon IDs) — encoding
+the per-taxon contribution to each metabolic compound.
+
+## The granular difference representation (dGRNLR)
+
+For each healthy–CRC pair, the MOFA input generation workflow manages three
+microbiome–metabolome state vectors:
+
+- **start** ($w_{\text{start}}$): healthy individual's original microbial
+  composition and associated metabolic PRMT profile.
+- **hat** ($\hat{w}$): the algorithmically shifted state of the healthy
+  individual, optimised to approach the CRC patient's reference.
+- **ref** ($w_{\text{ref}}$): the CRC patient's own microbial composition and
+  metabolic PRMT profile (the attractor target).
+
+Each state vector is derived from the SWmat and vectorised into named feature
+vectors following the naming convention:
+
+$$\texttt{dGRNLR\_{component}\_{KeggID}\_{ncbiTaxonID}}$$
+
+where `component` ∈ {`hat`, `start`, `ref`} and taxon IDs include both NCBI
+numeric identifiers and UniProt proteome IDs (e.g. `UP000008960`).
+
+## View construction and view selection
+
+Two difference vectors are computed per pair to form the MOFA views:
+
+$$\text{View 1 (trajectory)}: \hat{w} - w_{\text{start}}$$
+
+$$\text{View 2 (convergence residual)}: \hat{w} - w_{\text{ref}}$$
+
+The **trajectory view** encodes *how much* the algorithm shifted the healthy
+microbiome towards each associated CRC patient.  The **convergence residual
+view** encodes *how much gap remains* after the shift — a direct measure of
+how well the deconvolution algorithm could bridge the healthy-to-CRC transition.
+
+An alternative view combination (Option A: trajectory + attractor distance
+$w_{\text{ref}} - w_{\text{start}}$) was also evaluated through the
+`select_best_mofa_views()` function using four quantitative criteria: total
+variance explained, inter-view factor correlation, silhouette score at optimal
+$k$, and fraction of weak factors.
+
+# View comparison and model selection {#sec-views}
+
+```{r view-comparison-table}
+knitr::kable(
+  result$comparison,
+  caption = paste0(
+    "Comparison of view combinations for MOFA input. ",
+    "Option B was selected based on its substantially higher total variance ",
+    "explained and near-zero inter-view correlation, indicating genuinely ",
+    "complementary views. The silhouette advantage of Option A reflects ",
+    "its lower-dimensional factor space (7 vs 10 factors) rather than ",
+    "superior biological signal."
+  ),
+  digits = 3
+)
+```
+
+::: {.callout-note}
+**What negative R² means in MOFA.**
+MOFA's R² measures how much better the factor model explains the data compared
+to predicting the mean for every sample:
+$R^2 = 1 - \text{SS}_{\text{residual}} / \text{SS}_{\text{total}}$.
+A negative R² means the model's predictions are *worse* than the null model —
+the factor loadings have been pushed to extreme values due to numerical
+instability caused by perfect inter-view correlation (Option A).
+
+**Why Option B is preferred here.**
+Option B achieves ~49% total variance explained with an inter-view correlation
+of 0.852 — high but not pathological.  The residual correlation arises because
+both views share the $\hat{w}$ term; however, the views remain meaningfully
+distinct for biological interpretation.
+:::
+
+# Convergence quality diagnostics {#sec-convergence}
+
+Because the pairs were selected for minimal prediction error, we verify that
+the convergence ratio (hat–ref signal / ref–start signal) is appropriately
+small — confirming that the deconvolution algorithm successfully bridged the
+healthy-to-CRC gap for these optimal pairs.
+
+```{r convergence-summary}
+cat("Ratio hat-ref / ref-start (optimal trajectories):\n")
+print(summary(convergence_ratio))
+cat("\nPer pair:\n")
+print(round(sort(convergence_ratio), 3))
+```
+
+::: {.callout-important}
+The median ratio of **~0.05** means the algorithm closed 95% of the gap between
+start and ref for these optimal pairs (vs. ~59% closure in the single-patient
+analysis).  The near-zero hat–ref vector confirms that hat ≈ ref for virtually
+all pairs, which explains the elevated inter-view correlation in Option B and
+validates the pair selection criterion.
+:::
+
+# MOFA factor heatmaps {#sec-heatmap}
+
+The dual heatmap below displays (left panel) the scaled MOFA factor scores
+for all 32 healthy–patient pairs, clustered by ward linkage on Pearson
+distance of the factor matrix, and (right panel) the log₁₀ reference
+microbiome abundances (wRef) for the top taxa driving each factor.
+
+```{r heatmap-palette-setup, include=FALSE}
+route_cols <- c(
+  "Route_1" = "#E41A1C", "Route_2" = "#377EB8", "Route_3" = "#FFD700",
+  "Route_4" = "#4DAF4A", "Route_5" = "#6666CC", "Route_6" = "#FFCC88",
+  "Route_7" = "#EE7788"
+)
+stage_cols <- c(
+  "0" = "#B3B3B3", "i" = "#66C2A5", "ii" = "#FC8D62",
+  "iii" = "#8DA0CB", "iv" = "#E78AC3"
+)
+class_levels  <- unique(factor_classes)
+class_palette <- setNames(
+  brewer.pal(max(3, length(class_levels)), "Set2")[seq_along(class_levels)],
+  class_levels
+)
+n_factors_shown   <- length(unique(factor_block))
+factor_block_cols <- setNames(
+  colorRampPalette(brewer.pal(min(9, n_factors_shown), "Set1"))(n_factors_shown),
+  unique(factor_block)
+)
+```
+
+```{r heatmap-build-left, include=FALSE}
+# ── Left heatmap: MOFA factor scores ────────────────────────────────────────
+row_ha_left <- rowAnnotation(
+  Route     = annotation_row_ord$Route,
+  CRC_stage = annotation_row_ord$CRC_stage,
+  Pred_err  = annotation_row_ord$Pred_err,
+  spacer    = anno_empty(width = unit(3, "mm"), border = FALSE),
+  col = list(
+    Route     = route_cols,
+    CRC_stage = stage_cols,
+    Pred_err  = circlize::colorRamp2(
+      range(annotation_row_ord$Pred_err, na.rm = TRUE),
+      c("white", "black")
+    )
+  ),
+  annotation_name_side = "bottom"
+)
+
+top_ha_left <- HeatmapAnnotation(
+  Factor_class = annotation_col$Factor_class,
+  R2_traj      = annotation_col$R2_traj,
+  R2_cnvrgnz   = annotation_col$R2_cnvrgnz,
+  spacer = anno_empty(width = unit(1, "mm"), border = FALSE),
+  col = list(
+    Factor_class = class_palette,
+    R2_traj = circlize::colorRamp2(
+      range(annotation_col$R2_traj, na.rm = TRUE),
+      c("white", "#1b9e77")
+    ),
+    R2_cnvrgnz = circlize::colorRamp2(
+      range(annotation_col$R2_cnvrgnz, na.rm = TRUE),
+      c("white", "#E6AB02")
+    )
+  ),
+  annotation_name_side = "left"
+)
+
+col_fun_left <- circlize::colorRamp2(
+  seq(-3, 3, length.out = 100),
+  colorRampPalette(rev(brewer.pal(11, "RdBu")))(100)
+)
+
+custom_col_labels <- HeatmapAnnotation(
+  labels = anno_text(
+    display_colnames,
+    rot      = 0,
+    just     = "center",
+    gp       = gpar(fontsize = 9),
+    location = 0.8
+  ),
+  annotation_height = unit(2.8, "cm"),
+  which = "column"
+)
+
+ht_left <- Heatmap(
+  score_matrix_scaled,
+  name             = "z-score",
+  col              = col_fun_left,
+  left_annotation  = row_ha_left,
+  top_annotation   = top_ha_left,
+  bottom_annotation = custom_col_labels,
+  cluster_rows     = as.dendrogram(hc_final),
+  cluster_columns  = TRUE,
+  show_row_names   = TRUE,
+  show_column_names = FALSE,
+  column_names_rot = 0,
+  column_names_max_height = unit(1, "npc"),
+  column_names_centered   = TRUE,
+  border = FALSE
+)
+```
+
+```{r heatmap-build-right, include=FALSE}
+# ── Right heatmap: wRef abundances ──────────────────────────────────────────
+top_ha_right <- HeatmapAnnotation(
+  Source_factor = annotation_row_right$Source_factor,
+  spacer = anno_empty(width = unit(1, "mm"), border = FALSE),
+  col = list(Source_factor = factor_block_cols),
+  annotation_name_side = "right"
+)
+
+col_fun_right <- circlize::colorRamp2(
+  quantile(abund_mat_right, probs = c(0, 0.5, 0.95), na.rm = TRUE),
+  c("white", "#FEE08B", "#D73027")
+)
+
+ht_right <- Heatmap(
+  abund_mat_right,
+  name        = "log10(abund)",
+  col         = col_fun_right,
+  na_col      = "grey95",
+  top_annotation = top_ha_right,
+  cluster_rows    = FALSE,
+  cluster_columns = FALSE,
+  show_row_names  = TRUE,
+  show_column_names = TRUE,
+  row_names_side = "right",
+  row_names_gp   = gpar(fontsize = 10),
+  column_names_gp  = gpar(fontsize = 10, fontface = "italic"),
+  column_names_rot = 45,
+  border = FALSE
+)
+```
+
+```{r heatmap-draw, fig.width=18, fig.height=14, fig.cap="Dual heatmap: MOFA factor scores (left) and log10 wRef abundances for top taxa per factor (right). Rows are healthy–patient pairs clustered by ward linkage on Pearson distance of the factor matrix. Left-side annotations show route assignment, CRC stage, and prediction error."}
+ht_combined <- ht_left + ht_right
+
+draw(
+  ht_combined,
+  heatmap_legend_side    = "right",
+  annotation_legend_side = "right",
+  merge_legends          = FALSE,
+  gap                    = unit(10, "mm")
+)
+```
+
+```{r heatmap-pdf, include=FALSE}
+# Save a high-resolution PDF copy alongside the HTML report
+pdf("Double_heatmap_mofa.pdf", width = 18.66, height = 16.18)
+draw(
+  ht_combined,
+  heatmap_legend_side    = "right",
+  annotation_legend_side = "right",
+  merge_legends          = FALSE,
+  gap                    = unit(10, "mm")
+)
+dev.off()
+```
+
+# Factor weight visualisation {#sec-weights}
+
+Raw MOFA feature names follow the pattern `dGRNLR_<KeggID>_<ncbiTaxonID>`,
+which is too long for weight-plot axes and causes label collisions.  Before
+visualisation, feature names are remapped to the compact format
+`<AbbrevSpecies> | <ChemName>` (e.g. `F.prausnitzii | Acetyl-CoA`) using the
+KEGG compound database and NCBI/UniProt taxonomy lookups.  Species names are
+abbreviated to initial + epithet following standard microbiological convention.
+The renaming is applied to a pre-computed copy of the trained MOFA object
+(`mofa_B_labeled`) to preserve the original for downstream analyses.
+
+```{r inspect-labeled-model}
+# Quick sanity check: show the first few renamed features per view
+for (vn in views_names(mofa_B_labeled)) {
+  cat(sprintf("\nView: %s — first 6 features:\n", vn))
+  print(head(features_names(mofa_B_labeled)[[vn]]))
+}
+```
+
+# Session information {#sec-session}
+
+```{r session-info}
+sessionInfo()
+```
