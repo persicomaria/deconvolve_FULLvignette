@@ -1,0 +1,405 @@
+---
+title: "POST HOC deconvolution overview"
+subtitle: "hexbin plot of prediction errors landscape, pca-biplot of metabolic potential based embeddings, KEGG modules gain and lost analysis"
+author: "Maria Persico"
+date: today
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    number-sections: true
+    code-fold: true
+    code-tools: true
+    fig-width: 12
+    fig-height: 9
+    self-contained: true
+  gfm:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    fig-width: 10
+    fig-height: 7
+bibliography: references.bib
+execute:
+  echo: true
+  warning: false
+  message: false
+  cache: true
+editor:
+  markdown:
+    wrap: 72
+---
+
+````r
+knitr::clean_cache()
+````
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo      = TRUE,
+  # Controls the rendered display size of ALL figures in the output.
+  # "100%" fills the column width in both HTML and GitHub markdown.
+  out.width = "100%",
+  fig.retina = 2          # crisp labels on high-dpi screens / GitHub
+)
+
+PROJECT_ROOT  <- "/home/maria/deconvolve_github_persicomaria/FULL/codechuncks"
+PROJECT_ROOT2 <- "/home/maria/deconvolve_github_persicomaria/FULL/codechuncks/"
+
+knitr::opts_knit$set(root.dir = PROJECT_ROOT2)
+
+library(ggplot2)
+library(ggrepel)
+library(dplyr)
+library(tibble)
+library(cowplot)
+
+params <- list(
+  show_loadings = TRUE,
+  loading_mode  = "top_n",
+  top_n         = 10L,
+  criterion     = "magnitude",
+  pcRange       = 1:2,
+  arrow_scale   = 8L,
+  var_threshold = 10L,
+  save_pdf      = TRUE,
+  exp_flag      = "dvectors"
+)
+
+# ── Global ggplot2 theme ──────────────────────────────────────────────────────
+# base_size = 16 makes axis text, titles and legends readable at column width.
+# Increase further (18-20) if labels still look small on GitHub.
+theme_set(theme_minimal(base_size = 16))
+```
+
+# Overview {#sec-overview}
+
+The specific application presented here focuses on 32 healthy
+individuals (**hea1...hea32**) paired computationally with a set of
+colorectal cancer (CRC) patients from the Wirbel et al. cohort
+[@Wirbel2019], (**pat1 to pat22**). Those for which the prediction error
+after applying the deconvolution procedure was very small — they have
+therefore been labelled the *closest* to the associated healthy
+individual.
+
+# Hexbin plot of prediction errors {#sec-hexbin}
+
+```{r hexbin-plot, echo=TRUE, eval=TRUE,fig.width=12, fig.height=9,    fig.cap="The landscape of prediction errors after applying the deconvolution workflow."}
+
+load("./DataRR/pred_err_matrix.rda")
+pred_err_matrix_revB <- pred_err_matrix
+PEMB <- pred_err_matrix_revB[paste0("hea", 1:32), paste0("pat", 1:22)]
+
+library(hexbin)
+library(reshape2)
+
+df <- melt(as.matrix(PEMB), varnames = c("Feature", "Patient"),
+           value.name = "Value")
+
+df$PatientIndex <- as.numeric(factor(df$Patient, levels = colnames(PEMB)))
+df$FeatureIndex <- as.numeric(factor(df$Feature, levels = rownames(PEMB)))
+
+ggplot(df, aes(x = PatientIndex, y = FeatureIndex, z = Value)) +
+  stat_summary_hex(bins = 25, fun = mean) +
+  scale_fill_viridis_c(option = "C", name = "Mean value") +
+  scale_x_continuous(
+    breaks = seq_along(colnames(PEMB)),
+    labels = colnames(PEMB)
+  ) +
+  scale_y_continuous(
+    breaks = seq_along(rownames(PEMB)),
+    labels = rownames(PEMB)
+  ) +
+  labs(
+    title = "Hexbin representation of PEMB",
+    x     = "Patients",
+    y     = "Features"
+  ) +
+  # ── FIX: removed coord_fixed() — it was the main cause of white space ──────
+  # coord_fixed() forces equal x/y unit lengths. Because patients (22) ≠
+  # features (32), it left large empty margins. Use coord_cartesian() instead.
+  coord_cartesian(expand = FALSE) +
+  theme(
+    axis.text.x  = element_text(angle = 90, vjust = 0.5, size = 11),
+    axis.text.y  = element_text(size = 11),
+    panel.grid   = element_blank(),
+    legend.title = element_text(size = 13),
+    legend.text  = element_text(size = 11)
+  )
+  
+```
+
+::: callout-note
+**The prediction error**
+
+The `prediction error` is derived from the formula $\| d -S \hat{w}\|$
+and in our setting measures how the metabolic potential of the microbial
+consortium under study $d$ can be well reproduced by the
+algorithmically estimated compositional vector multiplied by the sensing
+matrix: $S \hat{w}$.
+
+**The `estimation error` and the `variable selection error`**
+
+These two errors have been evaluated in the Simulation section and we
+invite the reader to identify in the README file of this github
+repository the correct hyperlink pointing to that section. If the
+compositional vectors of the post-processed Wirbel cohort dataset are
+the `ground-truth relative abundance vectors`, then the `estimation
+error`, $\| w - \hat{w}\|$, in our setting measures how well this
+ground-truth relative abundance vector $w$ is approximated by the
+estimated one $\hat{w}$.
+
+The `variable selection error` can be measured for example by the
+number of False Positives $FP=card(A^c \cap \hat{A})$ and False
+Negatives $FN=card(A\cap \hat{A}^c)$, with
+$\hat{A}=\{j: \hat{w}_j \neq 0\}$ and $*^c$ the complement of set $*$.
+In our setting this error measures the ability of the estimator to
+identify the ground-truth set of microbiotal species which compose the
+metabolic potential of a generic sample individual $d$.
+:::
+
+::: callout-important
+The blank hexbins....
+:::
+
+# PCA biplot {#sec-factor-pcabiplot}
+
+```{r inputGen, echo=FALSE, eval=TRUE,  fig.width=12, fig.height=9,    fig.cap="Explained variance in factors."}
+
+load(file.path(PROJECT_ROOT, "DataRR", "newNAMSnewNAMSinv.rda"))
+load(file.path(PROJECT_ROOT, "Data", "CHEMnamsKEGGCMPDwithGlycansWithInv.rda"))
+load(file.path(PROJECT_ROOT, "DataRR", "what_list.rda"))
+load(file.path(PROJECT_ROOT, "DataRR", "wref_list.rda"))
+load(file.path(PROJECT_ROOT, "DataRR", "wstart_list.rda"))
+load(file.path(PROJECT_ROOT, "DataRR", "newSmatrix18Sept2025YesFilterForLowCurrencyMetabNoDupl.rda"))
+
+Smat <- as.matrix(SMAT2025lowCurrencyMetabFilteredOut.nodupl)
+
+source(file.path(PROJECT_ROOT, "src", "wVec2Mat_dVec2Mat.R"))
+
+wmat_ref   <- wlist_to_wmat(wref_list,   Smat, "wref")
+wmat_start <- wlist_to_wmat(wstart_list, Smat, "wstart")
+wmat_hat   <- wlist_to_wmat(what_list,   Smat, "what")
+
+dmat_ref   <- wmat_to_dvec_mat(Smat, wmat_ref)
+dmat_start <- wmat_to_dvec_mat(Smat, wmat_start)
+dmat_hat   <- wmat_to_dvec_mat(Smat, wmat_hat)
+
+dvec_mat_features_x_samples <- cbind(dmat_ref, dmat_start, dmat_hat)
+
+cat(sprintf("Smat:  %d metabolic modules  ×  %d species\n",
+            nrow(Smat), ncol(Smat)))
+cat(sprintf(
+  "d-vector matrix:  %d modules  ×  %d individuals (%d wref | %d wstart | %d what)\n",
+  nrow(dvec_mat_features_x_samples),
+  ncol(dvec_mat_features_x_samples),
+  ncol(dmat_ref), ncol(dmat_start), ncol(dmat_hat)))
+cat("Categories present:",
+    paste(unique(sub("__.*", "", colnames(dvec_mat_features_x_samples))),
+          collapse = ", "), "\n")
+
+filter_by_variance <- function(mat, threshold = 0) {
+  feature_vars <- apply(mat, 1, var, na.rm = TRUE)
+  keep <- which(feature_vars > threshold)
+  if (length(keep) < nrow(mat))
+    message(sprintf("Variance filter: keeping %d / %d features (threshold = %g)",
+                    length(keep), nrow(mat), threshold))
+  mat[keep, , drop = FALSE]
+}
+
+dvec_mat_filtered <- filter_by_variance(dvec_mat_features_x_samples,
+                                        threshold = params$var_threshold)
+cat("Dimension of filtered d-vector matrix:", dim(dvec_mat_filtered), "\n")
+
+stopifnot(
+  exists("dvec_mat_filtered"),
+  is.matrix(dvec_mat_filtered),
+  nrow(dvec_mat_filtered) > 0
+)
+message("✔ dvec_mat_filtered ready: ", nrow(dvec_mat_filtered), " features × ",
+        ncol(dvec_mat_filtered), " samples")
+
+```
+
+## Run prcomp
+
+```{r runprcomp, echo=FALSE, eval=TRUE, dependson="inputGen", error=TRUE}
+mat_for_pca <- t(dvec_mat_filtered)
+pr <- prcomp(mat_for_pca, center = TRUE, scale. = TRUE)
+
+var_exp <- (pr$sdev^2 / sum(pr$sdev^2)) * 100
+cat(sprintf("PC%d explains %.1f%% | PC%d explains %.1f%%\n",
+            params$pcRange[1], var_exp[params$pcRange[1]],
+            params$pcRange[2], var_exp[params$pcRange[2]]))
+```
+
+## PCA biplot
+
+```{r make-pcabiplot, echo=TRUE, eval=TRUE,  error=TRUE,   fig.width=12, fig.height=10,    fig.cap="PCA biplot with manual loadings."}
+
+stopifnot(exists("pr"), exists("params"), 
+          file.exists(file.path(PROJECT_ROOT, "src", "make_pca_biplot.R")))
+
+CATEGORY_COLOURS <- c(
+  wref   = "#2166AC",
+  wstart = "#F4A582",
+  what   = "#1A7A3F"
+)
+
+CATEGORY_SHAPES <- c(
+  wref   = 16,
+  wstart = 17,
+  what   = 15
+)
+
+params <- list(
+  show_loadings = TRUE,
+  loading_mode  = "top_n",
+  top_n         = 10L,
+  criterion     = "magnitude",
+  pcRange       = 1:2,
+  arrow_scale   = 8L,
+  var_threshold = 10L,
+  save_pdf      = FALSE,
+  exp_flag      = "dvectors"
+)
+
+source(file.path(PROJECT_ROOT, "src", "helpers_pcabiplot.R"))
+source(file.path(PROJECT_ROOT, "src", "make_pca_biplot.R"))
+
+biplot_out <- make_pca_biplot(
+  pr            = pr,
+  pcRange       = params$pcRange,
+  arrow_scale   = params$arrow_scale,
+  show_loadings = params$show_loadings,
+  loading_mode  = params$loading_mode,
+  top_n         = params$top_n,
+  criterion     = params$criterion,
+  manual        = params$manual_loadings,
+  exp_flag      = params$exp_flag,
+  save_pdf      = params$save_pdf
+)
+
+# Guard: makes failure loud instead of silent
+stopifnot(
+  exists("biplot_out"),
+  is.list(biplot_out),
+  !is.null(biplot_out$plot),
+  !is.null(biplot_out$scores)
+)
+message("✔ biplot_out ready")
+
+print(biplot_out$plot)
+```
+
+## Scree plot
+
+```{r def_colors_shapes, echo=FALSE, eval=TRUE,   fig.width=10, fig.height=6,   fig.cap="Scree plot: variance explained per principal component."}
+
+tibble(
+  PC             = paste0("PC", seq_along(pr$sdev)),
+  Eigenvalue     = round(pr$sdev^2, 4),
+  Variance_pct   = round((pr$sdev^2 / sum(pr$sdev^2)) * 100, 2),
+  Cumulative_pct = round(cumsum((pr$sdev^2 / sum(pr$sdev^2)) * 100), 2)
+) %>%
+  head(10) %>%
+  knitr::kable(caption = "Top 10 principal components")
+
+scree_df <- tibble(
+  PC  = seq_along(pr$sdev)[1:min(20, length(pr$sdev))],
+  pct = (pr$sdev^2 / sum(pr$sdev^2))[1:min(20, length(pr$sdev))] * 100
+)
+
+ggplot(scree_df, aes(x = PC, y = pct)) +
+  geom_col(fill = "#2166AC", alpha = 0.7) +
+  geom_line(colour = "black", linewidth = 0.5) +
+  geom_point(size = 2) +
+  labs(title = "Scree plot", x = "Principal Component", y = "Variance explained (%)")
+```
+
+## PCA scores: first 15 samples
+
+```{r pca_biplot_score_table, echo=FALSE, eval=TRUE}
+biplot_out$scores %>%
+  select(sample_id, category, label, PCX_val, PCY_val) %>%
+  rename(
+    !!paste0("PC", params$pcRange[1]) := PCX_val,
+    !!paste0("PC", params$pcRange[2]) := PCY_val
+  ) %>%
+  head(15) %>%
+  knitr::kable(digits = 4, caption = "First 15 samples in PCA space")
+```
+
+# KEGG modules gain and lost analysis {#sec-keggmodGainLost}
+
+Integrated Differential KEGG Module Activity Analysis:
+
+-   **Layer 1**: Observed CRC (n=22) vs Healthy (n=32) — Fisher's exact test
+-   **Layer 2**: In-silico augmentation via 32 EST triplet profiles
+    -   2a. Power-boosted Fisher test (obs. CRC + pseudo-CRC EST)
+    -   2b. Trajectory evidence score (non-parametric cross-validation)
+-   **Integration**: Evidence-tier ranking by convergence across all three signals
+
+```{r heatmap-palette-setup, include=FALSE}
+# Placeholder — pipeline inputs described in comments above
+```
+
+## Volcano plot (observed)
+
+```{r volcano-fig, echo=FALSE, eval=TRUE,
+    fig.cap="Volcano plot: observed Fisher test results (CRC vs Healthy)."}
+# ── FIX: use knitr::include_graphics() instead of bare Markdown image syntax.
+# This respects out.width set globally and works correctly in both HTML and GFM.
+knitr::include_graphics("output/fishertestEmpowered/01_volcano_observed.png")
+```
+
+## Delta prevalence comparison
+
+```{r delta-prev-fig, echo=FALSE, eval=TRUE,    fig.cap="Delta prevalence comparison across groups."}
+knitr::include_graphics("output/02_delta_prev_comparison.png")
+```
+
+## Cross-validation scatter
+
+```{r crossval-fig, echo=FALSE, eval=TRUE,    fig.cap="Cross-validation scatter plot."}
+knitr::include_graphics("output/03_crossvalidation_scatter.png")
+```
+
+```{r deltaPrevalence, include=FALSE}
+load("./DataRR/triplets.rda")
+load("./DataRR/est_binary_list.rda")
+```
+
+## Volcano plot (boosted)
+
+```{r volcanoboosted-fig, echo=FALSE, eval=TRUE,    fig.cap="Power-boosted volcano plot (observed CRC + pseudo-CRC EST)."}
+knitr::include_graphics("output/05_volcano_boosted.png")
+```
+
+## Trajectory breakdown
+
+```{r traj-brk-fig, echo=FALSE, eval=TRUE,    fig.cap="Trajectory breakdown across EST triplet profiles."}
+knitr::include_graphics("output/06_trajectory_breakdown.png")
+```
+
+# Fisher test empowered table {#sec-fishertestEmpowered}
+
+```{r inspect-labeled-model}
+integr_res.df <- read.csv(
+  file = "/home/maria/deconvolve_github_persicomaria/FULL/codechuncks/output/fishertestEmpowered/integrated_results.csv"
+)
+
+
+head(integr_res.df, 5) %>%
+  knitr::kable(digits = 4,caption = "Per module evidence table Fisher p boosted")
+knitr::include_graphics("output/integrated_analysis_framework.svg")
+```
+
+# Session information {#sec-session}
+
+```{r session-info}
+sessionInfo()
+```
