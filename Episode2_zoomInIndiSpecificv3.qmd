@@ -1,0 +1,916 @@
+---
+title: "Zoom In in individual specific trajectory "
+subtitle: "wVector heatmaps, lollipops,lasagna plot of Sw matrix"
+author: "Maria Persico"
+date: today
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    number-sections: true
+    code-fold: true
+    code-tools: true
+    fig-width: 12
+    fig-height: 9
+    fig-responsive: true
+    self-contained: true
+  gfm:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    fig-width: 10
+    fig-height: 7
+bibliography: references.bib
+execute:
+  echo: true
+  warning: false
+  message: false
+  cache: true
+editor: 
+  markdown: 
+    wrap: 72
+---
+
+# Why this (patient's embedding) and not that other is the best `attractor` for the trajectory toward the disease?
+
+Are there reasons or hypothesis able to suggest why patient 11 is the attractor for individual 23 whereas patient 8 (although closest in the PCs space has been penalized by our deconvolution procedure ending up with a worse prediction error? The last analysis shown in EpisodeOne markdown document suggests a direction to try to address such fundamental question: in fact, based on the selection performed by the algorithm (i.e. inclusion of new taxa not present in the original taxa selection of a specific individual or depletion of taxa originally present in the start community) we can observe shifts in KOs based coverage of KEGG modules. To come back and read again `EpisodeOne` see  <https://github.com/persicomaria/deconvolve_FULLvignette/blob/main/Episode1_overview_hexbin_pcaBiplot_tableKeggModGainLostv4.md>.
+
+## Set up
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+
+```{r setup}
+options(repr.plot.width = 20, repr.plot.height = 20)
+
+## ----setup, include=FALSE---------------------------------------------------------------------------------------
+knitr::opts_chunk$set(echo = TRUE)
+PROJECT_ROOT <- "/home/maria/deconvolve_github_persicomaria/FULL/codechuncks"
+PROJECT_ROOT2 <- "/home/maria/deconvolve_github_persicomaria/FULL/codechuncks/"
+#setwd(PROJECT_ROOT)
+
+
+knitr::opts_knit$set(root.dir = PROJECT_ROOT2)
+#"/home/maria/deconvolve_github_persicomaria/FULL/codechuncks/"
+library(ggplot2)
+library(ggrepel)
+library(dplyr)
+library(tibble)
+library(cowplot)   # for plot_grid (optional annotation table)
+
+```
+
+# Inspect deconvolution results structure and post process results structures
+You can add options to executable code like this
+
+```{r getDataForIndiOfInterest}
+# =============================================================================
+# lasagnaPlot_usage_examples.R
+#
+# Usage examples for the Lasagna Plot visualisation pipeline.
+# Source lasagnaPlot_sources.R before running any section.
+#
+# Sections
+#   1. Library loading and project paths
+#   2. Load deconvolution results for a specific pair
+#   3. Prepare wSmat and metadata
+#   4. Define zoom sets
+#   5. Full-resolution run  (sample_size = NULL)
+#   6. Readable sub-sampled run  (sample_size controls rows and columns)
+#   7. drawLasagna (four-panel horizontal layout)
+#   8. drawLasagnaByFactorSubgroups (single heatmap split by factor)
+#   9. compareMetabolicContributions (downstream analysis)
+#
+# Authors: Maria Persico and Eva Budinska.
+# Last modified: 2026-05
+# =============================================================================
+
+
+# =============================================================================
+# SECTION 1 — Libraries and paths
+# =============================================================================
+
+library(ComplexHeatmap)
+library(circlize)
+library(RColorBrewer)
+library(grid)
+library(stringr)
+library(lsa)
+library(dendextend)
+
+# ---- project root -----------------------------------------------------------
+PROJECT_ROOT <- "/home/maria/deconvolve_github_persicomaria/FULL/codechuncks"
+setwd(PROJECT_ROOT)
+
+# ---- source the function definitions ----------------------------------------
+source(file.path(PROJECT_ROOT, "src", "lasagnaPlot_sources.v2.R"))
+
+
+# =============================================================================
+# SECTION 2 — Load look-up tables (taxon names, chemical names)
+# =============================================================================
+
+load(file.path(PROJECT_ROOT, "DataRR", "newNAMSnewNAMSinv.rda"))
+# → newNAMS : named character vector  taxon_id → display name
+# → newNAMSinv : inverse mapping
+
+load(file.path(PROJECT_ROOT, "Data", "CHEMnamsKEGGCMPDwithGlycansWithInv.rda"))
+# → CHEMnamsKEGGCMPD : named character vector  KEGG_id → chemical name
+
+
+# =============================================================================
+# SECTION 3 — Identify the pair of interest and load deconvolution results
+# =============================================================================
+
+# ---- prediction-error matrix for healthy subjects vs patients ---------------
+load(file.path(PROJECT_ROOT, "DataRR", "pred_err_matrix.rda"))
+PEMB <- pred_err_matrix[paste0("hea", 1:32), paste0("pat", 1:22)]
+
+# Closest patient for each healthy subject
+closestB        <- apply(PEMB, 1, function(x) names(sort(x))[1])
+closestB.values <- apply(PEMB, 1, function(x) sort(x)[1])
+closestB.df     <- data.frame(
+  source = names(closestB),
+  target = as.vector(closestB),
+  values = as.vector(closestB.values)
+)
+
+indiStringPairs <- paste(names(closestB), as.vector(closestB), sep = "_")
+
+# ---- file-name lists --------------------------------------------------------
+rda_dir <- file.path(PROJECT_ROOT, "ReverseB_Smat_18Sept2025")
+
+fileNameList_result <- setNames(
+  file.path(rda_dir,
+            paste0("dcvltn_WvecRescaled_Smat18Sept2025_", indiStringPairs, ".rda")),
+  indiStringPairs
+)
+
+fileNameList_result2 <- setNames(
+  file.path(rda_dir,
+            paste0("proc_res_WvecRescaled_ReverseB_smat18Sept2025_",
+                   indiStringPairs, ".rda")),
+  indiStringPairs
+)
+
+# ---- select a pair and load -------------------------------------------------
+indiStringPairOfInterest <- "hea23_pat11"
+
+load(fileNameList_result[indiStringPairOfInterest])
+deconvoluteRes <- result   # list element produced by OMP deconvolution
+
+load(fileNameList_result2[indiStringPairOfInterest])
+# result2 contains: wSmatHat, wSmatStart, wSmatRef, wHat, wStart, wRef,
+#                   subgroups, finalSelectionOfBacteria, pcatoolsRes,
+#                   final_variables_cmpds
+
+
+colnames(result2$wSmatHat)   <- paste0(colnames(result2$wSmatHat),   "_hat")
+colnames(result2$wSmatStart) <- paste0(colnames(result2$wSmatStart), "_start")
+colnames(result2$wSmatRef)   <- paste0(colnames(result2$wSmatRef),   "_ref")
+
+wSmat <- cbind(result2$wSmatHat, result2$wSmatStart, result2$wSmatRef)
+cmpds <- result2$final_variables_cmpds
+```
+
+The `echo: false` option disables the printing of code (only output is displayed).
+
+
+# Analysis of bacterial driver attribution for KEGG modules shift in coverage as a way to understand the algorithmic logic in choosing the best patient attractor.
+If you have already reproduced the code provided in `EpisodeOne` you have everything you need already in memory:
+In fact, the three w-vectors and kosByspe give you the full causal chain from 
+abundance change → KO bag change → module activity change. 
+Let imagine that we want to compare the KEGG modules shift in coverage in the trajectories derived for 
+* the individual `hea23` computationally paired with patient `pat11` (best attractor according to the `prediction error` metric).
+* the individual `hea23` computationally paired with patient `pat8` (worse attractor according to the `prediction error` metric).
+
+```{r bactDriverAttribution}
+# =============================================================================
+# whyThisAndNotThat.R
+#
+# PURPOSE: Compare two competing trajectories for the same source individual
+#          (hea23_pat8  vs  hea23_pat11) and build hypotheses explaining why
+#          the deconvolution algorithm preferred one over the other, using
+#          KEGG-module step-level and taxon-level evidence.
+#
+# STRUCTURE:
+#   PART 1 – Preamble  : run attribution for both pairs, save two CSV pairs
+#   PART 2 – Analysis  : load CSVs, run 4-stage comparative analysis
+#
+# DEPENDENCIES: tidyverse, ggplot2, patchwork
+#               kegg_driver_attribution_source.R (sourced below)
+# =============================================================================
+
+setwd("~/deconvolve_github_persicomaria/FULL/clean_codechuncks")
+source("src/kegg_driver_attribution_source.R")
+
+library(tidyverse)
+library(ggplot2)
+library(patchwork)
+
+# ── Shared constants ──────────────────────────────────────────────────────────
+COVERAGE_THRESHOLD <- 0.8
+BASE_DIR <- "/home/maria/deconvolve_github_persicomaria/FULL/codechuncks/ReverseB_Smat_18Sept2025"
+OUT_DIR  <- "output/attribution"
+dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
+
+# The two pairs we are comparing
+PAIR_BETTER <- "hea23_pat11"   # lower  prediction error
+PAIR_WORSE  <- "hea23_pat8"    # higher prediction error
+
+PAIRS <- c(PAIR_WORSE, PAIR_BETTER)
+
+# ── Build error_df from pred_err_matrix + meta_df ────────────────────────────
+# pred_err_matrix : rows = source (hea*), columns = target (pat* or hea*)
+#                   access as pred_err_matrix["hea23", "pat8"]
+# meta_df         : one row per best pair, columns include pred_err, CRC_stage
+#                   rownames are pair_ids (e.g. "hea23_pat11")
+
+stopifnot(exists("pred_err_matrix"),
+          exists("meta_df"),
+          all(c("pred_err", "CRC_stage") %in% names(meta_df)))
+
+# Helper: parse "hea23_pat8" → source = "hea23", target = "pat8"
+parse_pair <- function(pair_id) {
+  parts <- str_match(pair_id, "^(hea\\d+)_(pat\\d+)$")
+  list(source = parts[, 2], target = parts[, 3])
+}
+
+# Extract prediction errors for the two competing trajectories from the matrix
+error_df <- map_dfr(PAIRS, function(pid) {
+  p      <- parse_pair(pid)
+  src    <- p$source   # e.g. "hea23"
+  tgt    <- p$target   # e.g. "pat8"
+
+  stopifnot(src %in% rownames(pred_err_matrix),
+            tgt %in% colnames(pred_err_matrix))
+
+  err <- pred_err_matrix[src, tgt]
+
+  # Pull CRC_stage from meta_df if this pair appears there, else NA
+  crc_stage <- if (pid %in% rownames(meta_df)) {
+    meta_df[pid, "CRC_stage"]
+  } else {
+    # The worse pair may not be in meta_df; look up by patient column instead
+    stage_row <- meta_df |> filter(patient == tgt)
+    if (nrow(stage_row) > 0) stage_row$CRC_stage[1] else NA_character_
+  }
+
+  tibble(pair_id    = pid,
+         source     = src,
+         target     = tgt,
+         pred_error = as.numeric(err),
+         CRC_stage  = crc_stage)
+})
+
+cat("\n── Prediction errors for the two competing trajectories ─────\n")
+print(error_df, width = 80)
+cat(sprintf("\n  Δ pred_error (%s − %s) = %.6f\n\n",
+            PAIR_WORSE, PAIR_BETTER,
+            diff(error_df$pred_error[match(PAIRS, error_df$pair_id)])))
+
+```
+
+## the attribution analysis, exploring KOs shifts
+```{r kosShifts}
+
+# =============================================================================
+# ── PART 1 : PREAMBLE – attribution for both pairs ───────────────────────────
+# =============================================================================
+
+# Helper: load a single variable from a per-pair .rda result file
+load_vector_single <- function(var_name, pair_id) {
+  fpath <- file.path(BASE_DIR,
+                     paste0("dcvltn_WvecRescaled_Smat18Sept2025_", pair_id, ".rda"))
+  if (!file.exists(fpath)) stop("File not found: ", fpath)
+  tmp_env <- new.env(parent = emptyenv())
+  load(fpath, envir = tmp_env)
+  if (!exists("result", envir = tmp_env)) stop("No 'result' object in: ", fpath)
+  tmp_env$result[[var_name]]
+}
+
+# Ensure w-vectors are present for every pair we need
+for (pid in PAIRS) {
+
+  # wStart
+  if (is.null(wstart_list[[pid]])) {
+    message("Loading wStart for ", pid, " from disk …")
+    loaded <- load_vector_single("wStart", pid)
+    if (is.null(loaded)) stop("wStart could not be loaded for pair: ", pid)
+    wstart_list[[pid]] <- loaded
+  }
+
+  # wHat
+  if (is.null(what_list[[pid]])) {
+    message("Loading wHat for ", pid, " from disk …")
+    loaded <- load_vector_single("wHat", pid)
+    if (is.null(loaded)) stop("wHat could not be loaded for pair: ", pid)
+    what_list[[pid]] <- loaded
+  }
+
+  cat(sprintf("  [%s]  w_start entries: %d  |  w_est entries: %d\n",
+              pid,
+              sum(wstart_list[[pid]] != 0),
+              sum(what_list[[pid]]   != 0)))
+}
+
+# ── Run triplet + attribution for each pair ───────────────────────────────────
+
+run_attribution <- function(pid) {
+
+  triplet_name <- paste0("triplet_", gsub("-", "_", pid))
+
+  if (!exists(triplet_name)) {
+    assign(triplet_name,
+           triplet_module_analysis(
+             pair_id            = pid,
+             wstart_list        = wstart_list,
+             what_list          = what_list,
+             wref_list          = wref_list,
+             kosByspe           = kosbyspe,
+             detailed_flat      = detailed_flat,
+             coverage_threshold = COVERAGE_THRESHOLD
+           ),
+           envir = .GlobalEnv)
+  }
+
+  triplet_df <- get(triplet_name)
+
+  # attribute_pair() resolves w_start and w_est from the calling environment,
+  # so we assign them explicitly in the global environment before each call.
+  assign("w_start", wstart_list[[pid]], envir = .GlobalEnv)
+  assign("w_est",   what_list[[pid]],   envir = .GlobalEnv)
+
+  message(sprintf("  w_start non-zero: %d  |  w_est non-zero: %d",
+                  sum(w_start != 0), sum(w_est != 0)))
+
+  attr_out <- attribute_pair(
+    pair_id                  = pid,
+    triplet_df               = triplet_df,
+    wstart_list              = wstart_list,
+    what_list                = what_list,
+    kosByspe                 = kosbyspe,
+    detailed_flat            = detailed_flat,
+    coverage_threshold       = COVERAGE_THRESHOLD,
+    traj_classes_of_interest = c("gained_toward_ref",
+                                 "gained_only_in_estimated",
+                                 "lost_in_trajectory",
+                                 "lost_by_deconvolution_but_in_ref")
+  )
+
+  # ── taxon changes ──────────────────────────────────────────────────────────
+  taxon_chg <- get_taxon_changes(wstart_list[[pid]], what_list[[pid]])
+
+  message("\n══ Taxon changes: ", pid, " ══")
+  message(sprintf("  gained    : %d", sum(taxon_chg$change_type == "gained")))
+  message(sprintf("  lost      : %d", sum(taxon_chg$change_type == "lost")))
+  message(sprintf("  increased : %d", sum(taxon_chg$change_type == "increased")))
+  message(sprintf("  decreased : %d", sum(taxon_chg$change_type == "decreased")))
+  message(strrep("─", 48))
+
+  write_csv(
+    taxon_chg |> mutate(across(where(is.numeric), ~ round(.x, 6))),
+    file.path(OUT_DIR, paste0(pid, "_taxon_changes.csv"))
+  )
+
+  # ── flatten list-columns before saving ────────────────────────────────────
+  step_flat <- attr_out$step_detail |>
+    mutate(
+      pair_id         = pid,
+      step_kos        = map_chr(step_kos,        ~ paste(.x, collapse = "|")),
+      kos_gained_here = map_chr(kos_gained_here,  ~ paste(.x, collapse = "|")),
+      kos_lost_here   = map_chr(kos_lost_here,    ~ paste(.x, collapse = "|")),
+      marginal_kos    = map_chr(marginal_kos,     ~ paste(.x, collapse = "|")),
+      marginal_taxa   = map_chr(marginal_taxa,    ~ paste(.x, collapse = "|"))
+    )
+
+  mod_flat <- attr_out$module_summary |>
+    mutate(
+      pair_id          = pid,
+      all_marginal_taxa = map_chr(all_marginal_taxa, ~ paste(.x, collapse = "|")),
+      all_marginal_kos  = map_chr(all_marginal_kos,  ~ paste(.x, collapse = "|"))
+    )
+
+  write_csv(step_flat, file.path(OUT_DIR, paste0(pid, "_step_detail.csv")))
+  write_csv(mod_flat,  file.path(OUT_DIR, paste0(pid, "_module_summary.csv")))
+
+  message("Saved CSVs for ", pid)
+
+  list(step_detail    = step_flat,
+       module_summary = mod_flat,
+       taxon_changes  = taxon_chg)
+}
+
+attr_list <- setNames(lapply(PAIRS, run_attribution), PAIRS)
+
+# =============================================================================
+# ── PART 2 : ANALYSIS – 4-stage comparative workflow ─────────────────────────
+# =============================================================================
+# From here the code works purely from the flat CSV data frames produced above.
+# Each stage adds columns to a growing comparison table and prints findings.
+
+# ── Convenience: bind step_detail for both pairs ──────────────────────────────
+steps_all <- bind_rows(
+  attr_list[[PAIR_WORSE]]$step_detail,
+  attr_list[[PAIR_BETTER]]$step_detail
+) |>
+  mutate(pair_id = factor(pair_id, levels = c(PAIR_WORSE, PAIR_BETTER)))
+
+mods_all <- bind_rows(
+  attr_list[[PAIR_WORSE]]$module_summary,
+  attr_list[[PAIR_BETTER]]$module_summary
+) |>
+  mutate(pair_id = factor(pair_id, levels = c(PAIR_WORSE, PAIR_BETTER)))
+
+# ── Attach prediction error ───────────────────────────────────────────────────
+steps_all <- steps_all |>
+  left_join(error_df, by = "pair_id")
+
+mods_all <- mods_all |>
+  left_join(error_df, by = "pair_id")
+
+# =============================================================================
+# STAGE 1 – Trajectory-level summary feature table
+# =============================================================================
+cat("\n\n══════════════════════════════════════════════════════════════\n")
+cat("STAGE 1 : Trajectory-level summary features\n")
+cat("══════════════════════════════════════════════════════════════\n\n")
+
+# For each pair, summarise across ALL flip_direction categories
+traj_summary <- steps_all |>
+  group_by(pair_id, pred_error) |>
+  summarise(
+    n_steps_total   = n(),
+    n_gained        = sum(flip_direction == "gained"),
+    n_lost          = sum(flip_direction == "lost"),
+    n_stable        = sum(flip_direction == "stable"),
+    pct_gained      = round(100 * n_gained / n_steps_total, 1),
+    pct_lost        = round(100 * n_lost   / n_steps_total, 1),
+    directionality  = round((n_gained - n_lost) / n_steps_total, 3),  # +1 = all gained, -1 = all lost
+    n_modules_touched = n_distinct(module_id),
+    .groups = "drop"
+  )
+
+print(traj_summary, width = 120)
+
+cat("\n► Interpretation guideline:\n")
+cat("  A trajectory with lower pred_error and lower n_gained may indicate\n")
+cat("  a more parsimonious deconvolution solution.\n")
+
+# =============================================================================
+# STAGE 2 – Module-level comparison: which modules drive each trajectory?
+# =============================================================================
+cat("\n\n══════════════════════════════════════════════════════════════\n")
+cat("STAGE 2 : Module-level comparison\n")
+cat("══════════════════════════════════════════════════════════════\n\n")
+
+# 2a. Modules gained in WORSE but not BETTER (and vice versa)
+gained_worse  <- steps_all |>
+  filter(pair_id == PAIR_WORSE,  flip_direction == "gained") |>
+  pull(module_id) |> unique()
+
+gained_better <- steps_all |>
+  filter(pair_id == PAIR_BETTER, flip_direction == "gained") |>
+  pull(module_id) |> unique()
+
+exclusive_worse  <- setdiff(gained_worse,  gained_better)
+exclusive_better <- setdiff(gained_better, gained_worse)
+shared_gained    <- intersect(gained_worse, gained_better)
+
+cat(sprintf("Modules gained exclusively in %s (worse) : %d\n",  PAIR_WORSE,  length(exclusive_worse)))
+cat(sprintf("Modules gained exclusively in %s (better): %d\n",  PAIR_BETTER, length(exclusive_better)))
+cat(sprintf("Modules gained in BOTH                    : %d\n\n", length(shared_gained)))
+
+cat("── Exclusive to WORSE (", PAIR_WORSE, ") ─────────────────────────────\n")
+mods_all |>
+  filter(pair_id == PAIR_WORSE, module_id %in% exclusive_worse) |>
+  select(module_id, name, trajectory, n_steps_gained, delta_coverage,
+         n_unique_marginal_taxa, n_unique_marginal_kos) |>
+  arrange(desc(abs(delta_coverage))) |>
+  print(n = Inf, width = 120)
+
+cat("\n── Exclusive to BETTER (", PAIR_BETTER, ") ────────────────────────────\n")
+mods_all |>
+  filter(pair_id == PAIR_BETTER, module_id %in% exclusive_better) |>
+  select(module_id, name, trajectory, n_steps_gained, delta_coverage,
+         n_unique_marginal_taxa, n_unique_marginal_kos) |>
+  arrange(desc(abs(delta_coverage))) |>
+  print(n = Inf, width = 120)
+
+# 2b. Step-position distribution: are gains early or late in the module?
+cat("\n── Step-index distribution for 'gained' flips ───────────────\n")
+step_pos <- steps_all |>
+  filter(flip_direction == "gained") |>
+  group_by(pair_id) |>
+  summarise(
+    mean_step_index   = round(mean(step_index), 2),
+    median_step_index = median(step_index),
+    max_step_index    = max(step_index),
+    .groups = "drop"
+  )
+print(step_pos)
+
+cat("\n► Hypothesis: if", PAIR_BETTER, "gains steps at earlier indices,\n")
+cat("  it completes modules more efficiently (fewer steps needed).\n")
+
+# =============================================================================
+# STAGE 3 – Taxa specificity and reuse (Hypotheses A & B)
+# =============================================================================
+cat("\n\n══════════════════════════════════════════════════════════════\n")
+cat("STAGE 3 : Taxa specificity and reuse\n")
+cat("══════════════════════════════════════════════════════════════\n\n")
+
+# Expand marginal_taxa (pipe-separated) into one row per taxon per step
+steps_expanded <- steps_all |>
+  filter(flip_direction == "gained") |>
+  mutate(taxa_vec = str_split(marginal_taxa, "\\|")) |>
+  unnest(taxa_vec) |>
+  filter(taxa_vec != "")   # guard against empty strings
+
+# 3a. Specificity score: proportion of gained steps where n_marginal_taxa == 1
+specificity <- steps_all |>
+  filter(flip_direction == "gained") |>
+  group_by(pair_id, pred_error) |>
+  summarise(
+    n_gained         = n(),
+    n_unambiguous    = sum(n_marginal_taxa == 1),
+    specificity_score = round(n_unambiguous / n_gained, 3),   # Hypothesis B
+    mean_n_taxa      = round(mean(n_marginal_taxa), 2),
+    .groups = "drop"
+  )
+
+cat("── Hypothesis B : KO-assignment specificity ─────────────────\n")
+print(specificity, width = 100)
+cat("\n► Higher specificity_score in", PAIR_BETTER,
+    "would support the 'unambiguous assignment' hypothesis.\n")
+
+# 3b. Taxa reuse: how many gained steps does each taxon explain?  (Hypothesis A)
+taxa_reuse <- steps_expanded |>
+  group_by(pair_id, taxa_vec) |>
+  summarise(n_steps_explained = n(), .groups = "drop")
+
+taxa_reuse_summary <- taxa_reuse |>
+  group_by(pair_id) |>
+  summarise(
+    n_distinct_taxa   = n_distinct(taxa_vec),
+    max_reuse         = max(n_steps_explained),
+    mean_reuse        = round(mean(n_steps_explained), 2),
+    top_taxon         = taxa_vec[which.max(n_steps_explained)],
+    top_taxon_steps   = max(n_steps_explained),
+    .groups = "drop"
+  )
+
+cat("\n── Hypothesis A : taxon reuse concentration ─────────────────\n")
+print(taxa_reuse_summary, width = 100)
+
+cat("\n── Top taxa per pair (by steps explained) ───────────────────\n")
+taxa_reuse |>
+  group_by(pair_id) |>
+  slice_max(n_steps_explained, n = 5) |>
+  arrange(pair_id, desc(n_steps_explained)) |>
+  print(n = Inf, width = 80)
+
+cat("\n► Hypothesis A: if", PAIR_BETTER, "has a single dominant taxon explaining\n")
+cat("  many KO gains, the deconvolution solution is more concentrated\n")
+cat("  (parsimonious) and likely has lower residual error.\n")
+
+# =============================================================================
+# STAGE 4 – Module completion efficiency  (Hypothesis C)
+# =============================================================================
+cat("\n\n══════════════════════════════════════════════════════════════\n")
+cat("STAGE 4 : Module completion efficiency\n")
+cat("══════════════════════════════════════════════════════════════\n\n")
+
+# For each pair × module: did the trajectory fully cover it (covered_est == TRUE)?
+# Use step_detail: a module is "completed" if ALL its steps have covered_est TRUE
+module_completion <- steps_all |>
+  group_by(pair_id, module_id) |>
+  summarise(
+    n_steps          = n(),
+    n_covered_est    = sum(covered_est),
+    fully_completed  = all(covered_est),
+    gained_steps     = sum(flip_direction == "gained"),
+    .groups = "drop"
+  )
+
+completion_summary <- module_completion |>
+  group_by(pair_id) |>
+  summarise(
+    n_modules_total     = n(),
+    n_fully_completed   = sum(fully_completed),
+    pct_fully_completed = round(100 * n_fully_completed / n_modules_total, 1),
+    mean_gained_per_mod = round(mean(gained_steps), 2),
+    .groups = "drop"
+  ) |>
+  left_join(error_df, by = "pair_id")
+
+cat("── Module completion rates ───────────────────────────────────\n")
+print(completion_summary, width = 100)
+
+cat("\n► Hypothesis C: if", PAIR_BETTER, "completes a higher fraction of touched\n")
+cat("  modules (pct_fully_completed) with fewer gained steps per module\n")
+cat("  (mean_gained_per_mod), it represents a more efficient trajectory.\n")
+
+# Modules completed in BETTER but not in WORSE
+completed_better <- module_completion |>
+  filter(pair_id == PAIR_BETTER, fully_completed) |>
+  pull(module_id)
+
+completed_worse  <- module_completion |>
+  filter(pair_id == PAIR_WORSE,  fully_completed) |>
+  pull(module_id)
+
+cat(sprintf("\nModules fully completed only in %s (better): %d\n",
+            PAIR_BETTER, length(setdiff(completed_better, completed_worse))))
+cat(sprintf("Modules fully completed only in %s (worse) : %d\n",
+            PAIR_WORSE,  length(setdiff(completed_worse,  completed_better))))
+
+# =============================================================================
+# STAGE 5 – Synthesis: ranked evidence table
+# =============================================================================
+cat("\n\n══════════════════════════════════════════════════════════════\n")
+cat("STAGE 5 : Synthesis — evidence in favour of", PAIR_BETTER, "\n")
+cat("══════════════════════════════════════════════════════════════\n\n")
+
+delta_err <- abs(diff(error_df$pred_error[match(PAIRS, error_df$pair_id)]))
+
+synthesis <- traj_summary |>
+  select(pair_id, pred_error, n_gained, pct_gained, directionality,
+         n_modules_touched) |>
+  left_join(error_df |> select(pair_id, source, target, CRC_stage),
+            by = "pair_id") |>
+  left_join(specificity     |> select(pair_id, specificity_score, mean_n_taxa),
+            by = "pair_id") |>
+  left_join(taxa_reuse_summary |>
+              select(pair_id, n_distinct_taxa, max_reuse, top_taxon, top_taxon_steps),
+            by = "pair_id") |>
+  left_join(completion_summary |>
+              select(pair_id, pct_fully_completed, mean_gained_per_mod),
+            by = "pair_id") |>
+  arrange(pred_error) |>
+  mutate(
+    verdict          = if_else(pair_id == PAIR_BETTER, "BETTER", "WORSE"),
+    delta_pred_error = delta_err   # same value on both rows for reference
+  ) |>
+  relocate(verdict, source, target, CRC_stage, pred_error, delta_pred_error,
+           .after = pair_id)
+
+cat("── Full synthesis table ──────────────────────────────────────\n")
+print(synthesis, width = 180)
+
+cat("\n── Evidence scorecard ───────────────────────────────────────\n")
+# Simple side-by-side scorecard: one metric per row, BETTER vs WORSE columns
+scorecard_vars <- c("pred_error", "n_gained", "specificity_score",
+                    "mean_n_taxa", "max_reuse", "pct_fully_completed",
+                    "mean_gained_per_mod")
+scorecard <- synthesis |>
+  select(verdict, all_of(scorecard_vars)) |>
+  pivot_longer(-verdict, names_to = "metric", values_to = "value") |>
+  pivot_wider(names_from = verdict, values_from = value) |>
+  mutate(
+    favours = case_when(
+      metric %in% c("pred_error", "n_gained", "mean_n_taxa",
+                    "mean_gained_per_mod")   ~ if_else(BETTER < WORSE, "BETTER ✓", "WORSE"),
+      metric %in% c("specificity_score",
+                    "max_reuse",
+                    "pct_fully_completed")   ~ if_else(BETTER > WORSE, "BETTER ✓", "WORSE"),
+      TRUE ~ "—"
+    )
+  )
+print(scorecard, width = 100)
+
+write_csv(synthesis, file.path(OUT_DIR, "whyThisAndNotThat_synthesis.csv"))
+write_csv(scorecard, file.path(OUT_DIR, "whyThisAndNotThat_scorecard.csv"))
+message("\nSynthesis and scorecard saved to ", OUT_DIR)
+
+```
+
+## the biological narrative:
+In a healthy microbiome, a rich and diverse microbial community maintains many KEGG modules simultaneously active — broad metabolic coverage is a hallmark of health. As the community shifts toward a CRC-associated state, it loses taxa and therefore loses functional redundancy, resulting in fewer modules being fully covered.
+In the simulation we have just shown:
+
+hea23 → pat11 (BETTER, lower error): achieves the CRC-like state by gaining few, targeted KO changes (13 gains, 0.38 per module) without fully completing many modules (29.4%) — this is biologically realistic because the destination (pat11) is a depleted, less functionally complete community
+
+hea23 → pat8 (WORSE, higher error): overshoots by gaining 35 KOs across more modules and completing 52.8% of them — this is too healthy-looking for a CRC endpoint, which is why the deconvolution algorithm penalises it with a higher prediction error.
+
+Although this narrative is intriguing, It is necessary repeat the same analysis at the cohort level to draw a conclusion.
+According to this narrative, the `prediction error` is not just a numerical fit metric — it is implicitly encoding biological plausibility of the endpoint. A trajectory that arrives at a metabolically depleted state (few complete modules, few gained KOs) is penalised less because the target patient microbiome is metabolically depleted. A trajectory that over-activates modules to get there is penalised more because it produces an estimated composition that looks too functional relative to the actual patient.
+This means `pct_fully_completed` and `mean_gained_per_mod` are not just analysis features — they could serve as proxy indicators of trajectory biological plausibility across all 22 pairs. We will come back to this part in the final `EpisodeThree`.
+
+
+## Plots for attribution ananlysis {#sec-attribAnalysis}
+
+```{r plot-gained-steps, echo=TRUE, eval=TRUE,fig.width=12, fig.height=9,    fig.cap="Gained steps per pair coloured by module."}
+# Plot 1: gained steps per pair coloured by module
+p1 <- steps_all |>
+  filter(flip_direction == "gained") |>
+  count(pair_id, module_id) |>
+  ggplot(aes(x = pair_id, y = n, fill = pair_id)) +
+  geom_boxplot(alpha = 0.6, outlier.shape = 21) +
+  geom_jitter(width = 0.1, size = 1.5, alpha = 0.7) +
+  labs(title = "Gained steps per module",
+       x = NULL, y = "# gained steps") +
+  theme_bw() + theme(legend.position = "none")
+
+print(p1)
+```
+
+
+```{r plot-taxa-reuse, echo=TRUE, eval=TRUE,fig.width=12, fig.height=9,    fig.cap="Taxon reuse distribution."}
+
+# Plot 2: taxon reuse distribution
+p2 <- taxa_reuse |>
+  ggplot(aes(x = pair_id, y = n_steps_explained, fill = pair_id)) +
+  geom_boxplot(alpha = 0.6, outlier.shape = 21) +
+  geom_jitter(width = 0.1, size = 1.5, alpha = 0.7) +
+  labs(title = "Steps explained per taxon (reuse)",
+       x = NULL, y = "# module steps explained") +
+  theme_bw() + theme(legend.position = "none")
+print(p2)
+```
+
+
+```{r specificity-score-bar}
+
+# Plot 3: specificity score (bar)
+p3 <- specificity |>
+  ggplot(aes(x = pair_id, y = specificity_score, fill = pair_id)) +
+  geom_col(alpha = 0.8, width = 0.5) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(title = "KO-assignment specificity",
+       subtitle = "Fraction of gained steps with n_marginal_taxa == 1",
+       x = NULL, y = "Specificity score") +
+  theme_bw() + theme(legend.position = "none")
+
+print(p3)
+
+```
+
+
+```{r modcompl-rate-bar}
+# Plot 4: module completion rate (bar)
+p4 <- completion_summary |>
+  ggplot(aes(x = pair_id, y = pct_fully_completed, fill = pair_id)) +
+  geom_col(alpha = 0.8, width = 0.5) +
+  labs(title = "Module completion rate (%)",
+       x = NULL, y = "% fully completed modules") +
+  theme_bw() + theme(legend.position = "none")
+
+combined_plot <- (p1 | p2) / (p3 | p4) +
+  plot_annotation(
+    title    = paste("Why", PAIR_BETTER, "and not", PAIR_WORSE, "?"),
+    subtitle = sprintf("pred_error  %s = %.4f  |  %s = %.4f",
+                       PAIR_BETTER,
+                       error_df$pred_error[error_df$pair_id == PAIR_BETTER],
+                       PAIR_WORSE,
+                       error_df$pred_error[error_df$pair_id == PAIR_WORSE])
+  )
+print(combined_plot)
+```
+# Inspect deconvolution results by the visualization functions: heatmaps and lollipops
+
+The previous analysis has pointed out some taxa that should be carefully inspect in their association with the PRMT metabolites scores. We have developed three visualization function to dive into individual specific deconvolution results and in particular 
+* the individual specific compositional vectors in the three status representative of the individual trajectory to the disease, (`start`,`hat` and `ref`)
+* the individual specific element-wise weighted matrix $\( \hat{S} \)$ retains the dimensions of $\( S \)$ but scales each column of $\( S \)$ by the corresponding element of $\( \mathbf{w} \)$.
+We named this last and the associated heatmap visualization function the `lasagna plot`.
+
+## The lasagna plot to explore the trajectories `hea23_pat11` and `hea23_pat8`: connecting plausible recontructed metabolic potentials with bacteria drivers and their contributed metabolites in the context of `PRMT model`. 
+
+```{r lasagnaNewLpI}
+
+# =============================================================================
+# SECTION 5 — Define zoom sets
+# =============================================================================
+
+# Metabolites to emphasize
+zoomInMetabs <- "C00029"   # UDP-glucose; extend with a character vector as needed
+CHEMnamsKEGGCMPD[zoomInMetabs]   # quick name check
+
+# Bacteria to emphasize (raw taxon IDs, no suffix)
+zoomInBacts <- c("706433", "242619", "563192","UP000008960","476272","28118","888048","566552","388919","411475")
+newNAMS[zoomInBacts]   # quick name check
+
+# Label prefix used in output filenames and plot titles
+labelText <- indiStringPairOfInterest   # e.g. "hea23_pat11"
+
+# Weight-change threshold for selecting bacteria
+thresh <- 0.01
+
+# Bacteria to force-include regardless of threshold
+bactList <- zoomInBacts
+
+
+# =============================================================================
+# SECTION 6 — customizeInput2LasagnaPlot
+# =============================================================================
+prep_sample <- customizeInput2LasagnaPlot(
+  wSmat                            = wSmat,
+  deconvoluteRes                   = deconvoluteRes,
+  cmpds                            = cmpds,
+  zoomInMetabs                     = zoomInMetabs,
+  thresh                           = thresh,
+  bactList                         = bactList,
+  sample_size                       = 30L,   # ← adjust to taste
+  labelText                         = labelText
+)
+
+inputData_sample                     <- prep_sample$inputData
+finalSelectionOfBactCategories_sample <- prep_sample$finalSelectionOfBactCategories
+
+cat("Sampled run — bacteria:", nrow(inputData_sample),
+    " metabolites:", ncol(inputData_sample), "\n")
+
+# Peek at the auto-suggested cluster numbers attached as attributes
+cat("Suggested nClBact:", attr(inputData_sample, "suggested_nClBact"), "\n")
+cat("Suggested nClCPDS:", attr(inputData_sample, "suggested_nClCPDS"), "\n")
+
+
+
+```
+
+
+```{r lasagnaNewLpII,dependson="lasagnaNewLpI", error=TRUE, eval=TRUE,fig.width=24, fig.height=19,    fig.cap="drawing a lasagna plot Subgroup"}
+res_sample <- drawLasagna(
+  inputData                           = inputData_sample,
+  finalSelectionOfBactCategories      = finalSelectionOfBactCategories_sample,
+  finalSelectionOfMetabsSampleOrFull  = "sample",
+  zoomInMetabs                        = zoomInMetabs,
+  zoomInBacts                         = bactList,
+  deconvoluteRes                      = deconvoluteRes,
+  nClBact                             = NULL,   # auto-tuned from attribute
+  nClCPDS                             = NULL,   # auto-tuned from attribute
+  labelText                           = paste0(labelText, "_sample30"),
+  newNAMS                             = newNAMS,
+  CHEMnamsKEGGCMPD                    = CHEMnamsKEGGCMPD,
+  sample_size                         = 30L     # triggers PDF-size scaling
+)
+
+knitr::include_graphics("hea23_pat11_sample30_lasagnaPlotSubgroupsClusteredTogether.pdf")
+#str(res_full, max.level = 1)
+# $matrices   : list of 4 reordered matrices
+# $clustering : hclust / order info
+# $all_bacteria : character vector of unique bacterial IDs
+
+#temp_bact_reordered <- rownames(
+#  res_full$matrices$ref[res_full$clustering$start$order, ]
+#)
+#as.vector(newNAMS[stringr::str_split_fixed(temp_bact_reordered, "_", 2)[, 1]])
+```
+
+
+
+```{r lasagnaNewLpIII, echo=TRUE, eval=TRUE,fig.width=24, fig.height=19,    fig.cap="drawing a lasagna plot By Factor Subgroups"}
+
+#fig.cap="draw Lasagna new layout with sampling and zoom in in taxa responsible for kegg modules shifts in coverage"
+res_factor_sample <- drawLasagnaByFactorSubgroups(
+  inputData                      = inputData_sample,
+  finalSelectionOfBactCategories = finalSelectionOfBactCategories_sample,
+  finalSelectionOfMetabs         = cmpds,
+  zoomInMetabs                   = zoomInMetabs,
+  zoomInBacts                    = bactList,
+  deconvoluteRes                 = deconvoluteRes,
+  nClBact                        = NULL,
+  nClCPDS                        = NULL,
+  labelText                      = paste0(labelText, "_sample30"),
+  newNAMS                        = newNAMS,
+  CHEMnamsKEGGCMPD               = CHEMnamsKEGGCMPD,
+  sample_size                    = 30L
+)
+
+knitr::include_graphics("hea23_pat11_sample30_lasagnaPlotBactByFactorSubgroup.pdf")
+```
+
+
+```{r metabContribs,echo=TRUE, eval=TRUE,fig.width=24, fig.height=19,    fig.cap="To compare Metabolic Contributions."}
+# =============================================================================
+# SECTION 9 — compareMetabolicContributions (downstream analysis)
+# =============================================================================
+# The CSV filenames now always embed labelText (fixed in drawLasagna).
+# Example for the full run:
+
+source(file.path(PROJECT_ROOT, "src", "compareMetabolicContributions.R"))
+
+comparison_result <- compareMetabolicContributions(
+  csv_hat_path = paste0("LasagnaPlots2CSVfile_", labelText, "_full_PRMTscoresForHat.csv"),
+  csv_ref_path = paste0("LasagnaPlots2CSVfile_", labelText, "_full_PRMTscoresForRef.csv"),
+  metabolites_to_compare = c(
+    "C00022_Pyruvate",
+    "C00162_Fatty acid",
+    "C00139_Oxidized ferredoxin",
+    "C00138_Reduced ferredoxin"
+  ),
+  output_prefix = paste0(labelText, "_full_comparison")
+)
+
+knitr::include_graphics("hea23_pat11_full_comparison_comparison_grid.pdf")
+```
+
+
+```{r session-info}
+sessionInfo()
+```
+
+
+
+
