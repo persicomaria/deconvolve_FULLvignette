@@ -1,7 +1,7 @@
 ---
 title: "Single Individual Story: integrated view deconvolution lasagna heatmap"
 author: "Maria Persico"
-date: 13-7-2026
+date: today
 format:
   gfm:
     toc: true

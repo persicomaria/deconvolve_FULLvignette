@@ -1,6 +1,6 @@
 # Single Individual Story: integrated view deconvolution lasagna heatmap
 Maria Persico
-Invalid Date
+2026-07-13
 
 - [<span class="toc-section-number">1</span> Purpose](#purpose)
 - [<span class="toc-section-number">2</span> Workflow
