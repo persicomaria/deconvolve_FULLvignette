@@ -448,7 +448,7 @@ res_full <- drawLasagna(
    )
 ```
 
-<embed src="figures/hea27_pat6_fig3A_LasagnaPlot_Horizontal.pdf"
+<embed src="../figures/hea27_pat6_fig3A_LasagnaPlot_Horizontal.pdf"
 style="width:100.0%" /> \# Interpretation
 
 ## What a single heatmap cell actually is

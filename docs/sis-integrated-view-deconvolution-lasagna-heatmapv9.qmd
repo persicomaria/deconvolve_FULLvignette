@@ -341,7 +341,7 @@ res_full <- drawLasagna(
    )
   
 ```
-![Heatmap as lasagna plot for trajectory](figures/hea27_pat6_fig3A_LasagnaPlot_Horizontal.pdf){width=100%}
+![Heatmap as lasagna plot for trajectory](../figures/hea27_pat6_fig3A_LasagnaPlot_Horizontal.pdf){width=100%}
 # Interpretation
 
 ## What a single heatmap cell actually is
