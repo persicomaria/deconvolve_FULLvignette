@@ -14,12 +14,26 @@ The repository combines computational workflows and Quarto reports to characteri
 
 ---
 
-# Research ecosystem
+# Scientific motivation
 
-The FULL repository is part of a broader ecosystem of repositories dedicated to computational frameworks based on low-rank representation matrices to identify microbial metabolites and bacterial communities involved in colorectal cancer (CRC) initiation and progression.
-The foundation of this work is the development of embedding strategies that represent microbial
-community programs derived from metagenomic samples. These embeddings are inferred from
-cohort studies including both healthy individuals and patients diagnosed with CRC.
+Colorectal cancer (CRC) is characterized by substantial inter-patient heterogeneity. While microbial taxonomic composition provides valuable information, microbial communities primarily interact with the host through their metabolic activities.
+
+This project investigates whether microbial communities can be better characterized through their **functional metabolic potential**, inferred from metagenomic sequencing data, rather than taxonomy alone.
+
+Using the **SmatGenerating** framework, microbial gene content is transformed into latent metabolic embeddings representing patient-specific metabolic programs.
+
+These embeddings enable:
+
+- characterization of metabolic heterogeneity across patients;
+- comparison of functional microbial states;
+- interpretation of disease-associated metabolic programs;
+- modelling of transitions between metabolic states.
+
+---
+
+# Repository overview
+
+
 
 ```mermaid
 flowchart TD
@@ -53,24 +67,12 @@ flowchart TD
 
 ---
 
-# Scientific motivation
 
-Colorectal cancer (CRC) is characterized by substantial inter-patient heterogeneity. While microbial taxonomic composition provides valuable information, microbial communities primarily interact with the host through their metabolic activities.
-
-This project investigates whether microbial communities can be better characterized through their **functional metabolic potential**, inferred from metagenomic sequencing data, rather than taxonomy alone.
-
-Using the **SmatGenerating** framework, microbial gene content is transformed into latent metabolic embeddings representing patient-specific metabolic programs.
-
-These embeddings enable:
-
-- characterization of metabolic heterogeneity across patients;
-- comparison of functional microbial states;
-- interpretation of disease-associated metabolic programs;
-- modelling of transitions between metabolic states.
-
----
-
-# Project overview (in the repositories ecosystem)
+# Repository ecosystem for the whole project
+The FULL repository is part of a broader ecosystem of repositories dedicated to computational frameworks based on low-rank representation matrices to identify microbial metabolites and bacterial communities involved in colorectal cancer (CRC) initiation and progression.
+The foundation of this work is the development of embedding strategies that represent microbial
+community programs derived from metagenomic samples. These embeddings are inferred from
+cohort studies including both healthy individuals and patients diagnosed with CRC.
 
 ```mermaid
 flowchart LR
