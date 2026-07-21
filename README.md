@@ -30,10 +30,9 @@ These embeddings enable:
 - modelling of transitions between metabolic states.
 
 ---
+# Repository in a nutshell
 
 # Repository overview
-
-
 
 ```mermaid
 flowchart TD
@@ -68,33 +67,6 @@ flowchart TD
 ---
 
 
-# Repository ecosystem for the whole project
-The FULL repository is part of a broader ecosystem of repositories dedicated to computational frameworks based on low-rank representation matrices to identify microbial metabolites and bacterial communities involved in colorectal cancer (CRC) initiation and progression.
-The foundation of this work is the development of embedding strategies that represent microbial
-community programs derived from metagenomic samples. These embeddings are inferred from
-cohort studies including both healthy individuals and patients diagnosed with CRC.
-
-```mermaid
-flowchart LR
-
-A[Metagenomic sequencing]
-
-A --> B[Functional annotation]
-
-B --> C[Microbial metabolic potential]
-
-C --> D[Latent metabolic embeddings]
-
-D --> E[Patient-specific analyses]
-
-E --> F[Single Individual Story]
-
-E --> G[Cohort-level analyses]
-
-G --> H[Biological interpretation]
-```
-
----
 
 # Repository contents
 
@@ -169,6 +141,34 @@ This repository **does not implement the deconvolution algorithm itself**.
 Instead, it applies the framework developed in the companion repository to produce biologically interpretable analyses for a specific colorectal cancer cohort.
 
 Our deconvolution algorithm is presented here: \url{https://github.com/persicomaria/testing_dcvltn_project}
+
+---
+
+# Repository ecosystem for the whole project
+The FULL repository is part of a broader ecosystem of repositories dedicated to computational frameworks based on low-rank representation matrices to identify microbial metabolites and bacterial communities involved in colorectal cancer (CRC) initiation and progression.
+The foundation of this work is the development of embedding strategies that represent microbial
+community programs derived from metagenomic samples. These embeddings are inferred from
+cohort studies including both healthy individuals and patients diagnosed with CRC.
+
+```mermaid
+flowchart LR
+
+A[Metagenomic sequencing]
+
+A --> B[Functional annotation]
+
+B --> C[Microbial metabolic potential]
+
+C --> D[Latent metabolic embeddings]
+
+D --> E[Patient-specific analyses]
+
+E --> F[Single Individual Story]
+
+E --> G[Cohort-level analyses]
+
+G --> H[Biological interpretation]
+```
 
 ---
 
