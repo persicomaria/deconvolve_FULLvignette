@@ -1,0 +1,92 @@
+---
+title: "Single Individual Story: classify keggModules activity in triplets"
+title: "Cohort Level: multi omics factors analysis"
+format:
+  gfm:
+    toc: true
+    toc-depth: 2
+  html:
+   theme: cosmo
+   toc: true
+   toc-depth: 3
+   toc-location: left
+   number-sections: true
+   code-fold: true
+   code-tools: true
+   fig-width: 12
+   fig-height: 9
+   fig-responsive: true
+   self-contained: true
+execute:
+  echo: true
+  warning: false
+  message: false
+  cache: false
+
+editor:
+  markdown:
+   wrap: 72
+
+bibliography: mofa_references.bib
+nocite: '@*'
+---
+
+# Purpose
+
+> **Objective.**
+> Describe the scientific objective of this workflow and the question it
+> addresses within the deconvolution pipeline.
+
+# Workflow overview
+
+```{mermaid}
+flowchart TD
+    A[Input data] --> B[Processing]
+    B --> C[Results]
+    C --> D[Biological interpretation]
+```
+
+# Inputs
+
+| Input | File / object | Description |
+|-------|---------------|-------------|
+| | | |
+
+# Outputs
+
+| Output | Type | Description |
+|--------|------|-------------|
+| | | |
+
+# Assumptions
+
+::: {.callout-note}
+List the assumptions that must hold before executing this workflow
+(e.g. upstream objects that must be in the R environment, pre-processing
+steps that must have completed).
+:::
+
+# Methodological decisions
+
+Explain the principal methodological choices adopted in this workflow and
+their rationale (e.g. distance metric, clustering algorithm, colour scale).
+
+# Main functions
+
+| Function / source | Role |
+|-------------------|------|
+| | |
+
+# Example
+
+Describe one representative use case. Non-executed code illustrating the
+calling pattern:
+
+```{r chunck1, echo=TRUE, eval=FALSE}
+# Replace eval=FALSE with eval=TRUE once filled via fill_chunks.sh
+```
+
+# Interpretation
+
+Explain how the outputs should be read — computationally (what the numbers
+mean) and biologically (what they imply for the CRC cohort).
