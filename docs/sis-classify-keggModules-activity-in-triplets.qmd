@@ -1,6 +1,5 @@
 ---
-title: "Single Individual Story: classify keggModules activity in triplets"
-title: "Cohort Level: multi omics factors analysis"
+title: "KEGG module analysis"
 format:
   gfm:
     toc: true
@@ -46,6 +45,15 @@ flowchart TD
     C --> D[Biological interpretation]
 ```
 
+# Example
+
+Describe one representative use case. Non-executed code illustrating the
+calling pattern:
+
+```{r chunck1, echo=TRUE, eval=FALSE}
+# Replace eval=FALSE with eval=TRUE once filled via fill_chunks.sh
+```
+
 # Inputs
 
 | Input | File / object | Description |
@@ -77,14 +85,6 @@ their rationale (e.g. distance metric, clustering algorithm, colour scale).
 |-------------------|------|
 | | |
 
-# Example
-
-Describe one representative use case. Non-executed code illustrating the
-calling pattern:
-
-```{r chunck1, echo=TRUE, eval=FALSE}
-# Replace eval=FALSE with eval=TRUE once filled via fill_chunks.sh
-```
 
 # Interpretation
 
