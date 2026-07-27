@@ -37,33 +37,44 @@ These embeddings enable:
 ```mermaid
 flowchart TD
 
-    A[microbiomeDeconvolution<br/>Computational framework]
+   A[microbiomeDeconvolution<br/>Computational framework]
 
     A --> B[FULL<br/>This repository]
 
-    B --> C1["overview.qmd"]
+    B --> C1["Project overview"]
 
     B --> C2["Single Individual Story (SIS)"]
 
     B --> C3["Cohort-Level analyses"]
 
-    C2 --> D1["sis-basic-visualization-deconvolution.qmd"]
+    C2 --> D1["Basic visualization"]
 
-    C2 --> D2["sis-integrated-view-deconvolution-lasagna-heatmap.qmd"]
+    C2 --> D2["Integrated metabolic view"]
 
-    C2 --> D3["sis-classify-keggModules-activity-in-triplets.qmd"]
+    C2 --> D3["KEGG module activity"]
 
-    C3 --> E1["cl-classify-compositional-shifts-heatmaps.qmd"]
+    C3 --> E1["Compositional shifts"]
 
-    C3 --> E2["cl-classify-Dvectors-shifts.qmd"]
+    C3 --> E2["Embedding-space shifts"]
 
-    C3 --> E3["cl-testing-significance-keggModules-activity-shifts-in-triplets.qmd"]
+    C3 --> E3["Statistical significance testing"]
 
-    C3 --> E4["cole-multi-omics-factors-analysis_4vdeltav9.md"]
+    C3 --> E4["Multi-omics factor analysis (v1)"]
 
-    C3 --> E5["cole-multi-omics-factors-analysis_dgrnlr_v4.md"]
+    C3 --> E5["Multi-omics factor analysis (v2)"]
 ```
-
+### Navigation table
+| Workflow | Report | Description |
+|-----------|--------|-------------|
+| **Project overview** | [`docs/overview.qmd`](docs/overview.qmd) | General introduction to the computational framework and the complete analysis pipeline. |
+| **Single Individual Story (SIS)** | | Patient-centered analyses designed to interpret the metabolic trajectory of an individual microbiome sample. |
+| ↳ Integrated metabolic view | [`docs/SingleIndividualStory/sis-integrated-view-deconvolution-lasagna-heatmapv11.qmd`](docs/SingleIndividualStory/sis-integrated-view-deconvolution-lasagna-heatmapv11.qmd) | Interactive exploration of the deconvolution results through integrated lasagna heatmaps and patient-specific metabolic profiles. |
+| ↳ KEGG module activity | [`docs/sis-classify-keggModules-activity-in-triplets.qmd`](docs/sis-classify-keggModules-activity-in-triplets.qmd) | Functional characterization of KEGG module activity for the selected patient. |
+| **Cohort-Level analyses** | | Population-scale analyses comparing microbial metabolic programs across the entire cohort. |
+| ↳ Compositional shifts | [`docs/CohortLevelAnalysis/cl-classify-compositional-shifts-heatmapsv1.md`](docs/CohortLevelAnalysis/cl-classify-compositional-shifts-heatmapsv1.md) | Heatmap-based characterization of compositional shifts between patient groups. |
+| ↳ Embedding-space shifts | [`docs/CohortLevelAnalysis/cl-classify-Dvectors-shiftsv1.md`](docs/CohortLevelAnalysis/cl-classify-Dvectors-shiftsv1.md) | Comparison of patient-specific latent metabolic embeddings (D-vectors). |
+| ↳ Multi-omics integration | [`docs/CohortLevelAnalysis/cole-multi-omics-factors-analysis_4vdeltav11.md`](docs/CohortLevelAnalysis/cole-multi-omics-factors-analysis_4vdeltav11.md) | Integration of microbial metabolic embeddings with external multi-omics factors using MOFA. |
+| ↳ Alternative multi-omics workflow | [`docs/CohortLevelAnalysis/cole-multi-omics-factors-analysis_dgrnlr_v4.md`](docs/CohortLevelAnalysis/cole-multi-omics-factors-analysis_dgrnlr_v4.md) | Alternative implementation of the multi-omics integration workflow. |
 ---
 
 
