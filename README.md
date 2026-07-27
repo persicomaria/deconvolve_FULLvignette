@@ -66,10 +66,10 @@ flowchart TD
 ### Navigation table
 | Workflow | Report | Description |
 |-----------|--------|-------------|
-| **Project overview** | [`docs/overview.qmd`](docs/overview.qmd) | General introduction to the computational framework and the complete analysis pipeline. |
+| **Project overview** | [`docs/overview.md`](docs/overview.md) | General introduction to the computational framework and the complete analysis pipeline. |
 | **Single Individual Story (SIS)** | | Patient-centered analyses designed to interpret the metabolic trajectory of an individual microbiome sample. |
-| ↳ Integrated metabolic view | [`docs/SingleIndividualStory/sis-integrated-view-deconvolution-lasagna-heatmapv11.qmd`](docs/SingleIndividualStory/sis-integrated-view-deconvolution-lasagna-heatmapv11.qmd) | Interactive exploration of the deconvolution results through integrated lasagna heatmaps and patient-specific metabolic profiles. |
-| ↳ KEGG module activity | [`docs/sis-classify-keggModules-activity-in-triplets.qmd`](docs/sis-classify-keggModules-activity-in-triplets.qmd) | Functional characterization of KEGG module activity for the selected patient. |
+| ↳ Integrated metabolic view | [`docs/SingleIndividualStory/sis-integrated-view-deconvolution-lasagna-heatmapv11.md`](docs/SingleIndividualStory/sis-integrated-view-deconvolution-lasagna-heatmapv11.md) | Interactive exploration of the deconvolution results through integrated lasagna heatmaps and patient-specific metabolic profiles. |
+| ↳ KEGG module activity | [`docs/sis-classify-keggModules-activity-in-triplets.md`](docs/sis-classify-keggModules-activity-in-triplets.md) | Functional characterization of KEGG module activity for the selected patient. |
 | **Cohort-Level analyses** | | Population-scale analyses comparing microbial metabolic programs across the entire cohort. |
 | ↳ Compositional shifts | [`docs/CohortLevelAnalysis/cl-classify-compositional-shifts-heatmapsv1.md`](docs/CohortLevelAnalysis/cl-classify-compositional-shifts-heatmapsv1.md) | Heatmap-based characterization of compositional shifts between patient groups. |
 | ↳ Embedding-space shifts | [`docs/CohortLevelAnalysis/cl-classify-Dvectors-shiftsv1.md`](docs/CohortLevelAnalysis/cl-classify-Dvectors-shiftsv1.md) | Comparison of patient-specific latent metabolic embeddings (D-vectors). |
@@ -84,17 +84,17 @@ flowchart TD
 ```
 docs/
 
-├── overview.qmd
+├── overview.md
 
 ├── Single Individual Story
-│   ├── sis-basic-visualization-deconvolution.qmd
-│   ├── sis-integrated-view-deconvolution-lasagna-heatmap.qmd
-│   └── sis-classify-keggModules-activity-in-triplets.qmd
+│   ├── sis-basic-visualization-deconvolution.md
+│   ├── sis-integrated-view-deconvolution-lasagna-heatmap.md
+│   └── sis-classify-keggModules-activity-in-triplets.md
 
 ├── Cohort-level analyses
-│   ├── cl-classify-compositional-shifts-heatmaps.qmd
-│   ├── cl-classify-Dvectors-shifts.qmd
-│   ├── cl-testing-significance-keggModules-activity-shifts-in-triplets.qmd
+│   ├── cl-classify-compositional-shifts-heatmaps.md
+│   ├── cl-classify-Dvectors-shifts.md
+│   ├── cl-testing-significance-keggModules-activity-shifts-in-triplets.md
 │   ├── cole-multi-omics-factors-analysis_4vdeltav9.md
 │   └── cole-multi-omics-factors-analysis_dgrnlr_v4.md
 ```
