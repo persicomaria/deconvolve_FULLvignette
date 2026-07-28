@@ -33,16 +33,83 @@ nocite: '@*'
 # Purpose
 
 > **Objective.**
-> Describe the scientific objective of this workflow and the question it
-> addresses within the deconvolution pipeline.
+> This workflow evaluates the activity of KEGG metabolic modules in an
+individual microbial community based on the presence of KEGG Orthology
+(KO) groups.
+
+Unlike conventional pathway completeness metrics, the workflow explicitly
+accounts for the topology of each KEGG module. Modules are first
+classified according to their structural organization (terminal acyclic,
+pure cycle, or terminal-cycle hybrid), and subsequently evaluated using
+topology-specific algorithms.
+
+The resulting module activity profiles provide a functional description
+of microbial communities that is later used for downstream comparison of
+healthy, estimated and reference microbiomes within the deconvolution
+framework.
 
 # Workflow overview
+The workflow consists of two independent stages:
+
+1. preparation of reusable module structures (performed once),
+2. evaluation of module activity for individual microbial communities.
 
 ```{mermaid}
 flowchart TD
-    A[Input data] --> B[Processing]
-    B --> C[Results]
-    C --> D[Biological interpretation]
+
+    A([KEGG module definitions])
+    B([KO-by-species matrix])
+    C([Present bacteria])
+
+    F1[build_module_cache]
+    MC([module_cache])
+
+    F2[classify_all_modules_topology]
+    TD([module_topology_df])
+
+    F3[build_individual_ko_profile]
+    P([individual KO profile])
+
+    F4[evaluate_all_modules_for_individual_basic]
+    F5[evaluate_module_engine]
+
+    E{Module topology}
+
+    E1[evaluate_terminal_acyclic_module]
+    E2[evaluate_cycle_module]
+    E3[evaluate_terminal_cycle_hybrid_productive]
+
+    O([Module activity results])
+
+    A --> F1 --> MC --> F2 --> TD
+
+    B --> F3
+    C --> F3
+    F3 --> P
+
+    MC --> F4
+    TD --> F4
+    P --> F4
+
+    F4 --> F5 --> E
+
+    E -->|terminal acyclic| E1
+    E -->|pure cycle / cycle-like hybrid| E2
+    E -->|productive hybrid| E3
+
+    E1 --> O
+    E2 --> O
+    E3 --> O
+
+    %% -------- Styles --------
+
+    classDef function fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#111827;
+    classDef object fill:#F3F4F6,stroke:#6B7280,stroke-width:2px,color:#111827;
+    classDef decision fill:#FEF3C7,stroke:#D97706,stroke-width:2px,color:#111827;
+
+    class F1,F2,F3,F4,F5,E1,E2,E3 function;
+    class A,B,C,MC,TD,P,O object;
+    class E decision;
 ```
 
 # Example
@@ -52,41 +119,115 @@ calling pattern:
 
 ```{r chunck1, echo=TRUE, eval=FALSE}
 # Replace eval=FALSE with eval=TRUE once filled via fill_chunks.sh
+module_cache <- build_module_cache(detailed_flat)
+
+module_topology_df <-
+    classify_all_modules_topology(module_cache)
+
+profile <-
+    build_individual_ko_profile(
+        ko_by_spe = kosbyspe,
+        bacteria_present = bacteria_present,
+        build_support_table = FALSE
+    )
+
+module_activity <-
+    evaluate_all_modules_for_individual_basic(
+        profile = profile,
+        module_cache = module_cache,
+        module_topology_df = module_topology_df
+    )
 ```
 
 # Inputs
 
-| Input | File / object | Description |
-|-------|---------------|-------------|
-| | | |
+| Input              | Description                                                   |
+| ------------------ | ------------------------------------------------------------- |
+| `detailed_flat`    | Parsed KEGG module definitions                                |
+| `kosbyspe`         | Species × KO annotation matrix                                |
+| `bacteria_present` | Vector of bacterial species present in the analysed community |
+
 
 # Outputs
+| Output                           | Description                                                    |
+| -------------------------------- | -------------------------------------------------------------- |
+| `module_cache`                   | Precomputed module structures used for fast evaluation         |
+| `module_topology_df`             | Topological classification of all KEGG modules                 |
+| `profile`                        | Individual KO profile reconstructed from bacterial composition |
+| `module_activity$summary`        | One-row summary for every KEGG module                          |
+| `module_activity$module_results` | Detailed evaluation of every module                            |
 
-| Output | Type | Description |
-|--------|------|-------------|
-| | | |
 
 # Assumptions
 
 ::: {.callout-note}
-List the assumptions that must hold before executing this workflow
-(e.g. upstream objects that must be in the R environment, pre-processing
-steps that must have completed).
+* KEGG module definitions have already been downloaded and parsed.
+
+* A KO annotation matrix is available for all bacterial species.
+
+* Species names are harmonised between the abundance table and the KO
+annotation matrix.
+
+* Each bacterial species is treated as either present or absent during
+construction of the individual KO profile.
+
+* Module topology is computed only once and reused for all analysed
+samples.
 :::
 
 # Methodological decisions
 
-Explain the principal methodological choices adopted in this workflow and
-their rationale (e.g. distance metric, clustering algorithm, colour scale).
+Instead of evaluating all KEGG modules using a single generic
+reachability algorithm, each module is first classified according to its
+topological organisation.
+
+Four evaluation strategies are currently supported:
+
+* terminal acyclic modules,
+* pure cyclic modules,
+* productive terminal-cycle hybrids,
+* fallback evaluation for rare unsupported topologies.
+
+For each topology, module-specific route or cycle variants are
+precomputed during cache construction. During sample evaluation only KO
+availability is assessed, allowing rapid evaluation of large numbers of
+samples while preserving the biological constraints imposed by module
+topology.
 
 # Main functions
 
-| Function / source | Role |
-|-------------------|------|
-| | |
+| Function                                      | Role                                            |
+| --------------------------------------------- | ----------------------------------------------- |
+| `build_module_cache()`                        | Precompute KEGG module structures               |
+| `classify_all_modules_topology()`             | Determine module topology and evaluation engine |
+| `build_individual_ko_profile()`               | Construct an individual KO profile              |
+| `evaluate_all_modules_for_individual_basic()` | Evaluate activity of all KEGG modules           |
+
+| Internal function                             | Purpose                                   |
+| --------------------------------------------- | ----------------------------------------- |
+| `evaluate_module_engine()`                    | Dispatch evaluation according to topology |
+| `evaluate_terminal_acyclic_module()`          | Evaluate terminal acyclic modules         |
+| `evaluate_cycle_module()`                     | Evaluate cyclic modules                   |
+| `evaluate_terminal_cycle_hybrid_productive()` | Evaluate productive hybrid modules        |
+
 
 
 # Interpretation
 
-Explain how the outputs should be read — computationally (what the numbers
-mean) and biologically (what they imply for the CRC cohort).
+The primary output of this workflow is a binary activity status for each
+KEGG module together with detailed diagnostics explaining why a module is
+active or inactive.
+
+For every analysed microbial community, the workflow reports:
+
+* overall module activity,
+* KO completeness,
+* executed reactions,
+* active branches or cycle variants,
+* missing KO groups,
+* detailed evaluation of alternative reaction routes.
+
+These module activity profiles are subsequently compared between healthy,
+estimated and reference communities to identify functional gains, losses
+and conserved metabolic capabilities throughout the deconvolution
+pipeline.
