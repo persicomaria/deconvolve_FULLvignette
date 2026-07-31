@@ -17,21 +17,22 @@
 
 > **Objective.** This workflow is aimed at deriving an heatmap rows
 > metabolites and columns individuals suitable to identify clusters of
-> individuals showing similar patterns in PRMT scores transition
-> categories. Transition categories are:
+> individuals showing similar patterns in PRMT metabolite scores transition
+> categories. `Transition categories` describe the direction and magnitude of metabolic changes between two compared `estimated metabolomes`.
+> We have defined 12 `transition categories`:
 
 ``` md
 
-Transition categories describe the direction and magnitude of metabolic changes between two compared states. Colors are used consistently across visualizations to represent the type of transition.
+ Colors are used consistently across visualizations to represent the type of transitions between PRMT metabolite scores values: the values in the `Start microbial community` trajected towards the values of the `Estimated microbial community`.
 
 | transCatName | explanation | color code |
 |---|---|---|
-| NegmoreNeg | Strong negative state reinforced: the transition moves from a negative PRMT scores level toward a more negative state. | navyblue |
+| NegmoreNeg | Strong negative state reinforced: the transition moves from a negative PRMT metabolite scores level toward a more negative state. | navyblue |
 | NeglessNeg | Negative state maintained but with reduced negative intensity: the transition remains negative while moving closer to zero. | royalblue2 |
 | 0Neg | Transition from a neutral state toward a negative state. | turquoise |
-| Neg0 | Transition from a negative state toward a neutral state, indicating recovery or loss of negative activity. | light blue |
+| Neg0 | Transition from a negative state toward a neutral state, indicating decreasing in negative contribution. | light blue |
 | PosNeg | Complete reversal from a positive state to a negative state. | violet |
-| Pos0 | Transition from a positive state toward neutrality, indicating reduction or disappearance of positive activity. | light yellow |
+| Pos0 | Transition from a positive state toward neutrality, indicating disappearance of positive contribution. | light yellow |
 | 0Pos | Transition from a neutral state toward a positive state. | pink |
 | NegPos | Complete reversal from a negative state to a positive state. | yellow |
 | PoslessPos | Positive state maintained but with reduced positive intensity. | tomato2 |
@@ -44,16 +45,34 @@ The scientific objective of this workflow is to find subgroups of
 individuals trajecting towards the disease with specific subgroups of
 metabolites; the question it addresses within the deconvolution pipeline
 is: “is it possible to derive association of type individuals -
-metabolites drivers using a classification strategy for the D shits
-followed by appropriate and effective visualization and clustering ?”
+`metabolites drivers` using a classification strategy for the `D shits`
+followed by appropriate and effective visualization and clustering strategy?”
+It is of some worth to stress that the `in cluster individuals` are drawn by the `deconvolution` process towards certain references individuals and reference associated metadata stages.
 
 # Workflow overview
 
 ``` mermaid
 flowchart TD
-    A[Input data] --> B[Processing]
-    B --> C[Results]
-    C --> D[Biological interpretation]
+    A["Collect trajectory data from dcvltn result"]
+    B["Feature engineering (optional)"]
+    C["View construction"]
+    D["MOFA model selection\nNumber of factors"]
+    E["Post-hoc analyses"]
+    F["Visualization"]
+    G["PDF and/or PNG files"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+
+    G --> H{"Biological interpretation"}
+
+    H --> I["Are there Distinct Phenotypic Groups?"]
+    H --> L["Are there drivers metabolites known in literature?"]
+    H --> M["Interesting associations between patient alignment and patient metadata?"]
 ```
 
 ``` r
