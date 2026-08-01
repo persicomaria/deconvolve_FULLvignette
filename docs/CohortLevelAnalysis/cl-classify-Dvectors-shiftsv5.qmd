@@ -45,7 +45,7 @@ Colors are used consistently across visualizations to represent the type of tran
 |---|---|---|
 | NegmoreNeg | Strong negative state reinforced: the transition moves from a negative PRMT metabolite scores level toward a more negative state. | navyblue |
 | NeglessNeg | Negative state maintained but with reduced negative intensity: the transition remains negative while moving closer to zero. | royalblue2 |
-| 0Neg | Transition from a neutral state toward a negative state. | turquoise |
+| 0Neg | Transition from a neutral state toward a negative state. | <span style="color: turquoise;">turquoise</span> |
 | Neg0 | Transition from a negative state toward a neutral state, indicating recovery or loss of negative activity. | light blue |
 | PosNeg | Complete reversal from a positive state to a negative state. | violet |
 | Pos0 | Transition from a positive state toward neutrality, indicating disappearance of positive contribution. | light yellow |
