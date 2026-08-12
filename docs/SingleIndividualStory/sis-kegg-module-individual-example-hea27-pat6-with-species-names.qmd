@@ -1,0 +1,1331 @@
+---
+title: "Individual KEGG module activity and triplet analysis: hea27–pat6"
+format:
+  gfm:
+    toc: true
+    toc-depth: 2
+  html:
+    theme: cosmo
+    toc: true
+    page-layout: full
+    toc-depth: 3
+    toc-location: left
+    number-sections: true
+    code-fold: true
+    code-tools: true
+    fig-width: 12
+    fig-height: 9
+    fig-responsive: true
+    self-contained: true
+execute:
+  echo: true
+  eval: true
+  warning: false
+  message: false
+  cache: false
+editor:
+  markdown:
+    wrap: 72
+---
+
+# Objective
+
+> Demonstrate the complete KEGG module activity workflow for one
+> representative healthy–CRC pair. KEGG module activity is evaluated in
+> the healthy starting community (`hea27`), the microbial community
+> estimated by deconvolution for the pair `hea27–pat6`, and the CRC
+> reference community (`pat6`). The three activity profiles are then
+> compared using the single-triplet trajectory analysis.
+
+# Scope
+
+This document is an applied reproducibility example for one selected pair.
+It assumes that the general KEGG module activity functions and the triplet
+analysis functions are already available from the method repository or R
+package.
+
+The document does not perform cohort-level aggregation or statistical
+testing across multiple triplets.
+
+# Workflow overview
+
+```{mermaid}
+```{mermaid}
+flowchart TD
+
+    K["KEGG module definitions"]
+    KS["KO-by-species matrix"]
+
+    H["Healthy profile<br/>hea27"]
+    W["Estimated profile<br/>hea27 to pat6"]
+    R["CRC reference profile<br/>pat6"]
+
+    F1["build_module_cache"]
+    MC["module_cache"]
+
+    F2["classify_all_modules_topology"]
+    MT["module_topology_df"]
+
+    F3["build_individual_ko_profile"]
+    F4["evaluate_all_modules_for_individual_basic"]
+
+    HA["start_module_df"]
+    EA["est_module_df"]
+    RA["ref_module_df"]
+
+    HR["Healthy module results"]
+    ER["Estimated module results"]
+    RR["Reference module results"]
+
+    F5["triplet_module_analysis"]
+    T["triplet_df"]
+
+    F6["summarise_triplet"]
+    F7["plot_heatmap_triplet"]
+    F8["plot_alluvial_triplets"]
+
+    S["Trajectory summary"]
+    HM["Triplet activity heatmap"]
+    AP["Alluvial plot"]
+
+    SEL["Select one representative module"]
+    MID["Selected module ID"]
+
+    F9["plot_module_overlay2"]
+    OV["Module topology overlays<br/>Start, Estimated, Reference"]
+
+    F10["build_module_transition_table"]
+    IT["Reaction-level interpretation table"]
+
+    K --> F1
+    F1 --> MC
+
+    MC --> F2
+    F2 --> MT
+
+    KS --> F3
+    H --> F3
+    W --> F3
+    R --> F3
+
+    F3 --> F4
+    MC --> F4
+    MT --> F4
+
+    F4 --> HA
+    F4 --> EA
+    F4 --> RA
+
+    F4 --> HR
+    F4 --> ER
+    F4 --> RR
+
+    HA --> F5
+    EA --> F5
+    RA --> F5
+
+    F5 --> T
+
+    T --> F6
+    F6 --> S
+
+    T --> F7
+    F7 --> HM
+
+    T --> F8
+    F8 --> AP
+
+    T --> SEL
+    SEL --> MID
+
+    MID --> F9
+    MC --> F9
+    HR --> F9
+    ER --> F9
+    RR --> F9
+    F9 --> OV
+
+    MID --> F10
+    MC --> F10
+    HR --> F10
+    ER --> F10
+    RR --> F10
+    H --> F10
+    W --> F10
+    R --> F10
+    F10 --> IT
+
+    classDef functionNode fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#111827
+    classDef objectNode fill:#F3F4F6,stroke:#6B7280,stroke-width:2px,color:#111827
+    classDef selectionNode fill:#FEF3C7,stroke:#D97706,stroke-width:2px,color:#111827
+
+    class F1,F2,F3,F4,F5,F6,F7,F8,F9,F10 functionNode
+    class K,KS,H,W,R,MC,MT,HA,EA,RA,HR,ER,RR,T,S,HM,AP,MID,OV,IT objectNode
+    class SEL selectionNode
+```
+
+Blue rectangles represent functions. Grey rounded nodes represent input,
+intermediate, or output objects.
+
+# Inputs
+
+| Input | File / object | Description |
+|---|---|---|
+| Healthy microbial profiles | `reordered.listOfDataFramesH` | Bacterial composition of healthy individuals |
+| CRC microbial profiles | `reordered.listOfDataFramesCRC` | Bacterial composition of CRC patients |
+| KO annotation matrix | `kosbyspe` | Matrix of KEGG Orthology copy numbers, KOs × bacterial species |
+| KEGG module definitions | `detailed_flat` | Parsed KEGG module definitions |
+| Pair-specific deconvolution result | `result2$wHat` | Estimated microbial profile for `hea27–pat6` |
+| KEGG activity functions | R package or sourced functions | General module cache, topology, profile, and activity functions |
+| Triplet functions | `FunctionsTripletAnalysis_corrected.R` | Single-triplet classification and visualisation functions |
+| Taxonomy name mapping | `newNAMS` | Named vector mapping bacterial taxonomic IDs to scientific names |
+
+# Outputs
+
+| Output | Type | Description |
+|---|---|---|
+| `start_module_df` | data frame | KEGG module activity in healthy profile `hea27` |
+| `est_module_df` | data frame | KEGG module activity in estimated profile `wHat` |
+| `ref_module_df` | data frame | KEGG module activity in CRC reference profile `pat6` |
+| `triplet_df` | data frame | One row per module with Start–Estimated–Reference trajectory |
+| `trajectory_summary` | data frame | Number of modules in each trajectory class |
+| Triplet heatmap | PDF | Binary module activity across the three profiles |
+| Alluvial plot | plot object | Frequencies of activity transitions across the triplet |
+
+# Setup
+
+The analytical chunks are evaluated during rendering. Confirm all data paths
+and required packages before rendering the complete document.
+
+```{r}
+#| label: setup
+#| eval: true
+
+library(dplyr)
+library(knitr)
+
+# Replace with the final package name.
+# library(deconvolve)
+
+# Temporary option during development:
+# source("R/kegg_module_structure.R")
+source("kegg_module_activity/kegg_module_structure.R")
+# source("R/kegg_module_engines.R")
+source("kegg_module_activity/kegg_module_engines.R")
+# source("R/kegg_module_activity.R") 
+source("kegg_module_activity/kegg_module_activity.R")
+# source("R/kegg_module_visualization.R") 
+source("kegg_module_activity/kegg_module_visualization.R")
+
+#source("FunctionsTripletAnalysis_corrected.R")
+source("kegg_module_triplet/FunctionsTripletAnalysis_corrected.R")
+
+# Map taxonomic IDs to readable scientific names for reporting only.
+# Taxonomic IDs remain unchanged in all KEGG computations.
+map_tax_ids <- function(tax_ids, name_map) {
+  tax_ids <- as.character(tax_ids)
+  scientific_name <- unname(name_map[tax_ids])
+  scientific_name[is.na(scientific_name) | scientific_name == ""] <-
+    paste0("TaxID_", tax_ids[is.na(scientific_name) | scientific_name == ""])
+
+  gsub("_", " ", scientific_name, fixed = TRUE)
+}
+```
+
+# Select the individual pair
+
+```{r}
+#| label: define-pair
+#| eval: true
+
+healthy_id <- 27
+reference_id <- 6
+
+pair_id <- paste0(
+  "hea", healthy_id,
+  "_pat", reference_id
+)
+
+pair_id
+```
+
+# Load study data
+
+Adjust the paths below to the directory structure of the reproducibility
+repository.
+
+```{r}
+#| label: load-data
+#| eval: true
+load("/home/eva/shares/hakat/000020-Shares/999990-rcxag/Projects/1_Internal/1_MethodDevelopment/deconvolve_FULLvignette-main/DataRR/reordered.listOfDataFramesBoth.rda")
+load("/home/eva/shares/hakat/000020-Shares/999990-rcxag/Projects/1_Internal/1_MethodDevelopment/deconvolve_FULLvignette-main/DataRR/kosbyspe_25816_331.rda")
+load("/home/eva/shares/hakat/000020-Shares/999990-rcxag/Projects/1_Internal/1_MethodDevelopment/deconvolve_FULLvignette-main/DataRR/keggModules_detailed_flat.rda")
+load("/home/eva/shares/hakat/000020-Shares/999990-rcxag/Projects/1_Internal/1_MethodDevelopment/deconvolve_FULLvignette-main/newNAMSjan2025.rda")
+
+stopifnot(exists("newNAMS"), !is.null(names(newNAMS)))
+```
+
+# Prepare reusable KEGG module objects
+
+The KEGG module cache and topological classification depend only on the
+module definitions. They can therefore be computed once and reused for all
+individual profiles.
+
+```{r}
+#| label: prepare-kegg-modules
+#| eval: true
+
+module_cache <- build_module_cache(
+  detailed_flat
+)
+
+module_topology_df <- classify_all_modules_topology(
+  module_cache
+)
+```
+
+## Inspect module topology
+
+```{r}
+#| label: inspect-topology
+#| eval: true
+
+topology_summary <- module_topology_df |>
+  count(
+    module_category,
+    route_engine_class,
+    name = "n_modules"
+  ) |>
+  arrange(desc(n_modules))
+
+kable(topology_summary)
+```
+
+# Healthy starting community: hea27
+
+## Extract present bacteria
+
+The original workflow defines bacterial presence using a strictly positive
+value in column `V2`.
+
+```{r}
+#| label: healthy-bacteria
+#| eval: true
+
+healthy_abundance <- reordered.listOfDataFramesH[[healthy_id]]
+
+healthy_bacteria <- rownames(healthy_abundance)[
+  !is.na(healthy_abundance$V2) &
+    healthy_abundance$V2 > 0
+]
+healthy_species_table <- tibble::tibble(
+  tax_id = healthy_bacteria,
+  species = map_tax_ids(healthy_bacteria, newNAMS),
+  abundance = as.numeric(
+    healthy_abundance[healthy_bacteria, "V2"]
+  )
+) |>
+  dplyr::arrange(
+    dplyr::desc(abundance)
+  )
+
+knitr::kable(
+  head(healthy_species_table, 15),
+  digits = 4,
+  caption = paste0(
+    "Most abundant bacterial species in the healthy starting profile (n = ",
+    nrow(healthy_species_table),
+    ")."
+  )
+)
+```
+
+## Build KO profile and evaluate module activity
+
+```{r}
+#| label: healthy-module-activity
+#| eval: true
+
+healthy_profile <- build_individual_ko_profile(
+  ko_by_spe = kosbyspe,
+  bacteria_present = healthy_bacteria,
+  build_support_table = FALSE
+)
+
+healthy_module_activity <- evaluate_all_modules_for_individual_basic(
+  profile = healthy_profile,
+  module_cache = module_cache,
+  module_topology_df = module_topology_df
+)
+
+start_module_df <- module_topology_df |>
+  left_join(
+    healthy_module_activity$summary,
+    by = intersect(
+      names(module_topology_df),
+      names(healthy_module_activity$summary)
+    )
+  )
+```
+
+# CRC reference community: pat6
+
+## Extract present bacteria
+
+```{r}
+#| label: reference-bacteria
+#| eval: true
+
+reference_abundance <- reordered.listOfDataFramesCRC[[reference_id]]
+
+reference_bacteria <- rownames(reference_abundance)[
+  !is.na(reference_abundance$V2) &
+    reference_abundance$V2 > 0
+]
+
+reference_species_table <- tibble::tibble(
+  tax_id = reference_bacteria,
+  species = map_tax_ids(reference_bacteria, newNAMS),
+  abundance = reference_abundance[reference_bacteria, "V2"]
+) |>
+  arrange(desc(abundance))
+
+knitr::kable(
+  head(reference_species_table, 15),
+  digits = 4,
+  caption = paste0(
+    "Most abundant bacterial species in the CRC reference profile (n = ",
+    nrow(reference_species_table), ")."
+  )
+)
+```
+
+## Build KO profile and evaluate module activity
+
+```{r}
+#| label: reference-module-activity
+#| eval: true
+
+reference_profile <- build_individual_ko_profile(
+  ko_by_spe = kosbyspe,
+  bacteria_present = reference_bacteria,
+  build_support_table = FALSE
+)
+
+reference_module_activity <- evaluate_all_modules_for_individual_basic(
+  profile = reference_profile,
+  module_cache = module_cache,
+  module_topology_df = module_topology_df
+)
+
+ref_module_df <- module_topology_df |>
+  left_join(
+    reference_module_activity$summary,
+    by = intersect(
+      names(module_topology_df),
+      names(reference_module_activity$summary)
+    )
+  )
+```
+
+# Estimated community: wHat for hea27–pat6
+
+## Load the pair-specific deconvolution result
+
+```{r}
+#| label: load-estimated-profile
+#| eval: true
+
+deconvolution_file <- file.path("/home/eva/shares/hakat/000020-Shares/999990-rcxag/Projects/1_Internal/1_MethodDevelopment/deconvolve_FULLvignette-main",
+  "PairwiseWirbellCohortDeconvolutionSeptember2025",
+  "resultsRevB",
+  paste0(
+    "proc_res_WvecRescaled_ReverseB_smat18Sept2025_",
+    "hea", healthy_id,
+    "_pat", reference_id,
+    ".rda"
+  )
+)
+
+load(deconvolution_file)
+
+estimated_abundance <- result2$wHat
+```
+
+## Extract present bacteria
+
+```{r}
+#| label: estimated-bacteria
+#| eval: true
+
+estimated_bacteria <- names(estimated_abundance)[
+  !is.na(estimated_abundance) &
+    estimated_abundance > 0
+]
+
+estimated_species_table <- tibble::tibble(
+  tax_id = estimated_bacteria,
+  species = map_tax_ids(estimated_bacteria, newNAMS),
+  abundance = as.numeric(estimated_abundance[estimated_bacteria])
+) |>
+  arrange(desc(abundance))
+
+knitr::kable(
+  head(estimated_species_table, 15),
+  digits = 4,
+  caption = paste0(
+    "Most abundant bacterial species in the estimated profile (n = ",
+    nrow(estimated_species_table), ")."
+  )
+)
+```
+
+## Build KO profile and evaluate module activity
+
+```{r}
+#| label: estimated-module-activity
+#| eval: true
+
+estimated_profile <- build_individual_ko_profile(
+  ko_by_spe = kosbyspe,
+  bacteria_present = estimated_bacteria,
+  build_support_table = FALSE
+)
+
+estimated_module_activity <- evaluate_all_modules_for_individual_basic(
+  profile = estimated_profile,
+  module_cache = module_cache,
+  module_topology_df = module_topology_df
+)
+
+est_module_df <- module_topology_df |>
+  left_join(
+    estimated_module_activity$summary,
+    by = intersect(
+      names(module_topology_df),
+      names(estimated_module_activity$summary)
+    )
+  )
+```
+
+# Compare bacterial composition across the triplet
+
+The table below retains taxonomic IDs as stable join keys but displays the
+corresponding scientific names for interpretation. Missing species are assigned
+an abundance of zero in the respective profile.
+
+```{r}
+#| label: compare-bacterial-composition
+#| eval: true
+#| warning: false
+#| message: false
+
+triplet_species_table <- dplyr::full_join(
+  healthy_species_table |>
+    select(tax_id, species, abundance_start = abundance),
+  estimated_species_table |>
+    select(tax_id, abundance_estimated = abundance),
+  by = "tax_id"
+) |>
+  dplyr::full_join(
+    reference_species_table |>
+      select(tax_id, abundance_reference = abundance),
+    by = "tax_id"
+  ) |>
+  mutate(
+    species = dplyr::coalesce(
+      species,
+      map_tax_ids(tax_id, newNAMS)
+    ),
+    across(
+      c(abundance_start, abundance_estimated, abundance_reference),
+      ~ tidyr::replace_na(.x, 0)
+    ),
+    present_start = abundance_start > 0,
+    present_estimated = abundance_estimated > 0,
+    present_reference = abundance_reference > 0,
+    maximum_abundance = pmax(
+      abundance_start,
+      abundance_estimated,
+      abundance_reference,
+      na.rm = TRUE
+    )
+  ) |>
+  arrange(desc(maximum_abundance), species) |>
+  select(
+    tax_id, species,
+    abundance_start, abundance_estimated, abundance_reference,
+    present_start, present_estimated, present_reference
+  )
+
+knitr::kable(
+  head(triplet_species_table, 25),
+  digits = 4,
+  caption = "Bacterial composition across the selected healthy–estimated–reference triplet."
+)
+```
+
+## Interactive bacterial composition table
+
+```{r}
+#| label: interactive-bacterial-composition
+#| eval: true
+#| warning: false
+#| message: false
+
+if (knitr::is_html_output()) {
+  DT::datatable(
+    triplet_species_table,
+    rownames = FALSE,
+    filter = "top",
+    extensions = "Buttons",
+    options = list(
+      scrollX = TRUE,
+      pageLength = 20,
+      autoWidth = TRUE,
+      dom = "Bfrtip",
+      buttons = c("copy", "csv")
+    ),
+    caption = "Bacterial composition across hea27, the estimated profile, and pat6"
+  )
+}
+```
+
+# Compare the three module activity profiles
+
+## Overall activity counts
+
+```{r}
+#| label: activity-overview
+#| eval: true
+
+module_activity_overview <- tibble::tibble(
+  profile = c(
+    "Healthy start: hea27",
+    "Estimated: hea27 to pat6",
+    "CRC reference: pat6"
+  ),
+  n_modules = c(
+    nrow(start_module_df),
+    nrow(est_module_df),
+    nrow(ref_module_df)
+  ),
+  n_active = c(
+    sum(start_module_df$is_active, na.rm = TRUE),
+    sum(est_module_df$is_active, na.rm = TRUE),
+    sum(ref_module_df$is_active, na.rm = TRUE)
+  )
+) |>
+  mutate(
+    n_inactive = n_modules - n_active,
+    fraction_active = n_active / n_modules
+  )
+
+kable(
+  module_activity_overview,
+  digits = 3
+)
+```
+
+
+## Example of the detailed module activity table
+
+```{r}
+#| label: activity-table-example
+#| results: asis
+#| warning: false
+#| message: false
+
+display_columns <- c(
+  "module_id",
+  "module_name",
+  "module_category",
+  "route_engine_class",
+  "is_active",
+  "fraction_KOs_present",
+  "fraction_reactions_executed"
+)
+
+diagnostic_columns <- c(
+  "module_id",
+  "module_name",
+  "is_active",
+  "failure_due_to",
+  "missing_KOs",
+  "terminal_outputs"
+)
+
+display_table <- start_module_df |>
+  dplyr::select(dplyr::any_of(display_columns))
+
+diagnostic_table <- start_module_df |>
+  dplyr::select(dplyr::any_of(diagnostic_columns))
+
+
+cat("### Display table\n\n")
+
+if (knitr::is_html_output()) {
+  
+  display_table |>
+    head(15) |>
+    kableExtra::kbl(
+      digits = 3,
+      format = "html",
+      escape = TRUE
+    ) |>
+    kableExtra::kable_styling(
+      full_width = TRUE,
+      bootstrap_options = c(
+        "striped",
+        "hover",
+        "condensed",
+        "responsive"
+      ),
+      font_size = 11
+    ) |>
+    kableExtra::scroll_box(
+      width = "100%"
+    ) |>
+    print()
+  
+} else {
+  
+  display_table |>
+    head(15) |>
+    knitr::kable(
+      digits = 3,
+      format = "pipe"
+    ) |>
+    print()
+}
+
+
+cat("\n\n### Diagnostic table\n\n")
+
+if (knitr::is_html_output()) {
+  
+  diagnostic_table |>
+    head(15) |>
+    kableExtra::kbl(
+      format = "html",
+      escape = TRUE
+    ) |>
+    kableExtra::kable_styling(
+      full_width = TRUE,
+      bootstrap_options = c(
+        "striped",
+        "hover",
+        "condensed",
+        "responsive"
+      ),
+      font_size = 10
+    ) |>
+    kableExtra::scroll_box(
+      width = "100%"
+    ) |>
+    print()
+  
+} else {
+  
+  diagnostic_table |>
+    head(15) |>
+    knitr::kable(
+      format = "pipe"
+    ) |>
+    print()
+}
+```
+
+## Interactive full tables
+
+The interactive tables below are available only in the HTML version of
+the report. The GitHub Markdown version contains the static previews
+shown above.
+
+```{r}
+#| label: interactive-activity-tables
+#| warning: false
+#| message: false
+
+if (knitr::is_html_output()) {
+  
+  DT::datatable(
+    display_table,
+    rownames = FALSE,
+    filter = "top",
+    extensions = "Buttons",
+    options = list(
+      scrollX = TRUE,
+      pageLength = 15,
+      autoWidth = TRUE,
+      dom = "Bfrtip",
+      buttons = c("copy", "csv")
+    ),
+    caption = "KEGG module activity: display variables"
+  )
+  
+}
+```
+
+```{r}
+#| label: interactive-diagnostic-table
+#| warning: false
+#| message: false
+
+if (knitr::is_html_output()) {
+  
+  DT::datatable(
+    diagnostic_table,
+    rownames = FALSE,
+    filter = "top",
+    extensions = "Buttons",
+    options = list(
+      scrollX = TRUE,
+      pageLength = 15,
+      autoWidth = TRUE,
+      dom = "Bfrtip",
+      buttons = c("copy", "csv")
+    ),
+    caption = "KEGG module activity: diagnostic variables"
+  )
+  
+}
+```
+
+
+# Triplet trajectory analysis
+
+The triplet analysis compares only the binary `is_active` status from the
+three module activity tables. Each module is assigned to one of the eight
+possible Start–Estimated–Reference activity patterns.
+
+```{r}
+#| label: triplet-analysis
+#| eval: true
+
+triplet_df <- triplet_module_analysis(
+  pair_id = pair_id,
+  start_module_df = start_module_df,
+  est_module_df = est_module_df,
+  ref_module_df = ref_module_df
+)
+```
+
+## Trajectory counts
+
+```{r}
+#| label: trajectory-summary
+#| eval: true
+
+trajectory_summary <- triplet_df |>
+  count(
+    trajectory,
+    .drop = FALSE,
+    name = "n_modules"
+  ) |>
+  mutate(
+    fraction_modules = n_modules / sum(n_modules)
+  ) |>
+  arrange(desc(n_modules))
+
+kable(
+  trajectory_summary,
+  digits = 3
+)
+```
+
+## Extract biologically relevant trajectory groups
+
+```{r}
+#| label: trajectory-module-lists
+#| eval: true
+
+gained_toward_reference <- triplet_df |>
+  filter(trajectory == "gained_toward_ref") |>
+  select(module_id, module_name)
+
+lost_toward_reference <- triplet_df |>
+  filter(trajectory == "lost_toward_ref") |>
+  select(module_id, module_name)
+
+unrecovered_gains <- triplet_df |>
+  filter(trajectory == "ref_exclusive") |>
+  select(module_id, module_name)
+
+unrecovered_losses <- triplet_df |>
+  filter(trajectory == "healthy_specific_stable") |>
+  select(module_id, module_name)
+```
+
+### Modules gained toward the reference
+
+```{r}
+#| label: gained-modules
+#| eval: true
+
+kable(gained_toward_reference)
+```
+
+### Modules lost toward the reference
+
+```{r}
+#| label: lost-modules
+#| eval: true
+
+kable(lost_toward_reference)
+```
+
+### Reference gains not recovered in the estimate
+
+```{r}
+#| label: unrecovered-gain-modules
+#| eval: true
+
+kable(unrecovered_gains)
+```
+
+### Reference losses not recovered in the estimate
+
+```{r}
+#| label: unrecovered-loss-modules
+#| eval: true
+
+kable(unrecovered_losses)
+```
+
+# Visualisation
+
+## Module activity heatmap
+
+The heatmap excludes modules classified as `inactive_all`. Rows are split
+by trajectory class and columns represent Start, Estimated, and Reference
+activity.
+
+```{r}
+#| label: heatmap-triplet
+#| eval: true
+
+output_dir <- file.path(
+  "results",
+  "individual_triplet",
+  pair_id
+)
+
+dir.create(
+  output_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+plot_heatmap_triplet(
+  triplet_df = triplet_df,
+  path_to_plot = output_dir,
+  name_to_plot = paste0(
+    pair_id,
+    "_modules_activity_heatmap"
+  )
+)
+```
+
+After the code has been executed, the generated PDF can be linked in the
+document if required:
+
+```markdown
+[Open the triplet heatmap](results/individual_triplet/hea27_pat6/hea27_pat6_modules_activity_heatmap.pdf)
+```
+
+## Alluvial plot
+
+```{r}
+#| label: alluvial-triplet
+#| eval: true
+
+alluvial_plot <- plot_alluvial_triplets(
+  triplet_df
+)
+
+alluvial_plot
+```
+
+## Save the alluvial plot
+
+```{r}
+#| label: save-alluvial
+#| eval: true
+
+ggplot2::ggsave(
+  filename = file.path(
+    output_dir,
+    paste0(pair_id, "_module_trajectory_alluvial.pdf")
+  ),
+  plot = alluvial_plot,
+  width = 9,
+  height = 6
+)
+```
+
+## Visualisation of one selected KEGG module
+
+```{r}
+#| label: prepare-module-overlay
+
+module_id_to_plot <- triplet_df |>
+  dplyr::filter(trajectory == "gained_toward_ref") |>
+  dplyr::slice(4) |>
+  dplyr::pull(module_id)
+
+mc_plot <- module_cache[[module_id_to_plot]]
+
+healthy_res <- healthy_module_activity$module_results[[module_id_to_plot]]
+estimated_res <- estimated_module_activity$module_results[[module_id_to_plot]]
+reference_res <- reference_module_activity$module_results[[module_id_to_plot]]
+
+rename_support_matrix <- function(profile, newNAMS) {
+
+  if (is.null(profile$support_mat)) {
+    stop(
+      "The profile does not contain support_mat. ",
+      "Use build_support_table = TRUE."
+    )
+  }
+
+  tax_ids <- colnames(profile$support_mat)
+  species_names <- unname(newNAMS[tax_ids])
+
+  species_names[is.na(species_names)] <-
+    tax_ids[is.na(species_names)]
+
+  species_names <- gsub("_", " ", species_names)
+
+  colnames(profile$support_mat) <- species_names
+
+  profile
+}
+
+healthy_profile_plot <- rename_support_matrix(
+  healthy_profile,
+  newNAMS
+)
+
+estimated_profile_plot <- rename_support_matrix(
+  estimated_profile,
+  newNAMS
+)
+
+reference_profile_plot <- rename_support_matrix(
+  reference_profile,
+  newNAMS
+)
+
+g_plot <- build_bipartite_from_module_entry(
+  mc_plot$mod
+)$graph
+
+shared_layout <- prep_fixed_layout(
+  g_plot,
+  seed = 42,
+  x_scale = 1.15,
+  y_scale = 1.40
+)
+```
+
+### Healthy start: hea27
+
+::: {.column-screen}
+
+```{r}
+#| label: module-overlay-healthy
+#| fig-width: 18
+#| fig-height: 14
+#| out-width: 100%
+#| fig-align: center
+
+plot_module_overlay(
+  mc = mc_plot,
+  res_reach = healthy_res,
+  layout_mat = shared_layout,
+  compound_size = 22,
+  reaction_size = 16,
+  compound_label_cex = 1.05,
+  reaction_label_cex = 0.90,
+  reaction_label_dist = 1.30,
+  curved = 0.12,
+  show_ko_labels = TRUE,
+  show_bacteria_lines = TRUE,
+  profile = healthy_profile_plot,
+  ko_list = names(healthy_profile_plot$ko_present),
+  max_bacteria_shown = 3,
+  show_legends = TRUE
+)
+
+title(
+  main = paste0(
+    module_id_to_plot,
+    " — Healthy start: hea27"
+  ),
+  cex.main = 1.5
+)
+```
+
+:::
+
+### Estimated profile: hea27 → pat6
+
+::: {.column-screen}
+
+```{r}
+#| label: module-overlay-estimated
+#| fig-width: 18
+#| fig-height: 14
+#| out-width: 100%
+#| fig-align: center
+
+plot_module_overlay(
+  mc = mc_plot,
+  res_reach = estimated_res,
+  layout_mat = shared_layout,
+  compound_size = 22,
+  reaction_size = 16,
+  compound_label_cex = 1.05,
+  reaction_label_cex = 0.90,
+  reaction_label_dist = 1.30,
+  curved = 0.12,
+  show_ko_labels = TRUE,
+  show_bacteria_lines = TRUE,
+  profile = estimated_profile_plot,
+  ko_list = names(estimated_profile_plot$ko_present),
+  max_bacteria_shown = 3,
+  show_legends = TRUE
+)
+
+title(
+  main = paste0(
+    module_id_to_plot,
+    " — Estimated profile: hea27 to pat6"
+  ),
+  cex.main = 1.5
+)
+```
+
+:::
+
+### CRC reference: pat6
+
+::: {.column-screen}
+
+```{r}
+#| label: module-overlay-reference
+#| fig-width: 18
+#| fig-height: 14
+#| out-width: 100%
+#| fig-align: center
+
+plot_module_overlay(
+  mc = mc_plot,
+  res_reach = reference_res,
+  layout_mat = shared_layout,
+  compound_size = 22,
+  reaction_size = 16,
+  compound_label_cex = 1.05,
+  reaction_label_cex = 0.90,
+  reaction_label_dist = 1.30,
+  curved = 0.12,
+  show_ko_labels = TRUE,
+  show_bacteria_lines = TRUE,
+  profile = reference_profile_plot,
+  ko_list = names(reference_profile_plot$ko_present),
+  max_bacteria_shown = 3,
+  show_legends = TRUE
+)
+
+title(
+  main = paste0(
+    module_id_to_plot,
+    " — CRC reference: pat6"
+  ),
+  cex.main = 1.5
+)
+```
+
+:::
+
+## Reaction-level interpretation of the selected module
+
+The table below summarises how individual reactions changed between the
+healthy starting profile and the estimated profile. It distinguishes
+between KO changes that directly enabled or disabled a reaction,
+additional KO support gained or lost in reactions that were already
+enabled, and reactions that entered or left a complete route because of
+upstream changes.
+
+```{r}
+#| label: build-module-transition-table
+#| warning: false
+#| message: false
+
+transition_table <- build_module_transition_table(
+  mc = mc_plot,
+  start_result = healthy_res,
+  estimated_result = estimated_res,
+  reference_result = reference_res,
+  start_profile = healthy_profile_plot,
+  estimated_profile = estimated_profile_plot,
+  reference_profile = reference_profile_plot,
+  max_bacteria_per_ko = 5,
+  changed_only = TRUE
+)
+```
+
+### Compact interpretation table
+
+```{r}
+#| label: module-transition-table
+#| warning: false
+#| message: false
+#| results: asis
+
+transition_display <- transition_table |>
+  dplyr::select(
+    reaction,
+    ko_status_change,
+    route_status_change,
+    enabling_gained_KOs,
+    additional_gained_KOs,
+    bacteria_supporting_enabling_gains,
+    bacteria_supporting_additional_gains,
+    upstream_enabling_gain_reactions,
+    interpretation
+  )
+ names(transition_display)[9]<-"interpretation_of_the_reason_for_changes_in_module_activity"
+table_text <- capture.output(
+  pander::pandoc.table(
+    transition_display,
+    style = "grid",
+    split.table = Inf,
+    split.cells = c(
+      10,  # reaction
+      20,  # KO change
+      24,  # route change
+      16,  # enabling KOs
+      16,  # additional KOs
+      38,  # supporting bacteria
+      38,  # supporting bacteria2
+      22,  # upstream reactions
+      80   # interpretation
+    ),
+    justify = c(
+      "left", "left", "left", "left",
+      "left", "left", "left", "left", "left"
+    )
+  )
+)
+
+cat("```text\n")
+cat(table_text, sep = "\n")
+cat("\n```\n")
+```
+}
+```
+
+### Interactive full table
+
+The interactive version is available in the HTML report.
+
+```{r}
+#| label: interactive-module-transition-table
+#| warning: false
+#| message: false
+
+if (knitr::is_html_output()) {
+
+  DT::datatable(
+    transition_table,
+    rownames = FALSE,
+    filter = "top",
+    extensions = "Buttons",
+    options = list(
+      scrollX = TRUE,
+      pageLength = 20,
+      autoWidth = TRUE,
+      dom = "Bfrtip",
+      buttons = c(
+        "copy",
+        "csv"
+      )
+    ),
+    caption = paste0(
+      "Complete reaction-level transition table for ",
+      module_id_to_plot
+    )
+  )
+}
+```
+
+# Save reproducibility outputs
+
+```{r}
+#| label: save-results
+#| eval: true
+
+saveRDS(
+  start_module_df,
+  file.path(output_dir, "start_module_df.rds")
+)
+
+saveRDS(
+  est_module_df,
+  file.path(output_dir, "est_module_df.rds")
+)
+
+saveRDS(
+  ref_module_df,
+  file.path(output_dir, "ref_module_df.rds")
+)
+
+saveRDS(
+  triplet_df,
+  file.path(output_dir, "triplet_df.rds")
+)
+
+readr::write_tsv(
+  trajectory_summary,
+  file.path(output_dir, "trajectory_summary.tsv")
+)
+
+readr::write_tsv(
+  triplet_df,
+  file.path(output_dir, "triplet_module_trajectories.tsv")
+)
+```
+
+# Interpretation
+
+The three module activity profiles describe:
+
+* metabolic capabilities present in the healthy starting community;
+* metabolic capabilities predicted for the deconvolved community;
+* metabolic capabilities observed in the CRC reference community.
+
+The triplet trajectory classes distinguish between:
+
+* stable module activity shared across profiles;
+* module gains or losses that move the estimate toward the reference;
+* transient changes introduced only in the estimate;
+* biologically expected reference differences that were not recovered.
+
+For this individual example, interpretation should focus primarily on the
+identity and biological roles of modules in:
+
+* `gained_toward_ref`;
+* `lost_toward_ref`;
+* `ref_exclusive`;
+* `healthy_specific_stable`.
+
+# Session information
+
+```{r}
+#| label: session-info
+#| eval: true
+
+sessionInfo()
+```
