@@ -464,7 +464,7 @@ ggsave(
   dpi      = 300
 )
 
-
+knitr::include_graphics(file.path(FIG_DIR, "pca_biplot_WithConnectors_allHea.png"))
 ```
 
 
@@ -617,6 +617,11 @@ ggsave(
   height   = 12,
   dpi      = 300
 )
+
+# Force Quarto to embed the saved PNG path directly into the markdown output:
+#knitr::include_graphics(file.path(FIG_DIR, "pca_biplot_wvectors_allHea.png"))
+
+
 ```
 
 
@@ -724,6 +729,10 @@ ggsave(
   height   = 12,
   dpi      = 300
 )
+
+# Force Quarto to embed the saved PNG path directly into the markdown output:
+knitr::include_graphics(file.path(FIG_DIR, "pca_biplot_wvectors_allHea.png"))
+
 ```
 
 # Interpretation
