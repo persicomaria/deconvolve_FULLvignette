@@ -1,6 +1,31 @@
 ---
 title: "Deconvolve Vignettes & Analysis Documentation"
-toc: true
+format:
+  gfm:
+    toc: true
+    toc-depth: 2
+  html:
+   theme: cosmo
+   toc: true
+   toc-depth: 3
+   toc-location: left
+   number-sections: true
+   code-fold: true
+   code-tools: true
+   fig-width: 12
+   fig-height: 9
+   fig-responsive: true
+   self-contained: true
+execute:
+  echo: true
+  warning: false
+  message: false
+  cache: true
+  
+editor: 
+  markdown: 
+   wrap: 72
+
 ---
 
 # Overview
@@ -14,14 +39,14 @@ Welcome to the documentation for the `deconvolve` project. This page indexes the
 Analysis pipeline and visualizations for individual-level deconvolution workflows.
 
 * **Basic Visualization:**
-  * [Basic Visualization v1](SingleIndividualStory/sis-basic-visualization-deconvolution-v1.qmd)
+  * [Basic Visualization v1](SingleIndividualStory/sis-basic-visualization-deconvolution-v1.md)
 * **Integrated Lasagna Heatmaps:**
-  * [Integrated View Lasagna Heatmap v11](SingleIndividualStory/sis-integrated-view-deconvolution-lasagna-heatmapv11.qmd)
+  * [Integrated View Lasagna Heatmap v11](SingleIndividualStory/sis-integrated-view-deconvolution-lasagna-heatmapv11.md)
 * **KEGG Module & Species Level Analysis:**
-  * [Classify KEGG Modules Activity in Triplets](SingleIndividualStory/sis-classify-keggModules-activity-in-triplets.qmd)
-  * [KEGG Module Example with Species Names (hea27 / pat6)](SingleIndividualStory/sis-kegg-module-individual-example-hea27-pat6-with-species-names.qmd)
+  * [Classify KEGG Modules Activity in Triplets](SingleIndividualStory/sis-classify-keggModules-activity-in-triplets.md)
+  * [KEGG Module Example with Species Names (hea27 / pat6)](SingleIndividualStory/sis-kegg-module-individual-example-hea27-pat6-with-species-names.md)
 * **Prediction Error & Principal Components Overview:**
-  * [Overview Prediction Error & PCs (indi27 allCRC v5)](SingleIndividualStory/sis-overview-prederr-pcs-indi27_allCRCv5.qmd)
+  * [Overview Prediction Error & PCs (indi27 allCRC v5)](SingleIndividualStory/sis-overview-prederr-pcs-indi27_allCRCv5.md)
 
 ---
 
@@ -30,10 +55,10 @@ Analysis pipeline and visualizations for individual-level deconvolution workflow
 Multi-sample analyses, factor analyses, and compositional shift classification across cohorts.
 
 * **Compositional Shifts & Heatmaps:**
-  * [Classify Compositional Shifts Heatmaps v7](CohortLevelAnalysis/cl-classify-compositional-shifts-heatmapsv7.qmd)
-  * [Classify D-Vectors Shifts v5](CohortLevelAnalysis/cl-classify-Dvectors-shiftsv5.qmd)
+  * [Classify Compositional Shifts Heatmaps v7](CohortLevelAnalysis/cl-classify-compositional-shifts-heatmapsv7.md)
+  * [Classify D-Vectors Shifts v5](CohortLevelAnalysis/cl-classify-Dvectors-shiftsv5.md)
 * **Microbiome & Metabolomics Integration:**
-  * [Microbiome & Metabolomes PCA Biplot v3](CohortLevelAnalysis/cl-microbiome-metabolomes-pca-biplot-v4.qmd)
+  * [Microbiome & Metabolomes PCA Biplot v3](CohortLevelAnalysis/cl-microbiome-metabolomes-pca-biplot-v4.md)
 * **Multi-Omics Factor Analysis:**
-  * [Multi-Omics Factors Analysis (4v delta v11)](CohortLevelAnalysis/cole-multi-omics-factors-analysis_4vdeltav11.qmd)
-  * [Multi-Omics Factors Analysis (dgrnlr v4)](CohortLevelAnalysis/cole-multi-omics-factors-analysis_dgrnlr_v4.qmd)
+  * [Multi-Omics Factors Analysis (4v delta v11)](CohortLevelAnalysis/cole-multi-omics-factors-analysis_4vdeltav11.md)
+  * [Multi-Omics Factors Analysis (dgrnlr v4)](CohortLevelAnalysis/cole-multi-omics-factors-analysis_dgrnlr_v4.md)
