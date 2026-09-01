@@ -33,7 +33,7 @@ profiles in compositional and metabolic-potential space.
 
 - **Microbiome & Metabolomics Integration:**
   - [Microbiome & Metabolomes PCA Biplot
-    v4](CohortLevelAnalysis/cl-microbiome-metabolomes-pca-biplot-v4.md)
+    v4](CohortLevelAnalysis/cl-microbiome-metabolomes-pca-biplot-v5.md)
 
 ------------------------------------------------------------------------
 
