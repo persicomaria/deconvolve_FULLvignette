@@ -47,7 +47,7 @@ workflows.
     v5)](SingleIndividualStory/sis-overview-prederr-pcs-indi27_allCRCv5.md)
 - **Basic Visualization:**
   - [Basic Visualization
-    v9](SingleIndividualStory/sis-wVecHeatmap-lollipop-indi27v9.md)
+    v14](SingleIndividualStory/sis-wVecHeatmap-lollipop-indi27v14.md)
 - **Integrated Lasagna Heatmaps:**
   - [Integrated View Lasagna Heatmap
     v12](SingleIndividualStory/sinsto-integrated-view-deconvolution-lasagna-heatmapv12.md)

@@ -46,7 +46,7 @@ Analysis pipeline and visualizations for individual-level deconvolution workflow
 * **Prediction Error & Principal Components Overview:**
   * [Overview Prediction Error & PCs (indi27 allCRC v5)](SingleIndividualStory/sis-overview-prederr-pcs-indi27_allCRCv5.md)
 * **Basic Visualization:**
-  * [Basic Visualization v9](SingleIndividualStory/sis-wVecHeatmap-lollipop-indi27v9.md)
+  * [Basic Visualization v14](SingleIndividualStory/sis-wVecHeatmap-lollipop-indi27v14.md)
 * **Integrated Lasagna Heatmaps:**
   * [Integrated View Lasagna Heatmap v12](SingleIndividualStory/sinsto-integrated-view-deconvolution-lasagna-heatmapv12.md)
 * **KEGG Module & Species Level Analysis:**
