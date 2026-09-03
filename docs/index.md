@@ -33,7 +33,7 @@ profiles in compositional and metabolic-potential space.
 
 - **Microbiome & Metabolomics Integration:**
   - [Microbiome & Metabolomes PCA Biplot
-    v4](CohortLevelAnalysis/cl-microbiome-metabolomes-pca-biplot-v5.md)
+    v4](CohortLevelAnalysis/cl-microbiome-metabolomes-pca-biplot-v4.md)
 
 ------------------------------------------------------------------------
 
@@ -47,10 +47,10 @@ workflows.
     v5)](SingleIndividualStory/sis-overview-prederr-pcs-indi27_allCRCv5.md)
 - **Basic Visualization:**
   - [Basic Visualization
-    v1](SingleIndividualStory/sis-basic-visualization-deconvolution-v1.md)
+    v9](SingleIndividualStory/sis-wVecHeatmap-lollipop-indi27v9.md)
 - **Integrated Lasagna Heatmaps:**
   - [Integrated View Lasagna Heatmap
-    v11](SingleIndividualStory/sis-integrated-view-deconvolution-lasagna-heatmapv11.md)
+    v12](SingleIndividualStory/sinsto-integrated-view-deconvolution-lasagna-heatmapv12.md)
 - **KEGG Module & Species Level Analysis:**
   - [Classify KEGG Modules Activity in
     Triplets](SingleIndividualStory/sis-classify-keggModules-activity-in-triplets.md)

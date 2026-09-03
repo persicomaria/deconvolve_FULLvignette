@@ -35,7 +35,7 @@ The reader interested in the application example (CRC study with cohort `Wirbel`
 Relationships between starting, reference, and reconstructed microbiome profiles in compositional and metabolic-potential space. 
 
 * **Microbiome & Metabolomics Integration:**
-  * [Microbiome & Metabolomes PCA Biplot v5](CohortLevelAnalysis/cl-microbiome-metabolomes-pca-biplot-v5.md)
+  * [Microbiome & Metabolomes PCA Biplot v4](CohortLevelAnalysis/cl-microbiome-metabolomes-pca-biplot-v4.md)
 
 ---
 
@@ -46,9 +46,9 @@ Analysis pipeline and visualizations for individual-level deconvolution workflow
 * **Prediction Error & Principal Components Overview:**
   * [Overview Prediction Error & PCs (indi27 allCRC v5)](SingleIndividualStory/sis-overview-prederr-pcs-indi27_allCRCv5.md)
 * **Basic Visualization:**
-  * [Basic Visualization v1](SingleIndividualStory/sis-basic-visualization-deconvolution-v1.md)
+  * [Basic Visualization v9](SingleIndividualStory/sis-wVecHeatmap-lollipop-indi27v9.md)
 * **Integrated Lasagna Heatmaps:**
-  * [Integrated View Lasagna Heatmap v11](SingleIndividualStory/sis-integrated-view-deconvolution-lasagna-heatmapv11.md)
+  * [Integrated View Lasagna Heatmap v12](SingleIndividualStory/sinsto-integrated-view-deconvolution-lasagna-heatmapv12.md)
 * **KEGG Module & Species Level Analysis:**
   * [Classify KEGG Modules Activity in Triplets](SingleIndividualStory/sis-classify-keggModules-activity-in-triplets.md)
   * [KEGG Module Example with Species Names (hea27 / pat6)](SingleIndividualStory/sis-kegg-module-individual-example-hea27-pat6-with-species-names.md)
