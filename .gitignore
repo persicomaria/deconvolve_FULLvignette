@@ -1,15 +1,15 @@
+# R local session files
 .Rproj.user
 .Rhistory
 .RData
 .Ruserdata
 14June24.bib
-# Ignore Quarto execution cache
+
+# Ignore heavy Quarto build & cache folders
 *_cache/
-*_files/
 .quarto/
 *.rdb
 *.rdx
-/*_cache/
-/*_files/*
-!/*_files/**/
-!/*_files/**/*.png
+
+# DO NOT ignore *_files (allows generated PNG figures to be tracked)
+!*_files/

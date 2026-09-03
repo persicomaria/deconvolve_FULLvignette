@@ -24,7 +24,7 @@ execute:
   echo: true
   warning: false
   message: false
-  cache: true
+  cache: false
   
 editor: 
   markdown: 
@@ -512,8 +512,8 @@ whole 22-pair loop. Its output directory is deliberately kept flat
 `relAbu_distanceSummary_allPairs_*.csv` from that same directory with a
 non-recursive `list.files()` call.
 
-```{r chunck5,echo=TRUE, eval=TRUE, fig.width=3.5, fig.height=8,output=TRUE}
-
+```{r chunck5,echo=TRUE, eval=TRUE, fig.width=3.5, fig.height=8,output=TRUE,results= FALSE}
+##| results: false
 source(file.path(SRC_DIR, "batch_derive_wVecHeatmaps.v1.R"))
 
 indiStringPairs<-paste0('hea27_',paste0('pat',1:22))
@@ -717,10 +717,11 @@ folders hold.
 
 
 ```{r chunck6}
-#| label: fig-pca-biplot
+#| label: batch-lollipop
 #| fig-width: 14
 #| fig-height: 10
 #| fig-dpi: 300
+#| results: FALSE
 #old ```{r chunck6,echo=TRUE, eval=TRUE, fig.width=3.5, fig.height=8,output=TRUE} 
 # Your ggplot / plot code here
 source(file.path(SRC_DIR, "derive_lollipop_withModulatedMetabolites.v9.R"))

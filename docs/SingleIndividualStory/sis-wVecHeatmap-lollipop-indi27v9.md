@@ -523,6 +523,7 @@ malformed pair is reported and skipped rather than killing the whole
 non-recursive `list.files()` call.
 
 ``` r
+##| results: false
 source(file.path(SRC_DIR, "batch_derive_wVecHeatmaps.v1.R"))
 
 indiStringPairs<-paste0('hea27_',paste0('pat',1:22))
@@ -565,295 +566,7 @@ heatmap_batch_results <- batch_derive_wVecHeatmaps(
   output_dir             = RAW_FOLDER,
   top_n                  = 3
 )
-```
 
-    Heatmap saved: 
-    Number of modulated bacteria: 30 
-    Number of xtrs rows appended at bottom: 3 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat1.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 30 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 411479_Bacteroides_uniformis, 679935_Alistipes_finegoldii 
-      wHat vs wRef: 483216_Bacteroides_eggerthii, 411476_Bacteroides_ovatus, 679935_Alistipes_finegoldii 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 483216_Bacteroides_eggerthii, 411476_Bacteroides_ovatus 
-      [hea27_pat1] OK -- 30 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 48 
-    Number of xtrs rows appended at bottom: 5 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat2.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 48 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 411462_Dorea_longicatena 
-      wHat vs wRef: 997352_Prevotella_nigrescens, 411476_Bacteroides_ovatus, 457424_Bacteroides_fragilis 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 997352_Prevotella_nigrescens, 411476_Bacteroides_ovatus 
-      [hea27_pat2] OK -- 48 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 54 
-    Number of xtrs rows appended at bottom: 10 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat3.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 54 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 1203611_Alistipes_onderdonkii, 537011_Prevotella_copri 
-      wHat vs wRef: 411476_Bacteroides_ovatus, 1203611_Alistipes_onderdonkii, 349741_Akkermansia_muciniphila 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 349741_Akkermansia_muciniphila 
-      [hea27_pat3] OK -- 54 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 51 
-    Number of xtrs rows appended at bottom: 6 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat4.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 51 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 411479_Bacteroides_uniformis 
-      wHat vs wRef: 742726_Barnesiella_intestinihominis, 411477_Parabacteroides_merdae, 445970_Alistipes_putredinis 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 742726_Barnesiella_intestinihominis 
-      [hea27_pat4] OK -- 51 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 48 
-    Number of xtrs rows appended at bottom: 6 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat5.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 48 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 657322_Faecalibacterium_prausnitzii 
-      wHat vs wRef: 349741_Akkermansia_muciniphila, 515620_Eubacterium_eligens, 411476_Bacteroides_ovatus 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 349741_Akkermansia_muciniphila, 411476_Bacteroides_ovatus 
-      [hea27_pat5] OK -- 48 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 37 
-    Number of xtrs rows appended at bottom: 5 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat6.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 37 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411470_Ruminococcus_gnavus, 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus 
-      wHat vs wRef: 457424_Bacteroides_fragilis, 411903_Collinsella_aerofaciens, 264199_Streptococcus_thermophilus 
-      wRef vs wStart: 411470_Ruminococcus_gnavus, 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus 
-      [hea27_pat6] OK -- 37 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 39 
-    Number of xtrs rows appended at bottom: 7 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat7.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 39 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 657322_Faecalibacterium_prausnitzii, 411476_Bacteroides_ovatus 
-      wHat vs wRef: 483217_Bacteroides_dorei, 411477_Parabacteroides_merdae, 411903_Collinsella_aerofaciens 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 657322_Faecalibacterium_prausnitzii 
-      [hea27_pat7] OK -- 39 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 38 
-    Number of xtrs rows appended at bottom: 6 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat8.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 38 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 411479_Bacteroides_uniformis, 411476_Bacteroides_ovatus 
-      wHat vs wRef: 435590_Bacteroides_vulgatus, 428128_Eubacterium_siraeum, 411477_Parabacteroides_merdae 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 411479_Bacteroides_uniformis 
-      [hea27_pat8] OK -- 38 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 47 
-    Number of xtrs rows appended at bottom: 6 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat9.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 47 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 657322_Faecalibacterium_prausnitzii 
-      wHat vs wRef: 657321_Ruminococcus_bromii, 471875_Ruminococcus_lactaris, 742726_Barnesiella_intestinihominis 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 657322_Faecalibacterium_prausnitzii 
-      [hea27_pat9] OK -- 47 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 40 
-    Number of xtrs rows appended at bottom: 6 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat10.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 40 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 657317_Eubacterium_rectale, 411476_Bacteroides_ovatus 
-      wHat vs wRef: 367928_Bifidobacterium_adolescentis, 537937_Bifidobacterium_longum, 657321_Ruminococcus_bromii 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 657317_Eubacterium_rectale, 411476_Bacteroides_ovatus 
-      [hea27_pat10] OK -- 40 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 46 
-    Number of xtrs rows appended at bottom: 8 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat11.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 46 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 657322_Faecalibacterium_prausnitzii 
-      wHat vs wRef: 349741_Akkermansia_muciniphila, 445970_Alistipes_putredinis, 1203611_Alistipes_onderdonkii 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 349741_Akkermansia_muciniphila, 411476_Bacteroides_ovatus 
-      [hea27_pat11] OK -- 46 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 52 
-    Number of xtrs rows appended at bottom: 5 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat12.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 52 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 411470_Ruminococcus_gnavus 
-      wHat vs wRef: 658086_Lachnospiraceae_bacterium_3_1_57FAA_CT1, 657321_Ruminococcus_bromii, 483216_Bacteroides_eggerthii 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 658086_Lachnospiraceae_bacterium_3_1_57FAA_CT1 
-      [hea27_pat12] OK -- 52 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 36 
-    Number of xtrs rows appended at bottom: 4 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat13.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 36 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 657322_Faecalibacterium_prausnitzii 
-      wHat vs wRef: 428128_Eubacterium_siraeum, 536231_Roseburia_intestinalis, 411463_Eubacterium_ventriosum 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 428128_Eubacterium_siraeum 
-      [hea27_pat13] OK -- 36 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 42 
-    Number of xtrs rows appended at bottom: 9 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat14.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 42 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 1203611_Alistipes_onderdonkii 
-      wHat vs wRef: 1122976_Porphyromonas_uenonis, 411477_Parabacteroides_merdae, 483217_Bacteroides_dorei 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 1122976_Porphyromonas_uenonis 
-      [hea27_pat14] OK -- 42 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 39 
-    Number of xtrs rows appended at bottom: 5 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat15.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 39 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 1123263_Solobacterium_moorei 
-      wHat vs wRef: 511680_Butyrivibrio_crossotus, 428128_Eubacterium_siraeum, 626939_Phascolarctobacterium_succinatutens 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 511680_Butyrivibrio_crossotus 
-      [hea27_pat15] OK -- 39 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 42 
-    Number of xtrs rows appended at bottom: 8 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat16.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 42 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 657322_Faecalibacterium_prausnitzii, 411476_Bacteroides_ovatus 
-      wHat vs wRef: 192222_Campylobacter_jejuni, 451640_Catenibacterium_mitsuokai, 411477_Parabacteroides_merdae 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 657322_Faecalibacterium_prausnitzii, 411476_Bacteroides_ovatus 
-      [hea27_pat16] OK -- 42 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 45 
-    Number of xtrs rows appended at bottom: 6 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat17.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 45 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 657322_Faecalibacterium_prausnitzii 
-      wHat vs wRef: 751585_Coprococcus_sp_ART55_1, 483217_Bacteroides_dorei, 411477_Parabacteroides_merdae 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 751585_Coprococcus_sp_ART55_1 
-      [hea27_pat17] OK -- 45 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 39 
-    Number of xtrs rows appended at bottom: 9 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat18.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 39 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 657322_Faecalibacterium_prausnitzii, 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus 
-      wHat vs wRef: 367928_Bifidobacterium_adolescentis, 537937_Bifidobacterium_longum, 626939_Phascolarctobacterium_succinatutens 
-      wRef vs wStart: 657322_Faecalibacterium_prausnitzii, 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus 
-      [hea27_pat18] OK -- 39 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 35 
-    Number of xtrs rows appended at bottom: 7 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat19.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 35 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 1203611_Alistipes_onderdonkii, 411476_Bacteroides_ovatus 
-      wHat vs wRef: 349741_Akkermansia_muciniphila, 411476_Bacteroides_ovatus, 861450_Anaeroglobus_geminatus 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 349741_Akkermansia_muciniphila, 411476_Bacteroides_ovatus 
-      [hea27_pat19] OK -- 35 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 43 
-    Number of xtrs rows appended at bottom: 6 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat20.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 43 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 657322_Faecalibacterium_prausnitzii, 411476_Bacteroides_ovatus 
-      wHat vs wRef: 349741_Akkermansia_muciniphila, 1203611_Alistipes_onderdonkii, 411477_Parabacteroides_merdae 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 657322_Faecalibacterium_prausnitzii, 411476_Bacteroides_ovatus 
-      [hea27_pat20] OK -- 43 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 47 
-    Number of xtrs rows appended at bottom: 10 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat21.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 47 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 657322_Faecalibacterium_prausnitzii 
-      wHat vs wRef: 367928_Bifidobacterium_adolescentis, 445970_Alistipes_putredinis, 879243_Porphyromonas_asaccharolytica 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 367928_Bifidobacterium_adolescentis 
-      [hea27_pat21] OK -- 47 modulated bacteria found.
-
-    Heatmap saved: 
-    Number of modulated bacteria: 51 
-    Number of xtrs rows appended at bottom: 8 
-    Distance summary table saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distancesrelAbu_distanceSummary_allPairs_hea27_pat22.csv 
-      Total bacteria in CSV: 317 
-      Modulated bacteria (threshold > 0.5 ): 51 
-
-    Top 3 bacteria by distance:
-      wHat vs wStart: 411477_Parabacteroides_merdae, 411476_Bacteroides_ovatus, 537937_Bifidobacterium_longum 
-      wHat vs wRef: 657321_Ruminococcus_bromii, 367928_Bifidobacterium_adolescentis, 445970_Alistipes_putredinis 
-      wRef vs wStart: 411477_Parabacteroides_merdae, 657321_Ruminococcus_bromii, 411476_Bacteroides_ovatus 
-      [hea27_pat22] OK -- 51 modulated bacteria found.
-
-``` r
 # =============================================================================
 # STEP 1.B — CLR transformation of raw trajectory CSVs
 # =============================================================================
@@ -875,11 +588,7 @@ for (f in files) {
 }
 all_bacteria <- sort(all_bacteria)
 cat("Total bacteria across cohort:", length(all_bacteria), "\n")
-```
 
-    Total bacteria across cohort: 317 
-
-``` r
 # Cohort-level pseudocount
 all_nonzero_vals <- c()
 for (f in files) {
@@ -891,17 +600,8 @@ for (f in files) {
 cohort_min  <- min(all_nonzero_vals)
 pseudocount <- min(cohort_min / 10, 1e-6)
 cat("Cohort minimum non-zero value:", cohort_min, "\n")
-```
-
-    Cohort minimum non-zero value: 0.001008226 
-
-``` r
 cat("Pseudocount used for zero replacement:", pseudocount, "\n")
-```
 
-    Pseudocount used for zero replacement: 1e-06 
-
-``` r
 # ── Helper functions ─────────────────────────────────────────────────────────
 aitchison_distance <- function(clr1, clr2) sqrt(sum((clr1 - clr2)^2))
 
@@ -1000,105 +700,8 @@ for (f in files) {
   cat("     E_micro   (effectiveness):", round(processed_df$E_micro,   4), "\n")
   cat("     eta_micro (efficiency)    :", round(processed_df$eta_micro, 4), "\n")
 }
-```
-
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat1.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat1.csv 
-         E_micro   (effectiveness): 0.0154 
-         eta_micro (efficiency)    : 1.5081 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat10.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat10.csv 
-         E_micro   (effectiveness): -0.0358 
-         eta_micro (efficiency)    : 1.4452 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat11.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat11.csv 
-         E_micro   (effectiveness): -0.0552 
-         eta_micro (efficiency)    : 1.3724 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat12.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat12.csv 
-         E_micro   (effectiveness): -0.0685 
-         eta_micro (efficiency)    : 1.8253 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat13.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat13.csv 
-         E_micro   (effectiveness): -0.0279 
-         eta_micro (efficiency)    : 1.3655 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat14.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat14.csv 
-         E_micro   (effectiveness): -0.1388 
-         eta_micro (efficiency)    : 1.2564 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat15.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat15.csv 
-         E_micro   (effectiveness): -0.002 
-         eta_micro (efficiency)    : 1.5053 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat16.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat16.csv 
-         E_micro   (effectiveness): -0.06 
-         eta_micro (efficiency)    : 1.5686 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat17.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat17.csv 
-         E_micro   (effectiveness): -0.0339 
-         eta_micro (efficiency)    : 1.4374 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat18.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat18.csv 
-         E_micro   (effectiveness): -0.0293 
-         eta_micro (efficiency)    : 1.3392 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat19.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat19.csv 
-         E_micro   (effectiveness): -0.039 
-         eta_micro (efficiency)    : 1.1798 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat2.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat2.csv 
-         E_micro   (effectiveness): -0.0641 
-         eta_micro (efficiency)    : 1.5734 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat20.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat20.csv 
-         E_micro   (effectiveness): -0.025 
-         eta_micro (efficiency)    : 1.4823 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat21.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat21.csv 
-         E_micro   (effectiveness): -0.1087 
-         eta_micro (efficiency)    : 1.4191 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat22.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat22.csv 
-         E_micro   (effectiveness): -0.059 
-         eta_micro (efficiency)    : 1.3647 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat3.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat3.csv 
-         E_micro   (effectiveness): -0.038 
-         eta_micro (efficiency)    : 1.551 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat4.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat4.csv 
-         E_micro   (effectiveness): -0.0438 
-         eta_micro (efficiency)    : 1.7221 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat5.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat5.csv 
-         E_micro   (effectiveness): -0.0323 
-         eta_micro (efficiency)    : 1.5414 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat6.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat6.csv 
-         E_micro   (effectiveness): -0.009 
-         eta_micro (efficiency)    : 1.7418 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat7.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat7.csv 
-         E_micro   (effectiveness): -0.0572 
-         eta_micro (efficiency)    : 1.4238 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat8.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat8.csv 
-         E_micro   (effectiveness): -0.0632 
-         eta_micro (efficiency)    : 1.4152 
-    Processing: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_raw_relAbu_3distances/relAbu_distanceSummary_allPairs_hea27_pat9.csv 
-      → Saved: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/sis_clr_transf_relAbu_5distances/clr_transformed_zerosRplcmnt_hea27_pat9.csv 
-         E_micro   (effectiveness): -0.0437 
-         eta_micro (efficiency)    : 1.6221 
-
-``` r
 cat("\nAll files processed successfully!\n")
-```
 
-
-    All files processed successfully!
-
-``` r
 # =============================================================================
 # chunck1 — Data preparation for wVec heatmaps and other workflows (traj HM)
 # Depends on: chunk0_setup.R (conflicted, libraries, path constants)
@@ -1138,20 +741,6 @@ batch_results <- batch_derive_lollipops(
   output_dir = DATA_DIR
 )
 ```
-
-
-    *** ERROR processing element: hea27_pat14 ***
-    Message: row names contain missing values 
-    Relevant call stack:
-      batch_derive_lollipops(element_names = indiStringPairs, file_paths_result = fileNameList_result,      file_paths_result2 = fileNameList_result2, chemNAMS = CHEMnamsKEGGCMPD,      chemNAMSinv = CHEMnamsKEGGCMPDinv, threshold = 3.5, output_pdf = TRUE,      output_dir = DATA_DIR) 
-      tryCatch({     result_ele <- derive_lollipop_withModulatedMetabolites(result = load_env_result$result,          result2 = load_env_result2$result2, element_name = ele,          chemNAMS = chemNAMS, chemNAMSinv = chemNAMSinv, threshold = threshold,          output_pdf = output_pdf, pdf_width_base = pdf_width_base,          pdf_height_base = pdf_height_base, output_dir = element_dir)     results_list[[ele]] <- result_ele     top3_list[[ele]] <- result_ele$top3     if (length(result_ele$modulated_metabolites) > 0) {         modulated_list[[ele]] <- data.frame(element = ele, kegg_id = result_ele$modulated_metabolites,              metabolite_name = result_ele$modulated_names, stringsAsFactors = FALSE)     }     message("✓ Successfully processed ", ele) }, error = function(e) {     cat("\n*** ERROR processing element:", ele, "***\n")     cat("Message:", conditionMessage(e), "\n")     calls <- sys.calls()     call_strs <- vapply(calls, function(cl) paste(deparse(cl),          collapse = " "), character(1))     relevant <- grep("derive_lollipop_withModulatedMetabolites|batch_derive_lollipops",          call_strs)     if (length(relevant) > 0) {         cat("Relevant call stack:\n")         for (cs in call_strs[relevant]) cat(" ", cs, "\n")     }     else {         cat("(No batch_derive_lollipops/derive_lollipop_withModulatedMetabolites frames found in the call stack.)\n")     }     cat("\n") }) 
-
-
-    *** ERROR processing element: hea27_pat15 ***
-    Message: row names contain missing values 
-    Relevant call stack:
-      batch_derive_lollipops(element_names = indiStringPairs, file_paths_result = fileNameList_result,      file_paths_result2 = fileNameList_result2, chemNAMS = CHEMnamsKEGGCMPD,      chemNAMSinv = CHEMnamsKEGGCMPDinv, threshold = 3.5, output_pdf = TRUE,      output_dir = DATA_DIR) 
-      tryCatch({     result_ele <- derive_lollipop_withModulatedMetabolites(result = load_env_result$result,          result2 = load_env_result2$result2, element_name = ele,          chemNAMS = chemNAMS, chemNAMSinv = chemNAMSinv, threshold = threshold,          output_pdf = output_pdf, pdf_width_base = pdf_width_base,          pdf_height_base = pdf_height_base, output_dir = element_dir)     results_list[[ele]] <- result_ele     top3_list[[ele]] <- result_ele$top3     if (length(result_ele$modulated_metabolites) > 0) {         modulated_list[[ele]] <- data.frame(element = ele, kegg_id = result_ele$modulated_metabolites,              metabolite_name = result_ele$modulated_names, stringsAsFactors = FALSE)     }     message("✓ Successfully processed ", ele) }, error = function(e) {     cat("\n*** ERROR processing element:", ele, "***\n")     cat("Message:", conditionMessage(e), "\n")     calls <- sys.calls()     call_strs <- vapply(calls, function(cl) paste(deparse(cl),          collapse = " "), character(1))     relevant <- grep("derive_lollipop_withModulatedMetabolites|batch_derive_lollipops",          call_strs)     if (length(relevant) > 0) {         cat("Relevant call stack:\n")         for (cs in call_strs[relevant]) cat(" ", cs, "\n")     }     else {         cat("(No batch_derive_lollipops/derive_lollipop_withModulatedMetabolites frames found in the call stack.)\n")     }     cat("\n") }) 
 
 The following chunks are reserved for future analysis and are not yet
 implemented.
