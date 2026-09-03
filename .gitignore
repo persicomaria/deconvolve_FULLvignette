@@ -4,6 +4,11 @@
 .Ruserdata
 14June24.bib
 # Ignore Quarto execution cache
+*_cache/
+*_files/
+.quarto/
+*.rdb
+*.rdx
 /*_cache/
 /*_files/*
 !/*_files/**/
