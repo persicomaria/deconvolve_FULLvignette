@@ -3,3 +3,8 @@
 .RData
 .Ruserdata
 14June24.bib
+# Ignore Quarto execution cache
+/*_cache/
+/*_files/*
+!/*_files/**/
+!/*_files/**/*.png
