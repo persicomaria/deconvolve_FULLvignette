@@ -1,0 +1,102 @@
+[2026-09-04 17:50:15] === sync_deps.sh run started 2026-09-04 17:50:15 ===
+[2026-09-04 17:50:15] QMD_DIR      = /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/docs
+[2026-09-04 17:50:15] TARGET_DIR   = /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette
+[2026-09-04 17:50:15] APPLY        = 0
+[2026-09-04 17:50:15] LOG_FILE     = /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/sync_log_20260904_175015.log
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-classify-compositional-shifts-heatmaps.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-classify-compositional-shifts-heatmapsv1.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-classify-compositional-shifts-heatmapsv2.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-classify-compositional-shifts-heatmapsv3.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-classify-compositional-shifts-heatmapsv4.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-classify-compositional-shifts-heatmapsv5.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-classify-compositional-shifts-heatmapsv6.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-classify-compositional-shifts-heatmapsv7.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-classify-Dvectors-shifts.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-classify-Dvectors-shiftsv1.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-classify-Dvectors-shiftsv2.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-classify-Dvectors-shiftsv3.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-classify-Dvectors-shiftsv4.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-classify-Dvectors-shiftsv5.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-microbiome-metabolomes-pca-biplot.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-microbiome-metabolomes-pca-biplot-v2.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-microbiome-metabolomes-pca-biplot-v3.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-microbiome-metabolomes-pca-biplot-v4.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-microbiome-metabolomes-pca-biplot-v5.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-microbiome-metabolomes-pca-biplot-v6.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-multi-omics-factors-analysis.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-pcaBiplot-dvectors-allHea2Closest.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-pcaBiplot-dvectors-allHea2Closestv1.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-pcaBiplot-dvectors-allHea2Closestv2.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-pcaBiplot-dvectors-allHea2Closestv3.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-pcaBiplot-dvectors-allHea2Closestv4.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cl-testing-significance-keggModules-activity-shifts-in-triplets.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-classify-compositional-shifts-heatmaps.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_4vdelta.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_4vdeltav10.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_4vdeltav11.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_4vdeltav12.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_4vdeltav13.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_4vdeltav2.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_4vdeltav3.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_4vdeltav4.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_4vdeltav5.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_4vdeltav6.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_4vdeltav7.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_4vdeltav8.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_4vdeltav9.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_dgrnlr.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_dgrnlr_v1.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_dgrnlr_v2.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_dgrnlr_v3FilledFromClaude.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_dgrnlr_v3.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_dgrnlr_v4.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_dgrnlr_v5.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_dgrnlr_v6_check..qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): cole-multi-omics-factors-analysis_dgrnlr_v6.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): indexv2.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): mofa_report_templatev1.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): overview.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sinsto-integrated-view-deconvolution-lasagna-heatmapv11.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sinsto-integrated-view-deconvolution-lasagna-heatmapv12.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sinsto-integrated-view-deconvolution-lasagna-heatmapv13.qmd
+[2026-09-04 17:50:15] MATCHED: sinsto-integrated-view-deconvolution-lasagna-heatmapv14.qmd  <->  sinsto-integrated-view-deconvolution-lasagna-heatmapv14.R
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-basic-visualization-deconvolution.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-basic-visualization-deconvolution-v1.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-basic-visualization-deconvolution-v2.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-basic-visualization-deconvolution-v3.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-basic-visualization-deconvolution-wvHMxtrs-lollipop-v4.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-basic-visualization-deconvolution-wvHMxtrs-lollipop-v5.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-classify-keggModules-activity-in-triplets.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-classify-keggModules-activity-in-tripletsv2.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-integrated-view-deconvolution-lasagna-heatmap.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-integrated-view-deconvolution-lasagna-heatmapv11.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-integrated-view-deconvolution-lasagna-heatmapv2.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-integrated-view-deconvolution-lasagna-heatmapv9.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-kegg-module-individual-example-hea27-pat6-with-species-names.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-overview-prederr-pcs-indi27_allCRCv3.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-overview-prederr-pcs-indi27_allCRCv4.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-overview-prederr-pcs-indi27_allCRCv5.qmd
+[2026-09-04 17:50:15] MATCHED: sis-overview-prederr-pcs-indi27_allCRCv6.qmd  <->  sis-overview-prederr-pcs-indi27_allCRCv6.R
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-overview-prederr-pcs-trajectories2allCRC.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-wVecHeatmap-lollipop-indi27v10.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-wVecHeatmap-lollipop-indi27v11.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-wVecHeatmap-lollipop-indi27v12.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-wVecHeatmap-lollipop-indi27v13.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-wVecHeatmap-lollipop-indi27v14.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-wVecHeatmap-lollipop-indi27v6.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-wVecHeatmap-lollipop-indi27v7.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-wVecHeatmap-lollipop-indi27v8.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): sis-wVecHeatmap-lollipop-indi27v9.qmd
+[2026-09-04 17:50:15] SKIP (no purl'd .R sibling): templatePrompt2FillQuartoDoc.qmd
+[2026-09-04 17:50:15] Found 2 matched .qmd/.R pair(s); 83 .qmd file(s) skipped (no .R sibling).
+[2026-09-04 17:50:15] --- processing /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/docs/sinsto-integrated-view-deconvolution-lasagna-heatmapv14.R ---
+[2026-09-04 17:50:15] --- processing /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/docs/sis-overview-prederr-pcs-indi27_allCRCv6.R ---
+[2026-09-04 17:50:15] 
+[2026-09-04 17:50:15] === MANIFEST (0 file(s)) ===
+[2026-09-04 17:50:15] (none)
+[2026-09-04 17:50:15] 
+[2026-09-04 17:50:15] === PROBLEMS FOUND (2) — NOTHING WAS COPIED ===
+[2026-09-04 17:50:15]   - PARSE ERROR: could not find a literal SRC_DIR assignment in /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/docs/sinsto-integrated-view-deconvolution-lasagna-heatmapv14.R — skipping this file entirely
+[2026-09-04 17:50:15]   - PARSE ERROR: could not find a literal SRC_DIR assignment in /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/docs/sis-overview-prederr-pcs-indi27_allCRCv6.R — skipping this file entirely
+[2026-09-04 17:50:15] 
+[2026-09-04 17:50:15] Run aborted. Fix the problems above and re-run.

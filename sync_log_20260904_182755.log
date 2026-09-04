@@ -1,0 +1,124 @@
+[2026-09-04 18:27:55] === sync_deps.sh run started 2026-09-04 18:27:55 ===
+[2026-09-04 18:27:55] QMD_DIR      = /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/docs
+[2026-09-04 18:27:55] TARGET_DIR   = /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette
+[2026-09-04 18:27:55] APPLY        = 1
+[2026-09-04 18:27:55] LOG_FILE     = /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/sync_log_20260904_182755.log
+[2026-09-04 18:27:56] Found 2 matched .qmd/.R pair(s); 83 .qmd file(s) skipped (no .R sibling).
+[2026-09-04 18:27:56] 
+[2026-09-04 18:27:56] === MANIFEST (14 file(s)) ===
+  [data] /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/data/newNAMS_updated_inv.rda
+      <= /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/newNAMS_updated_inv.rda
+  [src ] /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/make_pca_biplot_microbiome.v8.R
+      <= /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/src/make_pca_biplot_microbiome.v8.R
+  [src ] /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/customizeInput2LasagnaPlot.v4.R
+      <= /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/src/customizeInput2LasagnaPlot.v4.R
+  [src ] /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/helpers_pcabiplot.v4.R
+      <= /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/src/helpers_pcabiplot.v4.R
+  [src ] /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/compareMetabolicContributions.v5.R
+      <= /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/src/compareMetabolicContributions.v5.R
+  [src ] /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/lasagnaPlot_sources_v7.R
+      <= /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/src/lasagnaPlot_sources_v7.R
+  [src ] /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/make_pca_biplot_metabolome.v10.R
+      <= /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/src/make_pca_biplot_metabolome.v10.R
+  [data] /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/data/newSmatrix18Sept2025YesFilterForLowCurrencyMetabNoDupl.rda
+      <= /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/newSmatrix18Sept2025YesFilterForLowCurrencyMetabNoDupl.rda
+  [src ] /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/load_vector_inclusive.v9.R
+      <= /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/src/load_vector_inclusive.v9.R
+  [data] /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/data/pred_err_matrix.rda
+      <= /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/pred_err_matrix.rda
+  [data] /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/data/CHEMnamsKEGGCMPD_inv_new.rda
+      <= /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/CHEMnamsKEGGCMPD_inv_new.rda
+  [data] /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/data/indiStringPairs.rda
+      <= /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data/indiStringPairs.rda
+  [src ] /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/wVec2Mat_dVec2Mat.R
+      <= /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/src/wVec2Mat_dVec2Mat.R
+  [src ] /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/draw_horizontalHM_Fig3A.v16.R
+      <= /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/src/draw_horizontalHM_Fig3A.v16.R
+[2026-09-04 18:27:56] 
+[2026-09-04 18:27:56] No problems found.
+[2026-09-04 18:27:56] 
+[2026-09-04 18:27:56] === APPLYING: copying 14 file(s) ===
+sending incremental file list
+
+sent 93 bytes  received 12 bytes  210.00 bytes/sec
+total size is 6.73K  speedup is 64.06
+[2026-09-04 18:27:56] OK: newNAMS_updated_inv.rda -> /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/data/
+sending incremental file list
+make_pca_biplot_microbiome.v8.R
+
+sent 14.87K bytes  received 35 bytes  29.81K bytes/sec
+total size is 14.72K  speedup is 0.99
+[2026-09-04 18:27:56] OK: make_pca_biplot_microbiome.v8.R -> /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/
+sending incremental file list
+customizeInput2LasagnaPlot.v4.R
+
+sent 26.88K bytes  received 35 bytes  53.82K bytes/sec
+total size is 26.73K  speedup is 0.99
+[2026-09-04 18:27:56] OK: customizeInput2LasagnaPlot.v4.R -> /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/
+sending incremental file list
+helpers_pcabiplot.v4.R
+
+sent 7.24K bytes  received 35 bytes  14.55K bytes/sec
+total size is 7.10K  speedup is 0.98
+[2026-09-04 18:27:56] OK: helpers_pcabiplot.v4.R -> /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/
+sending incremental file list
+compareMetabolicContributions.v5.R
+
+sent 24.07K bytes  received 35 bytes  48.21K bytes/sec
+total size is 23.92K  speedup is 0.99
+[2026-09-04 18:27:56] OK: compareMetabolicContributions.v5.R -> /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/
+sending incremental file list
+lasagnaPlot_sources_v7.R
+
+sent 28.25K bytes  received 35 bytes  56.57K bytes/sec
+total size is 28.11K  speedup is 0.99
+[2026-09-04 18:27:56] OK: lasagnaPlot_sources_v7.R -> /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/
+sending incremental file list
+make_pca_biplot_metabolome.v10.R
+
+sent 8.66K bytes  received 35 bytes  17.38K bytes/sec
+total size is 8.51K  speedup is 0.98
+[2026-09-04 18:27:56] OK: make_pca_biplot_metabolome.v10.R -> /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/
+sending incremental file list
+
+sent 127 bytes  received 12 bytes  278.00 bytes/sec
+total size is 515.73K  speedup is 3,710.28
+[2026-09-04 18:27:56] OK: newSmatrix18Sept2025YesFilterForLowCurrencyMetabNoDupl.rda -> /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/data/
+sending incremental file list
+load_vector_inclusive.v9.R
+
+sent 11.01K bytes  received 35 bytes  22.09K bytes/sec
+total size is 10.87K  speedup is 0.98
+[2026-09-04 18:27:56] OK: load_vector_inclusive.v9.R -> /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/
+sending incremental file list
+pred_err_matrix.rda
+
+sent 11.98K bytes  received 35 bytes  24.03K bytes/sec
+total size is 11.85K  speedup is 0.99
+[2026-09-04 18:27:56] OK: pred_err_matrix.rda -> /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/data/
+sending incremental file list
+
+sent 98 bytes  received 12 bytes  220.00 bytes/sec
+total size is 437.60K  speedup is 3,978.16
+[2026-09-04 18:27:56] OK: CHEMnamsKEGGCMPD_inv_new.rda -> /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/data/
+sending incremental file list
+indiStringPairs.rda
+
+sent 365 bytes  received 35 bytes  800.00 bytes/sec
+total size is 229  speedup is 0.57
+[2026-09-04 18:27:56] OK: indiStringPairs.rda -> /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/data/
+sending incremental file list
+wVec2Mat_dVec2Mat.R
+
+sent 1.51K bytes  received 35 bytes  3.09K bytes/sec
+total size is 1.37K  speedup is 0.89
+[2026-09-04 18:27:57] OK: wVec2Mat_dVec2Mat.R -> /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/
+sending incremental file list
+draw_horizontalHM_Fig3A.v16.R
+
+sent 46.17K bytes  received 35 bytes  92.41K bytes/sec
+total size is 46.02K  speedup is 1.00
+[2026-09-04 18:27:57] OK: draw_horizontalHM_Fig3A.v16.R -> /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette/src/
+[2026-09-04 18:27:57] 
+[2026-09-04 18:27:57] All files copied successfully. Review /home/maria/deconvolve_github_persicomaria/deconvolve_FULLvignette (src/ and data/), then run your own git add/commit/push.
+[2026-09-04 18:27:57] === sync_deps.sh run finished 2026-09-04 18:27:57 ===
