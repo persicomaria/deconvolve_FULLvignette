@@ -44,11 +44,11 @@ Relationships between starting, reference, and reconstructed microbiome profiles
 Analysis pipeline and visualizations for individual-level deconvolution workflows.
 
 * **Prediction Error & Principal Components Overview:**
-  * [Overview Prediction Error & PCs (indi27 allCRC v5)](SingleIndividualStory/sis-overview-prederr-pcs-indi27_allCRCv5.md)
+  * [Overview Prediction Error & PCs (indi27 allCRC v6)](SingleIndividualStory/sis-overview-prederr-pcs-indi27_allCRCv6.md)
 * **Basic Visualization:**
-  * [Basic Visualization v14](SingleIndividualStory/sis-wVecHeatmap-lollipop-indi27v14.md)
+  * [Basic Visualization v9](SingleIndividualStory/sis-wVecHeatmap-lollipop-indi27v9.md)
 * **Integrated Lasagna Heatmaps:**
-  * [Integrated View Lasagna Heatmap v12](SingleIndividualStory/sinsto-integrated-view-deconvolution-lasagna-heatmapv12.md)
+  * [Integrated View Lasagna Heatmap v14](SingleIndividualStory/sinsto-integrated-view-deconvolution-lasagna-heatmapv14.md)
 * **KEGG Module & Species Level Analysis:**
   * [Classify KEGG Modules Activity in Triplets](SingleIndividualStory/sis-classify-keggModules-activity-in-triplets.md)
   * [KEGG Module Example with Species Names (hea27 / pat6)](SingleIndividualStory/sis-kegg-module-individual-example-hea27-pat6-with-species-names.md)
@@ -61,7 +61,7 @@ Analysis pipeline and visualizations for individual-level deconvolution workflow
 Multi-sample analyses, factor analyses, and compositional shift classification across cohorts.
 
 * **Categorization of Shifts & Heatmaps:**
-  * [Classify Compositional Shifts Heatmaps v7](CohortLevelAnalysis/cl-classify-compositional-shifts-heatmapsv7.md)
+  * [Classify Compositional Shifts Heatmaps v10](CohortLevelAnalysis/cl-classify-compositional-shifts-heatmapsv10.md)
   * [Classify D-Vectors Shifts v5](CohortLevelAnalysis/cl-classify-Dvectors-shiftsv5.md)
 * **Multi-Omics Factor Analysis:**
   * [Multi-Omics Factors Analysis (4v delta v11)](CohortLevelAnalysis/cole-multi-omics-factors-analysis_4vdeltav11.md)

@@ -44,13 +44,13 @@ workflows.
 
 - **Prediction Error & Principal Components Overview:**
   - [Overview Prediction Error & PCs (indi27 allCRC
-    v5)](SingleIndividualStory/sis-overview-prederr-pcs-indi27_allCRCv5.md)
+    v6)](SingleIndividualStory/sis-overview-prederr-pcs-indi27_allCRCv6.md)
 - **Basic Visualization:**
   - [Basic Visualization
-    v14](SingleIndividualStory/sis-wVecHeatmap-lollipop-indi27v14.md)
+    v9](SingleIndividualStory/sis-wVecHeatmap-lollipop-indi27v9.md)
 - **Integrated Lasagna Heatmaps:**
   - [Integrated View Lasagna Heatmap
-    v12](SingleIndividualStory/sinsto-integrated-view-deconvolution-lasagna-heatmapv12.md)
+    v14](SingleIndividualStory/sinsto-integrated-view-deconvolution-lasagna-heatmapv14.md)
 - **KEGG Module & Species Level Analysis:**
   - [Classify KEGG Modules Activity in
     Triplets](SingleIndividualStory/sis-classify-keggModules-activity-in-triplets.md)
@@ -66,7 +66,7 @@ classification across cohorts.
 
 - **Categorization of Shifts & Heatmaps:**
   - [Classify Compositional Shifts Heatmaps
-    v7](CohortLevelAnalysis/cl-classify-compositional-shifts-heatmapsv7.md)
+    v10](CohortLevelAnalysis/cl-classify-compositional-shifts-heatmapsv10.md)
   - [Classify D-Vectors Shifts
     v5](CohortLevelAnalysis/cl-classify-Dvectors-shiftsv5.md)
 - **Multi-Omics Factor Analysis:**
