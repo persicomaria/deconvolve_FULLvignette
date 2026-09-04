@@ -3,8 +3,8 @@
 # Corrections applied:
 #   1. triplet_module_analysis() now includes pair_id in its output.
 #   2. summarise_triplet() uses the correct trajectory label
-#      gained_only_in_estimated.
-#   3. summarise_triplet() prints gain_est instead of an undefined gained_est.
+#      gained_only_in_reconstructed.
+#   3. summarise_triplet() prints gain_rec instead of an undefined gained_rec.
 #   4. activity counts use na.rm = TRUE.
 #   5. plot_heatmap_triplet() avoids creating filenames ending in .pdf.pdf.
 
@@ -12,7 +12,7 @@
 
 triplet_module_analysis <- function(pair_id,
                                     start_module_df,
-                                    est_module_df,
+                                    rec_module_df,
                                     ref_module_df) {
   # pair_id           : e.g. "hea15_pat9"
   # *_module_df     :  data frames - of outputs from
@@ -24,28 +24,28 @@ triplet_module_analysis <- function(pair_id,
   
   message(sprintf("\n=== Triplet analysis: %s ===", pair_id))
   
-  message(sprintf("  Active  — start: %d | estimated: %d | reference: %d",
+  message(sprintf("  Active  — start: %d | reconstructed: %d | reference: %d",
                   sum(start_module_df$is_active, na.rm = TRUE),
-                  sum(est_module_df$is_active,     na.rm = TRUE),
+                  sum(rec_module_df$is_active,     na.rm = TRUE),
                   sum(ref_module_df$is_active,     na.rm = TRUE)))
   
-  # Merge by module_id only; metadata are then coalesced from start/est/ref.
+  # Merge by module_id only; metadata are then coalesced from start/rec/ref.
   merged <- dplyr::full_join(start_module_df[,c("module_id","module_name","is_active")], 
-                             est_module_df[,c("module_id","module_name","is_active")], 
-                             by = c("module_id","module_name"), suffix = c("_start", "_est")) |>
+                             rec_module_df[,c("module_id","module_name","is_active")], 
+                             by = c("module_id","module_name"), suffix = c("_start", "_rec")) |>
     dplyr::full_join(ref_module_df[,c("module_id","is_active")], by = "module_id")
   
   merged <- merged |>
     dplyr::rename(is_active_ref = is_active) |>
     dplyr::mutate(pair_id = pair_id, .before = 1)
   
-  # Describes the transition: start -> estimated -> reference
+  # Describes the transition: start -> reconstructed -> reference
   trajectory_levels <- c(
-    "lost_only_in_estimated",
+    "lost_only_in_reconstructed",
     "active_all",
     "healthy_specific_stable",
     "gained_toward_ref",
-    "gained_only_in_estimated",
+    "gained_only_in_reconstructed",
     "lost_toward_ref",
     "ref_exclusive",
     "inactive_all",
@@ -53,14 +53,14 @@ triplet_module_analysis <- function(pair_id,
   )
   
   merged$trajectory <- with(merged, dplyr::case_when(
-    is_active_start & !is_active_est &  is_active_ref ~ "lost_only_in_estimated",
-    is_active_start &  is_active_est &  is_active_ref ~ "active_all",
-    is_active_start &  is_active_est & !is_active_ref ~ "healthy_specific_stable",
-    !is_active_start &  is_active_est &  is_active_ref ~ "gained_toward_ref",
-    !is_active_start &  is_active_est & !is_active_ref ~ "gained_only_in_estimated",
-    is_active_start & !is_active_est & !is_active_ref ~  "lost_toward_ref",
-    !is_active_start & !is_active_est &  is_active_ref ~ "ref_exclusive",
-    !is_active_start & !is_active_est & !is_active_ref ~ "inactive_all",
+    is_active_start & !is_active_rec &  is_active_ref ~ "lost_only_in_reconstructed",
+    is_active_start &  is_active_rec &  is_active_ref ~ "active_all",
+    is_active_start &  is_active_rec & !is_active_ref ~ "healthy_specific_stable",
+    !is_active_start &  is_active_rec &  is_active_ref ~ "gained_toward_ref",
+    !is_active_start &  is_active_rec & !is_active_ref ~ "gained_only_in_reconstructed",
+    is_active_start & !is_active_rec & !is_active_ref ~  "lost_toward_ref",
+    !is_active_start & !is_active_rec &  is_active_ref ~ "ref_exclusive",
+    !is_active_start & !is_active_rec & !is_active_ref ~ "inactive_all",
     TRUE ~ "other"
   ))
   
@@ -81,9 +81,9 @@ summarise_triplet <- function(triplet_df, verbose=TRUE) {
   
   gained <- triplet_df[triplet_df$trajectory == "gained_toward_ref",
                        c("module_id","module_name")]
-  gain_est <- triplet_df[triplet_df$trajectory == "gained_only_in_estimated",
+  gain_rec <- triplet_df[triplet_df$trajectory == "gained_only_in_reconstructed",
                          c("module_id","module_name")]
-  lost_est <- triplet_df[triplet_df$trajectory == "lost_only_in_estimated",
+  lost_rec <- triplet_df[triplet_df$trajectory == "lost_only_in_reconstructed",
                          c("module_id","module_name")]
   lost <- triplet_df[triplet_df$trajectory == "lost_toward_ref",
                      c("module_id","module_name")]
@@ -93,29 +93,29 @@ summarise_triplet <- function(triplet_df, verbose=TRUE) {
   cat("\n── Module trajectory summary ──────────────────────────────\n")
   cat(sprintf("  Pair: %s\n", unique(triplet_df$pair_id)))
   cat(sprintf("  Active in START:     %d\n", sum(triplet_df$is_active_start, na.rm = TRUE)))
-  cat(sprintf("  Active in ESTIMATED: %d\n", sum(triplet_df$is_active_est, na.rm = TRUE)))
+  cat(sprintf("  Active in RECONSTRUCTED: %d\n", sum(triplet_df$is_active_rec, na.rm = TRUE)))
   cat(sprintf("  Active in REFERENCE: %d\n", sum(triplet_df$is_active_ref, na.rm = TRUE)))
   cat("\n  Trajectory class breakdown:\n")
   print(traj_counts)
   
-  cat("\n── Modules GAINED toward reference (start✗, est✓, ref✓) ──\n")
+  cat("\n── Modules GAINED toward reference (start✗, rec✓, ref✓) ──\n")
  
   print(gained)
   
-  cat("\n── Modules LOST toward reference (start✓, est✗, ref✗) ──────\n")
+  cat("\n── Modules LOST toward reference (start✓, rec✗, ref✗) ──────\n")
 
   print(lost)
   
   
-  cat("\n── Modules LOST in trajectory (start✓, est✗, ref✓────\n")
+  cat("\n── Modules LOST in trajectory (start✓, rec✗, ref✓────\n")
 
-  print(lost_est)
+  print(lost_rec)
   
-  cat("\n── Modules GAINED in trajectory (start✗, est✓, ref✗───\n")
+  cat("\n── Modules GAINED in trajectory (start✗, rec✓, ref✗───\n")
 
-  print(gain_est)
+  print(gain_rec)
   }
-  invisible(list(gained = gained, lost = lost, lost_est = lost_est, gain_est = gain_est, trajectory_table = traj_counts))
+  invisible(list(gained = gained, lost = lost, lost_rec = lost_rec, gain_rec = gain_rec, trajectory_table = traj_counts))
 }
 
 
@@ -131,12 +131,12 @@ plot_heatmap_triplet <- function(triplet_df, path_to_plot, name_to_plot) {
     arrange(trajectory, module_id)
   
   mat <- hm_df |>
-    select(is_active_start, is_active_est, is_active_ref) |>
+    select(is_active_start, is_active_rec, is_active_ref) |>
     as.matrix()
   
   mode(mat) <- "numeric"
   
-  colnames(mat) <- c("Start", "Estimated", "Reference")
+  colnames(mat) <- c("Start", "Reconstructed", "Reference")
   rownames(mat) <- hm_df$module_id
   
   left_annot <- rowAnnotation(
@@ -228,19 +228,19 @@ alluvial_df <- triplet_df |>
   filter(trajectory != "inactive_all") |>
   mutate(
     Start = ifelse(is_active_start, "active", "inactive"),
-    Estimated = ifelse(is_active_est, "active", "inactive"),
+    Reconstructed = ifelse(is_active_rec, "active", "inactive"),
     Reference = ifelse(is_active_ref, "active", "inactive")
   ) |>
-  count(Start, Estimated, Reference, trajectory, .drop = FALSE)
+  count(Start, Reconstructed, Reference, trajectory, .drop = FALSE)
 
 ggplot(
   alluvial_df,
-  aes(axis1 = Start, axis2 = Estimated, axis3 = Reference, y = n)
+  aes(axis1 = Start, axis2 = Reconstructed, axis3 = Reference, y = n)
 ) +
   geom_alluvium(aes(fill = trajectory), width = 1/12, alpha = 0.8) +
   geom_stratum(width = 1/12, fill = "grey90", color = "grey40") +
   geom_text(stat = "stratum", aes(label = after_stat(stratum))) +
-  scale_x_discrete(limits = c("Start", "Estimated", "Reference")) +
+  scale_x_discrete(limits = c("Start", "Reconstructed", "Reference")) +
   theme_bw() +
   labs(x = NULL, y = "Number of modules")
 }
@@ -271,10 +271,10 @@ combine_triplets <- function(triplet_list) {
 # Summarize module trajectories across a cohort of triplets
 #
 # This function aggregates the results of triplet_module_analysis() across
-# multiple healthy–estimated–reference triplets.
+# multiple healthy–reconstructed–reference triplets.
 #
 # For each KEGG module, it computes:
-#   - prevalence of module activity in the Start, Estimated and Reference
+#   - prevalence of module activity in the Start, Reconstructed and Reference
 #     profiles,
 #   - counts of all trajectory classes,
 #   - summary scores describing activation/deactivation behaviour,
@@ -300,14 +300,14 @@ combine_triplets <- function(triplet_list) {
 #    Describes how frequently the module is active in each profile.
 #
 #       prev_start
-#       prev_est
+#       prev_rec
 #       prev_ref
 #
 # 2. Trajectory frequencies
 #    Counts of individual trajectory classes across the cohort.
 #
 #       n_active_all
-#       n_lost_only_in_estimated
+#       n_lost_only_in_reconstructed
 #       n_gained_toward_ref
 #       ...
 #
@@ -319,14 +319,14 @@ combine_triplets <- function(triplet_list) {
 #       net_score
 #
 # 4. Deconvolution performance metrics
-#    Measures how well the estimated profile reproduces the expected biological
+#    Measures how well the reconstructed profile reproduces the expected biological
 #    transition towards the reference profile.
 #
 #       recovery_gain
 #       recovery_loss
-#       delta_est_start
+#       delta_rec_start
 #       delta_ref_start
-#       delta_est_ref
+#       delta_rec_ref
 #------------------------------------------------------------------------------
 #------------------------------------------------------------------------------
 summarise_triplets_by_module <- function(triplet_cohort_df) {
@@ -347,11 +347,11 @@ summarise_triplets_by_module <- function(triplet_cohort_df) {
       n_triplets = dplyr::n_distinct(pair_id),
       
       n_active_start = sum(is_active_start, na.rm = TRUE),
-      n_active_est   = sum(is_active_est,   na.rm = TRUE),
+      n_active_rec   = sum(is_active_rec,   na.rm = TRUE),
       n_active_ref   = sum(is_active_ref,   na.rm = TRUE),
       
       prev_start = n_active_start / n_triplets,
-      prev_est   = n_active_est   / n_triplets,
+      prev_rec   = n_active_rec   / n_triplets,
       prev_ref   = n_active_ref   / n_triplets,
       
       .groups = "drop"
@@ -392,13 +392,13 @@ summarise_triplets_by_module <- function(triplet_cohort_df) {
     ## Fraction of triplets where the module became active
     score_gained = (
       dplyr::coalesce(n_gained_toward_ref, 0L) +
-        dplyr::coalesce(n_gained_only_in_estimated, 0L)
+        dplyr::coalesce(n_gained_only_in_reconstructed, 0L)
     ) / n_triplets,
     
     ## Fraction of triplets where the module became inactive
     score_lost = (
       dplyr::coalesce(n_lost_toward_ref, 0L) +
-        dplyr::coalesce(n_lost_only_in_estimated, 0L)
+        dplyr::coalesce(n_lost_only_in_reconstructed, 0L)
     ) / n_triplets,
     
     ## Net tendency towards activation (+) or deactivation (-)
@@ -410,7 +410,7 @@ summarise_triplets_by_module <- function(triplet_cohort_df) {
     
     ## Among modules that should have been activated
     ## (inactive in Start, active in Reference),
-    ## proportion successfully activated in Estimated.
+    ## proportion successfully activated in Reconstructed
     recovery_gain = dplyr::if_else(
       dplyr::coalesce(n_gained_toward_ref, 0L) +
         dplyr::coalesce(n_ref_exclusive, 0L) > 0,
@@ -424,7 +424,7 @@ summarise_triplets_by_module <- function(triplet_cohort_df) {
     
     ## Among modules that should have been deactivated
     ## (active in Start, inactive in Reference),
-    ## proportion successfully deactivated in Estimated.
+    ## proportion successfully deactivated in Reconstructed
     recovery_loss = dplyr::if_else(
       dplyr::coalesce(n_lost_toward_ref, 0L) +
         dplyr::coalesce(n_healthy_specific_stable, 0L) > 0,
@@ -441,13 +441,13 @@ summarise_triplets_by_module <- function(triplet_cohort_df) {
     ##-------------------------------------------------------
     
     ## Change introduced by deconvolution
-    delta_est_start = prev_est - prev_start,
+    delta_rec_start = prev_rec - prev_start,
     
     ## Biological difference between Start and Reference
     delta_ref_start = prev_ref - prev_start,
     
-    ## Remaining discrepancy between Estimated and Reference
-    delta_est_ref   = prev_est - prev_ref
+    ## Remaining discrepancy between Reconstructed and Reference
+    delta_rec_ref   = prev_rec - prev_ref
   )
 }
 
@@ -505,10 +505,10 @@ plot_trajectory_heatmap <- function(triplet_cohort_df,
   
   trajectory_cols <- c(
     "active_all"                = "lightyellow",
-    "lost_only_in_estimated"    = "lightblue",
+    "lost_only_in_reconstructed"    = "lightblue",
     "healthy_specific_stable"   = "lightgreen",
     "gained_toward_ref"         = "red3",
-    "gained_only_in_estimated"  = "#F5C4B3",
+    "gained_only_in_reconstructed"  = "#F5C4B3",
     "lost_toward_ref"           = "blue",
     "ref_exclusive"             = "violet",
     "other"                     = "#BDBDBD"
@@ -637,7 +637,7 @@ test_reference_recovery_mcnemar <- function(module_summary) {
     dplyr::mutate(
       ## Gain direction:
       ## Start inactive, Reference active
-      ## success = Estimated became active
+      ## success = Reconstructed became active
       gain_success = dplyr::coalesce(n_gained_toward_ref, 0L),
       gain_failure = dplyr::coalesce(n_ref_exclusive, 0L),
       gain_total   = gain_success + gain_failure,
@@ -660,7 +660,7 @@ test_reference_recovery_mcnemar <- function(module_summary) {
       
       ## Loss direction:
       ## Start active, Reference inactive
-      ## success = Estimated became inactive
+      ## success = Reconstructed became inactive
       loss_success = dplyr::coalesce(n_lost_toward_ref, 0L),
       loss_failure = dplyr::coalesce(n_healthy_specific_stable, 0L),
       loss_total   = loss_success + loss_failure,
@@ -994,10 +994,10 @@ build_glmm_recovery_df <- function(triplet_cohort_res,
 build_module_transition_table <- function(
     mc,
     start_result,
-    estimated_result,
+    reconstructed_result,
     reference_result,
     start_profile,
-    estimated_profile,
+    reconstructed_profile,
     reference_profile,
     max_bacteria_per_ko = 5,
     changed_only = TRUE) {
@@ -1020,10 +1020,10 @@ build_module_transition_table <- function(
     suffix = "start"
   )
   
-  estimated_table <- .standardise_reaction_table(
-    result = estimated_result,
+  reconstructed_table <- .standardise_reaction_table(
+    result = reconstructed_result,
     reaction_ids = reaction_ids,
-    suffix = "estimated"
+    suffix = "reconstructed"
   )
   
   reference_table <- .standardise_reaction_table(
@@ -1044,7 +1044,7 @@ build_module_transition_table <- function(
     },
     list(
       start_table,
-      estimated_table,
+      reconstructed_table,
       reference_table
     )
   )
@@ -1062,8 +1062,8 @@ build_module_transition_table <- function(
     start_profile$ko_present
   )
   
-  ko_estimated <- names(
-    estimated_profile$ko_present
+  ko_reconstructed <- names(
+    reconstructed_profile$ko_present
   )
   
   ko_reference <- names(
@@ -1074,8 +1074,8 @@ build_module_transition_table <- function(
     ko_start <- character(0)
   }
   
-  if (is.null(ko_estimated)) {
-    ko_estimated <- character(0)
+  if (is.null(ko_reconstructed)) {
+    ko_reconstructed <- character(0)
   }
   
   if (is.null(ko_reference)) {
@@ -1093,7 +1093,7 @@ build_module_transition_table <- function(
       .get_reaction_ko_changes(
         alternatives = mc$rid2alts[[reaction_id]],
         ko_before = ko_start,
-        ko_after = ko_estimated
+        ko_after = ko_reconstructed
       )
     }
   )
@@ -1175,9 +1175,9 @@ build_module_transition_table <- function(
           comparison$active_by_KO_start[i]
         )
       
-      estimated_ko_enabled <-
+      reconstructed_ko_enabled <-
         isTRUE(
-          comparison$active_by_KO_estimated[i]
+          comparison$active_by_KO_reconstructed[i]
         )
       
       reference_ko_enabled <-
@@ -1190,9 +1190,9 @@ build_module_transition_table <- function(
           comparison$on_complete_route_start[i]
         )
       
-      estimated_complete_route <-
+      reconstructed_complete_route <-
         isTRUE(
-          comparison$on_complete_route_estimated[i]
+          comparison$on_complete_route_reconstructed[i]
         )
       
       reference_complete_route <-
@@ -1202,15 +1202,15 @@ build_module_transition_table <- function(
       
       ko_status_change <- dplyr::case_when(
         !start_ko_enabled &&
-          estimated_ko_enabled ~
+          reconstructed_ko_enabled ~
           "disabled_to_enabled",
         
         start_ko_enabled &&
-          !estimated_ko_enabled ~
+          !reconstructed_ko_enabled ~
           "enabled_to_disabled",
         
         start_ko_enabled &&
-          estimated_ko_enabled ~
+          reconstructed_ko_enabled ~
           "remained_enabled",
         
         TRUE ~
@@ -1219,15 +1219,15 @@ build_module_transition_table <- function(
       
       route_status_change <- dplyr::case_when(
         !start_complete_route &&
-          estimated_complete_route ~
+          reconstructed_complete_route ~
           "entered_complete_route",
         
         start_complete_route &&
-          !estimated_complete_route ~
+          !reconstructed_complete_route ~
           "left_complete_route",
         
         start_complete_route &&
-          estimated_complete_route ~
+          reconstructed_complete_route ~
           "remained_on_complete_route",
         
         TRUE ~
@@ -1237,7 +1237,7 @@ build_module_transition_table <- function(
       upstream_gain_reactions <-
         if (
           !start_complete_route &&
-          estimated_complete_route
+          reconstructed_complete_route
         ) {
           get_upstream_causes(
             reaction_id,
@@ -1250,7 +1250,7 @@ build_module_transition_table <- function(
       upstream_loss_reactions <-
         if (
           start_complete_route &&
-          !estimated_complete_route
+          !reconstructed_complete_route
         ) {
           get_upstream_causes(
             reaction_id,
@@ -1288,7 +1288,7 @@ build_module_transition_table <- function(
         interpretation_parts <- c(
           interpretation_parts,
           paste0(
-            "The reaction was already KO-enabled, but Estimated gained additional KO support: ",
+            "The reaction was already KO-enabled, but Reconstructed gained additional KO support: ",
             paste(
               ko_change$additional_gained,
               collapse = ", "
@@ -1392,7 +1392,7 @@ build_module_transition_table <- function(
       
       if (!length(interpretation_parts)) {
         interpretation_parts <-
-          "No relevant change between Start and Estimated."
+          "No relevant change between Start and Reconstructed"
       }
       
       data.frame(
@@ -1407,9 +1407,9 @@ build_module_transition_table <- function(
             "disabled"
           ),
         
-        ko_status_estimated =
+        ko_status_reconstructed =
           ifelse(
-            estimated_ko_enabled,
+            reconstructed_ko_enabled,
             "enabled",
             "disabled"
           ),
@@ -1428,9 +1428,9 @@ build_module_transition_table <- function(
             "off_complete_route"
           ),
         
-        route_status_estimated =
+        route_status_reconstructed =
           ifelse(
-            estimated_complete_route,
+            reconstructed_complete_route,
             "on_complete_route",
             "off_complete_route"
           ),
@@ -1477,7 +1477,7 @@ build_module_transition_table <- function(
             kos =
               ko_change$enabling_gained,
             profile =
-              estimated_profile,
+              reconstructed_profile,
             max_bacteria_per_ko =
               max_bacteria_per_ko
           ),
@@ -1487,7 +1487,7 @@ build_module_transition_table <- function(
             kos =
               ko_change$additional_gained,
             profile =
-              estimated_profile,
+              reconstructed_profile,
             max_bacteria_per_ko =
               max_bacteria_per_ko
           ),
