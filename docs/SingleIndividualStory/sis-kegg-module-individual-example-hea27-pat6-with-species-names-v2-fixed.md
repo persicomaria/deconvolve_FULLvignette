@@ -4,7 +4,6 @@
 - [Objective](#objective)
 - [Scope](#scope)
 - [Workflow overview](#workflow-overview)
-- [Inputs](#inputs)
 - [Outputs](#outputs)
 - [Setup](#setup)
 - [Select the individual pair](#select-the-individual-pair)
@@ -20,8 +19,8 @@
   - [Extract present bacteria](#extract-present-bacteria-1)
   - [Build KO profile and evaluate module
     activity](#build-ko-profile-and-evaluate-module-activity-1)
-- [Estimated community: wHat for
-  hea27–pat6](#estimated-community-what-for-hea27pat6)
+- [Reconstructed community: wHat for
+  hea27–pat6](#reconstructed-community-what-for-hea27pat6)
   - [Load the pair-specific deconvolution
     result](#load-the-pair-specific-deconvolution-result)
   - [Extract present bacteria](#extract-present-bacteria-2)
@@ -29,14 +28,11 @@
     activity](#build-ko-profile-and-evaluate-module-activity-2)
 - [Compare bacterial composition across the
   triplet](#compare-bacterial-composition-across-the-triplet)
-  - [Interactive bacterial composition
-    table](#interactive-bacterial-composition-table)
 - [Compare the three module activity
   profiles](#compare-the-three-module-activity-profiles)
   - [Overall activity counts](#overall-activity-counts)
   - [Example of the detailed module activity
     table](#example-of-the-detailed-module-activity-table)
-  - [Interactive full tables](#interactive-full-tables)
 - [Triplet trajectory analysis](#triplet-trajectory-analysis)
   - [Trajectory counts](#trajectory-counts)
   - [Extract biologically relevant trajectory
@@ -49,7 +45,6 @@
     module](#visualisation-of-one-selected-kegg-module)
   - [Reaction-level interpretation of the selected
     module](#reaction-level-interpretation-of-the-selected-module)
-- [Save reproducibility outputs](#save-reproducibility-outputs)
 - [Interpretation](#interpretation)
 - [Session information](#session-information)
 
@@ -58,7 +53,7 @@
 > Demonstrate the complete KEGG module activity workflow for one
 > representative healthy–CRC pair. KEGG module activity is evaluated in
 > the healthy starting community (`hea27`), the microbial community
-> estimated by deconvolution for the pair `hea27–pat6`, and the CRC
+> reconstructed by deconvolution for the pair `hea27–pat6`, and the CRC
 > reference community (`pat6`). The three activity profiles are then
 > compared using the single-triplet trajectory analysis.
 
@@ -75,60 +70,67 @@ testing across multiple triplets.
 # Workflow overview
 
 ``` mermaid
-```
-
-``` mermaid
 flowchart TD
 
-    K["KEGG module definitions"]
-    KS["KO-by-species matrix"]
+    %% -----------------------------
+    %% Inputs and shared preparation
+    %% -----------------------------
+    K["KEGG module<br/>definitions"]
+    KS["KO-by-species<br/>matrix"]
 
     H["Healthy profile<br/>hea27"]
-    W["Estimated profile<br/>hea27 to pat6"]
+    W["Reconstructed profile<br/>hea27 → pat6"]
     R["CRC reference profile<br/>pat6"]
 
-    F1["build_module_cache"]
+    F1["build_module_<br/>cache"]
     MC["module_cache"]
 
-    F2["classify_all_modules_topology"]
+    F2["classify_all_modules_<br/>topology"]
     MT["module_topology_df"]
 
-    F3["build_individual_ko_profile"]
-    F4["evaluate_all_modules_for_individual_basic"]
+    F3["build_individual_<br/>ko_profile"]
+    F4["evaluate_all_modules_for_<br/>individual_basic"]
 
+    %% -----------------------------
+    %% Module-level outputs
+    %% -----------------------------
     HA["start_module_df"]
-    EA["est_module_df"]
+    EA["rec_module_df"]
     RA["ref_module_df"]
 
-    HR["Healthy module results"]
-    ER["Estimated module results"]
-    RR["Reference module results"]
+    HR["Healthy<br/>module results"]
+    ER["Reconstructed<br/>module results"]
+    RR["Reference<br/>module results"]
 
-    F5["triplet_module_analysis"]
+    %% -----------------------------
+    %% Triplet analysis
+    %% -----------------------------
+    F5["triplet_module_<br/>analysis"]
     T["triplet_df"]
 
-    F6["summarise_triplet"]
-    F7["plot_heatmap_triplet"]
-    F8["plot_alluvial_triplets"]
+    F6["summarise_<br/>triplet"]
+    F7["plot_heatmap_<br/>triplet"]
+    F8["plot_alluvial_<br/>triplets"]
 
-    S["Trajectory summary"]
-    HM["Triplet activity heatmap"]
-    AP["Alluvial plot"]
+    S["Trajectory<br/>summary"]
+    HM["Triplet activity<br/>heatmap"]
+    AP["Alluvial<br/>plot"]
 
-    SEL["Select one representative module"]
-    MID["Selected module ID"]
+    %% -----------------------------
+    %% Representative module
+    %% -----------------------------
+    SEL["Select representative<br/>module"]
+    MID["Selected<br/>module ID"]
 
-    F9["plot_module_overlay2"]
-    OV["Module topology overlays<br/>Start, Estimated, Reference"]
+    F9["plot_module_<br/>overlay"]
+    OV["Module topology <br/>overlays<br/>Start · Reconstructed <br/>· Reference"]
 
-    F10["build_module_transition_table"]
-    IT["Reaction-level interpretation table"]
+    F10["build_module_<br/>transition_table"]
+    IT["Reaction-level<br/>interpretation table"]
 
-    K --> F1
-    F1 --> MC
-
-    MC --> F2
-    F2 --> MT
+    %% Shared preparation
+    K --> F1 --> MC
+    MC --> F2 --> MT
 
     KS --> F3
     H --> F3
@@ -139,6 +141,7 @@ flowchart TD
     MC --> F4
     MT --> F4
 
+    %% Module evaluation outputs
     F4 --> HA
     F4 --> EA
     F4 --> RA
@@ -147,23 +150,18 @@ flowchart TD
     F4 --> ER
     F4 --> RR
 
+    %% Triplet branch
     HA --> F5
     EA --> F5
     RA --> F5
-
     F5 --> T
 
-    T --> F6
-    F6 --> S
+    T --> F6 --> S
+    T --> F7 --> HM
+    T --> F8 --> AP
 
-    T --> F7
-    F7 --> HM
-
-    T --> F8
-    F8 --> AP
-
-    T --> SEL
-    SEL --> MID
+    %% Representative-module branch
+    T --> SEL --> MID
 
     MID --> F9
     MC --> F9
@@ -182,6 +180,7 @@ flowchart TD
     R --> F10
     F10 --> IT
 
+    %% Styling
     classDef functionNode fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#111827
     classDef objectNode fill:#F3F4F6,stroke:#6B7280,stroke-width:2px,color:#111827
     classDef selectionNode fill:#FEF3C7,stroke:#D97706,stroke-width:2px,color:#111827
@@ -192,9 +191,7 @@ flowchart TD
 ```
 
 Blue rectangles represent functions. Grey rounded nodes represent input,
-intermediate, or output objects.
-
-# Inputs
+intermediate, or output objects. \# Inputs
 
 | Input | File / object | Description |
 |----|----|----|
@@ -202,19 +199,19 @@ intermediate, or output objects.
 | CRC microbial profiles | `reordered.listOfDataFramesCRC` | Bacterial composition of CRC patients |
 | KO annotation matrix | `kosbyspe` | Matrix of KEGG Orthology copy numbers, KOs × bacterial species |
 | KEGG module definitions | `detailed_flat` | Parsed KEGG module definitions |
-| Pair-specific deconvolution result | `result2$wHat` | Estimated microbial profile for `hea27–pat6` |
+| Pair-specific deconvolution result | `result2$wHat` | Reconstructed microbial profile for `hea27–pat6` |
 | KEGG activity functions | R package or sourced functions | General module cache, topology, profile, and activity functions |
 | Triplet functions | `FunctionsTripletAnalysis_corrected.R` | Single-triplet classification and visualisation functions |
-| Taxonomy name mapping | `newNAMS` | Named vector mapping bacterial taxonomic IDs to scientific names |
+| Taxonomy name mapping | `newNAMS_updated` | Named vector mapping bacterial taxonomic IDs to scientific names |
 
 # Outputs
 
 | Output | Type | Description |
 |----|----|----|
 | `start_module_df` | data frame | KEGG module activity in healthy profile `hea27` |
-| `est_module_df` | data frame | KEGG module activity in estimated profile `wHat` |
+| `rec_module_df` | data frame | KEGG module activity in reconstructed profile `wHat` |
 | `ref_module_df` | data frame | KEGG module activity in CRC reference profile `pat6` |
-| `triplet_df` | data frame | One row per module with Start–Estimated–Reference trajectory |
+| `triplet_df` | data frame | One row per module with Start–Reconstructed–Reference trajectory |
 | `trajectory_summary` | data frame | Number of modules in each trajectory class |
 | Triplet heatmap | PDF | Binary module activity across the three profiles |
 | Alluvial plot | plot object | Frequencies of activity transitions across the triplet |
@@ -281,9 +278,9 @@ repository.
 load("/home/eva/shares/hakat/000020-Shares/999990-rcxag/Projects/1_Internal/1_MethodDevelopment/deconvolve_FULLvignette-main/DataRR/reordered.listOfDataFramesBoth.rda")
 load("/home/eva/shares/hakat/000020-Shares/999990-rcxag/Projects/1_Internal/1_MethodDevelopment/deconvolve_FULLvignette-main/DataRR/kosbyspe_25816_331.rda")
 load("/home/eva/shares/hakat/000020-Shares/999990-rcxag/Projects/1_Internal/1_MethodDevelopment/deconvolve_FULLvignette-main/DataRR/keggModules_detailed_flat.rda")
-load("/home/eva/shares/hakat/000020-Shares/999990-rcxag/Projects/1_Internal/1_MethodDevelopment/deconvolve_FULLvignette-main/newNAMSjan2025.rda")
+load("/home/eva/shares/hakat/000020-Shares/999990-rcxag/Projects/1_Internal/1_MethodDevelopment/deconvolve_FULLvignette-main/DataRR/newNAMS_updated-3-9-2026.rda")
 
-stopifnot(exists("newNAMS"), !is.null(names(newNAMS)))
+stopifnot(exists("newNAMS_updated"), !is.null(names(newNAMS_updated)))
 ```
 
 # Prepare reusable KEGG module objects
@@ -338,7 +335,7 @@ healthy_bacteria <- rownames(healthy_abundance)[
 ]
 healthy_species_table <- tibble::tibble(
   tax_id = healthy_bacteria,
-  species = map_tax_ids(healthy_bacteria, newNAMS),
+  species = map_tax_ids(healthy_bacteria, newNAMS_updated),
   abundance = as.numeric(
     healthy_abundance[healthy_bacteria, "V2"]
   )
@@ -358,23 +355,23 @@ knitr::kable(
 )
 ```
 
-| tax_id  | species                             | abundance |
-|:--------|:------------------------------------|----------:|
-| 411477  | Parabacteroides merdae              |   48.9279 |
-| 411476  | Bacteroides ovatus                  |   25.0037 |
-| 411460  | Ruminococcus torques                |    6.2248 |
-| 536231  | Roseburia intestinalis              |    4.3154 |
-| 622312  | Roseburia inulinivorans             |    2.9865 |
-| 1203611 | Alistipes onderdonkii               |    2.7206 |
-| 649757  | Lachnospiraceae bacterium 8 1 57FAA |    2.6652 |
-| 762966  | Parasutterella excrementihominis    |    1.9685 |
-| 1547    | Clostridium ramosum                 |    1.4096 |
-| 469610  | Burkholderiales bacterium 1 1 47    |    0.9225 |
-| 470146  | Coprococcus comes                   |    0.7823 |
-| 411470  | Ruminococcus gnavus                 |    0.6679 |
-| 411902  | Clostridium bolteae                 |    0.2860 |
-| 999410  | Clostridium clostridioforme         |    0.2664 |
-| 563192  | Bilophila wadsworthia               |    0.1570 |
+| tax_id  | species                                    | abundance |
+|:--------|:-------------------------------------------|----------:|
+| 411477  | Parabacteroides merdae ATCC 43184          |   48.9279 |
+| 411476  | Bacteroides ovatus ATCC 8483               |   25.0037 |
+| 411460  | \[Ruminococcus\] torques ATCC 27756        |    6.2248 |
+| 536231  | Roseburia intestinalis L1-82               |    4.3154 |
+| 622312  | Roseburia inulinivorans DSM 16841          |    2.9865 |
+| 1203611 | Alistipes onderdonkii WAL 8169             |    2.7206 |
+| 649757  | Anaerostipes hadrus ATCC 29173             |    2.6652 |
+| 762966  | Parasutterella excrementihominis YIT 11859 |    1.9685 |
+| 1547    | Thomasclavelia ramosa                      |    1.4096 |
+| 469610  | Burkholderiales bacterium 1 1 47           |    0.9225 |
+| 470146  | Coprococcus comes ATCC 27758               |    0.7823 |
+| 411470  | Mediterraneibacter gnavus ATCC 29149       |    0.6679 |
+| 411902  | Enterocloster bolteae ATCC BAA-613         |    0.2860 |
+| 999410  | \[Clostridium\] clostridioforme CM201      |    0.2664 |
+| 563192  | Bilophila wadsworthia 3 1 6                |    0.1570 |
 
 Most abundant bacterial species in the healthy starting profile (n =
 39).
@@ -385,7 +382,7 @@ Most abundant bacterial species in the healthy starting profile (n =
 healthy_profile <- build_individual_ko_profile(
   ko_by_spe = kosbyspe,
   bacteria_present = healthy_bacteria,
-  build_support_table = FALSE
+  build_support_table = TRUE
 )
 
 healthy_module_activity <- evaluate_all_modules_for_individual_basic(
@@ -418,7 +415,7 @@ reference_bacteria <- rownames(reference_abundance)[
 
 reference_species_table <- tibble::tibble(
   tax_id = reference_bacteria,
-  species = map_tax_ids(reference_bacteria, newNAMS),
+  species = map_tax_ids(reference_bacteria, newNAMS_updated),
   abundance = reference_abundance[reference_bacteria, "V2"]
 ) |>
   arrange(desc(abundance))
@@ -433,23 +430,23 @@ knitr::kable(
 )
 ```
 
-| tax_id | species                      | abundance |
-|:-------|:-----------------------------|----------:|
-| 411470 | Ruminococcus gnavus          |   73.4433 |
-| 537937 | Bifidobacterium longum       |    4.7582 |
-| 457424 | Bacteroides fragilis         |    2.6470 |
-| 411903 | Collinsella aerofaciens      |    2.4529 |
-| 264199 | Streptococcus thermophilus   |    2.3512 |
-| 500632 | Clostridium nexile           |    1.4644 |
-| 411461 | Dorea formicigenerans        |    1.4486 |
-| 469606 | Fusobacterium nucleatum      |    1.0447 |
-| 411901 | Bacteroides caccae           |    0.9751 |
-| 537012 | Bacteroides cellulosilyticus |    0.8784 |
-| 411460 | Ruminococcus torques         |    0.7651 |
-| 515620 | Eubacterium eligens          |    0.7455 |
-| 29466  | Veillonella parvula          |    0.6788 |
-| 862965 | Haemophilus parainfluenzae   |    0.6403 |
-| 511145 | Escherichia coli             |    0.5590 |
+| tax_id | species                                           | abundance |
+|:-------|:--------------------------------------------------|----------:|
+| 411470 | Mediterraneibacter gnavus ATCC 29149              |   73.4433 |
+| 537937 | Bifidobacterium longum subsp. infantis CCUG 52486 |    4.7582 |
+| 457424 | Bacteroides fragilis 3 1 12                       |    2.6470 |
+| 411903 | Collinsella aerofaciens ATCC 25986                |    2.4529 |
+| 264199 | Streptococcus thermophilus LMG 18311              |    2.3512 |
+| 500632 | \[Clostridium\] nexile DSM 1787                   |    1.4644 |
+| 411461 | Dorea formicigenerans ATCC 27755                  |    1.4486 |
+| 469606 | Fusobacterium vincentii 4 1 13                    |    1.0447 |
+| 411901 | Bacteroides caccae ATCC 43185                     |    0.9751 |
+| 537012 | Bacteroides cellulosilyticus DSM 14838            |    0.8784 |
+| 411460 | \[Ruminococcus\] torques ATCC 27756               |    0.7651 |
+| 515620 | Lachnospira eligens ATCC 27750                    |    0.7455 |
+| 29466  | Veillonella parvula                               |    0.6788 |
+| 862965 | Haemophilus parainfluenzae T3T1                   |    0.6403 |
+| 511145 | Escherichia coli K-12 MG1655                      |    0.5590 |
 
 Most abundant bacterial species in the CRC reference profile (n = 72).
 
@@ -459,7 +456,7 @@ Most abundant bacterial species in the CRC reference profile (n = 72).
 reference_profile <- build_individual_ko_profile(
   ko_by_spe = kosbyspe,
   bacteria_present = reference_bacteria,
-  build_support_table = FALSE
+  build_support_table = TRUE
 )
 
 reference_module_activity <- evaluate_all_modules_for_individual_basic(
@@ -478,7 +475,7 @@ ref_module_df <- module_topology_df |>
   )
 ```
 
-# Estimated community: wHat for hea27–pat6
+# Reconstructed community: wHat for hea27–pat6
 
 ## Load the pair-specific deconvolution result
 
@@ -496,75 +493,75 @@ deconvolution_file <- file.path("/home/eva/shares/hakat/000020-Shares/999990-rcx
 
 load(deconvolution_file)
 
-estimated_abundance <- result2$wHat
+reconstructed_abundance <- result2$wHat
 ```
 
 ## Extract present bacteria
 
 ``` r
-estimated_bacteria <- names(estimated_abundance)[
-  !is.na(estimated_abundance) &
-    estimated_abundance > 0
+reconstructed_bacteria <- names(reconstructed_abundance)[
+  !is.na(reconstructed_abundance) &
+    reconstructed_abundance > 0
 ]
 
-estimated_species_table <- tibble::tibble(
-  tax_id = estimated_bacteria,
-  species = map_tax_ids(estimated_bacteria, newNAMS),
-  abundance = as.numeric(estimated_abundance[estimated_bacteria])
+reconstructed_species_table <- tibble::tibble(
+  tax_id = reconstructed_bacteria,
+  species = map_tax_ids(reconstructed_bacteria, newNAMS_updated),
+  abundance = as.numeric(reconstructed_abundance[reconstructed_bacteria])
 ) |>
   arrange(desc(abundance))
 
 knitr::kable(
-  head(estimated_species_table, 15),
+  head(reconstructed_species_table, 15),
   digits = 4,
   caption = paste0(
-    "Most abundant bacterial species in the estimated profile (n = ",
-    nrow(estimated_species_table), ")."
+    "Most abundant bacterial species in the reconstructed profile (n = ",
+    nrow(reconstructed_species_table), ")."
   )
 )
 ```
 
-| tax_id  | species                              | abundance |
-|:--------|:-------------------------------------|----------:|
-| 411470  | Ruminococcus gnavus                  |   75.0397 |
-| 537937  | Bifidobacterium longum               |    5.1990 |
-| 347253  | Streptococcus salivarius             |    2.1921 |
-| 411476  | Bacteroides ovatus                   |    2.0175 |
-| 411460  | Ruminococcus torques                 |    1.4320 |
-| 411477  | Parabacteroides merdae               |    1.0752 |
-| 657317  | Eubacterium rectale                  |    1.0232 |
-| 1203611 | Alistipes onderdonkii                |    0.9319 |
-| 563192  | Bilophila wadsworthia                |    0.9092 |
-| 999410  | Clostridium clostridioforme          |    0.8760 |
-| 562982  | Gemella morbillorum                  |    0.8207 |
-| 657322  | Faecalibacterium prausnitzii         |    0.8189 |
-| 411462  | Dorea longicatena                    |    0.7797 |
-| 658088  | Lachnospiraceae bacterium 9 1 43BFAA |    0.7182 |
-| 326425  | Lactobacillus helveticus CNRZ32      |    0.6906 |
+| tax_id  | species                                           | abundance |
+|:--------|:--------------------------------------------------|----------:|
+| 411470  | Mediterraneibacter gnavus ATCC 29149              |   75.0397 |
+| 537937  | Bifidobacterium longum subsp. infantis CCUG 52486 |    5.1990 |
+| 347253  | Streptococcus salivarius JIM8777                  |    2.1921 |
+| 411476  | Bacteroides ovatus ATCC 8483                      |    2.0175 |
+| 411460  | \[Ruminococcus\] torques ATCC 27756               |    1.4320 |
+| 411477  | Parabacteroides merdae ATCC 43184                 |    1.0752 |
+| 657317  | Agathobacter rectalis M104/1                      |    1.0232 |
+| 1203611 | Alistipes onderdonkii WAL 8169                    |    0.9319 |
+| 563192  | Bilophila wadsworthia 3 1 6                       |    0.9092 |
+| 999410  | \[Clostridium\] clostridioforme CM201             |    0.8760 |
+| 562982  | Gemella morbillorum M424                          |    0.8207 |
+| 657322  | Faecalibacterium prausnitzii SL3/3                |    0.8189 |
+| 411462  | Dorea longicatena DSM 13814                       |    0.7797 |
+| 658088  | Lachnospiraceae bacterium 9 1 43BFAA              |    0.7182 |
+| 326425  | Lactobacillus helveticus CNRZ32                   |    0.6906 |
 
-Most abundant bacterial species in the estimated profile (n = 32).
+Most abundant bacterial species in the reconstructed profile (n = 32).
 
 ## Build KO profile and evaluate module activity
 
 ``` r
-estimated_profile <- build_individual_ko_profile(
+reconstructed_profile <- build_individual_ko_profile(
   ko_by_spe = kosbyspe,
-  bacteria_present = estimated_bacteria,
-  build_support_table = FALSE
+  bacteria_present = reconstructed_bacteria,
+  build_support_table = TRUE
 )
 
-estimated_module_activity <- evaluate_all_modules_for_individual_basic(
-  profile = estimated_profile,
+reconstructed_module_activity <- evaluate_all_modules_for_individual_basic(
+  profile = reconstructed_profile,
   module_cache = module_cache,
   module_topology_df = module_topology_df
 )
 
-est_module_df <- module_topology_df |>
+rec_module_df <- module_topology_df |>
   left_join(
-    estimated_module_activity$summary,
+    reconstructed_module_activity$summary,
     by = intersect(
       names(module_topology_df),
-      names(estimated_module_activity$summary)
+      names(reconstructed_module_activity$summary)
     )
   )
 ```
@@ -579,8 +576,8 @@ are assigned an abundance of zero in the respective profile.
 triplet_species_table <- dplyr::full_join(
   healthy_species_table |>
     select(tax_id, species, abundance_start = abundance),
-  estimated_species_table |>
-    select(tax_id, abundance_estimated = abundance),
+  reconstructed_species_table |>
+    select(tax_id, abundance_reconstructed = abundance),
   by = "tax_id"
 ) |>
   dplyr::full_join(
@@ -591,18 +588,18 @@ triplet_species_table <- dplyr::full_join(
   mutate(
     species = dplyr::coalesce(
       species,
-      map_tax_ids(tax_id, newNAMS)
+      map_tax_ids(tax_id, newNAMS_updated)
     ),
     across(
-      c(abundance_start, abundance_estimated, abundance_reference),
+      c(abundance_start, abundance_reconstructed, abundance_reference),
       ~ tidyr::replace_na(.x, 0)
     ),
     present_start = abundance_start > 0,
-    present_estimated = abundance_estimated > 0,
+    present_reconstructed = abundance_reconstructed > 0,
     present_reference = abundance_reference > 0,
     maximum_abundance = pmax(
       abundance_start,
-      abundance_estimated,
+      abundance_reconstructed,
       abundance_reference,
       na.rm = TRUE
     )
@@ -610,68 +607,47 @@ triplet_species_table <- dplyr::full_join(
   arrange(desc(maximum_abundance), species) |>
   select(
     tax_id, species,
-    abundance_start, abundance_estimated, abundance_reference,
-    present_start, present_estimated, present_reference
+    abundance_start, abundance_reconstructed, abundance_reference,
+    present_start, present_reconstructed, present_reference
   )
 
 knitr::kable(
   head(triplet_species_table, 25),
   digits = 4,
-  caption = "Bacterial composition across the selected healthy–estimated–reference triplet."
+  caption = "Bacterial composition across the selected healthy–reconstructed–reference triplet."
 )
 ```
 
-| tax_id | species | abundance_start | abundance_estimated | abundance_reference | present_start | present_estimated | present_reference |
+| tax_id | species | abundance_start | abundance_reconstructed | abundance_reference | present_start | present_reconstructed | present_reference |
 |:---|:---|---:|---:|---:|:---|:---|:---|
-| 411470 | Ruminococcus gnavus | 0.6679 | 75.0397 | 73.4433 | TRUE | TRUE | TRUE |
-| 411477 | Parabacteroides merdae | 48.9279 | 1.0752 | 0.0000 | TRUE | TRUE | FALSE |
-| 411476 | Bacteroides ovatus | 25.0037 | 2.0175 | 0.0000 | TRUE | TRUE | FALSE |
-| 411460 | Ruminococcus torques | 6.2248 | 1.4320 | 0.7651 | TRUE | TRUE | TRUE |
-| 537937 | Bifidobacterium longum | 0.0211 | 5.1990 | 4.7582 | TRUE | TRUE | TRUE |
-| 536231 | Roseburia intestinalis | 4.3154 | 0.0000 | 0.0000 | TRUE | FALSE | FALSE |
-| 622312 | Roseburia inulinivorans | 2.9865 | 0.5195 | 0.3271 | TRUE | TRUE | TRUE |
-| 1203611 | Alistipes onderdonkii | 2.7206 | 0.9319 | 0.0000 | TRUE | TRUE | FALSE |
-| 649757 | Lachnospiraceae bacterium 8 1 57FAA | 2.6652 | 0.0000 | 0.0000 | TRUE | FALSE | FALSE |
-| 457424 | Bacteroides fragilis | 0.0000 | 0.0000 | 2.6470 | FALSE | FALSE | TRUE |
-| 411903 | Collinsella aerofaciens | 0.0000 | 0.0000 | 2.4529 | FALSE | FALSE | TRUE |
-| 264199 | Streptococcus thermophilus | 0.0000 | 0.0000 | 2.3512 | FALSE | FALSE | TRUE |
-| 347253 | Streptococcus salivarius | 0.0215 | 2.1921 | 0.0000 | TRUE | TRUE | FALSE |
-| 762966 | Parasutterella excrementihominis | 1.9685 | 0.0000 | 0.0000 | TRUE | FALSE | FALSE |
-| 500632 | Clostridium nexile | 0.0000 | 0.0000 | 1.4644 | FALSE | FALSE | TRUE |
-| 411461 | Dorea formicigenerans | 0.0000 | 0.0000 | 1.4486 | FALSE | FALSE | TRUE |
-| 1547 | Clostridium ramosum | 1.4096 | 0.1704 | 0.0176 | TRUE | TRUE | TRUE |
-| 469606 | Fusobacterium nucleatum | 0.0000 | 0.0000 | 1.0447 | FALSE | FALSE | TRUE |
-| 657317 | Eubacterium rectale | 0.0013 | 1.0232 | 0.0000 | TRUE | TRUE | FALSE |
-| 411901 | Bacteroides caccae | 0.0000 | 0.0000 | 0.9751 | FALSE | FALSE | TRUE |
+| 411470 | Mediterraneibacter gnavus ATCC 29149 | 0.6679 | 75.0397 | 73.4433 | TRUE | TRUE | TRUE |
+| 411477 | Parabacteroides merdae ATCC 43184 | 48.9279 | 1.0752 | 0.0000 | TRUE | TRUE | FALSE |
+| 411476 | Bacteroides ovatus ATCC 8483 | 25.0037 | 2.0175 | 0.0000 | TRUE | TRUE | FALSE |
+| 411460 | \[Ruminococcus\] torques ATCC 27756 | 6.2248 | 1.4320 | 0.7651 | TRUE | TRUE | TRUE |
+| 537937 | Bifidobacterium longum subsp. infantis CCUG 52486 | 0.0211 | 5.1990 | 4.7582 | TRUE | TRUE | TRUE |
+| 536231 | Roseburia intestinalis L1-82 | 4.3154 | 0.0000 | 0.0000 | TRUE | FALSE | FALSE |
+| 622312 | Roseburia inulinivorans DSM 16841 | 2.9865 | 0.5195 | 0.3271 | TRUE | TRUE | TRUE |
+| 1203611 | Alistipes onderdonkii WAL 8169 | 2.7206 | 0.9319 | 0.0000 | TRUE | TRUE | FALSE |
+| 649757 | Anaerostipes hadrus ATCC 29173 | 2.6652 | 0.0000 | 0.0000 | TRUE | FALSE | FALSE |
+| 457424 | Bacteroides fragilis 3 1 12 | 0.0000 | 0.0000 | 2.6470 | FALSE | FALSE | TRUE |
+| 411903 | Collinsella aerofaciens ATCC 25986 | 0.0000 | 0.0000 | 2.4529 | FALSE | FALSE | TRUE |
+| 264199 | Streptococcus thermophilus LMG 18311 | 0.0000 | 0.0000 | 2.3512 | FALSE | FALSE | TRUE |
+| 347253 | Streptococcus salivarius JIM8777 | 0.0215 | 2.1921 | 0.0000 | TRUE | TRUE | FALSE |
+| 762966 | Parasutterella excrementihominis YIT 11859 | 1.9685 | 0.0000 | 0.0000 | TRUE | FALSE | FALSE |
+| 500632 | \[Clostridium\] nexile DSM 1787 | 0.0000 | 0.0000 | 1.4644 | FALSE | FALSE | TRUE |
+| 411461 | Dorea formicigenerans ATCC 27755 | 0.0000 | 0.0000 | 1.4486 | FALSE | FALSE | TRUE |
+| 1547 | Thomasclavelia ramosa | 1.4096 | 0.1704 | 0.0176 | TRUE | TRUE | TRUE |
+| 469606 | Fusobacterium vincentii 4 1 13 | 0.0000 | 0.0000 | 1.0447 | FALSE | FALSE | TRUE |
+| 657317 | Agathobacter rectalis M104/1 | 0.0013 | 1.0232 | 0.0000 | TRUE | TRUE | FALSE |
+| 411901 | Bacteroides caccae ATCC 43185 | 0.0000 | 0.0000 | 0.9751 | FALSE | FALSE | TRUE |
 | 469610 | Burkholderiales bacterium 1 1 47 | 0.9225 | 0.5600 | 0.0000 | TRUE | TRUE | FALSE |
-| 563192 | Bilophila wadsworthia | 0.1570 | 0.9092 | 0.0000 | TRUE | TRUE | FALSE |
-| 537012 | Bacteroides cellulosilyticus | 0.0000 | 0.0000 | 0.8784 | FALSE | FALSE | TRUE |
-| 999410 | Clostridium clostridioforme | 0.2664 | 0.8760 | 0.0000 | TRUE | TRUE | FALSE |
-| 562982 | Gemella morbillorum | 0.0000 | 0.8207 | 0.3463 | FALSE | TRUE | TRUE |
+| 563192 | Bilophila wadsworthia 3 1 6 | 0.1570 | 0.9092 | 0.0000 | TRUE | TRUE | FALSE |
+| 537012 | Bacteroides cellulosilyticus DSM 14838 | 0.0000 | 0.0000 | 0.8784 | FALSE | FALSE | TRUE |
+| 999410 | \[Clostridium\] clostridioforme CM201 | 0.2664 | 0.8760 | 0.0000 | TRUE | TRUE | FALSE |
+| 562982 | Gemella morbillorum M424 | 0.0000 | 0.8207 | 0.3463 | FALSE | TRUE | TRUE |
 
-Bacterial composition across the selected healthy–estimated–reference
-triplet.
-
-## Interactive bacterial composition table
-
-``` r
-if (knitr::is_html_output()) {
-  DT::datatable(
-    triplet_species_table,
-    rownames = FALSE,
-    filter = "top",
-    extensions = "Buttons",
-    options = list(
-      scrollX = TRUE,
-      pageLength = 20,
-      autoWidth = TRUE,
-      dom = "Bfrtip",
-      buttons = c("copy", "csv")
-    ),
-    caption = "Bacterial composition across hea27, the estimated profile, and pat6"
-  )
-}
-```
+Bacterial composition across the selected
+healthy–reconstructed–reference triplet.
 
 # Compare the three module activity profiles
 
@@ -681,17 +657,17 @@ if (knitr::is_html_output()) {
 module_activity_overview <- tibble::tibble(
   profile = c(
     "Healthy start: hea27",
-    "Estimated: hea27 to pat6",
+    "Reconstructed: hea27 to pat6",
     "CRC reference: pat6"
   ),
   n_modules = c(
     nrow(start_module_df),
-    nrow(est_module_df),
+    nrow(rec_module_df),
     nrow(ref_module_df)
   ),
   n_active = c(
     sum(start_module_df$is_active, na.rm = TRUE),
-    sum(est_module_df$is_active, na.rm = TRUE),
+    sum(rec_module_df$is_active, na.rm = TRUE),
     sum(ref_module_df$is_active, na.rm = TRUE)
   )
 ) |>
@@ -706,11 +682,11 @@ kable(
 )
 ```
 
-| profile                  | n_modules | n_active | n_inactive | fraction_active |
-|:-------------------------|----------:|---------:|-----------:|----------------:|
-| Healthy start: hea27     |       494 |       64 |        430 |           0.130 |
-| Estimated: hea27 to pat6 |       494 |       76 |        418 |           0.154 |
-| CRC reference: pat6      |       494 |       80 |        414 |           0.162 |
+| profile                      | n_modules | n_active | n_inactive | fraction_active |
+|:-----------------------------|----------:|---------:|-----------:|----------------:|
+| Healthy start: hea27         |       494 |       64 |        430 |           0.130 |
+| Reconstructed: hea27 to pat6 |       494 |       76 |        418 |           0.154 |
+| CRC reference: pat6          |       494 |       80 |        414 |           0.162 |
 
 ## Example of the detailed module activity table
 
@@ -860,65 +836,17 @@ if (knitr::is_html_output()) {
 | M00014 | Glucuronate pathway (uronate pathway) | FALSE | KO_rule_unmapped | K00002,K00008,K00699,K14756,K16190 |  |
 | M00015 | Proline biosynthesis, glutamate =\> proline | FALSE | KO_rule_unmapped | K12657 |  |
 
-## Interactive full tables
-
-The interactive tables below are available only in the HTML version of
-the report. The GitHub Markdown version contains the static previews
-shown above.
-
-``` r
-if (knitr::is_html_output()) {
-  
-  DT::datatable(
-    display_table,
-    rownames = FALSE,
-    filter = "top",
-    extensions = "Buttons",
-    options = list(
-      scrollX = TRUE,
-      pageLength = 15,
-      autoWidth = TRUE,
-      dom = "Bfrtip",
-      buttons = c("copy", "csv")
-    ),
-    caption = "KEGG module activity: display variables"
-  )
-  
-}
-```
-
-``` r
-if (knitr::is_html_output()) {
-  
-  DT::datatable(
-    diagnostic_table,
-    rownames = FALSE,
-    filter = "top",
-    extensions = "Buttons",
-    options = list(
-      scrollX = TRUE,
-      pageLength = 15,
-      autoWidth = TRUE,
-      dom = "Bfrtip",
-      buttons = c("copy", "csv")
-    ),
-    caption = "KEGG module activity: diagnostic variables"
-  )
-  
-}
-```
-
 # Triplet trajectory analysis
 
 The triplet analysis compares only the binary `is_active` status from
 the three module activity tables. Each module is assigned to one of the
-eight possible Start–Estimated–Reference activity patterns.
+eight possible Start–Reconstructed–Reference activity patterns.
 
 ``` r
 triplet_df <- triplet_module_analysis(
   pair_id = pair_id,
   start_module_df = start_module_df,
-  est_module_df = est_module_df,
+  rec_module_df = rec_module_df,
   ref_module_df = ref_module_df
 )
 ```
@@ -943,17 +871,17 @@ kable(
 )
 ```
 
-| trajectory               | n_modules | fraction_modules |
-|:-------------------------|----------:|-----------------:|
-| inactive_all             |       400 |            0.810 |
-| active_all               |        58 |            0.117 |
-| ref_exclusive            |        15 |            0.030 |
-| gained_only_in_estimated |        11 |            0.022 |
-| gained_toward_ref        |         4 |            0.008 |
-| lost_only_in_estimated   |         3 |            0.006 |
-| healthy_specific_stable  |         3 |            0.006 |
-| lost_toward_ref          |         0 |            0.000 |
-| other                    |         0 |            0.000 |
+| trajectory                   | n_modules | fraction_modules |
+|:-----------------------------|----------:|-----------------:|
+| inactive_all                 |       400 |            0.810 |
+| active_all                   |        58 |            0.117 |
+| ref_exclusive                |        15 |            0.030 |
+| gained_only_in_reconstructed |        11 |            0.022 |
+| gained_toward_ref            |         4 |            0.008 |
+| lost_only_in_reconstructed   |         3 |            0.006 |
+| healthy_specific_stable      |         3 |            0.006 |
+| lost_toward_ref              |         0 |            0.000 |
+| other                        |         0 |            0.000 |
 
 ## Extract biologically relevant trajectory groups
 
@@ -997,7 +925,7 @@ kable(lost_toward_reference)
 | module_id | module_name |
 |:----------|:------------|
 
-### Reference gains not recovered in the estimate
+### Reference gains not recovered in the reconstruction
 
 ``` r
 kable(unrecovered_gains)
@@ -1021,7 +949,7 @@ kable(unrecovered_gains)
 | M01022 | dTDP-6-deoxy-L-Tal biosynthesis, Glc-1P =\> dTDP-6-deoxy-L-Tal |
 | M01025 | dTDP-D-Fuc4NAc biosynthesis, Glc-1P =\> dTDP-D-Fuc4NAc |
 
-### Reference losses not recovered in the estimate
+### Reference losses not recovered in the reconstruction
 
 ``` r
 kable(unrecovered_losses)
@@ -1038,8 +966,8 @@ kable(unrecovered_losses)
 ## Module activity heatmap
 
 The heatmap excludes modules classified as `inactive_all`. Rows are
-split by trajectory class and columns represent Start, Estimated, and
-Reference activity.
+split by trajectory class and columns represent Start, Reconstructed,
+and Reference activity.
 
 ``` r
 output_dir <- file.path(
@@ -1081,7 +1009,7 @@ alluvial_plot <- plot_alluvial_triplets(
 alluvial_plot
 ```
 
-![](sis-kegg-module-individual-example-hea27-pat6-with-species-names_files/figure-commonmark/alluvial-triplet-1.png)
+![](sis-kegg-module-individual-example-hea27-pat6-with-species-names-v2-fixed_files/figure-commonmark/alluvial-triplet-1.png)
 
 ## Save the alluvial plot
 
@@ -1108,10 +1036,10 @@ module_id_to_plot <- triplet_df |>
 mc_plot <- module_cache[[module_id_to_plot]]
 
 healthy_res <- healthy_module_activity$module_results[[module_id_to_plot]]
-estimated_res <- estimated_module_activity$module_results[[module_id_to_plot]]
+reconstructed_res <- reconstructed_module_activity$module_results[[module_id_to_plot]]
 reference_res <- reference_module_activity$module_results[[module_id_to_plot]]
 
-rename_support_matrix <- function(profile, newNAMS) {
+rename_support_matrix <- function(profile, newNAMS_updated) {
 
   if (is.null(profile$support_mat)) {
     stop(
@@ -1121,7 +1049,7 @@ rename_support_matrix <- function(profile, newNAMS) {
   }
 
   tax_ids <- colnames(profile$support_mat)
-  species_names <- unname(newNAMS[tax_ids])
+  species_names <- unname(newNAMS_updated[tax_ids])
 
   species_names[is.na(species_names)] <-
     tax_ids[is.na(species_names)]
@@ -1135,17 +1063,17 @@ rename_support_matrix <- function(profile, newNAMS) {
 
 healthy_profile_plot <- rename_support_matrix(
   healthy_profile,
-  newNAMS
+  newNAMS_updated
 )
 
-estimated_profile_plot <- rename_support_matrix(
-  estimated_profile,
-  newNAMS
+reconstructed_profile_plot <- rename_support_matrix(
+  reconstructed_profile,
+  newNAMS_updated
 )
 
 reference_profile_plot <- rename_support_matrix(
   reference_profile,
-  newNAMS
+  newNAMS_updated
 )
 
 g_plot <- build_bipartite_from_module_entry(
@@ -1155,8 +1083,9 @@ g_plot <- build_bipartite_from_module_entry(
 shared_layout <- prep_fixed_layout(
   g_plot,
   seed = 42,
-  x_scale = 1.15,
-  y_scale = 1.40
+  x_scale = 1,
+  y_scale = 1,
+  jitter_sd = 0
 )
 ```
 
@@ -1165,16 +1094,43 @@ shared_layout <- prep_fixed_layout(
 <div class="column-screen">
 
 ``` r
+pdf("KEGG_module_hea27.pdf", width=10, height=14.24)
 plot_module_overlay(
   mc = mc_plot,
   res_reach = healthy_res,
   layout_mat = shared_layout,
-  compound_size = 22,
-  reaction_size = 16,
-  compound_label_cex = 1.05,
-  reaction_label_cex = 0.90,
-  reaction_label_dist = 1.30,
-  curved = 0.12,
+  compound_size = 25,
+  reaction_size = 25,
+  reaction_height = 20,
+  compound_label_cex = 1.2,
+  reaction_label_cex = 1.2,
+  reaction_label_dist = 0,
+  curved = 0,
+  show_ko_labels = TRUE,
+  show_bacteria_lines = TRUE,
+  profile = healthy_profile_plot,
+  ko_list = names(healthy_profile_plot$ko_present),
+  max_bacteria_shown = 3,
+  show_legends = TRUE
+)
+dev.off()
+```
+
+    png 
+      2 
+
+``` r
+plot_module_overlay(
+  mc = mc_plot,
+  res_reach = healthy_res,
+  layout_mat = shared_layout,
+  compound_size = 25,
+  reaction_size = 25,
+  reaction_height = 20,
+  compound_label_cex = 1.2,
+  reaction_label_cex = 1.2,
+  reaction_label_dist = 0,
+  curved = 0,
   show_ko_labels = TRUE,
   show_bacteria_lines = TRUE,
   profile = healthy_profile_plot,
@@ -1193,45 +1149,71 @@ title(
 ```
 
 <img
-src="sis-kegg-module-individual-example-hea27-pat6-with-species-names_files/figure-commonmark/module-overlay-healthy-1.png"
+src="sis-kegg-module-individual-example-hea27-pat6-with-species-names-v2-fixed_files/figure-commonmark/module-overlay-healthy-1.png"
 style="width:100.0%" data-fig-align="center" />
 
 </div>
 
-### Estimated profile: hea27 → pat6
+### Reconstructed profile: hea27 → pat6
 
 <div class="column-screen">
 
 ``` r
+pdf("KEGG_module_hea27_pat6.pdf", width=10, height=14.24)
 plot_module_overlay(
   mc = mc_plot,
-  res_reach = estimated_res,
+  res_reach = reconstructed_res,
   layout_mat = shared_layout,
-  compound_size = 22,
-  reaction_size = 16,
-  compound_label_cex = 1.05,
-  reaction_label_cex = 0.90,
-  reaction_label_dist = 1.30,
-  curved = 0.12,
+  compound_size = 25,
+  reaction_size = 25,
+  reaction_height = 20,
+  compound_label_cex = 1.2,
+  reaction_label_cex = 1.2,
+  reaction_label_dist = 0,
+  curved = 0,
   show_ko_labels = TRUE,
   show_bacteria_lines = TRUE,
-  profile = estimated_profile_plot,
-  ko_list = names(estimated_profile_plot$ko_present),
+  profile = reconstructed_profile_plot,
+  ko_list = names(reconstructed_profile_plot$ko_present),
   max_bacteria_shown = 3,
   show_legends = TRUE
 )
+dev.off()
+```
 
+    png 
+      2 
+
+``` r
+plot_module_overlay(
+  mc = mc_plot,
+  res_reach = reconstructed_res,
+  layout_mat = shared_layout,
+  compound_size = 25,
+  reaction_size = 25,
+  reaction_height = 20,
+  compound_label_cex = 1.2,
+  reaction_label_cex = 1.2,
+  reaction_label_dist = 0,
+  curved = 0,
+  show_ko_labels = TRUE,
+  show_bacteria_lines = TRUE,
+  profile = reconstructed_profile_plot,
+  ko_list = names(reconstructed_profile_plot$ko_present),
+  max_bacteria_shown = 3,
+  show_legends = TRUE
+)
 title(
   main = paste0(
     module_id_to_plot,
-    " — Estimated profile: hea27 to pat6"
+    " — Reconstructed profile: hea27 to pat6"
   ),
   cex.main = 1.5
 )
 ```
 
 <img
-src="sis-kegg-module-individual-example-hea27-pat6-with-species-names_files/figure-commonmark/module-overlay-estimated-1.png"
+src="sis-kegg-module-individual-example-hea27-pat6-with-species-names-v2-fixed_files/figure-commonmark/module-overlay-reconstructed-1.png"
 style="width:100.0%" data-fig-align="center" />
 
 </div>
@@ -1241,16 +1223,18 @@ style="width:100.0%" data-fig-align="center" />
 <div class="column-screen">
 
 ``` r
+pdf("KEGG_module_pat6.pdf", width=10, height=14.24)
 plot_module_overlay(
   mc = mc_plot,
   res_reach = reference_res,
   layout_mat = shared_layout,
-  compound_size = 22,
-  reaction_size = 16,
-  compound_label_cex = 1.05,
-  reaction_label_cex = 0.90,
-  reaction_label_dist = 1.30,
-  curved = 0.12,
+  compound_size = 25,
+  reaction_size = 25,
+  reaction_height = 20,
+  compound_label_cex = 1.2,
+  reaction_label_cex = 1.2,
+  reaction_label_dist = 0,
+  curved = 0,
   show_ko_labels = TRUE,
   show_bacteria_lines = TRUE,
   profile = reference_profile_plot,
@@ -1258,7 +1242,31 @@ plot_module_overlay(
   max_bacteria_shown = 3,
   show_legends = TRUE
 )
+dev.off()
+```
 
+    png 
+      2 
+
+``` r
+plot_module_overlay(
+  mc = mc_plot,
+  res_reach = reference_res,
+  layout_mat = shared_layout,
+  compound_size = 25,
+  reaction_size = 25,
+  reaction_height = 20,
+  compound_label_cex = 1.2,
+  reaction_label_cex = 1.2,
+  reaction_label_dist = 0,
+  curved = 0,
+  show_ko_labels = TRUE,
+  show_bacteria_lines = TRUE,
+  profile = reference_profile_plot,
+  ko_list = names(reference_profile_plot$ko_present),
+  max_bacteria_shown = 3,
+  show_legends = TRUE
+)
 title(
   main = paste0(
     module_id_to_plot,
@@ -1269,7 +1277,7 @@ title(
 ```
 
 <img
-src="sis-kegg-module-individual-example-hea27-pat6-with-species-names_files/figure-commonmark/module-overlay-reference-1.png"
+src="sis-kegg-module-individual-example-hea27-pat6-with-species-names-v2-fixed_files/figure-commonmark/module-overlay-reference-1.png"
 style="width:100.0%" data-fig-align="center" />
 
 </div>
@@ -1277,7 +1285,7 @@ style="width:100.0%" data-fig-align="center" />
 ## Reaction-level interpretation of the selected module
 
 The table below summarises how individual reactions changed between the
-healthy starting profile and the estimated profile. It distinguishes
+healthy starting profile and the reconstructed profile. It distinguishes
 between KO changes that directly enabled or disabled a reaction,
 additional KO support gained or lost in reactions that were already
 enabled, and reactions that entered or left a complete route because of
@@ -1287,10 +1295,10 @@ upstream changes.
 transition_table <- build_module_transition_table(
   mc = mc_plot,
   start_result = healthy_res,
-  estimated_result = estimated_res,
+  reconstructed_result = reconstructed_res,
   reference_result = reference_res,
   start_profile = healthy_profile_plot,
-  estimated_profile = estimated_profile_plot,
+  reconstructed_profile = reconstructed_profile_plot,
   reference_profile = reference_profile_plot,
   max_bacteria_per_ko = 5,
   changed_only = TRUE
@@ -1347,79 +1355,53 @@ cat(table_text, sep = "\n")
 
 | reaction | ko_status_change | route_status_change | enabling_gained_KOs | additional_gained_KOs | bacteria_supporting_enabling_gains | bacteria_supporting_additional_gains | upstream_enabling_gain_reactions | interpretation_of_the_reason_for_changes_in_module_activity |
 |----|----|----|----|----|----|----|----|----|
-| R01326 | disabled_to_enabled | entered_complete_route | K00844 |  | K00844: Saccharomyces boulardii (nom. Inval.) |  |  | The reaction changed from KO-disabled to KO-enabled following gain of K00844. The reaction entered a complete route following upstream changes. |
-| R01818 | remained_enabled | entered_complete_route |  | K17497 |  | K17497: Saccharomyces boulardii (nom. Inval.) | R01326 | The reaction was already KO-enabled, but Estimated gained additional KO support: K17497. The reaction entered a complete route downstream of reaction(s) directly enabled by KO gain: R01326. |
+| R01326 | disabled_to_enabled | entered_complete_route | K00844 |  | K00844: Saccharomyces cerevisiae |  |  | The reaction changed from KO-disabled to KO-enabled following gain of K00844. The reaction entered a complete route following upstream changes. |
+| R01818 | remained_enabled | entered_complete_route |  | K17497 |  | K17497: Saccharomyces cerevisiae | R01326 | The reaction was already KO-enabled, but Reconstructed gained additional KO support: K17497. The reaction entered a complete route downstream of reaction(s) directly enabled by KO gain: R01326. |
 | R00885 | remained_enabled | entered_complete_route |  |  |  |  | R01326 | The reaction entered a complete route downstream of reaction(s) directly enabled by KO gain: R01326. |
 
 ``` r
 cat("\n```\n")
 ```
 
-    }
 
-### Interactive full table
 
-The interactive version is available in the HTML report.
+    # Save reproducibility outputs
 
-``` r
-if (knitr::is_html_output()) {
 
-  DT::datatable(
-    transition_table,
-    rownames = FALSE,
-    filter = "top",
-    extensions = "Buttons",
-    options = list(
-      scrollX = TRUE,
-      pageLength = 20,
-      autoWidth = TRUE,
-      dom = "Bfrtip",
-      buttons = c(
-        "copy",
-        "csv"
-      )
-    ),
-    caption = paste0(
-      "Complete reaction-level transition table for ",
-      module_id_to_plot
+    ::: {.cell}
+
+    ```{.r .cell-code}
+    saveRDS(
+      start_module_df,
+      file.path(output_dir, "start_module_df.rds")
     )
-  )
-}
-```
 
-# Save reproducibility outputs
+    saveRDS(
+      rec_module_df,
+      file.path(output_dir, "rec_module_df.rds")
+    )
 
-``` r
-saveRDS(
-  start_module_df,
-  file.path(output_dir, "start_module_df.rds")
-)
+    saveRDS(
+      ref_module_df,
+      file.path(output_dir, "ref_module_df.rds")
+    )
 
-saveRDS(
-  est_module_df,
-  file.path(output_dir, "est_module_df.rds")
-)
+    saveRDS(
+      triplet_df,
+      file.path(output_dir, "triplet_df.rds")
+    )
 
-saveRDS(
-  ref_module_df,
-  file.path(output_dir, "ref_module_df.rds")
-)
+    readr::write_tsv(
+      trajectory_summary,
+      file.path(output_dir, "trajectory_summary.tsv")
+    )
 
-saveRDS(
-  triplet_df,
-  file.path(output_dir, "triplet_df.rds")
-)
+    readr::write_tsv(
+      triplet_df,
+      file.path(output_dir, "triplet_module_trajectories.tsv")
+    )
 
-readr::write_tsv(
-  trajectory_summary,
-  file.path(output_dir, "trajectory_summary.tsv")
-)
-
-readr::write_tsv(
-  triplet_df,
-  file.path(output_dir, "triplet_module_trajectories.tsv")
-)
-```
+:::
 
 # Interpretation
 
@@ -1432,8 +1414,9 @@ The three module activity profiles describe:
 The triplet trajectory classes distinguish between:
 
 - stable module activity shared across profiles;
-- module gains or losses that move the estimate toward the reference;
-- transient changes introduced only in the estimate;
+- module gains or losses that move the reconstruction toward the
+  reference;
+- transient changes introduced only in the reconstruction;
 - biologically expected reference differences that were not recovered.
 
 For this individual example, interpretation should focus primarily on
@@ -1480,23 +1463,24 @@ sessionInfo()
     loaded via a namespace (and not attached):
      [1] gtable_0.3.6        circlize_0.4.17     shape_1.4.6.1      
      [4] rjson_0.2.23        xfun_0.56           GlobalOptions_0.1.3
-     [7] tzdb_0.5.0          vctrs_0.7.1         tools_4.5.2        
-    [10] generics_0.1.4      stats4_4.5.2        parallel_4.5.2     
-    [13] tibble_3.3.1        cluster_2.1.8.1     pkgconfig_2.0.3    
-    [16] RColorBrewer_1.1-3  S7_0.2.1            S4Vectors_0.48.0   
-    [19] lifecycle_1.0.5     compiler_4.5.2      farver_2.1.2       
-    [22] textshaping_1.0.4   codetools_0.2-20    clue_0.3-66        
-    [25] htmltools_0.5.9     yaml_2.3.12         pillar_1.11.1      
-    [28] crayon_1.5.3        tidyr_1.3.2         magick_2.9.1       
-    [31] iterators_1.0.14    foreach_1.5.2       tidyselect_1.2.1   
-    [34] digest_0.6.39       stringi_1.8.7       purrr_1.2.1        
-    [37] pander_0.6.6        labeling_0.4.3      fastmap_1.2.0      
-    [40] colorspace_2.1-2    cli_3.6.6           magrittr_2.0.4     
-    [43] readr_2.1.6         withr_3.0.2         scales_1.4.0       
-    [46] bit64_4.6.0-1       rmarkdown_2.30      matrixStats_1.5.0  
-    [49] bit_4.6.0           otel_0.2.0          ragg_1.5.0         
-    [52] png_0.1-8           GetoptLong_1.1.0    hms_1.1.4          
-    [55] evaluate_1.0.5      IRanges_2.44.0      doParallel_1.0.17  
-    [58] rlang_1.2.0         Rcpp_1.1.1          glue_1.8.0         
-    [61] BiocGenerics_0.56.0 rstudioapi_0.18.0   vroom_1.7.0        
-    [64] jsonlite_2.0.0      R6_2.6.1            systemfonts_1.3.1  
+     [7] tzdb_0.5.0          Cairo_1.7-0         vctrs_0.7.1        
+    [10] tools_4.5.2         generics_0.1.4      stats4_4.5.2       
+    [13] parallel_4.5.2      tibble_3.3.1        cluster_2.1.8.1    
+    [16] pkgconfig_2.0.3     RColorBrewer_1.1-3  S7_0.2.1           
+    [19] S4Vectors_0.48.0    lifecycle_1.0.5     compiler_4.5.2     
+    [22] farver_2.1.2        textshaping_1.0.4   codetools_0.2-20   
+    [25] clue_0.3-66         htmltools_0.5.9     yaml_2.3.12        
+    [28] pillar_1.11.1       crayon_1.5.3        tidyr_1.3.2        
+    [31] magick_2.9.1        iterators_1.0.14    foreach_1.5.2      
+    [34] tidyselect_1.2.1    digest_0.6.39       stringi_1.8.7      
+    [37] purrr_1.2.1         pander_0.6.6        labeling_0.4.3     
+    [40] fastmap_1.2.0       colorspace_2.1-2    cli_3.6.6          
+    [43] magrittr_2.0.4      readr_2.1.6         withr_3.0.2        
+    [46] scales_1.4.0        bit64_4.6.0-1       rmarkdown_2.30     
+    [49] matrixStats_1.5.0   bit_4.6.0           otel_0.2.0         
+    [52] ragg_1.5.0          png_0.1-8           GetoptLong_1.1.0   
+    [55] hms_1.1.4           evaluate_1.0.5      IRanges_2.44.0     
+    [58] doParallel_1.0.17   rlang_1.2.0         Rcpp_1.1.1         
+    [61] glue_1.8.0          BiocGenerics_0.56.0 rstudioapi_0.18.0  
+    [64] vroom_1.7.0         jsonlite_2.0.0      R6_2.6.1           
+    [67] systemfonts_1.3.1  
