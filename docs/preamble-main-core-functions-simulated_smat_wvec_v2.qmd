@@ -1,0 +1,408 @@
+---
+title: "microbiomeDeconvolution core functions showcases"
+format:
+  gfm:
+    toc: true
+    toc-depth: 2
+    fig-format: png
+    fig-dpi: 300          # Bumps resolution from low default to sharp 300 DPI
+    fig-width: 12         # Width of plot device in inches
+    fig-height: 8         # Height of plot device in inches
+  html:
+   theme: cosmo
+   toc: true
+   toc-depth: 3
+   toc-location: left
+   number-sections: true
+   code-fold: true
+   code-tools: true
+   fig-width: 12
+   fig-height: 9
+   fig-responsive: true
+   self-contained: true
+execute:
+  echo: true
+  warning: false
+  message: false
+  cache: true
+  
+editor: 
+  markdown: 
+   wrap: 72
+      
+bibliography: mofa_references.bib
+nocite: '@*'
+---
+# Overview & Methodological Background
+
+This document provides complete documentation and testing workflows for **`microbiomeDeconvolution core functions`**, an R framework for estimating microbial community composition from metabolomic profiles using constrained convex optimization.
+
+Given a matrix of microbial metabolic signatures $S \in \mathbb{R}^{m \times p}$ (where $m$ is the number of metabolic features and $p$ is the number of taxa), a target metabolic profile $d \in \mathbb{R}^m$ is modeled as:
+
+$$d \approx S w \quad \text{subject to} \quad w \ge 0, \quad \sum_{j=1}^p w_j = 100$$
+
+Legitimated names for microbial metabolic signatures are: microbial programs,latent structure connecting metabolites to taxa..... 
+To test the core optimization algorithms under realistic microbial abundance structures, ground-truth bacterial composition vectors ($w$) can be simulated using a **two-component gamma-mixture distribution**:
+
+$$u_j \sim \begin{cases} \Gamma(3, 10), & \text{with probability } 0.05, \\ \Gamma(1, 0.5), & \text{with probability } 0.95, \end{cases}$$
+
+where the second parameter represents scale[cite: 4]. The unnormalized vector $u$ is normalized to sum to $100\%$, modeling a realistic community composed of a few high-abundance dominant taxa alongside a long tail of low-abundance taxa[cite: 4].
+
+---
+
+# Architecture & Module Dependency
+
+The microbiomeDeconvolution pipeline relies on three core scripts:
+
+1. **`omp_saveDetails.R`**: R6-based implementation of Orthogonal Matching Pursuit (OMP) for feature dictionary pre-selection[cite: 1].
+2. **`deconvoluteCORE.R`**: Low-level mathematical solver using `CVXR` for non-negative convex optimization[cite: 3].
+3. **`deconvoluteMAIN.R`**: High-level wrapper managing start/reference community alignments, extra taxa, and contribution matrix outputs ($C_{\text{Start}}, C_{\text{Hat}}, C_{\text{Ref}}$)[cite: 2].
+
+
+
+    
+# Purpose
+
+> **Objective.**
+> Describe the scientific objective of this workflow and the question it
+> addresses within the deconvolution pipeline.
+
+# Workflow overview
+
+```{mermaid}
+flowchart TD
+    Smat["S-matrix (Metabolites x Taxa)"]
+    wRef["wRef (Ground Truth)"]
+    wStart["wStart (Initial Composition)"]
+
+    subgraph Core Pipeline
+        MAIN["deconvoluteMAIN()"]
+        CORE["deconvoluteCORE()"]
+        OMP["omp() [R6 Class]"]
+        CVX["CVXR Solver (OSQP)"]
+    end
+
+    Out["Results List (wHat, predErr, C_Hat, Subgroups)"]
+
+    Smat --> MAIN
+    wRef --> MAIN
+    wStart --> MAIN
+    MAIN --> CORE
+    CORE -- ompCall = TRUE --> OMP
+    CORE --> CVX
+    CVX --> Out
+```
+
+# Inputs
+
+| Input | File / object | Description |
+|-------|---------------|-------------|
+| | | |
+
+# Outputs
+
+| Output | Type | Description |
+|--------|------|-------------|
+| | | |
+
+# Assumptions
+
+::: {.callout-note}
+List the assumptions that must hold before executing this workflow
+(e.g. upstream objects that must be in the R environment, pre-processing
+steps that must have completed).
+:::
+
+# Methodological decisions
+
+Explain the principal methodological choices adopted in this workflow and
+their rationale (e.g. distance metric, clustering algorithm, colour scale).
+
+# Main functions
+
+| Function / source | Role |
+|-------------------|------|
+| | |
+
+# Example
+
+
+```{r setup, echo=TRUE, eval=TRUE}
+library(conflicted)
+
+library(pheatmap)
+library(knitr)
+library(CVXR)
+library(R6)
+
+# Resolve conflicts
+conflicts_prefer(base::`%*%`)
+conflicts_prefer(stats::var)
+
+# Base & Project paths
+BASE_DIR     <- "/home/maria/deconvolve_github_persicomaria/FULL/codechuncks"
+RDATA_DIR    <- file.path(BASE_DIR, "ReverseB_Smat_18Sept2025")
+
+# Safely expand tilde for home directory
+ROOT_PROJECT <- path.expand("~/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project")
+
+DATA_DIR     <- file.path(ROOT_PROJECT, "data")
+SRC_DIR      <- file.path(ROOT_PROJECT, "src")
+FIG_DIR      <- file.path(ROOT_PROJECT, "figures")
+
+# ── Source Core Deconvolution Framework Functions ───────────────────────────
+source(file.path(SRC_DIR, "omp_saveDetails.R"))
+source(file.path(SRC_DIR, "deconvoluteCOREv2.R"))
+source(file.path(SRC_DIR, "deconvoluteMAINv3.R"))
+
+# ── Source Helper R Scripts ──────────────────────────────────────────────────
+
+# ── Load Data ────────────────────────────────────────────────────────────────
+#load(file.path(DATA_DIR, "newNAMSnewNAMSinv.rda"))
+#load(file.path(DATA_DIR, "CHEMnamsKEGGCMPDwithGlycansWithInv.rda"))
+load(file.path(DATA_DIR, "newSmatrix18Sept2025YesFilterForLowCurrencyMetabNoDupl.rda"))
+#load(file.path(DATA_DIR, "pred_err_matrix.rda"))
+
+Smat <- as.matrix(SMAT2025lowCurrencyMetabFilteredOut.nodupl)
+
+# Global optimal-matching table
+load(file.path(DATA_DIR, "indiStringPairs.rda"))
+stopifnot(
+  length(indiStringPairs) == 32,
+  length(unique(sub("_pat.*", "", indiStringPairs))) == 32
+)
+
+
+
+```
+Strategy 1: Forward-Simulate $d_{\text{Ref}}$ directly from $w_{\text{Ref}}$ (Exact Ground Truth Recovery Test).
+Instead of generating $w_{\text{Start}}$ and $w_{\text{Ref}}$ as two completely uncorrelated vectors, simulate a ground-truth composition vector $w_{\text{Ref}}$ from the Gamma mixture, generate the target profile $d_{\text{Ref}} = S_{\text{sim}} w_{\text{Ref}}$, and add a small controlled Gaussian noise vector $\epsilon$.This guarantees that a sparse, valid solution $\hat{w} \approx w_{\text{Ref}}$ exists within the convex hull of $S_{\text{sim}}$.
+```{r chunck0, echo=TRUE, eval=TRUE}
+
+# Sampling function for Gamma Mixture Distribution
+sample_gamma_mixture <- function(taxa_names, p_dominant = 0.05) {
+  p <- length(taxa_names)
+  is_dominant <- rbinom(p, size = 1, prob = p_dominant)
+  
+  u <- numeric(p)
+  n_dom <- sum(is_dominant == 1)
+  n_low <- sum(is_dominant == 0)
+  
+  if (n_dom > 0) u[is_dominant == 1] <- rgamma(n_dom, shape = 3, scale = 10)
+  if (n_low > 0) u[is_dominant == 0] <- rgamma(n_low, shape = 1, scale = 0.5)
+  
+  w <- (u / sum(u)) * 100
+  names(w) <- taxa_names
+  return(w)
+}
+
+set.seed(42)
+
+# 1. Generate S-matrix (50 metabolites x 15 taxa)
+n_rows <- 50
+n_cols <- 15
+Smat_sim <- matrix(
+  sample(c(rep(0, round(n_rows * n_cols * 0.75)), rnorm(n_rows * n_cols * 0.25, mean = 20, sd = 5))),
+  nrow = n_rows, ncol = n_cols
+)
+colnames(Smat_sim) <- paste0("Bacterium", seq_len(n_cols))
+rownames(Smat_sim) <- paste0("Metabolite", seq_len(n_rows))
+Smat_sim[1:5,1:5]
+# 2. Sample ground truth wRef using the Gamma mixture model
+sim_taxa <- colnames(Smat_sim)
+wRef_sim <- sample_gamma_mixture(sim_taxa, p_dominant = 0.2)
+
+# 3. Create a realistic wStart by perturbing wRef (simulating baseline observation)
+# Perturb active taxa and add noise
+wStart_sim <- wRef_sim + rnorm(length(wRef_sim), mean = 0, sd = 1)
+wStart_sim[wStart_sim < 0] <- 0
+wStart_sim <- (wStart_sim / sum(wStart_sim)) * 100
+
+# 4. Run Deconvolution
+res_sim <- deconvoluteMAIN(
+  Smat = Smat_sim,
+  wRef = wRef_sim,
+  wStart = wStart_sim,
+  ompCall = FALSE,
+  solver = "ECOS",
+  zero_threshold = 1e-3,
+  renormalize = TRUE
+)
+
+
+names(res_sim)
+
+```
+
+Strategy 2: Introduce Metabolic Block Structure (Co-Expression Clustering)
+
+```{r chunck1, echo=TRUE, eval=TRUE}
+# Create structured S-matrix with metabolic signatures
+set.seed(42)
+Smat_sim <- matrix(0, nrow = 50, ncol = 15)
+colnames(Smat_sim) <- paste0("Bacterium", 1:15)
+rownames(Smat_sim) <- paste0("Metabolite", 1:50)
+
+# Taxa 1-5 produce Metabolites 1-15
+Smat_sim[1:15, 1:5] <- matrix(rgamma(15 * 5, shape = 2, scale = 5), nrow = 15)
+
+# Taxa 6-10 produce Metabolites 16-35
+Smat_sim[16:35, 6:10] <- matrix(rgamma(20 * 5, shape = 2, scale = 5), nrow = 20)
+
+# Taxa 11-15 produce Metabolites 36-50
+Smat_sim[36:50, 11:15] <- matrix(rgamma(15 * 5, shape = 2, scale = 5), nrow = 15)
+```
+
+Now re run deconvolution on the new Smat_sim; adding simple block structures to $S_{\text{sim}}$ makes the dictionary columns distinguishable during optimization; then just visualize...
+
+```{r chunck2, echo=TRUE, eval=TRUE}
+
+res_sim <- deconvoluteMAIN(
+  Smat = Smat_sim,
+  wRef = wRef_sim,
+  wStart = wStart_sim,
+  ompCall = FALSE,
+  solver = "ECOS",#"OSQP",
+  zero_threshold = 1e-5,
+  renormalize = TRUE
+)
+
+names(res_sim)
+head(res_sim$wHat)
+
+# Output summary metrics
+cat("Synthetic Test Prediction Error (predErr):", res_sim$predErr, "\n")
+cat("Synthetic Test Estimation Error (estErr):  ", res_sim$estErr, "\n")
+
+
+# Format comparison matrix for heatmap
+comp_sim <- cbind(
+  `Start (wStart)`   = res_sim$wStart,
+  `Estimated (wHat)` = res_sim$wHat,
+  `Reference (wRef)` = res_sim$wRef
+)
+
+# Retain active taxa and sort by ground truth wRef
+#comp_active <- comp_sim[rowSums(comp_sim) > 0, ]
+#comp_active <- comp_active[order(comp_active[, "Reference (wRef)"], decreasing = TRUE), ]
+
+pheatmap::pheatmap(
+  comp_sim, #comp_active,
+  color = colorRampPalette(c("#FFFFFF", "#FEE0D2", "#FC9272", "#DE2D26"))(100),
+  cluster_rows = FALSE,
+  cluster_cols = FALSE,
+  display_numbers = TRUE,  # Shows exact percentages in cell boxes
+  number_format = "%.1f",
+  fontsize_number = 8,
+  border_color = "grey90",
+  main = "Synthetic Vignette: Ground Truth vs. Deconvoluted Composition"
+)
+```
+
+
+
+```{r chunck3, echo=TRUE, eval=TRUE}
+set.seed(42)
+
+# 1. Generate S-matrix (50 metabolites x 15 taxa)
+n_rows <- 50
+n_cols <- 15
+Smat_sim <- matrix(
+  sample(c(rep(0, round(n_rows * n_cols * 0.75)), rnorm(n_rows * n_cols * 0.25, mean = 20, sd = 5))),
+  nrow = n_rows, ncol = n_cols
+)
+colnames(Smat_sim) <- paste0("Bacterium", seq_len(n_cols))
+rownames(Smat_sim) <- paste0("Metabolite", seq_len(n_rows))
+
+# 2. Sample ground truth wRef using Gamma mixture
+sim_taxa <- colnames(Smat_sim)
+wRef_sim <- sample_gamma_mixture(sim_taxa, p_dominant = 0.2)
+
+# 3. Forward-project dRef and add METABOLIC NOISE (Controlled Gaussian Noise)
+dRef_exact <- as.numeric(Smat_sim %*% ((wRef_sim / sum(wRef_sim)) * 100))
+
+# Noise magnitude factor (adjust 0.05 - 0.20 to tune how tough the deconvolution gets)
+noise_factor <- 0.10  # 10% proportional noise
+dRef_noisy <- dRef_exact + rnorm(length(dRef_exact), mean = 0, sd = noise_factor * mean(abs(dRef_exact)))
+dRef_noisy[dRef_noisy < 0] <- 0
+
+# 4. Perturb wStart (Compositional noise)
+wStart_sim <- wRef_sim + rnorm(length(wRef_sim), mean = 0, sd = 3) # Increased sd for more start variation
+wStart_sim[wStart_sim < 0] <- 0
+wStart_sim <- (wStart_sim / sum(wStart_sim)) * 100
+
+# 5. Execute Deconvolution
+res_sim <- deconvoluteMAIN(
+  Smat = Smat_sim,
+  wRef = wRef_sim,
+  wStart = wStart_sim,
+  ompCall = FALSE,
+  solver = "ECOS",
+  zero_threshold = 1e-3,
+  renormalize = TRUE
+)
+
+compVec_sim <- cbind(
+  wStart = res_sim$wStart,
+  wHat   = res_sim$wHat,
+  wRef   = res_sim$wRef
+)
+
+pheatmap::pheatmap(
+  compVec_sim,
+  color = colorRampPalette(c("#FFFFFF", "#FEE0D2", "#FC9272", "#DE2D26"))(100),
+  cluster_rows = FALSE,
+  cluster_cols = FALSE,
+  display_numbers = TRUE,  # Shows exact percentages in cell boxes
+  number_format = "%.1f",
+  fontsize_number = 8,
+  border_color = "grey90",
+ main = "Synthetic Community Reconstruction",
+  
+  # --- Save figure directly to FIG_DIR ---
+  #filename = file.path(FIG_DIR, "synthetic_community_reconstruction.png"),
+  #width = 7,    # Width in inches
+  #height = 8    # Height in inches
+)
+
+# Save the active plot to FIG_DIR
+dev.copy(png, file.path(FIG_DIR, "synthetic_community_reconstruction.png"), width = 7, height = 8, units = "in", res = 300)
+dev.off()
+
+```
+
+
+
+```{r chunck4, echo=TRUE, eval=TRUE}
+#comp_real <- cbind(
+#  wStart = res_real$wStart,
+#  wHat   = res_real$wHat,
+#  wRef   = res_real$wRef
+#)
+
+# Active taxa in pair
+#comp_real_active <- comp_real[rowSums(comp_real) > 0, ]
+
+#pheatmap::pheatmap(
+#  comp_real_active,
+#  color = colorRampPalette(c("white", "gold", "darkred"))(100),
+#  cluster_rows = FALSE,
+#  cluster_cols = FALSE,
+#  border_color = "grey80",
+#  fontsize_row = 8,
+#  main = paste0("Microbial Reconstruction: ", selected_pair)
+#)
+```
+
+Describe one representative use case. Non-executed code illustrating the calling pattern:
+
+```{r chunck5, echo=TRUE, eval=TRUE}
+sessionInfo()
+```
+
+
+
+# Interpretation
+
+Explain how the outputs should be read — computationally (what the numbers
+mean) and biologically (what they imply for the CRC cohort).
