@@ -315,7 +315,7 @@ write.csv(ve_table, paste0(OUT_PREFIX, "_variance_explained.csv"), row.names = F
 plot_variance_explained(mofa_model, x = "view", y = "factor")
 ```
 
-![](02_mofa_results_files/figure-commonmark/variance-explained-1.png)
+![](cole_mofa_results_plots_dgrnlr_files/figure-commonmark/variance-explained-1.png)
 
 ## Drivers: metabolite–bacterium features
 
@@ -525,13 +525,13 @@ p_conv <- plot_loadings(VIEW_CNVRGNZ)
 p_traj
 ```
 
-![](02_mofa_results_files/figure-commonmark/loadings-plot-1.png)
+![](cole_mofa_results_plots_dgrnlr_files/figure-commonmark/loadings-plot-1.png)
 
 ``` r
 p_conv
 ```
 
-![](02_mofa_results_files/figure-commonmark/loadings-plot-2.png)
+![](cole_mofa_results_plots_dgrnlr_files/figure-commonmark/loadings-plot-2.png)
 
 ``` r
 ggsave(paste0(OUT_PREFIX, "_loadings_", VIEW_TRAJ, ".pdf"),    p_traj, width = 16, height = 12)
@@ -778,7 +778,7 @@ draw_multipanel <- function() {
 draw_multipanel()                                    # shown in the document
 ```
 
-![](02_mofa_results_files/figure-commonmark/multipanel-1.png)
+![](cole_mofa_results_plots_dgrnlr_files/figure-commonmark/multipanel-1.png)
 
 ``` r
 pdf(paste0(OUT_PREFIX, "_multipanel_k", HC_K, ".pdf"), width = 18.66, height = 20)
