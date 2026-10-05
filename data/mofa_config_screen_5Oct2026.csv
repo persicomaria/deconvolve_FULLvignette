@@ -1,0 +1,4 @@
+"run","option","total_r2","view_redundancy_cor","max_factor_cor","mean_factor_cor","silhouette","weak_frac","n_factors_requested","n_factors_retained","n_factors_dropped","had_warnings","warnings_text"
+"screen_nf5_seed42","hat-start + ref-start",51.7700552940369,0.999977165460434,0.0455394243679467,0.0176170360899215,0.655055791024058,0,5,5,0,FALSE,""
+"screen_nf5_seed42","hat-start + hat-ref",45.8404064178467,0.769945061691575,0.0454286622679575,0.0157403346682133,0.709570472216781,0,5,5,0,FALSE,""
+"screen_nf5_seed42","hat-ref + ref-start",45.9623634815216,0.766212613866342,0.045295183398507,0.0162872868599837,0.674815972490939,0,5,5,0,FALSE,""
