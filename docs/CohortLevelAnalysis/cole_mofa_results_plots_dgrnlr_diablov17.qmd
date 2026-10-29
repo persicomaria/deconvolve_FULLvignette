@@ -1,0 +1,1430 @@
+---
+title: "Cohort level: multi-omics factor analysis (2/2) — results and figures"
+format:
+  gfm:
+    toc: true
+    toc-depth: 2
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    number-sections: true
+    code-fold: true
+    code-tools: true
+    fig-width: 12
+    fig-height: 9
+    fig-responsive: true
+    embed-resources: true
+execute:
+  echo: true
+  warning: false
+  message: false
+  cache: false
+editor:
+  markdown:
+    wrap: 72
+bibliography: mofa_references.bib
+nocite: '@*'
+---
+
+# Purpose
+
+> **Objective.** Interpret the MOFA model locked by
+> `01_mofa_model.qmd`: how much variation each factor explains in the
+> trajectory and convergence views, which metabolite–bacterium
+> combinations drive each factor, how the trajectories group into
+> routes, and how factors relate to the characteristics of the attractor
+> patients and of the healthy individuals.
+>
+> This document trains nothing: it only reads the locked bundle, so it
+> renders in seconds and does not need the Python MOFA backend.
+
+# Workflow overview
+
+```{mermaid}
+flowchart TD
+    A["Locked bundle<br>mofa_lock_RUN_TAG_lockMod.rds"]
+    B["Metadata of attractors<br>and healthy origins"]
+    C["Variance explained<br>factor classes"]
+    D["Drivers: weights of<br>metabolite–bacterium features"]
+    E["Routes: clustering of<br>trajectories on factor scores"]
+    F["Driver figures<br>trajectory and convergence view"]
+    G["Factor–metadata associations"]
+    H["Discriminant features per grouping<br>DIABLO + plotLoadings"]
+
+    A --> C --> D --> F
+    A --> B --> E --> F
+    B --> G
+    A --> E
+    D --> H
+    E --> H
+```
+
+# Inputs
+
+| Input | File / object | Description |
+|-------|---------------|-------------|
+| Locked bundle | `data/mofa_lock_<RUN_TAG_lockMod>.rds` | Final model, scaled views, pairs (`best_per_hea`), weight differences (`delta_w_traj`, `delta_w_conv`, `delta_w_base`), bacterium roles (`taxon_role`), manifest |
+| Cohort metadata | `data/wirbel_meta.csv` | One row per individual (`hea*`, `pat*`) |
+| Name dictionaries | taxon id → species, KEGG id → compound | Human-readable labels |
+| Metadata builder | `src/mofa_dGRNLR_build_metadata_optimal.v2.R` | One row per pair, describing the attractor patient |
+
+# Outputs
+
+| Output | Type | Description |
+|--------|------|-------------|
+| `*_variance_explained.csv` | table | Variance explained per factor and view (%) |
+| `*_drivers_features.csv` | table | Top features per factor and view, with names and weights |
+| `*_drivers_bacteria.csv` | table | Same drivers aggregated per bacterium |
+| `*_factor_scores.csv` | table | Factor score of each trajectory, with route and metadata |
+| `*_loadings_by_factor_both_views.pdf` | figure | Top weights per factor, both views side by side |
+| `*_drivers_trajectory_<W>x<H>mm.pdf` | figure | Four-panel driver figure, trajectory view (main) |
+| `*_drivers_convergence_<W>x<H>mm.pdf` | figure | Four-panel driver figure, convergence view (supplementary) |
+| `*_plotLoadings_<grouping>.pdf` | figure | Discriminant features per view and component, for routes, attractor stage and attractor |
+| `*_plotLoadings_selected_features.csv` | table | Selected features, loadings and characterized group |
+| `*_equifinality_bacterium_patterns.csv` | table | Route-core, trajectory-specific and intermediate driving bacteria, per factor and route |
+| `*_equifinality_metabolite_within_routes.csv` | table | Metabolites driving trajectories within a route, with their bacterial suppliers |
+| `*_equifinality_metabolite_across_routes.csv` | table | Metabolites driving trajectories in several routes, with suppliers per route |
+
+# Assumptions
+
+::: callout-note
+- `01_mofa_model.qmd` has been rendered and the bundle exists for
+  `RUN_TAG_lockMod`, **in its current version** (with the weight
+  differences and bacterium roles of Step 6; bundles written before
+  22 Oct 2026 lack them and are rejected by the `load-lock` chunk).
+- The name dictionaries map **id → name** (not the inverse).
+:::
+
+# Methodological decisions
+
+- **Views.** *Trajectory* = hat − start; *convergence* = hat − ref (the
+  deconvolution residual). Both were scaled to unit standard deviation
+  before training, so weights are comparable between views.
+- **Drivers.** The drivers of a factor are the features with the largest
+  absolute weights. Within one bacterium, the compound features are
+  scaled copies of each other (they differ by a stoichiometric
+  constant), so drivers are also reported per bacterium.
+- **Factor classes.** A factor is *trajectory-driven* or
+  *convergence-driven* when more than 65 % of its variance explained
+  comes from that view, *mixed* otherwise, and *weak* when it explains
+  less than 1 % in both views.
+- **Routes.** Trajectories are clustered on their factor scores (Ward
+  linkage on correlation distance, 1 − Pearson).
+- **Associations.** Attractor characteristics take one value per
+  attractor patient, repeated over its trajectories, so their effective
+  sample size is the number of attractors, not the number of
+  trajectories. All tests are descriptive.
+
+# Analysis
+
+## Setup
+
+```{r setup, echo=TRUE, eval=TRUE}
+# ── Paths ────────────────────────────────────────────────────────────────────
+PROJECT_ROOT <- path.expand("~/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project")
+SRC_DIR      <- file.path(PROJECT_ROOT, "src")
+DATA_DIR     <- file.path(PROJECT_ROOT, "data")
+FIG_DIR      <- file.path(PROJECT_ROOT, "figures")
+METADATA     <- file.path(DATA_DIR, "wirbel_meta.csv")
+dir.create(FIG_DIR, showWarnings = FALSE, recursive = TRUE)
+
+# Name dictionaries (id -> name). Adjust the file names to yours.
+DICT_TAXA_FILE <- file.path(DATA_DIR, "newNAMS_updated_inv.rda")        # contains newNAMS_updated
+DICT_CHEM_FILE <- file.path(DATA_DIR, "CHEMnamsKEGGCMPD_inv_new.rda")   # contains CHEMnamsKEGGCMPD_new
+
+# ── Run to load ──────────────────────────────────────────────────────────────
+RUN_TAG_lockMod <- "5Oct2026"
+RUN_TAG_current <- "22Oct2026"
+# ── Parameters ───────────────────────────────────────────────────────────────
+VIEW_TRAJ    <- "hat_minus_start"   # trajectory: start -> estimate
+VIEW_CNVRGNZ <- "hat_minus_ref"     # convergence: estimate vs reference
+HC_K         <- 7                   # number of routes
+N_TOP        <- 55                  # drivers kept per factor and view
+N_SHOW       <- 10                  # drivers shown in the printed tables
+N_PLOT       <- 15                  # drivers shown in the loading plots
+WEAK_R2      <- 1                   # % variance below which a factor is weak
+
+library(MOFA2)
+library(mixOmics)        # before dplyr: mixOmics attaches MASS, whose select() would mask dplyr's
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(ggrepel)
+library(RColorBrewer)
+library(ComplexHeatmap)
+library(circlize)
+library(grid)
+library(umap)
+library(knitr)
+
+source(file.path(SRC_DIR, "mofa_dGRNLR_build_metadata_optimal.v2.R"))
+
+OUT_PREFIX <- file.path(FIG_DIR, paste0("mofa_dgrnlr_", RUN_TAG_current))
+```
+
+## The locked model
+
+```{r load-lock, echo=TRUE, eval=TRUE}
+
+lock <- readRDS(file.path(DATA_DIR, sprintf("mofa_lock_%s.rds", RUN_TAG_lockMod)))
+
+mofa_model <- lock$final_model
+manifest   <- lock$manifest
+
+# The views used here must be the views of the locked model
+stopifnot(all(c(VIEW_TRAJ, VIEW_CNVRGNZ) %in% views_names(mofa_model)))
+
+factors_matrix <- get_factors(mofa_model)[[1]]   # trajectories × factors
+samples        <- rownames(factors_matrix)       # the order every panel follows
+FACTOR_NAMES   <- colnames(factors_matrix)
+N_FACT         <- length(FACTOR_NAMES)
+
+# The bundle must contain the outputs of Step 6 of document 1 (current version)
+needed_in_lock <- c("delta_w_traj", "delta_w_conv", "delta_w_base", "taxon_role")
+missing_in_lock <- setdiff(needed_in_lock, names(lock))
+if (length(missing_in_lock) > 0)
+  stop(sprintf(paste0("The bundle mofa_lock_%s.rds was written by an older version of ",
+                      "document 1 and lacks: %s. Re-render 01_mofa_model.qmd ",
+                      "(RUN_TAG = \"%s\"): only Step 6 and the lock will run."),
+               RUN_TAG_lockMod, paste(missing_in_lock, collapse = ", "), RUN_TAG_lockMod))
+
+stopifnot(identical(samples, manifest$samples),
+          all(vapply(lock[needed_in_lock], function(m) identical(rownames(m), samples), logical(1))))
+
+cat(sprintf("Run %s | configuration: %s | %d factors | %d trajectories | created %s\n",
+            manifest$run_tag, names(manifest$configuration), N_FACT,
+            length(samples), format(manifest$created, "%Y-%m-%d")))
+```
+
+## Name dictionaries
+
+```{r dictionaries, echo=TRUE, eval=TRUE}
+load(DICT_TAXA_FILE)
+load(DICT_CHEM_FILE)
+newNAMS          <- newNAMS_updated        # taxon id -> species
+CHEMnamsKEGGCMPD <- CHEMnamsKEGGCMPD_new   # KEGG id  -> compound
+
+# Feature names are dGRNLR_<KEGG>_<taxon>. MOFA appends _<view> to features
+# present in both views; this suffix is removed before parsing.
+SUFFIX_RX  <- "_(hat_minus_start|ref_minus_start|hat_minus_ref)$"
+feat_clean <- sub(SUFFIX_RX, "", unlist(features_names(mofa_model)))
+kegg_all   <- unique(sub("^dGRNLR_([^_]+)_.*$", "\\1", feat_clean))
+taxa_all   <- unique(sub("^dGRNLR_[^_]+_(.+)$", "\\1", feat_clean))
+
+# Share of the model's ids that get a readable name (should be close to 1)
+round(c(taxa_named = mean(taxa_all %in% names(newNAMS)),
+        kegg_named = mean(kegg_all %in% names(CHEMnamsKEGGCMPD))), 3)
+```
+
+## Metadata
+
+Each trajectory is described by its **attractor** patient (age, sex,
+BMI, tumour stage) and, with the prefix `hea_`, by its healthy origin.
+
+```{r metadata, echo=TRUE, eval=TRUE}
+metadata <- build_mofa_metadata_optimal_trajectories(
+  indiStringPairs = samples,
+  wirbel_csv_path = METADATA,
+  attractor       = "pat",
+  pred_err_table  = lock$best_per_hea,
+  extra_cols      = NULL
+)
+
+# Characteristics of the healthy origin of each trajectory
+wb <- readr::read_csv(METADATA, col_types = readr::cols(.default = "c"),
+                      show_col_types = FALSE, name_repair = "minimal")
+names(wb)[1] <- "healthy_id"
+wb_hea <- wb %>%
+  filter(grepl("^hea", healthy_id)) %>%
+  mutate(age = as.numeric(age), BMI = as.numeric(BMI)) %>%
+  select(healthy_id, hea_age = age, hea_gender = gender, hea_BMI = BMI)
+
+metadata <- left_join(metadata, wb_hea, by = "healthy_id")
+stopifnot(identical(metadata$sample, samples))
+
+kable(head(metadata[, c("sample", "attractor_id", "pred_err", "CRC_stage",
+                        "age", "gender", "BMI", "hea_age", "hea_gender", "hea_BMI")]),
+      digits = 4)
+```
+
+## Variance explained
+
+Variance explained is reported in percent, per factor and per view.
+
+```{r variance-explained, echo=TRUE, eval=TRUE, fig.width=7, fig.height=5}
+ve        <- get_variance_explained(mofa_model)
+var_exp   <- ve$r2_per_factor[[1]][FACTOR_NAMES, , drop = FALSE]   # factors × views, %
+total_var <- ve$r2_total[[1]]                                      # per view, %
+
+classify_factor <- function(r2_row) {
+  traj <- r2_row[[VIEW_TRAJ]]; conv <- r2_row[[VIEW_CNVRGNZ]]
+  if (max(traj, conv) < WEAK_R2) return("weak")
+  ratio <- traj / (traj + conv)
+  if (ratio > 0.65) return("trajectory_driven")
+  if (ratio < 0.35) return("convergence_driven")
+  "mixed"
+}
+factor_classes      <- apply(var_exp, 1, classify_factor)
+total_r2_per_factor <- rowSums(var_exp)
+
+ve_table <- data.frame(factor = FACTOR_NAMES,
+                       trajectory  = var_exp[, VIEW_TRAJ],
+                       convergence = var_exp[, VIEW_CNVRGNZ],
+                       total       = total_r2_per_factor,
+                       class       = factor_classes)
+kable(ve_table, digits = 2, row.names = FALSE,
+      caption = "Variance explained (%) per factor and view")
+cat(sprintf("Total variance explained: trajectory %.1f %%, convergence %.1f %%\n",
+            total_var[[VIEW_TRAJ]], total_var[[VIEW_CNVRGNZ]]))
+
+write.csv(ve_table, paste0(OUT_PREFIX, "_variance_explained.csv"), row.names = FALSE)
+
+plot_variance_explained(mofa_model, x = "view", y = "factor")
+```
+
+## Drivers: metabolite–bacterium features
+
+Each feature is one metabolite–bacterium combination. Its weight on a
+factor says how strongly, and in which direction, the feature follows
+that factor across trajectories.
+
+```{r drivers, echo=TRUE, eval=TRUE}
+weights_df <- get_weights(mofa_model, as.data.frame = TRUE) %>%
+  as_tibble() %>%
+  transmute(feature = sub(SUFFIX_RX, "", as.character(feature)),
+            factor  = as.character(factor),
+            view    = as.character(view),
+            weight  = value) %>%
+  mutate(kegg_id  = sub("^dGRNLR_([^_]+)_.*$", "\\1", feature),
+         taxon_id = sub("^dGRNLR_[^_]+_(.+)$", "\\1", feature),
+         compound = unname(CHEMnamsKEGGCMPD[kegg_id]),
+         species  = unname(newNAMS[taxon_id]),
+         label    = paste0(coalesce(species, taxon_id), " | ", coalesce(compound, kegg_id)))
+
+# Parsing check: KEGG compound (C#####) or glycan (G#####) ids expected
+stopifnot(all(grepl("^[CG][0-9]{5}$", weights_df$kegg_id)))
+
+drivers <- weights_df %>%
+  group_by(factor, view) %>%
+  slice_max(abs(weight), n = N_TOP, with_ties = FALSE) %>%
+  mutate(rank = row_number(), direction = ifelse(weight > 0, "+", "−")) %>%
+  ungroup()
+
+write.csv(drivers, paste0(OUT_PREFIX, "_drivers_features.csv"), row.names = FALSE)
+
+# Top drivers of each factor in the trajectory view
+for (fc in FACTOR_NAMES) {
+  tab <- drivers %>%
+    filter(factor == fc, view == VIEW_TRAJ, rank <= N_SHOW) %>%
+    select(rank, species, compound, kegg_id, taxon_id, weight)
+  print(kable(tab, digits = 3,
+              caption = sprintf("%s (%s) — top %d trajectory drivers",
+                                fc, factor_classes[[fc]], N_SHOW)))
+}
+```
+
+### Drivers per bacterium
+
+Because the compound features of one bacterium move together, the
+bacterium is the natural unit of a driver; the compounds listed are its
+metabolic partners among the top features.
+
+```{r drivers-bacteria, echo=TRUE, eval=TRUE}
+drivers_bact <- drivers %>%
+  group_by(factor, view, taxon_id) %>%
+  summarise(species        = coalesce(first(species), first(taxon_id)),
+            n_features     = n(),
+            max_abs_weight = max(abs(weight)),
+            best_rank      = min(rank),
+            compounds      = paste(head(coalesce(compound, kegg_id), 6), collapse = "; "),
+            .groups = "drop") %>%
+  arrange(factor, view, best_rank)
+
+write.csv(drivers_bact, paste0(OUT_PREFIX, "_drivers_bacteria.csv"), row.names = FALSE)
+
+for (fc in FACTOR_NAMES) {
+  tab <- drivers_bact %>%
+    filter(factor == fc, view == VIEW_TRAJ) %>%
+    select(species, n_features, max_abs_weight, best_rank, compounds)
+  print(kable(tab, digits = 3,
+              caption = sprintf("%s — bacteria among the top %d trajectory drivers", fc, N_TOP)))
+}
+```
+
+### Loading plots
+
+```{r loadings-plot, echo=TRUE, eval=TRUE, fig.width=16, fig.height=12}
+view_labels <- setNames(c("Trajectory (hat − start)", "Convergence (hat − ref)"),
+                        c(VIEW_TRAJ, VIEW_CNVRGNZ))
+
+plot_loadings_factor <- function(fc, n = N_PLOT) {
+  top <- drivers %>% filter(factor == fc, rank <= n)          # top n in each view
+  top_feats <- unique(top$feature)
+
+  d <- tidyr::expand_grid(feature = top_feats, view = c(VIEW_TRAJ, VIEW_CNVRGNZ)) %>%
+    left_join(weights_df %>% filter(factor == fc) %>% select(feature, view, weight),
+              by = c("feature", "view")) %>%
+    left_join(weights_df %>% distinct(feature, label), by = "feature") %>%
+    mutate(is_top = paste(feature, view) %in% paste(top$feature, top$view),
+           view   = factor(view, levels = names(view_labels), labels = view_labels))
+
+  # Row order, from bottom to top:
+  #   1. top trajectory features with a negative trajectory weight (blue, left panel)
+  #   2. features top only in the convergence view, ordered by their convergence
+  #      weight, so the middle of the right panel reads blue then red
+  #   3. top trajectory features with a positive trajectory weight (red, left panel)
+  w_wide <- d %>%
+    select(feature, view, weight, is_top) %>%
+    mutate(view = ifelse(view == view_labels[[VIEW_TRAJ]], "traj", "conv")) %>%
+    tidyr::pivot_wider(names_from = view, values_from = c(weight, is_top))
+  ord <- w_wide %>%
+    mutate(block = case_when(is_top_traj & coalesce(weight_traj, 0) < 0 ~ 1L,
+                             !is_top_traj                               ~ 2L,
+                             TRUE                                       ~ 3L),
+           key   = ifelse(block == 2L, coalesce(weight_conv, 0), coalesce(weight_traj, 0))) %>%
+    arrange(block, key) %>%
+    pull(feature)
+  d$feature <- factor(d$feature, levels = ord)
+  labs_y <- setNames(d$label, d$feature)
+
+  ggplot(d, aes(weight, feature)) +
+    geom_vline(xintercept = 0, colour = "grey60") +
+    geom_col(aes(fill = weight > 0, alpha = is_top), na.rm = TRUE) +
+    geom_point(data = filter(d, is.na(weight)), aes(x = 0), shape = 4, colour = "grey40") +
+    facet_grid(. ~ view) +
+    scale_y_discrete(labels = labs_y) +
+    scale_fill_manual(values = c(`TRUE` = "#B2182B", `FALSE` = "#2166AC"), guide = "none") +
+    scale_alpha_manual(values = c(`TRUE` = 1, `FALSE` = 0.35),
+                       labels = c(`TRUE` = sprintf("top %d in this view", n),
+                                  `FALSE` = "outside top in this view"),
+                       name = NULL) +
+    labs(title = sprintf("%s (%s) — R² trajectory %.1f %%, convergence %.1f %%",
+                         fc, factor_classes[[fc]],
+                         var_exp[fc, VIEW_TRAJ], var_exp[fc, VIEW_CNVRGNZ]),
+         subtitle = "× = feature not among the 10,000 kept in that view",
+         x = "Weight (views scaled to unit SD)", y = NULL) +
+    theme_bw(base_size = 10) +
+    theme(legend.position = "bottom")
+}
+
+loading_plots <- setNames(lapply(FACTOR_NAMES, plot_loadings_factor), FACTOR_NAMES)
+for (p in loading_plots) print(p)
+
+pdf(paste0(OUT_PREFIX, "_loadings_by_factor_both_views.pdf"), width = 13, height = 8)
+for (p in loading_plots) print(p)
+invisible(dev.off())
+```
+
+## Routes: clustering of trajectories
+
+```{r routes, echo=TRUE, eval=TRUE}
+d_corr      <- as.dist(1 - cor(t(factors_matrix), method = "pearson"))
+hc_final    <- hclust(d_corr, method = "ward.D2")
+hc_clusters <- cutree(hc_final, k = HC_K)          # named by trajectory
+
+# Routes are assigned by trajectory name, never by position
+metadata$route <- factor(paste0("Route_", hc_clusters[metadata$sample]),
+                         levels = paste0("Route_", seq_len(HC_K)))
+
+kable(table(Route = metadata$route, Attractor = metadata$attractor_id),
+      caption = "Trajectories per route and attractor")
+
+scores_out <- data.frame(sample = samples, factors_matrix) %>%
+  left_join(metadata, by = "sample")
+write.csv(scores_out, paste0(OUT_PREFIX, "_factor_scores.csv"), row.names = FALSE)
+```
+
+## Driver figures
+
+Two four-panel figures show the drivers of the MOFA factors, one per
+view, with the same layout:
+
+- **A, left:** factor scores of each trajectory (shared by both figures),
+  with route, attractor stage and prediction error; above each factor,
+  its variance explained in the trajectory and convergence views.
+- **A, right:** the weight difference that matches the view, for the
+  bacteria of panel C: **wHat − wStart** (the move made by the
+  algorithm) for the trajectory view, **wHat − wRef** (the gap to the
+  attractor) for the convergence view. Strips above the columns mark the
+  factor(s) selecting each bacterium in C, and a bar shows the role of
+  the bacterium across the trajectories (effective extra used, kept,
+  dropped, missed, …).
+- **B:** UMAP of the factor space (shared by both figures).
+- **C:** the strongest metabolite–bacterium pairs of each factor in that
+  view. Bacteria are numbered, with the same number in A.
+
+The variance explained by each factor **in the view of the figure** is
+shown next to the factor everywhere it appears (title, factor strips,
+legend of C). Colours are kept to a minimum: one colour per route and
+per factor, shades of one hue for the attractor stage, black and white
+for factor membership.
+
+Each figure is drawn at its final printed size (a full A4 page minus
+the caption), and every heatmap panel is measured and its cells shrunk
+until it fits its area.
+
+```{r figure-settings, echo=TRUE, eval=TRUE}
+# ── Page geometry ────────────────────────────────────────────────────────────
+FIG_W_MM <- 180          # \textwidth of the Overleaf template, in mm (pt / 2.845)
+FIG_H_MM <- 250          # full A4 page (297 mm) minus margins and room for the caption
+TITLE_MM <- 7            # strip for the figure title
+ROLE_LEG_MM <- 9         # strip below the title for the role legend
+TOP_FRAC         <- 0.58 # share of the remaining height for the top panel (A)
+BOTTOM_LEFT_FRAC <- 0.42 # share of the bottom width for the UMAP (B)
+
+# ── Content ──────────────────────────────────────────────────────────────────
+N_PAIRS_BOTTOM    <- 15  # metabolite–bacterium pairs per factor, panel C
+MAX_CMPD_PER_BACT <- 3   # cap per bacterium in panel C
+
+# ── Starting cell sizes, in mm (shrunk automatically if a panel does not fit) ─
+CELL_W_LEFT      <- 4
+CELL_W_RIGHT_MAX <- 3
+CELL_BOTTOM_MAX  <- 3.5
+COL_LAB_MM       <- 28   # room for rotated bacterium names
+ROLE_BAR_MM      <- 8    # height of the role bars above panel A right
+MIN_CELL_MM      <- 0.8
+
+# ── Helpers ──────────────────────────────────────────────────────────────────
+PT_PER_MM  <- 2.845
+fit_font   <- function(cell_mm, max_pt = 7) min(max_pt, 0.9 * cell_mm * PT_PER_MM)
+short_name <- function(x) sub("^([A-Z])[a-z]+ ", "\\1. ", gsub("_", " ", x))
+trunc_lab  <- function(x, n = 28) ifelse(nchar(x) > n, paste0(substr(x, 1, n - 1), "…"), x)
+name_or_id <- function(ids, dict) {
+  nm <- unname(dict[ids])
+  ifelse(is.na(nm) | nm == "", ids, nm)
+}
+fshort <- function(f) sub("^Factor", "F", f)
+
+# Size (mm) of a heatmap or heatmap list once drawn, legends included
+# (drawn on a null device, so nothing appears in the document)
+measure_mm <- function(ht, ...) {
+  pdf(NULL, width = FIG_W_MM / 25.4, height = FIG_H_MM / 25.4)
+  on.exit(dev.off())
+  d <- draw(ht, ...)
+  c(w = convertWidth(ComplexHeatmap:::width(d),  "mm", valueOnly = TRUE),
+    h = convertHeight(ComplexHeatmap:::height(d), "mm", valueOnly = TRUE))
+}
+
+# ── Metadata in the row order of every panel ─────────────────────────────────
+meta_aligned <- metadata[match(samples, metadata$sample), ]
+stopifnot(identical(meta_aligned$sample, samples))
+
+# ── Palettes ─────────────────────────────────────────────────────────────────
+route_cols  <- setNames(c("#E41A1C", "#377EB8", "gold3", "#4DAF4A",
+                          "#6666CC", "magenta", "brown")[seq_len(HC_K)],
+                        paste0("Route_", seq_len(HC_K)))
+stage_cols  <- c("0" = "#FEE5D9", "i" = "#FCAE91", "ii" = "#FB6A4A",   # one hue, light to dark
+                 "iii" = "#CB181D", "iv" = "#67000D")
+factor_cols <- setNames(brewer.pal(max(3, N_FACT), "Set2")[seq_len(N_FACT)], FACTOR_NAMES)
+class_short <- c(trajectory_driven = "traj", convergence_driven = "conv",
+                 mixed = "mixed", weak = "weak")
+
+# Roles of a bacterium in a pair (defined in document 1, Step 6)
+role_cols <- c(extra_used            = "#D95F02",
+               extra_used_in_patient = "#E7298A",
+               start_only_kept       = "#7570B3",
+               shared_kept           = "#1B9E77",
+               shared_dropped        = "#A6DBA0",
+               start_only_dropped    = "#CBC9E2",
+               patient_only_missed   = "#666666",
+               absent                = "#F0F0F0")
+role_labels <- c(extra_used            = "Extra, used",
+                 extra_used_in_patient = "Extra, used, also in patient",
+                 start_only_kept       = "Start only, kept",
+                 shared_kept           = "Shared, kept",
+                 shared_dropped        = "Shared, dropped",
+                 start_only_dropped    = "Start only, dropped",
+                 patient_only_missed   = "Patient only, missed",
+                 absent                = "Absent")
+stopifnot(setequal(names(role_cols), lock$manifest$roles))
+# Drawn in its own strip below the title (explicit print-size fonts: a Legend()
+# takes its font sizes when created, not from ht_opt)
+role_legend <- Legend(title = "Role across trajectories", labels = role_labels[names(role_cols)],
+                      legend_gp = gpar(fill = role_cols), nrow = 2, by_row = TRUE,
+                      direction = "horizontal",
+                      title_position = "leftcenter",
+                      title_gp  = gpar(fontsize = 6, fontface = "bold"),
+                      labels_gp = gpar(fontsize = 5),
+                      grid_height = unit(2.5, "mm"), grid_width = unit(2.5, "mm"))
+draw_role_legend <- function() draw(role_legend, x = unit(1, "mm"), just = "left")
+
+# Weight differences: one colour scale shared by all figures, so they are comparable
+SYMLOG_A   <- 1e-3                                 # linear zone: |Δw| below 0.1 % abundance
+symlog     <- function(x) sign(x) * log10(1 + abs(x) / SYMLOG_A)
+DELTA_MAX  <- max(abs(c(lock$delta_w_traj, lock$delta_w_conv)))
+breaks_vec <- DELTA_MAX * c(-1, -0.1, -0.01, 0, 0.01, 0.1, 1)
+col_delta  <- colorRamp2(symlog(breaks_vec),
+                         colorRampPalette(c("blue", "aquamarine", "grey", "white",
+                                            "yellow", "violetred1", "magenta"))(length(breaks_vec)))
+delta_legend_param <- list(at = symlog(breaks_vec), labels = signif(breaks_vec, 2))
+
+# ── Small, print-size defaults for every heatmap of these figures ────────────
+ht_opt(RESET = TRUE)
+ht_opt(legend_title_gp    = gpar(fontsize = 6, fontface = "bold"),
+       legend_labels_gp   = gpar(fontsize = 5),
+       legend_grid_height = unit(2.5, "mm"),
+       legend_grid_width  = unit(2.5, "mm"),
+       simple_anno_size   = unit(2, "mm"))
+
+# ── Areas of the page ────────────────────────────────────────────────────────
+TOP_H_MM     <- (FIG_H_MM - TITLE_MM - ROLE_LEG_MM) * TOP_FRAC
+BOTTOM_H_MM  <- FIG_H_MM - TITLE_MM - ROLE_LEG_MM - TOP_H_MM
+BOTTOM_R_MM  <- FIG_W_MM * (1 - BOTTOM_LEFT_FRAC)
+CELL_H_START <- (TOP_H_MM - (2 * N_FACT + ROLE_BAR_MM + 4) - COL_LAB_MM - 4) / length(samples)
+
+TOP_DRAW_ARGS <- list(ht_gap = unit(2, "mm"), merge_legends = TRUE,
+                      heatmap_legend_side = "right", annotation_legend_side = "right")
+```
+
+### Shared panels: factor scores and UMAP
+
+```{r panel-left, echo=TRUE, eval=TRUE}
+score_matrix_scaled <- scale(factors_matrix)          # rows in `samples` order
+left_labels <- sprintf("%s · %s · %.1f%%", fshort(FACTOR_NAMES),
+                       class_short[factor_classes], total_r2_per_factor)
+R2_traj <- var_exp[, VIEW_TRAJ]
+R2_conv <- var_exp[, VIEW_CNVRGNZ]
+
+build_left <- function(cell_w, cell_h) {
+  row_ha <- rowAnnotation(
+    Route     = as.character(meta_aligned$route),
+    CRC_stage = as.character(meta_aligned$CRC_stage),
+    Pred_err  = meta_aligned$pred_err,
+    col = list(Route     = route_cols,
+               CRC_stage = stage_cols,
+               Pred_err  = colorRamp2(range(meta_aligned$pred_err, na.rm = TRUE),
+                                      c("white", "black"))),
+    annotation_name_side = "bottom", annotation_name_gp = gpar(fontsize = 5),
+    gap = unit(0.5, "mm")
+  )
+  # Variance explained in each view, written as numbers (no colour scale)
+  r2_text <- function(x) anno_text(sprintf("%.1f", x), rot = 0, just = "center",
+                                   location = 0.5, gp = gpar(fontsize = 5),
+                                   height = unit(2.5, "mm"))
+  top_ha <- HeatmapAnnotation(
+    `R² traj (%)` = r2_text(R2_traj),
+    `R² conv (%)` = r2_text(R2_conv),
+    annotation_name_side = "left", annotation_name_gp = gpar(fontsize = 5),
+    annotation_name_rot = 0, gap = unit(0.5, "mm")
+  )
+  Heatmap(
+    score_matrix_scaled, name = "z-score",
+    col = colorRamp2(seq(-3, 3, length.out = 100),
+                     colorRampPalette(rev(brewer.pal(11, "RdBu")))(100)),
+    left_annotation = row_ha, top_annotation = top_ha,
+    width  = unit(N_FACT * cell_w, "mm"),
+    height = unit(length(samples) * cell_h, "mm"),    # row height of the whole top panel
+    cluster_rows = as.dendrogram(hc_final), cluster_columns = TRUE,
+    row_dend_width = unit(6, "mm"), column_dend_height = unit(4, "mm"),
+    show_row_names = FALSE,                           # sample names shown on the far right
+    column_labels = left_labels, column_names_rot = 90,
+    column_names_gp = gpar(fontsize = fit_font(cell_w)),
+    column_names_max_height = unit(COL_LAB_MM, "mm"),
+    border = FALSE
+  )
+}
+```
+
+```{r panel-umap, echo=TRUE, eval=TRUE}
+umap_config <- umap.defaults
+umap_config$n_neighbors  <- min(10, length(samples) - 1)
+umap_config$random_state <- 42
+umap_res <- umap(factors_matrix, config = umap_config)
+
+umap_df <- data.frame(sample = samples,
+                      UMAP1  = umap_res$layout[samples, 1],
+                      UMAP2  = umap_res$layout[samples, 2]) %>%
+  left_join(metadata, by = "sample")
+
+STAGE_SHAPES <- c("i" = 16, "ii" = 17, "iii" = 15, "iv" = 18, "0" = 21)
+p_umap <- ggplot(umap_df, aes(UMAP1, UMAP2)) +
+  geom_point(aes(color = route, shape = CRC_stage), size = 1.4, alpha = 0.85) +
+  geom_text_repel(aes(label = sample), size = 1.5, max.overlaps = 15,
+                  segment.size = 0.2, min.segment.length = 0.1) +
+  scale_color_manual(values = route_cols) +
+  scale_shape_manual(values = STAGE_SHAPES) +
+  labs(title = "Factor space (UMAP)", color = "Route", shape = "Attractor stage") +
+  theme_classic(base_size = 6) +
+  theme(legend.key.size = unit(2.5, "mm"),
+        legend.spacing  = unit(1, "mm"),
+        plot.margin     = margin(2, 2, 2, 2, "mm"))
+```
+
+### Driver panels, built for any view
+
+The selection of drivers and the two driver panels are written once, as
+functions of the view, and used for both figures.
+
+```{r driver-functions, echo=TRUE, eval=TRUE}
+# ── Selection of drivers in one view ─────────────────────────────────────────
+select_drivers <- function(view) {
+  w <- weights_df %>% filter(view == !!view)
+
+  # Panel C: strongest pairs per factor, at most MAX_CMPD_PER_BACT compounds per bacterium
+  pairs_bottom <- w %>%
+    group_by(factor, taxon_id) %>%
+    slice_max(abs(weight), n = MAX_CMPD_PER_BACT, with_ties = FALSE) %>%
+    group_by(factor) %>%
+    slice_max(abs(weight), n = N_PAIRS_BOTTOM, with_ties = FALSE) %>%
+    ungroup() %>%
+    rename(source_factor = factor)
+
+  # Bacteria of C, ordered by factor then weight, numbered 1, 2, ...
+  bottom_taxa <- pairs_bottom %>% arrange(source_factor, desc(abs(weight))) %>%
+    pull(taxon_id) %>% unique()
+
+  r2 <- var_exp[FACTOR_NAMES, view]                   # % variance explained in this view
+  list(view = view, pairs_bottom = pairs_bottom, bottom_taxa = bottom_taxa,
+       taxon_key = setNames(seq_along(bottom_taxa), bottom_taxa),
+       r2 = r2,
+       factor_tag = setNames(sprintf("%s · %.1f%%", fshort(FACTOR_NAMES), r2), FACTOR_NAMES))
+}
+
+# "3 B. ovatus ATCC 8483": numbered as in panel C
+taxon_label <- function(ids, sel) {
+  nm <- trunc_lab(short_name(name_or_id(ids, newNAMS)), 24)
+  ifelse(ids %in% names(sel$taxon_key), paste0(sel$taxon_key[ids], " ", nm), nm)
+}
+
+# ── Panel A right ────────────────────────────────────────────────────────────
+# Columns: the bacteria of panel C, in the same order and with the same numbers
+prep_right <- function(sel, delta) {
+  taxa_shown <- intersect(sel$bottom_taxa, colnames(delta))
+  stopifnot(length(taxa_shown) == length(sel$bottom_taxa))
+
+  # Factor(s) selecting each bacterium in panel C
+  indicator <- sapply(FACTOR_NAMES, function(fc)
+    as.integer(taxa_shown %in% sel$pairs_bottom$taxon_id[sel$pairs_bottom$source_factor == fc]))
+  indicator <- matrix(indicator, nrow = length(taxa_shown),
+                      dimnames = list(taxa_shown, sel$factor_tag[FACTOR_NAMES]))
+
+  # Share of trajectories in which each bacterium has each role
+  roles     <- lock$taxon_role[samples, taxa_shown, drop = FALSE]
+  role_prop <- t(apply(roles, 2, function(r) table(factor(r, levels = names(role_cols))) / length(r)))
+
+  list(taxa_shown = taxa_shown, indicator = indicator, role_prop = role_prop,
+       labels = taxon_label(taxa_shown, sel))
+}
+
+build_right <- function(pr, delta, legend_name, cell_w, cell_h) {
+  ind_df <- as.data.frame(pr$indicator, check.names = FALSE)
+  ha <- HeatmapAnnotation(
+    df   = ind_df,
+    Role = anno_barplot(pr$role_prop, gp = gpar(fill = role_cols, col = NA),
+                        bar_width = 1, border = FALSE, axis = FALSE,
+                        height = unit(ROLE_BAR_MM, "mm")),
+    col  = setNames(rep(list(c("0" = "white", "1" = "black")), ncol(ind_df)), colnames(ind_df)),
+    annotation_name_side = "right", annotation_name_gp = gpar(fontsize = 5),
+    gap = unit(0.3, "mm"), show_legend = FALSE
+  )
+  Heatmap(
+    symlog(delta[samples, pr$taxa_shown, drop = FALSE]), name = legend_name, col = col_delta,
+    heatmap_legend_param = delta_legend_param,
+    top_annotation = ha,
+    width = unit(length(pr$taxa_shown) * cell_w, "mm"),
+    cluster_rows = FALSE, cluster_columns = FALSE,
+    show_row_names = TRUE, row_names_side = "right",
+    row_names_gp = gpar(fontsize = fit_font(cell_h)),
+    column_labels = pr$labels, column_names_rot = 90,
+    column_names_gp = gpar(fontsize = fit_font(cell_w)),
+    column_names_max_height = unit(COL_LAB_MM, "mm"),
+    border = FALSE
+  )
+}
+
+# Build left + right and shrink the cells until the top panel fits its area
+fit_top <- function(pr, delta, legend_name, area_h = TOP_H_MM) {
+  cell_w <- CELL_W_RIGHT_MAX
+  cell_h <- CELL_H_START * area_h / TOP_H_MM
+  for (i in 1:6) {
+    ht <- build_left(CELL_W_LEFT, cell_h) + build_right(pr, delta, legend_name, cell_w, cell_h)
+    sz <- do.call(measure_mm, c(list(ht), TOP_DRAW_ARGS))
+    over_w <- sz[["w"]] - (FIG_W_MM - 2)
+    over_h <- sz[["h"]] - (area_h - 2)
+    if (over_w <= 0 && over_h <= 0) break
+    if (over_w > 0) cell_w <- max(MIN_CELL_MM, cell_w - over_w / length(pr$taxa_shown))
+    if (over_h > 0) cell_h <- max(MIN_CELL_MM, cell_h - over_h / length(samples))
+  }
+  if (over_w > 0 || over_h > 0)
+    message("Top panel still too large: lower N_PAIRS_BOTTOM or CELL_W_LEFT, or raise TOP_FRAC.")
+  list(ht = ht, size = sz, cell_w = cell_w, cell_h = cell_h)
+}
+
+# ── Panel C ──────────────────────────────────────────────────────────────────
+build_bottom <- function(sel, cell) {
+  pb        <- sel$pairs_bottom
+  kegg_ids  <- sort(unique(pb$kegg_id))
+  taxon_ids <- sel$bottom_taxa
+  m <- matrix(NA_character_, length(kegg_ids), length(taxon_ids),
+              dimnames = list(kegg_ids, taxon_ids))
+  for (i in seq_len(nrow(pb))) {
+    k <- pb$kegg_id[i]; tx <- pb$taxon_id[i]; f <- pb$source_factor[i]
+    cur <- m[k, tx]
+    if (is.na(cur)) m[k, tx] <- f
+    else if (!f %in% strsplit(cur, "/")[[1]]) m[k, tx] <- paste(cur, f, sep = "/")
+  }
+  combos     <- setdiff(sort(unique(na.omit(as.vector(m)))), FACTOR_NAMES)
+  combo_cols <- setNames(colorRampPalette(brewer.pal(8, "Dark2"))(max(1, length(combos)))[seq_along(combos)],
+                         combos)
+  cols <- c(factor_cols, combo_cols)
+  legend_labels <- c(sel$factor_tag[FACTOR_NAMES],                     # "F1 · 14.3%"
+                     setNames(gsub("Factor", "F", combos), combos))
+
+  Heatmap(
+    m, name = "Factor(s)", col = cols, na_col = "white",
+    heatmap_legend_param = list(at = names(cols), labels = unname(legend_labels[names(cols)]),
+                                title = "Factor · R² in view"),
+    row_labels    = trunc_lab(name_or_id(kegg_ids, CHEMnamsKEGGCMPD)),
+    column_labels = taxon_label(taxon_ids, sel),
+    width  = unit(ncol(m) * cell, "mm"),
+    height = unit(nrow(m) * cell, "mm"),
+    cluster_rows = FALSE, cluster_columns = FALSE,
+    row_names_gp    = gpar(fontsize = fit_font(cell)),
+    column_names_gp = gpar(fontsize = fit_font(cell)),
+    column_names_rot = 90,
+    column_names_max_height = unit(COL_LAB_MM, "mm"),
+    border = FALSE, rect_gp = gpar(col = "gray90", lwd = 0.3)
+  )
+}
+
+fit_bottom <- function(sel) {
+  cell <- CELL_BOTTOM_MAX
+  for (i in 1:6) {
+    ht <- build_bottom(sel, cell)
+    sz <- measure_mm(ht, heatmap_legend_side = "right")
+    f  <- min((BOTTOM_R_MM - 2) / sz[["w"]], (BOTTOM_H_MM - 2) / sz[["h"]])
+    if (f >= 1) break
+    cell <- max(MIN_CELL_MM, cell * f * 0.97)
+  }
+  if (cell < 1.2) message("Panel C cells below 1.2 mm: consider lowering N_PAIRS_BOTTOM.")
+  list(ht = ht, size = sz, cell = cell)
+}
+
+# ── One complete figure for one view ─────────────────────────────────────────
+make_driver_figure <- function(view, delta, view_label, delta_label) {
+  sel <- select_drivers(view)
+  pr  <- prep_right(sel, delta)
+  top <- fit_top(pr, delta, delta_label)
+  bot <- fit_bottom(sel)
+  cat(sprintf("%s: %d bacteria, columns %.2f mm; rows %.2f mm; C %d × %d, cells %.2f mm\n",
+              view_label, length(pr$taxa_shown), top$cell_w, top$cell_h,
+              nrow(bot$ht@matrix), ncol(bot$ht@matrix), bot$cell))
+  list(sel = sel, pr = pr, top = top, bottom = bot,
+       title = sprintf("%s · total R² = %.1f %%", view_label, total_var[[view]]))
+}
+
+panel_letter <- function(l) {
+  grid.text(l, x = unit(1, "mm"), y = unit(1, "npc") - unit(1, "mm"),
+            just = c("left", "top"), gp = gpar(fontsize = 9, fontface = "bold"))
+}
+
+draw_driver_figure <- function(fig) {
+  grid.newpage()
+  pushViewport(viewport(layout = grid.layout(
+    nrow = 4, ncol = 2,
+    heights = unit(c(TITLE_MM, ROLE_LEG_MM, TOP_H_MM, 1), c("mm", "mm", "mm", "null")),
+    widths  = unit(c(BOTTOM_LEFT_FRAC, 1 - BOTTOM_LEFT_FRAC), "null"))))
+
+  pushViewport(viewport(layout.pos.row = 1, layout.pos.col = 1:2))
+  grid.text(fig$title, x = unit(1, "mm"), just = "left",
+            gp = gpar(fontsize = 8, fontface = "bold"))
+  popViewport()
+
+  pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 1:2))
+  draw_role_legend()
+  popViewport()
+
+  pushViewport(viewport(layout.pos.row = 3, layout.pos.col = 1:2))
+  do.call(draw, c(list(fig$top$ht, newpage = FALSE), TOP_DRAW_ARGS))
+  panel_letter("A")
+  popViewport()
+
+  pushViewport(viewport(layout.pos.row = 4, layout.pos.col = 1))
+  grid.draw(ggplotGrob(p_umap))
+  panel_letter("B")
+  popViewport()
+
+  pushViewport(viewport(layout.pos.row = 4, layout.pos.col = 2))
+  draw(fig$bottom$ht, newpage = FALSE, heatmap_legend_side = "right")
+  panel_letter("C")
+  popViewport()
+}
+
+save_figure <- function(draw_fun, file, height_mm = FIG_H_MM) {
+  pdf(file, width = FIG_W_MM / 25.4, height = height_mm / 25.4)
+  draw_fun()
+  invisible(dev.off())
+}
+```
+
+### Figure: trajectory view
+
+```{r fig-trajectory, echo=TRUE, eval=TRUE, fig.width=7.09, fig.height=9.84}
+# Preview size = FIG_W_MM × FIG_H_MM in inches; the PDF uses the settings
+fig_traj <- make_driver_figure(VIEW_TRAJ, lock$delta_w_traj,
+                               view_label  = "Trajectory view (estimate − start)",
+                               delta_label = "Δw = wHat − wStart")
+draw_driver_figure(fig_traj)
+save_figure(function() draw_driver_figure(fig_traj),
+            paste0(OUT_PREFIX, "_drivers_trajectory_", FIG_W_MM, "x", FIG_H_MM, "mm.pdf"))
+```
+
+### Figure: convergence view (supplementary)
+
+```{r fig-convergence, echo=TRUE, eval=TRUE, fig.width=7.09, fig.height=9.84}
+fig_conv <- make_driver_figure(VIEW_CNVRGNZ, lock$delta_w_conv,
+                               view_label  = "Convergence view (estimate − reference)",
+                               delta_label = "Δw = wHat − wRef")
+draw_driver_figure(fig_conv)
+save_figure(function() draw_driver_figure(fig_conv),
+            paste0(OUT_PREFIX, "_drivers_convergence_", FIG_W_MM, "x", FIG_H_MM, "mm.pdf"))
+
+ht_opt(RESET = TRUE)                                  # later heatmaps get default sizes back
+```
+
+How many of the driver bacteria are effective extras used by the
+estimate, per view: the share of (trajectory, bacterium) cells of panel
+A in which the bacterium is an extra used by the estimate.
+
+```{r role-summary, echo=TRUE, eval=TRUE}
+role_share <- function(fig) {
+  roles <- lock$taxon_role[samples, fig$pr$taxa_shown, drop = FALSE]
+  round(100 * table(factor(roles, levels = names(role_cols))) / length(roles), 1)
+}
+kable(rbind(trajectory  = role_share(fig_traj),
+            convergence = role_share(fig_conv))[, names(role_cols)],
+      col.names = role_labels[names(role_cols)],
+      caption = "Roles of the panel-A bacteria across trajectories (% of cells)")
+```
+
+## Factors and metadata
+
+For each factor: association with the attractor (one-way ANOVA on
+attractor identity) and correlation with the healthy origin's age and
+BMI. P-values are descriptive (32 trajectories, few attractors).
+
+```{r associations, echo=TRUE, eval=TRUE}
+d <- data.frame(sample = samples, factors_matrix) %>% left_join(metadata, by = "sample")
+
+assoc <- t(sapply(FACTOR_NAMES, function(f) c(
+  attractor_p  = summary(aov(d[[f]] ~ d$attractor_id))[[1]][["Pr(>F)"]][1],
+  stage_p      = summary(aov(d[[f]] ~ d$CRC_stage))[[1]][["Pr(>F)"]][1],
+  hea_age_r    = cor(d[[f]], d$hea_age, use = "complete.obs"),
+  hea_age_p    = cor.test(d[[f]], d$hea_age)$p.value,
+  hea_BMI_r    = cor(d[[f]], d$hea_BMI, use = "complete.obs"),
+  hea_BMI_p    = cor.test(d[[f]], d$hea_BMI)$p.value
+)))
+kable(assoc, digits = 3, caption = "Factor associations (descriptive)")
+```
+
+# Equifinality table
+Everything in the document so far is at the cohort level: weights, driver figures and plotLoadings all say which features matter for a factor across all 32 trajectories.
+
+C_ij = Y_ij × W_j works at the level of the individual trajectory. It splits a trajectory's position on a factor into contributions from each feature. That answers "why is trajectory i high on Factor 1?", and lets you see that two trajectories with the same score got there through different bacteria. That's equifinality itself (different routes, same end point), so it's arguably the most direct evidence for your central concept. Weights alone can't show it, because a weight is the same for every trajectory.
+
+It also connects naturally to the extras story: if each top contributor is tagged with its role in that trajectory, the table can show that one trajectory reaches a high Factor 1 score through an extra the algorithm added, and another through a bacterium shared with its attractor.
+decomposition_cor: if it’s high (above about 0.8), the contributions are a faithful decomposition of the scores. If it’s lower 
+for a factor, interpret that factor’s table with care.
+overlap_high_end / overlap_low_end: a low value means trajectories reaching the same end of a factor do it through different bacteria. That’s equifinality, as a number you can report.
+The role column: shows whether each driver is an extra the algorithm used, a kept bacterium of the healthy start, and so on, in that specific trajectory.
+```{r equifinality-table, echo=TRUE, eval=TRUE}
+EQ_N_TRAJ <- 6   # trajectories at each end of a factor
+EQ_TOP_N  <- 10   # top contributing bacteria per trajectory
+
+views_scaled <- lock$views_scaled                         # features × trajectories, per view
+W_all <- get_weights(mofa_model, views = "all", factors = "all")
+
+# Contribution of each bacterium to each trajectory's score on factor fc:
+# C_ij = (Y_ij - mean_j) * W_j, summed over the compound features of the bacterium
+contrib_by_bacterium <- function(fc) {
+  #bind_rows(lapply(names(views_scaled), function(v) {
+    bind_rows(lapply(views_names(mofa_model), function(v) {   # only the views the model was trained on
+    Y  <- views_scaled[[v]][, samples, drop = FALSE]
+    Yc <- Y - rowMeans(Y)                                 # MOFA centres each feature
+    w  <- W_all[[v]][, fc]
+    names(w) <- sub(SUFFIX_RX, "", names(w))              # suffix only on shared features
+    w  <- w[rownames(Yc)]
+    stopifnot(!anyNA(w))                                  # every training feature has a weight
+    Cb <- rowsum(Yc * w, sub("^dGRNLR_[^_]+_(.+)$", "\\1", rownames(Yc)))   # bacterium × trajectory
+    data.frame(view = v, taxon = rep(rownames(Cb), ncol(Cb)),
+               sample = rep(colnames(Cb), each = nrow(Cb)), contrib = as.vector(Cb))
+  }))
+}
+
+equifinality_table <- function(fc) {
+  z  <- factors_matrix[, fc]
+  cb <- contrib_by_bacterium(fc)
+  check <- cor(tapply(cb$contrib, cb$sample, sum)[samples], z)
+  ends  <- c(names(sort(z, decreasing = TRUE))[1:EQ_N_TRAJ], names(sort(z))[1:EQ_N_TRAJ])
+
+  tab <- cb %>%
+    filter(sample %in% ends) %>%
+    mutate(score = z[sample], aligned = contrib * sign(score)) %>%   # push in the direction of the score
+    group_by(sample) %>%
+    slice_max(aligned, n = EQ_TOP_N, with_ties = FALSE) %>%
+    mutate(rank = row_number()) %>%
+    ungroup() %>%
+    mutate(end     = ifelse(score > 0, "high", "low"),
+           species = short_name(name_or_id(taxon, newNAMS)),
+           role    = lock$taxon_role[cbind(sample, taxon)],
+           route   = as.character(metadata$route[match(sample, metadata$sample)])) %>%
+    arrange(desc(score), rank) %>%
+    select(end, sample, route, score, rank, species, view, role, contrib)
+
+  # Equifinality index: mean overlap (Jaccard) of the top bacteria between
+  # trajectories at the same end; low overlap = same end point, different bacteria
+  jac <- sapply(c("high", "low"), function(e) {
+    sets <- split(tab$species[tab$end == e], tab$sample[tab$end == e])
+    pr <- combn(names(sets), 2)
+    mean(apply(pr, 2, function(p) length(intersect(sets[[p[1]]], sets[[p[2]]])) /
+                                  length(union(sets[[p[1]]], sets[[p[2]]]))))
+  })
+  list(table = tab, check = check, jaccard = jac)
+}
+
+eq <- setNames(lapply(FACTOR_NAMES, equifinality_table), FACTOR_NAMES)
+
+kable(data.frame(factor = FACTOR_NAMES,
+                 decomposition_cor = sapply(eq, `[[`, "check"),
+                 overlap_high_end  = sapply(eq, function(e) e$jaccard[["high"]]),
+                 overlap_low_end   = sapply(eq, function(e) e$jaccard[["low"]])),
+      digits = 2, row.names = FALSE,
+      caption = "Decomposition check and overlap of top bacteria between trajectories at each end")
+
+for (fc in FACTOR_NAMES)
+  print(kable(eq[[fc]]$table, digits = 3, row.names = FALSE,
+              caption = sprintf("%s — top %d contributing bacteria per trajectory", fc, EQ_TOP_N)))
+
+write.csv(bind_rows(lapply(names(eq), function(fc) cbind(factor = fc, eq[[fc]]$table))),
+          paste0(OUT_PREFIX, "_equifinality_tables.csv"), row.names = FALSE)
+```
+
+```{r equifinality-check-extras, echo=TRUE, eval=TRUE}
+roles <- lock$taxon_role[samples, , drop = FALSE]
+is_extra <- roles %in% c("extra_used", "extra_used_in_patient")
+dim(is_extra) <- dim(roles); dimnames(is_extra) <- dimnames(roles)
+
+# 1. Roles found in the equifinality tables (all NA = lookup bug)
+table(unlist(lapply(eq, function(e) e$table$role)), useNA = "ifany")
+
+# 2. Do the extras reach the model? Bacteria used as an extra in at least
+#    one trajectory, and how many of them survived the filtering in each view
+extra_taxa  <- colnames(is_extra)[colSums(is_extra) > 0]
+model_taxa  <- lapply(setNames(views_names(mofa_model), views_names(mofa_model)), function(v)
+  unique(sub("^dGRNLR_[^_]+_(.+)$", "\\1", rownames(views_scaled[[v]]))))
+kable(data.frame(
+  extras_used_somewhere  = length(extra_taxa),
+  used_in_3plus_traj     = sum(colSums(is_extra) >= 3),
+  in_trajectory_view     = sum(extra_taxa %in% model_taxa[[VIEW_TRAJ]]),
+  in_convergence_view    = sum(extra_taxa %in% model_taxa[[VIEW_CNVRGNZ]])),
+  caption = "Extras used by the estimate, and how many are in the model")
+
+# 3. Where do the extras rank? For each factor and trajectory, the rank of the
+#    best-ranked extra it uses, among all bacteria (1 = top contributor)
+extra_rank <- bind_rows(lapply(FACTOR_NAMES, function(fc) {
+  cb <- contrib_by_bacterium(fc)
+  z  <- factors_matrix[, fc]
+  cb %>%
+    mutate(aligned = contrib * sign(z[sample])) %>%
+    group_by(sample) %>%
+    mutate(rank = rank(-aligned, ties.method = "first")) %>%
+    filter(is_extra[cbind(sample, taxon)]) %>%
+    summarise(best_extra_rank = min(rank), .groups = "drop") %>%
+    mutate(factor = fc)
+}))
+extra_rank %>% group_by(factor) %>%
+  summarise(trajectories_with_extra_in_model = n(),
+            median_best_rank = median(best_extra_rank),
+            best_rank_overall = min(best_extra_rank)) %>%
+  kable(caption = "Rank of the best extra among contributing bacteria, per factor")
+```
+
+## Discriminant features per grouping (plotLoadings)
+
+For a grouping of the trajectories (route, stage of the attractor,
+attractor patient), a sparse multiblock discriminant analysis (DIABLO,
+`block.splsda()` in mixOmics) is fitted on the two views, and
+`plotLoadings()` shows, for one view and one component, the features
+selected by the model:
+
+- **bar length and sign**: the loading of the feature on the component,
+  i.e. how strongly and in which direction the feature drives the
+  separation of the groups along that component;
+- **bar colour**: the group in which the feature has its **highest**
+  median value (`contrib = "max"`), so each bar says which group the
+  feature characterizes.
+
+Groups with a single trajectory are removed before fitting (a group of
+one cannot be characterized). Two caveats for interpretation: routes
+are clusters of the MOFA factor scores, so their discriminant features
+overlap the MOFA drivers by construction; and attractor characteristics
+repeat over the trajectories of an attractor, so stage and attractor
+groupings rest on few independent patients.
+
+```{r loadings-setup, echo=TRUE, eval=TRUE}
+LOAD_NCOMP  <- 2          # components per model
+LOAD_KEEPX  <- 20         # features selected per view and component
+LOAD_NDISP  <- 20         # features displayed per plot
+LOAD_METHOD <- "median"   # group summary used to colour the bars (robust with few trajectories)
+MIN_GROUP_N <- 2          # groups with fewer trajectories are removed
+
+views_scaled <- lock$views_scaled                     # features × trajectories, per view
+
+# Readable, unique feature names: "B. ovatus | S-Adenosyl-L-methionine"
+lab_map  <- weights_df %>% distinct(feature, species, compound, taxon_id, kegg_id)
+readable <- function(f) {
+  i <- match(f, lab_map$feature)
+  paste0(short_name(coalesce(lab_map$species[i], lab_map$taxon_id[i])), " | ",
+         trunc_lab(coalesce(lab_map$compound[i], lab_map$kegg_id[i]), 30))
+}
+
+# Blocks: trajectories × features, one per view
+X_all <- list(trajectory  = t(views_scaled[[VIEW_TRAJ]])[samples, ],
+              convergence = t(views_scaled[[VIEW_CNVRGNZ]])[samples, ])
+X_all <- lapply(X_all, function(m) { colnames(m) <- make.unique(readable(colnames(m))); m })
+
+# Groupings of the trajectories and their colours
+attr_ids <- sort(unique(meta_aligned$attractor_id))
+groupings <- list(
+  route = list(y = meta_aligned$route, cols = route_cols, title = "Route"),
+  stage = list(y = meta_aligned$CRC_stage, cols = stage_cols, title = "Attractor stage (AJCC)"),
+  attractor = list(y = meta_aligned$attractor_id,
+                   cols = setNames(colorRampPalette(brewer.pal(8, "Dark2"))(length(attr_ids)), attr_ids),
+                   title = "Attractor patient")
+)
+```
+
+```{r loadings-fit, echo=TRUE, eval=TRUE}
+fit_grouping <- function(g) {
+  y    <- factor(g$y)
+  n    <- table(y)
+  keep <- y %in% names(n)[n >= MIN_GROUP_N]           # remove groups of one trajectory
+  y    <- droplevels(y[keep])
+
+  # Rows of the kept trajectories; drop features constant among them
+  X <- lapply(X_all, function(m) {
+    m <- m[keep, , drop = FALSE]
+    m[, apply(m, 2, sd) > 0, drop = FALSE]
+  })
+
+  design <- matrix(0.1, 2, 2, dimnames = list(names(X), names(X))); diag(design) <- 0
+  fit <- block.splsda(X, y, ncomp = LOAD_NCOMP, design = design, max.iter = 1000,
+                      keepX = lapply(X, function(.) rep(LOAD_KEEPX, LOAD_NCOMP)))
+
+  list(fit = fit, X = X, y = y, title = g$title,
+       cols = g$cols[levels(y)],
+       removed = names(n)[n < MIN_GROUP_N])
+}
+
+fits <- lapply(groupings, fit_grouping)
+
+kable(data.frame(
+  grouping   = names(fits),
+  groups     = vapply(fits, function(f) nlevels(f$y), integer(1)),
+  trajectories_used = vapply(fits, function(f) length(f$y), integer(1)),
+  removed_groups    = vapply(fits, function(f) paste(f$removed, collapse = ", "), character(1))
+), row.names = FALSE, caption = "Groupings used for the discriminant analysis")
+```
+
+One plot per grouping, view and component. The same plots are saved in
+one PDF per grouping.
+
+```{r loadings-plots, echo=TRUE, eval=TRUE, fig.width=10, fig.height=7}
+plot_loadings_one <- function(res, block, comp) {
+  plotLoadings(res$fit, comp = comp, block = block,
+               contrib = "max", method = LOAD_METHOD,
+               ndisplay = LOAD_NDISP,
+               legend.color = unname(res$cols),
+               size.name = 0.6, size.legend = 0.7,
+               size.title = 1,                                 # default (2) cuts long titles
+               title = sprintf("Component %d · %s view\n%s", comp, block, res$title))
+}
+
+for (g in names(fits)) {
+  for (block in names(X_all)) for (comp in seq_len(LOAD_NCOMP))
+    plot_loadings_one(fits[[g]], block, comp)               # shown in the document
+
+  pdf(paste0(OUT_PREFIX, "_plotLoadings_", g, ".pdf"), width = 10, height = 7)
+  for (block in names(X_all)) for (comp in seq_len(LOAD_NCOMP))
+    plot_loadings_one(fits[[g]], block, comp)               # saved to file
+  invisible(dev.off())
+}
+```
+
+The same information as a table: for each selected feature, its
+loading and the group in which its median is highest.
+
+```{r loadings-table, echo=TRUE, eval=TRUE}
+contrib_table <- function(res, g) {
+  bind_rows(lapply(names(res$X), function(block) bind_rows(lapply(seq_len(LOAD_NCOMP), function(comp) {
+    sv  <- selectVar(res$fit, comp = comp)[[block]]$value
+    Xb  <- res$X[[block]][, rownames(sv), drop = FALSE]
+    med <- apply(Xb, 2, function(x) tapply(x, res$y, median))
+    data.frame(grouping = g, view = block, component = comp,
+               feature = rownames(sv), loading = sv$value.var,
+               top_group = rownames(med)[apply(med, 2, which.max)])
+  }))))
+}
+loadings_tab <- bind_rows(lapply(names(fits), function(g) contrib_table(fits[[g]], g)))
+write.csv(loadings_tab, paste0(OUT_PREFIX, "_plotLoadings_selected_features.csv"), row.names = FALSE)
+
+kable(loadings_tab %>% filter(grouping == "route", component == 1) %>%
+        arrange(view, desc(abs(loading))),
+      digits = 3, row.names = FALSE,
+      caption = "Route, component 1: selected features, loadings and characterized route")
+```
+
+## Equifinality and discriminant features: a systematic view
+
+The equifinality tables describe single trajectories; the discriminant
+analysis describes routes. This section combines them, at two levels.
+
+**Bacterium level.** Within each route, a bacterium (in one view) is
+said to *drive* a trajectory when it ranks among that trajectory's top
+`EQ_RANK_STRONG` contributors on a factor, in the direction of the
+trajectory's score. Comparing the trajectories of a route:
+
+- a **route-core** bacterium drives most trajectories of the route
+  (at least `CORE_SHARE` of them);
+- a **trajectory-specific** bacterium drives at least one trajectory
+  but fewer than half of them, and is not selected by the discriminant
+  analysis of routes: trajectories of the same route reach their
+  position with or without it. These are the bacteria behind
+  within-route equifinality;
+- the others are **intermediate**.
+
+**Metabolite level.** Each feature is a metabolite supplied by a
+bacterium. For each factor, route and metabolite, the bacteria
+supplying that metabolite among the top contributing features of the
+route's trajectories are listed. A metabolite is **supplied by
+alternative bacteria** when it drives several trajectories of the route
+but no single bacterium supplies it in all of them: the same metabolic
+contribution is reached through different bacteria. Across routes, the
+same comparison shows metabolites reached through different bacteria in
+different routes. Only features with a non-zero value in the trajectory
+are counted as supplied (contributions of absent bacteria come only
+from the cohort mean).
+
+Routes with a single trajectory are skipped. All results are
+descriptive and model-based (metabolic potential estimated by the
+deconvolution, 32 trajectories).
+
+```{r equifinality-systematic, echo=TRUE, eval=TRUE}
+EQ_RANK_STRONG <- 10      # a bacterium drives a trajectory if it ranks in its top 10
+EQ_TOP_FEAT    <- 30      # top contributing features per trajectory (metabolite level)
+EQ_MIN_ROUTE_N <- 2       # routes with fewer trajectories are skipped
+CORE_SHARE     <- 2/3     # drives at least this share of a route's trajectories -> route core
+
+route_of   <- setNames(as.character(metadata$route), metadata$sample)
+route_n    <- table(route_of[samples])
+routes_ok  <- names(route_n)[route_n >= EQ_MIN_ROUTE_N]
+species_of <- function(taxon) short_name(name_or_id(taxon, newNAMS))
+
+# Bacteria selected by the discriminant analysis of routes (any view, component)
+diablo_route <- loadings_tab %>%
+  filter(grouping == "route") %>%
+  transmute(species = sub(" \\| .*$", "", feature), top_group) %>%
+  distinct()
+
+# ── Bacterium level ──────────────────────────────────────────────────────────
+bact_ranks <- bind_rows(lapply(FACTOR_NAMES, function(fc) {
+  z <- factors_matrix[, fc]
+  contrib_by_bacterium(fc) %>%
+    mutate(aligned = contrib * sign(z[sample])) %>%
+    group_by(sample) %>%
+    mutate(rank = rank(-aligned, ties.method = "first")) %>%
+    ungroup() %>%
+    mutate(factor = fc, route = route_of[sample])
+})) %>% filter(route %in% routes_ok)
+
+bact_patterns <- bact_ranks %>%
+  group_by(factor, route, view, taxon) %>%
+  summarise(n_traj    = n(),
+            n_drives  = sum(rank <= EQ_RANK_STRONG),
+            n_opposes = sum(aligned < 0),
+            best_rank = min(rank),
+            .groups = "drop") %>%
+  filter(n_drives > 0) %>%
+  mutate(share_drives    = n_drives / n_traj,
+         species         = species_of(taxon),
+         diablo_selected = species %in% diablo_route$species,
+         pattern = case_when(
+           share_drives >= CORE_SHARE                       ~ "route core",
+           share_drives < 0.5 & !diablo_selected            ~ "trajectory-specific",
+           TRUE                                             ~ "intermediate")) %>%
+  arrange(factor, route, pattern, desc(n_drives))
+
+kable(bact_patterns %>% count(factor, pattern) %>%
+        tidyr::pivot_wider(names_from = pattern, values_from = n, values_fill = 0),
+      caption = "Driving bacteria per factor, by pattern (summed over routes)")
+
+write.csv(bact_patterns, paste0(OUT_PREFIX, "_equifinality_bacterium_patterns.csv"), row.names = FALSE)
+
+# ── Metabolite level ─────────────────────────────────────────────────────────
+# Feature-level contributions C_ij = (Y_ij - mean_j) * W_j, with the raw value Y_ij
+contrib_by_feature <- function(fc) {
+  bind_rows(lapply(views_names(mofa_model), function(v) {
+    Y  <- views_scaled[[v]][, samples, drop = FALSE]
+    w  <- W_all[[v]][, fc]
+    names(w) <- sub(SUFFIX_RX, "", names(w))
+    C  <- (Y - rowMeans(Y)) * w[rownames(Y)]
+    data.frame(view = v,
+               feature = rep(rownames(C), ncol(C)),
+               sample  = rep(colnames(C), each = nrow(C)),
+               value   = as.vector(Y),
+               contrib = as.vector(C))
+  }))
+}
+
+metab_supply <- bind_rows(lapply(FACTOR_NAMES, function(fc) {
+  z <- factors_matrix[, fc]
+  contrib_by_feature(fc) %>%
+    filter(value != 0) %>%                                   # supplied, not just absent
+    mutate(aligned = contrib * sign(z[sample])) %>%
+    group_by(sample) %>%
+    slice_max(aligned, n = EQ_TOP_FEAT, with_ties = FALSE) %>%
+    ungroup() %>%
+    mutate(factor  = fc, route = route_of[sample],
+           kegg_id = sub("^dGRNLR_([^_]+)_.*$", "\\1", feature),
+           taxon   = sub("^dGRNLR_[^_]+_(.+)$", "\\1", feature))
+})) %>% filter(route %in% routes_ok)
+
+# Within routes: metabolites reaching several trajectories through different bacteria
+metab_within <- metab_supply %>%
+  group_by(factor, route, view, kegg_id) %>%
+  summarise(n_traj      = n_distinct(sample),
+            n_bacteria  = n_distinct(taxon),
+            max_cover   = max(table(taxon)),                  # trajectories covered by the commonest supplier
+            suppliers   = paste(sprintf("%s (%d)", species_of(names(sort(table(taxon), decreasing = TRUE))),
+                                        sort(table(taxon), decreasing = TRUE)), collapse = "; "),
+            .groups = "drop") %>%
+  mutate(metabolite      = name_or_id(kegg_id, CHEMnamsKEGGCMPD),
+         route_size      = as.integer(route_n[route]),
+         alternative_sup = n_traj >= 2 & n_bacteria >= 2 & max_cover < n_traj) %>%
+  arrange(factor, route, desc(alternative_sup), desc(n_traj))
+
+# Across routes: metabolites driving trajectories in several routes, through different bacteria
+metab_across <- metab_supply %>%
+  group_by(factor, view, kegg_id, route) %>%
+  summarise(sup = paste(sort(unique(species_of(taxon))), collapse = ", "), .groups = "drop") %>%
+  group_by(factor, view, kegg_id) %>%
+  summarise(n_routes          = n(),
+            distinct_supplies = n_distinct(sup),
+            suppliers_by_route = paste(sprintf("%s: %s", route, sup), collapse = " | "),
+            .groups = "drop") %>%
+  filter(n_routes >= 2) %>%
+  mutate(metabolite = name_or_id(kegg_id, CHEMnamsKEGGCMPD),
+         different_suppliers = distinct_supplies > 1) %>%
+  arrange(factor, desc(different_suppliers), desc(n_routes))
+
+kable(metab_within %>% group_by(factor) %>%
+        summarise(metabolites = n(), with_alternative_suppliers = sum(alternative_sup)),
+      caption = "Metabolites driving trajectories within routes, and how many have alternative bacterial suppliers")
+
+kable(metab_within %>% filter(alternative_sup) %>%
+        select(factor, route, view, metabolite, n_traj, route_size, suppliers) %>%
+        group_by(factor) %>% slice_head(n = 5) %>% ungroup(),
+      row.names = FALSE,
+      caption = "Examples: metabolites supplied by alternative bacteria within a route (first 5 per factor)")
+
+# if error then head(metab_across %>% filter(different_suppliers))
+
+write.csv(metab_within, paste0(OUT_PREFIX, "_equifinality_metabolite_within_routes.csv"), row.names = FALSE)
+write.csv(metab_across, paste0(OUT_PREFIX, "_equifinality_metabolite_across_routes.csv"), row.names = FALSE)
+```
+
+# Reading the summary table for equifinality
+- **decomposition_cor.** says how faithfully the bacterium contributions reconstruct the factor scores; above about 0.8 the tables are reliable for that factor.
+- **overlap_top_bact_high / _low.** is the share of top bacteria shared by trajectories at the same end of a factor. Low values mean the same end point is reached through different bacteria
+- **route core / trajectory-specific.** counts the bacteria that drive most trajectories of a route versus only some of them, the second being the within-route equifinality.
+- **metabolites_alt_suppliers.** counts metabolites that drive several trajectories of a route but are supplied by different bacteria in different trajectories.
+
+Trajectories that land in the same place on a factor share only part of their main bacteria: the overlap columns quantify it.
+Within each route, some bacteria drive every trajectory (route core) and others only a few (trajectory-specific). B. hetaiotaomicron in route 3 is an example of the second kind, and it isn’t selected by the discriminant analysis.
+At the metabolite level, the same metabolic contribution is supplied by different bacteria in different trajectories (the example printed above). For a clinical microbiologist, that means monitoring the function with a panel of alternative bacteria, rather than a single taxon.
+
+```{r equifinality-atAglance, echo=TRUE, eval=TRUE}
+# ── Equifinality at a glance ─────────────────────────────────────────────────
+summary_eq <- data.frame(
+  factor                 = FACTOR_NAMES,
+  decomposition_cor      = sapply(eq[FACTOR_NAMES], `[[`, "check"),
+  overlap_top_bact_high  = sapply(eq[FACTOR_NAMES], function(e) e$jaccard[["high"]]),
+  overlap_top_bact_low   = sapply(eq[FACTOR_NAMES], function(e) e$jaccard[["low"]])
+) %>%
+  left_join(bact_patterns %>% count(factor, pattern) %>%
+              tidyr::pivot_wider(names_from = pattern, values_from = n, values_fill = 0),
+            by = "factor") %>%
+  left_join(metab_within %>% group_by(factor) %>%
+              summarise(metabolites_alt_suppliers = sum(alternative_sup)), by = "factor")
+knitr::kable(summary_eq, digits = 2, row.names = FALSE,
+             caption = "Equifinality per factor")
+
+# ── One concrete example: the most widespread metabolite with alternative suppliers ──
+ex <- metab_within %>% filter(alternative_sup) %>% arrange(desc(n_traj)) %>% slice(1)
+cat(sprintf(paste0("Example — %s, %s, %s view:\n",
+                   "  %s drives %d of the %d trajectories of this route,\n",
+                   "  supplied by different bacteria: %s\n"),
+            ex$factor, ex$route, ex$view, ex$metabolite, ex$n_traj, ex$route_size, ex$suppliers))
+```
+
+```{r equifinality-atAglance-latex, echo=TRUE, eval=TRUE}
+# ── LaTeX table ──────────────────────────────────────────────────────────────
+tab_tex <- summary_eq
+names(tab_tex) <- c("Factor", "Decomp.\\ $r$", "Overlap (high)", "Overlap (low)",
+                    setdiff(names(summary_eq), c("factor", "decomposition_cor",
+                                                 "overlap_top_bact_high", "overlap_top_bact_low")))
+cat(knitr::kable(tab_tex, format = "latex", booktabs = TRUE, digits = 2,
+                 row.names = FALSE, escape = FALSE,
+                 caption = "Equifinality per factor: reconstruction of the factor scores by the bacterial contributions, overlap of the top contributing bacteria between trajectories at the same end of the factor, route-core and trajectory-specific bacteria, and metabolites supplied by alternative bacteria within a route.",
+                 label = "equifinality-summary"))
+
+# ── LaTeX example sentence ───────────────────────────────────────────────────
+tex_escape <- function(x) gsub("([_&%#$])", "\\\\\\1", x)
+ex <- metab_within %>% filter(alternative_sup) %>% arrange(desc(n_traj)) %>% slice(1)
+cat(sprintf(paste0("For instance, on %s in %s (%s view), %s drives %d of the %d trajectories ",
+                   "of the route, but is supplied by different bacteria: %s.\n"),
+            ex$factor, tex_escape(ex$route), ifelse(grepl("start", ex$view), "trajectory", "convergence"),
+            tex_escape(ex$metabolite), ex$n_traj, ex$route_size, tex_escape(ex$suppliers)))
+```
+
+
+# Interpretation
+
+- **Variance explained.** The table of variance explained shows, for
+  each factor, whether it describes the trajectory (start → estimate),
+  the convergence residual (estimate vs reference), or both.
+- **Drivers.** The feature tables list the metabolite–bacterium
+  combinations with the largest weights; the bacterium tables group
+  them, since the compounds of one bacterium move together. These are
+  candidate combinations associated with each axis of variation across
+  trajectories, not causal effects.
+- **Driver figures.** In each figure, panel A (right) shows the weight
+  difference that matches the view: the move made by the algorithm
+  (wHat − wStart) for the trajectory view, the gap to the attractor
+  (wHat − wRef) for the convergence view. The role bars and the role
+  table show how often the driver bacteria are effective extras used by
+  the estimate: a high share among the convergence drivers means the
+  estimate reaches the attractor's metabolic potential through bacteria
+  the attractor does not have (equifinality). Extras that recur across
+  many trajectories are the most robust candidates.
+- **Routes.** Trajectories in the same route have similar factor
+  profiles. Comparing routes with attractors shows whether a route
+  mostly reflects where trajectories land.
+- **Metadata.** A small `attractor_p` means the factor separates
+  trajectories by their attractor patient; associations with the
+  healthy origin's characteristics point to possible confounding by who
+  the trajectory starts from.
+
+# Session information
+
+```{r session-info, echo=TRUE, eval=TRUE}
+sessionInfo()
+```
+
+# References
+
+::: {#refs}
+:::
