@@ -1,0 +1,9 @@
+trajectory	n	proportion
+retained_inactivity	12618	0.798203441295547
+retained_activity	2092	0.132338056680162
+failed_activation	306	0.0193572874493927
+lost_inactivity	250	0.0158147773279352
+failed_deactivation	187	0.0118294534412955
+lost_activity	165	0.0104377530364372
+successful_deactivation	107	0.00676872469635627
+successful_activation	83	0.00525050607287449

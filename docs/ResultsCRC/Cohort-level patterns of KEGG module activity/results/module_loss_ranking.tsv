@@ -1,0 +1,47 @@
+module_id	module_name	retained_activity	retained_inactivity	successful_activation	successful_deactivation	failed_activation	failed_deactivation	lost_inactivity	lost_activity	n_trajectories	n_stable	n_successful_gain	n_successful_loss	n_successful_total	n_unresolved_gain	n_unresolved_loss	n_unresolved_total	n_reconstruction_specific	n_gain_opportunities	n_loss_opportunities	n_change_opportunities	gain_recovery_rate	loss_recovery_rate	overall_recovery_rate	stable_in_all_trajectories	any_successful_change	n_references_successful_gain	n_references_successful_loss	n_references_successful_any
+M00985	Sulfide oxidation, sulfide => sulfur	5	6	6	8	0	4	2	1	32	11	6	8	14	0	4	4	3	6	12	18	1	0.666666666666667	0.777777777777778	FALSE	TRUE	2	5	7
+M00846	Siroheme biosynthesis, glutamyl-tRNA => siroheme	0	25	0	7	0	0	0	0	32	25	0	7	7	0	0	0	0	0	7	7	NA	1	1	FALSE	TRUE	0	6	6
+M00972	Proline metabolism	17	1	0	5	2	5	0	2	32	18	0	5	5	2	5	7	2	2	10	12	0	0.5	0.416666666666667	FALSE	TRUE	0	1	1
+M00136	GABA biosynthesis, prokaryotes, putrescine => GABA	7	5	0	5	7	6	0	2	32	12	0	5	5	7	6	13	2	7	11	18	0	0.454545454545455	0.277777777777778	FALSE	TRUE	0	3	3
+M00803	dTDP-D-angolosamine biosynthesis	4	8	0	4	7	2	0	7	32	12	0	4	4	7	2	9	7	7	6	13	0	0.666666666666667	0.307692307692308	FALSE	TRUE	0	1	1
+M00900	Crocin biosynthesis, crocetin => crocin	21	1	0	4	1	4	0	1	32	22	0	4	4	1	4	5	1	1	8	9	0	0.5	0.444444444444444	FALSE	TRUE	0	1	1
+M00345	Formaldehyde assimilation, ribulose monophosphate pathway	2	15	0	4	5	5	0	1	32	17	0	4	4	5	5	10	1	5	9	14	0	0.444444444444444	0.285714285714286	FALSE	TRUE	0	3	3
+M00775	Oleandomycin biosynthesis, malonyl-CoA + methylmalonyl-CoA => 8,8a-deoxyoleandolide => oleandomycin	0	16	0	4	4	5	0	3	32	16	0	4	4	4	5	9	3	4	9	13	0	0.444444444444444	0.307692307692308	FALSE	TRUE	0	4	4
+M00848	Aurachin biosynthesis, anthranilate => aurachin A	8	8	0	4	3	6	0	3	32	16	0	4	4	3	6	9	3	3	10	13	0	0.4	0.307692307692308	FALSE	TRUE	0	2	2
+M00903	Fosfomycin biosynthesis, phosphoenolpyruvate => fosfomycin	6	5	0	4	5	11	0	1	32	11	0	4	4	5	11	16	1	5	15	20	0	0.266666666666667	0.2	FALSE	TRUE	0	3	3
+M00893	Lovastatin biosynthesis, malonyl-CoA => lovastatin acid	10	4	0	3	8	1	0	6	32	14	0	3	3	8	1	9	6	8	4	12	0	0.75	0.25	FALSE	TRUE	0	1	1
+M01044	Astaxanthin biosynthesis, beta-carotene => astaxanthin	12	0	3	3	6	1	2	5	32	12	3	3	6	6	1	7	7	9	4	13	0.333333333333333	0.75	0.461538461538462	FALSE	TRUE	2	2	4
+M00925	Cobalamin biosynthesis, aerobic, uroporphyrinogen III => precorrin 2 => cobyrinate a,c-diamide	6	11	0	3	7	4	0	1	32	17	0	3	3	7	4	11	1	7	7	14	0	0.428571428571429	0.214285714285714	FALSE	TRUE	0	2	2
+M00555	Betaine biosynthesis, choline => betaine	16	0	5	2	3	0	1	5	32	16	5	2	7	3	0	3	6	8	2	10	0.625	1	0.7	FALSE	TRUE	4	2	6
+M00637	Anthranilate degradation, anthranilate => catechol	14	1	0	2	10	0	0	5	32	15	0	2	2	10	0	10	5	10	2	12	0	1	0.166666666666667	FALSE	TRUE	0	2	2
+M00638	Salicylate degradation, salicylate => gentisate	4	13	0	2	12	0	0	1	32	17	0	2	2	12	0	12	1	12	2	14	0	1	0.142857142857143	FALSE	TRUE	0	2	2
+M00982	Methylcitrate cycle	15	0	6	2	3	0	1	5	32	15	6	2	8	3	0	3	6	9	2	11	0.666666666666667	1	0.727272727272727	FALSE	TRUE	4	2	6
+M01025	dTDP-D-Fuc4NAc biosynthesis, Glc-1P => dTDP-D-Fuc4NAc	15	0	6	2	3	0	1	5	32	15	6	2	8	3	0	3	6	9	2	11	0.666666666666667	1	0.727272727272727	FALSE	TRUE	4	2	6
+M00785	Cycloserine biosynthesis, arginine/serine => cycloserine	0	21	0	2	7	1	0	1	32	21	0	2	2	7	1	8	1	7	3	10	0	0.666666666666667	0.2	FALSE	TRUE	0	2	2
+M00087	beta-Oxidation	14	1	1	2	7	2	0	5	32	15	1	2	3	7	2	9	5	8	4	12	0.125	0.5	0.25	FALSE	TRUE	1	1	2
+M00535	Isoleucine biosynthesis, pyruvate => 2-oxobutanoate	1	21	0	2	6	2	0	0	32	22	0	2	2	6	2	8	0	6	4	10	0	0.5	0.2	FALSE	TRUE	0	2	2
+M00633	Semi-phosphorylative Entner-Doudoroff pathway, gluconate/galactonate => glycerate-3P	7	6	0	2	14	2	0	1	32	13	0	2	2	14	2	16	1	14	4	18	0	0.5	0.111111111111111	FALSE	TRUE	0	2	2
+M00776	Pikromycin/methymycin biosynthesis, methylmalonyl-CoA + malonyl-CoA => narbonolide/10-deoxymethynolide => pikromycin/methymycin	7	4	0	2	4	2	0	13	32	11	0	2	2	4	2	6	13	4	4	8	0	0.5	0.25	FALSE	TRUE	0	1	1
+M00782	Mithramycin biosynthesis, 4-demethylpremithramycinone => mithramycin	7	6	0	2	10	3	0	4	32	13	0	2	2	10	3	13	4	10	5	15	0	0.4	0.133333333333333	FALSE	TRUE	0	1	1
+M00072	N-glycosylation by oligosaccharyltransferase	4	6	2	2	6	4	4	4	32	10	2	2	4	6	4	10	8	8	6	14	0.25	0.333333333333333	0.285714285714286	FALSE	TRUE	2	2	4
+M00880	Molybdenum cofactor biosynthesis, GTP => molybdenum cofactor	19	0	0	2	2	5	0	4	32	19	0	2	2	2	5	7	4	2	7	9	0	0.285714285714286	0.222222222222222	FALSE	TRUE	0	2	2
+M00930	Menaquinone biosynthesis, futalosine pathway	4	18	0	2	3	5	0	0	32	22	0	2	2	3	5	8	0	3	7	10	0	0.285714285714286	0.2	FALSE	TRUE	0	2	2
+M01031	CDP-Asc biosynthesis, Glc-1P => CDP-Asc	17	4	0	2	0	5	0	4	32	21	0	2	2	0	5	5	4	0	7	7	NA	0.285714285714286	0.285714285714286	FALSE	TRUE	0	2	2
+M00932	Phylloquinone biosynthesis, chorismate (+ phytyl-PP) => phylloquinol	7	7	0	2	4	10	0	2	32	14	0	2	2	4	10	14	2	4	12	16	0	0.166666666666667	0.125	FALSE	TRUE	0	2	2
+M00569	Catechol meta-cleavage, catechol => acetyl-CoA / 4-methylcatechol => propanoyl-CoA	19	1	0	1	2	0	0	9	32	20	0	1	1	2	0	2	9	2	1	3	0	1	0.333333333333333	FALSE	TRUE	0	1	1
+M00580	Pentose phosphate pathway, archaea, fructose-6P => ribose-5P	0	29	0	1	0	0	2	0	32	29	0	1	1	0	0	0	2	0	1	1	NA	1	1	FALSE	TRUE	0	1	1
+M00017	Methionine biosynthesis, aspartate => homoserine => methionine	0	15	1	1	6	1	7	1	32	15	1	1	2	6	1	7	8	7	2	9	0.142857142857143	0.5	0.222222222222222	FALSE	TRUE	1	1	2
+M00034	Methionine salvage pathway	0	15	1	1	6	1	7	1	32	15	1	1	2	6	1	7	8	7	2	9	0.142857142857143	0.5	0.222222222222222	FALSE	TRUE	1	1	2
+M00035	Methionine degradation	0	15	1	1	6	1	7	1	32	15	1	1	2	6	1	7	8	7	2	9	0.142857142857143	0.5	0.222222222222222	FALSE	TRUE	1	1	2
+M00100	Sphingosine degradation	0	15	1	1	6	1	7	1	32	15	1	1	2	6	1	7	8	7	2	9	0.142857142857143	0.5	0.222222222222222	FALSE	TRUE	1	1	2
+M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	0	15	1	1	6	1	7	1	32	15	1	1	2	6	1	7	8	7	2	9	0.142857142857143	0.5	0.222222222222222	FALSE	TRUE	1	1	2
+M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	0	15	1	1	6	1	7	1	32	15	1	1	2	6	1	7	8	7	2	9	0.142857142857143	0.5	0.222222222222222	FALSE	TRUE	1	1	2
+M00993	Dimethylsulfoniopropionate (DMSP) degradation, cleavage pathway, DMSP => propionyl-CoA	16	1	1	1	8	1	0	4	32	17	1	1	2	8	1	9	4	9	2	11	0.111111111111111	0.5	0.181818181818182	FALSE	TRUE	1	1	2
+M00794	dTDP-6-deoxy-D-allose biosynthesis	2	19	0	1	7	2	0	1	32	21	0	1	1	7	2	9	1	7	3	10	0	0.333333333333333	0.1	FALSE	TRUE	0	1	1
+M00958	Adenine ribonucleotide degradation, AMP => Urate	0	29	0	1	0	2	0	0	32	29	0	1	1	0	2	2	0	0	3	3	NA	0.333333333333333	0.333333333333333	FALSE	TRUE	0	1	1
+M01015	GDP-Man biosynthesis, Man => GDP-Man	1	12	3	1	7	2	5	1	32	13	3	1	4	7	2	9	6	10	3	13	0.3	0.333333333333333	0.307692307692308	FALSE	TRUE	2	1	3
+M00024	Phenylalanine biosynthesis, chorismate => phenylpyruvate => phenylalanine	8	9	0	1	7	3	0	4	32	17	0	1	1	7	3	10	4	7	4	11	0	0.25	0.0909090909090909	FALSE	TRUE	0	1	1
+M00025	Tyrosine biosynthesis, chorismate => HPP => tyrosine	8	9	0	1	7	3	0	4	32	17	0	1	1	7	3	10	4	7	4	11	0	0.25	0.0909090909090909	FALSE	TRUE	0	1	1
+M00040	Tyrosine biosynthesis, chorismate => arogenate => tyrosine	8	9	0	1	7	3	0	4	32	17	0	1	1	7	3	10	4	7	4	11	0	0.25	0.0909090909090909	FALSE	TRUE	0	1	1
+M00046	Pyrimidine degradation, uracil => beta-alanine, thymine => 3-aminoisobutanoate	0	14	0	1	12	3	1	1	32	14	0	1	1	12	3	15	2	12	4	16	0	0.25	0.0625	FALSE	TRUE	0	1	1
+M00086	beta-Oxidation, acyl-CoA synthesis	18	1	1	1	0	9	0	2	32	19	1	1	2	0	9	9	2	1	10	11	1	0.1	0.181818181818182	FALSE	TRUE	1	1	2

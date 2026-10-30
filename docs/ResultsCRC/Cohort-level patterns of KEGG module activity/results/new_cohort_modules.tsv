@@ -1,0 +1,13 @@
+module_id	module_name	active_in_any_start	active_in_any_reconstruction	n_active_reconstructions	active_in_any_reference	newly_active_at_cohort_level
+M00140	C1-unit interconversion, prokaryotes	FALSE	TRUE	28	FALSE	TRUE
+M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	FALSE	TRUE	20	FALSE	TRUE
+M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	FALSE	TRUE	17	FALSE	TRUE
+M01017	GDP-L-Col biosynthesis, GDP-Man => GDP-L-Col	FALSE	TRUE	12	FALSE	TRUE
+M00064	ADP-LDmanHep biosynthesis, sedoheptulose-7P => ADP-LDmanHep	FALSE	TRUE	11	FALSE	TRUE
+M00888	Galactofuranan biosynthesis, decaprenyl phosphate + UDP-GlcNAc (+ dTDP-Rha/UDP-Galf) => GL-5	FALSE	TRUE	9	FALSE	TRUE
+M00931	Menaquinone biosynthesis, modified futalosine pathway	FALSE	TRUE	9	FALSE	TRUE
+M01028	GDP-DDmanHep biosynthesis, sedoheptulose-7P => GDP-DDmanHep	FALSE	TRUE	5	FALSE	TRUE
+M00988	PreQ1 biosynthesis, GTP => 7-Aminomethyl-7-deazaguanine	FALSE	TRUE	4	FALSE	TRUE
+M01018	GDP-D-Rha biosynthesis, GDP-Man => GDP-D-Rha	FALSE	TRUE	4	FALSE	TRUE
+M00949	Staphylopine biosynthesis, L-histidine => staphylopine	FALSE	TRUE	2	FALSE	TRUE
+M00550	Ascorbate degradation, ascorbate => D-xylulose-5P	FALSE	TRUE	1	FALSE	TRUE

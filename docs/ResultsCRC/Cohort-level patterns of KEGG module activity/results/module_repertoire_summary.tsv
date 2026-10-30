@@ -1,0 +1,495 @@
+module_id	module_name	active_in_any_start	active_in_any_reconstruction	n_active_reconstructions	active_in_any_reference	newly_active_at_cohort_level
+M00064	ADP-LDmanHep biosynthesis, sedoheptulose-7P => ADP-LDmanHep	FALSE	TRUE	11	FALSE	TRUE
+M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	FALSE	TRUE	20	FALSE	TRUE
+M00140	C1-unit interconversion, prokaryotes	FALSE	TRUE	28	FALSE	TRUE
+M00550	Ascorbate degradation, ascorbate => D-xylulose-5P	FALSE	TRUE	1	FALSE	TRUE
+M00888	Galactofuranan biosynthesis, decaprenyl phosphate + UDP-GlcNAc (+ dTDP-Rha/UDP-Galf) => GL-5	FALSE	TRUE	9	FALSE	TRUE
+M00931	Menaquinone biosynthesis, modified futalosine pathway	FALSE	TRUE	9	FALSE	TRUE
+M00949	Staphylopine biosynthesis, L-histidine => staphylopine	FALSE	TRUE	2	FALSE	TRUE
+M00988	PreQ1 biosynthesis, GTP => 7-Aminomethyl-7-deazaguanine	FALSE	TRUE	4	FALSE	TRUE
+M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	FALSE	TRUE	17	FALSE	TRUE
+M01017	GDP-L-Col biosynthesis, GDP-Man => GDP-L-Col	FALSE	TRUE	12	FALSE	TRUE
+M01018	GDP-D-Rha biosynthesis, GDP-Man => GDP-D-Rha	FALSE	TRUE	4	FALSE	TRUE
+M01028	GDP-DDmanHep biosynthesis, sedoheptulose-7P => GDP-DDmanHep	FALSE	TRUE	5	FALSE	TRUE
+M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	TRUE	TRUE	26	TRUE	FALSE
+M00002	Glycolysis, core module involving three-carbon compounds	TRUE	TRUE	32	TRUE	FALSE
+M00003	Gluconeogenesis, oxaloacetate => fructose-6P	TRUE	TRUE	32	TRUE	FALSE
+M00004	Pentose phosphate pathway (Pentose phosphate cycle)	TRUE	TRUE	32	TRUE	FALSE
+M00005	PRPP biosynthesis, ribose-5P => PRPP	TRUE	TRUE	32	TRUE	FALSE
+M00006	Pentose phosphate pathway, oxidative phase, glucose-6P => ribulose-5P	TRUE	TRUE	32	TRUE	FALSE
+M00007	Pentose phosphate pathway, non-oxidative phase, fructose-6P => ribose-5P	FALSE	FALSE	0	FALSE	FALSE
+M00008	Entner-Doudoroff pathway, glucose-6P => glyceraldehyde-3P + pyruvate	FALSE	FALSE	0	FALSE	FALSE
+M00009	Citrate cycle (TCA cycle, Krebs cycle)	TRUE	TRUE	32	TRUE	FALSE
+M00010	Citrate cycle, first carbon oxidation, oxaloacetate => 2-oxoglutarate	TRUE	TRUE	32	TRUE	FALSE
+M00011	Citrate cycle, second carbon oxidation, 2-oxoglutarate => oxaloacetate	FALSE	FALSE	0	FALSE	FALSE
+M00012	Glyoxylate cycle	FALSE	FALSE	0	FALSE	FALSE
+M00013	Malonate semialdehyde pathway, propanoyl-CoA => acetyl-CoA	FALSE	FALSE	0	FALSE	FALSE
+M00014	Glucuronate pathway (uronate pathway)	FALSE	FALSE	0	FALSE	FALSE
+M00015	Proline biosynthesis, glutamate => proline	FALSE	FALSE	0	FALSE	FALSE
+M00016	Lysine biosynthesis, succinyl-DAP pathway, aspartate => lysine	FALSE	FALSE	0	FALSE	FALSE
+M00017	Methionine biosynthesis, aspartate => homoserine => methionine	TRUE	TRUE	9	TRUE	FALSE
+M00018	Threonine biosynthesis, aspartate => homoserine => threonine	TRUE	TRUE	32	TRUE	FALSE
+M00019	Valine/isoleucine biosynthesis, pyruvate => valine / 2-oxobutanoate => isoleucine	TRUE	TRUE	32	TRUE	FALSE
+M00020	Serine biosynthesis, glycerate-3P => serine	TRUE	TRUE	32	TRUE	FALSE
+M00021	Cysteine biosynthesis, serine => cysteine	TRUE	TRUE	32	TRUE	FALSE
+M00022	Shikimate pathway, phosphoenolpyruvate + erythrose-4P => chorismate	TRUE	TRUE	32	TRUE	FALSE
+M00023	Tryptophan biosynthesis, chorismate => tryptophan	TRUE	TRUE	32	TRUE	FALSE
+M00024	Phenylalanine biosynthesis, chorismate => phenylpyruvate => phenylalanine	TRUE	TRUE	11	TRUE	FALSE
+M00025	Tyrosine biosynthesis, chorismate => HPP => tyrosine	TRUE	TRUE	11	TRUE	FALSE
+M00026	Histidine biosynthesis, PRPP => histidine	FALSE	FALSE	0	FALSE	FALSE
+M00027	GABA (gamma-Aminobutyrate) shunt	TRUE	TRUE	30	TRUE	FALSE
+M00028	Ornithine biosynthesis, glutamate => ornithine	TRUE	TRUE	32	TRUE	FALSE
+M00029	Urea cycle	FALSE	FALSE	0	FALSE	FALSE
+M00030	Lysine biosynthesis, AAA pathway, 2-oxoglutarate => 2-aminoadipate => lysine	FALSE	FALSE	0	FALSE	FALSE
+M00031	Lysine biosynthesis, mediated by LysW, 2-aminoadipate => lysine	FALSE	FALSE	0	FALSE	FALSE
+M00032	Lysine degradation, lysine => saccharopine => acetoacetyl-CoA	FALSE	FALSE	0	FALSE	FALSE
+M00033	Ectoine biosynthesis, aspartate => ectoine	FALSE	FALSE	0	FALSE	FALSE
+M00034	Methionine salvage pathway	TRUE	TRUE	9	TRUE	FALSE
+M00035	Methionine degradation	TRUE	TRUE	9	TRUE	FALSE
+M00036	Leucine degradation, leucine => acetoacetate + acetyl-CoA	FALSE	FALSE	0	FALSE	FALSE
+M00037	Melatonin biosynthesis, animals, tryptophan => serotonin => melatonin	FALSE	FALSE	0	FALSE	FALSE
+M00038	Tryptophan metabolism, tryptophan => kynurenine => 2-aminomuconate	FALSE	FALSE	0	FALSE	FALSE
+M00039	Monolignol biosynthesis, phenylalanine/tyrosine => monolignol	FALSE	FALSE	0	FALSE	FALSE
+M00040	Tyrosine biosynthesis, chorismate => arogenate => tyrosine	TRUE	TRUE	11	TRUE	FALSE
+M00042	Catecholamine biosynthesis, tyrosine => dopamine => noradrenaline => adrenaline	FALSE	FALSE	0	FALSE	FALSE
+M00043	Thyroid hormone biosynthesis, tyrosine => triiodothyronine/thyroxine	FALSE	FALSE	0	FALSE	FALSE
+M00044	Tyrosine degradation, tyrosine => homogentisate	FALSE	FALSE	0	FALSE	FALSE
+M00045	Histidine degradation, histidine => N-formiminoglutamate => glutamate	TRUE	TRUE	32	TRUE	FALSE
+M00046	Pyrimidine degradation, uracil => beta-alanine, thymine => 3-aminoisobutanoate	TRUE	TRUE	4	TRUE	FALSE
+M00047	Creatine pathway	FALSE	FALSE	0	FALSE	FALSE
+M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	TRUE	TRUE	15	FALSE	FALSE
+M00049	Adenine ribonucleotide biosynthesis, IMP => ADP,ATP	FALSE	FALSE	0	FALSE	FALSE
+M00050	Guanine ribonucleotide biosynthesis, IMP => GDP,GTP	FALSE	FALSE	0	FALSE	FALSE
+M00051	De novo pyrimidine biosynthesis, glutamine (+ PRPP) => UMP	TRUE	TRUE	32	TRUE	FALSE
+M00052	Pyrimidine ribonucleotide biosynthesis, UMP => UDP/UTP,CDP/CTP	FALSE	FALSE	0	FALSE	FALSE
+M00055	N-glycan precursor biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00056	O-glycan biosynthesis, mucin type core	FALSE	FALSE	0	FALSE	FALSE
+M00057	Glycosaminoglycan biosynthesis, linkage tetrasaccharide	FALSE	FALSE	0	FALSE	FALSE
+M00058	Glycosaminoglycan biosynthesis, chondroitin sulfate backbone	FALSE	FALSE	0	FALSE	FALSE
+M00059	Glycosaminoglycan biosynthesis, heparan sulfate backbone	FALSE	FALSE	0	FALSE	FALSE
+M00060	KDO2-lipid A biosynthesis, Raetz pathway, LpxL-LpxM type	FALSE	FALSE	0	FALSE	FALSE
+M00061	D-Glucuronate degradation, D-glucuronate => pyruvate + D-glyceraldehyde-3P	FALSE	FALSE	0	FALSE	FALSE
+M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	TRUE	TRUE	24	TRUE	FALSE
+M00065	GPI-anchor biosynthesis, core oligosaccharide	FALSE	FALSE	0	FALSE	FALSE
+M00066	Lactosylceramide biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00067	Sulfoglycolipids biosynthesis, ceramide/1-alkyl-2-acylglycerol => sulfatide/seminolipid	FALSE	FALSE	0	FALSE	FALSE
+M00068	Glycosphingolipid biosynthesis, globo-series, LacCer => Gb4Cer	FALSE	FALSE	0	FALSE	FALSE
+M00069	Glycosphingolipid biosynthesis, ganglio series, LacCer => GT3	FALSE	FALSE	0	FALSE	FALSE
+M00070	Glycosphingolipid biosynthesis, lacto-series, LacCer => Lc4Cer	FALSE	FALSE	0	FALSE	FALSE
+M00071	Glycosphingolipid biosynthesis, neolacto-series, LacCer => nLc4Cer	FALSE	FALSE	0	FALSE	FALSE
+M00072	N-glycosylation by oligosaccharyltransferase	TRUE	TRUE	14	TRUE	FALSE
+M00073	N-glycan precursor trimming	FALSE	FALSE	0	FALSE	FALSE
+M00074	N-glycan biosynthesis, high-mannose type	FALSE	FALSE	0	FALSE	FALSE
+M00075	N-glycan biosynthesis, complex type	FALSE	FALSE	0	FALSE	FALSE
+M00076	Dermatan sulfate degradation	FALSE	FALSE	0	FALSE	FALSE
+M00077	Chondroitin sulfate degradation	FALSE	FALSE	0	FALSE	FALSE
+M00078	Heparan sulfate degradation	FALSE	FALSE	0	FALSE	FALSE
+M00079	Keratan sulfate degradation	FALSE	FALSE	0	FALSE	FALSE
+M00081	Pectin degradation	FALSE	FALSE	0	FALSE	FALSE
+M00082	Fatty acid biosynthesis, initiation	TRUE	TRUE	25	TRUE	FALSE
+M00083	Fatty acid biosynthesis, elongation	TRUE	TRUE	25	TRUE	FALSE
+M00085	Fatty acid elongation in mitochondria	FALSE	FALSE	0	FALSE	FALSE
+M00086	beta-Oxidation, acyl-CoA synthesis	TRUE	TRUE	28	TRUE	FALSE
+M00087	beta-Oxidation	TRUE	TRUE	17	TRUE	FALSE
+M00088	Ketone body biosynthesis, acetyl-CoA => acetoacetate/3-hydroxybutyrate/acetone	FALSE	FALSE	0	FALSE	FALSE
+M00089	Triacylglycerol biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00090	Phosphatidylcholine (PC) biosynthesis, choline => PC	FALSE	FALSE	0	FALSE	FALSE
+M00091	Phosphatidylcholine (PC) biosynthesis, PE => PC	FALSE	FALSE	0	FALSE	FALSE
+M00092	Phosphatidylethanolamine (PE) biosynthesis, ethanolamine => PE	FALSE	FALSE	0	FALSE	FALSE
+M00093	Phosphatidylethanolamine (PE) biosynthesis, PA => PS => PE	FALSE	FALSE	0	FALSE	FALSE
+M00094	Ceramide biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00095	C5 isoprenoid biosynthesis, mevalonate pathway	FALSE	FALSE	0	FALSE	FALSE
+M00096	C5 isoprenoid biosynthesis, non-mevalonate pathway	FALSE	FALSE	0	FALSE	FALSE
+M00097	Lycopene biosynthesis, geranylgeranyl-PP => lycopene	FALSE	FALSE	0	FALSE	FALSE
+M00098	Acylglycerol degradation	FALSE	FALSE	0	FALSE	FALSE
+M00099	Sphingosine biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00100	Sphingosine degradation	TRUE	TRUE	9	TRUE	FALSE
+M00101	Cholesterol biosynthesis, FPP => cholesterol	FALSE	FALSE	0	FALSE	FALSE
+M00102	Ergocalciferol biosynthesis, FPP => ergosterol/ergocalciferol	FALSE	FALSE	0	FALSE	FALSE
+M00103	Cholecalciferol biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00104	Bile acid biosynthesis, cholesterol => cholate/chenodeoxycholate	FALSE	FALSE	0	FALSE	FALSE
+M00106	Conjugated bile acid biosynthesis, cholate => taurocholate/glycocholate	FALSE	FALSE	0	FALSE	FALSE
+M00107	Steroid hormone biosynthesis, cholesterol => pregnenolone => progesterone	FALSE	FALSE	0	FALSE	FALSE
+M00108	C21-Steroid hormone biosynthesis, progesterone => corticosterone/aldosterone	FALSE	FALSE	0	FALSE	FALSE
+M00109	C21-Steroid hormone biosynthesis, progesterone => cortisol/cortisone	FALSE	FALSE	0	FALSE	FALSE
+M00110	C19/C18-Steroid hormone biosynthesis, pregnenolone => androstenedione => estrone	FALSE	FALSE	0	FALSE	FALSE
+M00112	Tocopherol/tocotorienol biosynthesis, homogentisate + phytyl/geranylgeranyl-PP => tocopherol/tocotorienol	FALSE	FALSE	0	FALSE	FALSE
+M00113	Jasmonic acid biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00114	Ascorbate biosynthesis, plants, fructose-6P => ascorbate	FALSE	FALSE	0	FALSE	FALSE
+M00115	NAD biosynthesis, aspartate => quinolinate => NAD	TRUE	TRUE	30	TRUE	FALSE
+M00116	Menaquinone biosynthesis, chorismate (+ polyprenyl-PP) => menaquinol	FALSE	FALSE	0	FALSE	FALSE
+M00117	Ubiquinone biosynthesis, prokaryotes, chorismate (+ polyprenyl-PP) => ubiquinol	FALSE	FALSE	0	FALSE	FALSE
+M00118	Glutathione biosynthesis, glutamate => glutathione	FALSE	FALSE	0	FALSE	FALSE
+M00119	Pantothenate biosynthesis, valine/L-aspartate => pantothenate	FALSE	FALSE	0	FALSE	FALSE
+M00120	Coenzyme A biosynthesis, pantothenate => CoA	FALSE	FALSE	0	FALSE	FALSE
+M00121	Heme biosynthesis, plants and bacteria, glutamate => heme	FALSE	FALSE	0	FALSE	FALSE
+M00123	Biotin biosynthesis, pimeloyl-ACP/CoA => biotin	TRUE	TRUE	32	TRUE	FALSE
+M00124	Pyridoxal phosphate biosynthesis, erythrose-4P => pyridoxal-P	FALSE	FALSE	0	FALSE	FALSE
+M00125	Riboflavin biosynthesis, plants and bacteria, GTP => riboflavin/FMN/FAD	FALSE	FALSE	0	FALSE	FALSE
+M00126	Tetrahydrofolate biosynthesis, GTP => THF	FALSE	FALSE	0	FALSE	FALSE
+M00127	Thiamine biosynthesis, prokaryotes, AIR (+ DXP/tyrosine) => TMP/TPP	FALSE	FALSE	0	FALSE	FALSE
+M00128	Ubiquinone biosynthesis, eukaryotes, 4-hydroxybenzoate + polyprenyl-PP => ubiquinone	FALSE	FALSE	0	FALSE	FALSE
+M00129	Ascorbate biosynthesis, animals, glucose-1P => ascorbate	FALSE	FALSE	0	FALSE	FALSE
+M00130	Inositol phosphate metabolism, PI=> PIP2 => Ins(1,4,5)P3 => Ins(1,3,4,5)P4	FALSE	FALSE	0	FALSE	FALSE
+M00131	Inositol phosphate metabolism, Ins(1,3,4,5)P4 => Ins(1,3,4)P3 => myo-inositol	FALSE	FALSE	0	FALSE	FALSE
+M00132	Inositol phosphate metabolism, Ins(1,3,4)P3 => phytate	FALSE	FALSE	0	FALSE	FALSE
+M00133	Polyamine biosynthesis, arginine => agmatine => putrescine => spermidine	FALSE	FALSE	0	FALSE	FALSE
+M00134	Polyamine biosynthesis, arginine => ornithine => putrescine	FALSE	FALSE	0	FALSE	FALSE
+M00135	GABA biosynthesis, eukaryotes, putrescine => GABA	FALSE	FALSE	0	FALSE	FALSE
+M00136	GABA biosynthesis, prokaryotes, putrescine => GABA	TRUE	TRUE	13	TRUE	FALSE
+M00137	Flavanone biosynthesis, phenylalanine => naringenin	FALSE	FALSE	0	FALSE	FALSE
+M00138	Flavonoid biosynthesis, naringenin => pelargonidin	FALSE	FALSE	0	FALSE	FALSE
+M00141	C1-unit interconversion, eukaryotes	TRUE	TRUE	30	TRUE	FALSE
+M00142	NADH:ubiquinone oxidoreductase, mitochondria	FALSE	FALSE	0	FALSE	FALSE
+M00143	NADH dehydrogenase (ubiquinone) Fe-S protein/flavoprotein complex, mitochondria	FALSE	FALSE	0	FALSE	FALSE
+M00144	NADH:quinone oxidoreductase, prokaryotes	FALSE	FALSE	0	FALSE	FALSE
+M00145	NAD(P)H:quinone oxidoreductase, chloroplasts and cyanobacteria	FALSE	FALSE	0	FALSE	FALSE
+M00146	NADH dehydrogenase (ubiquinone) 1 alpha subcomplex	FALSE	FALSE	0	FALSE	FALSE
+M00147	NADH dehydrogenase (ubiquinone) 1 beta subcomplex	FALSE	FALSE	0	FALSE	FALSE
+M00148	Succinate dehydrogenase (ubiquinone)	FALSE	FALSE	0	FALSE	FALSE
+M00149	Succinate dehydrogenase, prokaryotes	FALSE	FALSE	0	FALSE	FALSE
+M00150	Fumarate reductase, prokaryotes	FALSE	FALSE	0	FALSE	FALSE
+M00151	Cytochrome bc1 complex respiratory unit	FALSE	FALSE	0	FALSE	FALSE
+M00152	Cytochrome bc1 complex	FALSE	FALSE	0	FALSE	FALSE
+M00153	Cytochrome bd ubiquinol oxidase	FALSE	FALSE	0	FALSE	FALSE
+M00154	Cytochrome c oxidase	FALSE	FALSE	0	FALSE	FALSE
+M00155	Cytochrome c oxidase, prokaryotes	FALSE	FALSE	0	FALSE	FALSE
+M00156	Cytochrome c oxidase, cbb3-type	FALSE	FALSE	0	FALSE	FALSE
+M00157	F-type ATPase, prokaryotes and chloroplasts	FALSE	FALSE	0	FALSE	FALSE
+M00158	F-type ATPase, eukaryotes	FALSE	FALSE	0	FALSE	FALSE
+M00159	V/A-type ATPase, prokaryotes	FALSE	FALSE	0	FALSE	FALSE
+M00160	V-type ATPase, eukaryotes	FALSE	FALSE	0	FALSE	FALSE
+M00161	Photosystem II	FALSE	FALSE	0	FALSE	FALSE
+M00162	Cytochrome b6f complex	FALSE	FALSE	0	FALSE	FALSE
+M00163	Photosystem I	FALSE	FALSE	0	FALSE	FALSE
+M00165	Reductive pentose phosphate cycle (Calvin cycle)	FALSE	FALSE	0	FALSE	FALSE
+M00168	CAM (Crassulacean acid metabolism), dark	TRUE	TRUE	32	TRUE	FALSE
+M00169	CAM (Crassulacean acid metabolism), light	TRUE	TRUE	32	TRUE	FALSE
+M00170	C4-dicarboxylic acid cycle, phosphoenolpyruvate carboxykinase type	TRUE	TRUE	32	TRUE	FALSE
+M00171	C4-dicarboxylic acid cycle, NAD - malic enzyme type	FALSE	FALSE	0	FALSE	FALSE
+M00172	C4-dicarboxylic acid cycle, NADP - malic enzyme type	FALSE	FALSE	0	FALSE	FALSE
+M00174	Methane oxidation, methanotroph, methane => formaldehyde	FALSE	FALSE	0	FALSE	FALSE
+M00175	Nitrogen fixation, nitrogen => ammonia	FALSE	TRUE	4	TRUE	FALSE
+M00176	Assimilatory sulfate reduction, sulfate => H2S	FALSE	FALSE	0	FALSE	FALSE
+M00307	Pyruvate oxidation, pyruvate => acetyl-CoA	FALSE	FALSE	0	FALSE	FALSE
+M00308	Semi-phosphorylative Entner-Doudoroff pathway, gluconate => glycerate-3P	TRUE	TRUE	32	TRUE	FALSE
+M00309	Non-phosphorylative Entner-Doudoroff pathway, gluconate/galactonate => glycerate	TRUE	TRUE	32	TRUE	FALSE
+M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	TRUE	TRUE	9	TRUE	FALSE
+M00344	Formaldehyde assimilation, xylulose monophosphate pathway	FALSE	FALSE	0	FALSE	FALSE
+M00345	Formaldehyde assimilation, ribulose monophosphate pathway	TRUE	TRUE	7	TRUE	FALSE
+M00346	Formaldehyde assimilation, serine pathway	FALSE	FALSE	0	FALSE	FALSE
+M00356	Methanogenesis, methanol => methane	FALSE	FALSE	0	FALSE	FALSE
+M00357	Methanogenesis, acetate => methane	FALSE	FALSE	0	FALSE	FALSE
+M00358	Coenzyme M biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00364	C10-C20 isoprenoid biosynthesis, bacteria	FALSE	FALSE	0	FALSE	FALSE
+M00365	C10-C20 isoprenoid biosynthesis, archaea	FALSE	FALSE	0	FALSE	FALSE
+M00366	C10-C20 isoprenoid biosynthesis, plants	FALSE	FALSE	0	FALSE	FALSE
+M00367	C10-C20 isoprenoid biosynthesis, non-plant eukaryotes	FALSE	FALSE	0	FALSE	FALSE
+M00368	Ethylene biosynthesis, methionine => ethylene	FALSE	FALSE	0	FALSE	FALSE
+M00369	Cyanogenic glycoside biosynthesis, tyrosine => dhurrin	FALSE	FALSE	0	FALSE	FALSE
+M00370	Glucosinolate biosynthesis, tryptophan => glucobrassicin	FALSE	FALSE	0	FALSE	FALSE
+M00371	Castasterone biosynthesis, plants, campesterol => castasterone	FALSE	FALSE	0	FALSE	FALSE
+M00372	Abscisic acid biosynthesis, plants, 9'-cis-neoxanthin/9-cis-violaxanthin => abscisic acid	FALSE	FALSE	0	FALSE	FALSE
+M00373	Ethylmalonyl pathway	FALSE	FALSE	0	FALSE	FALSE
+M00374	Dicarboxylate-hydroxybutyrate cycle	FALSE	FALSE	0	FALSE	FALSE
+M00375	Hydroxypropionate-hydroxybutylate cycle	FALSE	FALSE	0	FALSE	FALSE
+M00376	3-Hydroxypropionate bi-cycle	FALSE	FALSE	0	FALSE	FALSE
+M00377	Reductive acetyl-CoA pathway (Wood-Ljungdahl pathway)	FALSE	FALSE	0	FALSE	FALSE
+M00378	F420 biosynthesis, archaea	FALSE	FALSE	0	FALSE	FALSE
+M00416	Cytochrome aa3-600 menaquinol oxidase	FALSE	FALSE	0	FALSE	FALSE
+M00417	Cytochrome o ubiquinol oxidase	FALSE	FALSE	0	FALSE	FALSE
+M00418	Toluene degradation, anaerobic, toluene => benzoyl-CoA	FALSE	FALSE	0	FALSE	FALSE
+M00419	Cymene degradation, p-cymene => p-cumate	FALSE	FALSE	0	FALSE	FALSE
+M00422	Acetyl-CoA pathway, CO2 => acetyl-CoA	FALSE	FALSE	0	FALSE	FALSE
+M00432	Leucine biosynthesis, 2-oxoisovalerate => 2-oxoisocaproate	FALSE	FALSE	0	FALSE	FALSE
+M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	TRUE	TRUE	9	TRUE	FALSE
+M00525	Lysine biosynthesis, acetyl-DAP pathway, aspartate => lysine	FALSE	FALSE	0	FALSE	FALSE
+M00526	Lysine biosynthesis, DAP dehydrogenase pathway, aspartate => lysine	FALSE	FALSE	0	FALSE	FALSE
+M00527	Lysine biosynthesis, DAP aminotransferase pathway, aspartate => lysine	FALSE	FALSE	0	FALSE	FALSE
+M00528	Nitrification, ammonia => nitrite	FALSE	FALSE	0	FALSE	FALSE
+M00529	Denitrification, nitrate => nitrogen	FALSE	FALSE	0	TRUE	FALSE
+M00530	Dissimilatory nitrate reduction, nitrate => ammonia	TRUE	TRUE	32	TRUE	FALSE
+M00531	Assimilatory nitrate reduction, nitrate => ammonia	TRUE	TRUE	14	TRUE	FALSE
+M00532	Photorespiration	FALSE	FALSE	0	FALSE	FALSE
+M00533	Homoprotocatechuate degradation, homoprotocatechuate => 2-oxohept-3-enedioate	FALSE	FALSE	0	FALSE	FALSE
+M00534	Naphthalene degradation, naphthalene => salicylate	FALSE	FALSE	0	FALSE	FALSE
+M00535	Isoleucine biosynthesis, pyruvate => 2-oxobutanoate	TRUE	TRUE	3	TRUE	FALSE
+M00537	Xylene degradation, xylene => methylbenzoate	FALSE	FALSE	0	FALSE	FALSE
+M00538	Toluene degradation, toluene => benzoate	FALSE	FALSE	0	FALSE	FALSE
+M00539	Cumate degradation, p-cumate => 2-oxopent-4-enoate + 2-methylpropanoate	FALSE	FALSE	0	FALSE	FALSE
+M00540	Benzoate degradation, cyclohexanecarboxylic acid =>pimeloyl-CoA	FALSE	FALSE	0	FALSE	FALSE
+M00541	Benzoyl-CoA degradation, benzoyl-CoA => 3-hydroxypimeloyl-CoA	FALSE	FALSE	0	FALSE	FALSE
+M00543	Biphenyl degradation, biphenyl => 2-oxopent-4-enoate + benzoate	FALSE	FALSE	0	FALSE	FALSE
+M00544	Carbazole degradation, carbazole => 2-oxopent-4-enoate + anthranilate	FALSE	FALSE	0	FALSE	FALSE
+M00545	Trans-cinnamate degradation, trans-cinnamate => acetyl-CoA	FALSE	FALSE	0	FALSE	FALSE
+M00547	Benzene/toluene degradation, benzene => catechol / toluene => 3-methylcatechol	FALSE	FALSE	0	FALSE	FALSE
+M00548	Benzene degradation, benzene => catechol	FALSE	FALSE	0	FALSE	FALSE
+M00551	Benzoate degradation, benzoate => catechol / methylbenzoate => methylcatechol	FALSE	FALSE	0	FALSE	FALSE
+M00552	D-galactonate degradation, De Ley-Doudoroff pathway, D-galactonate => glycerate-3P	FALSE	FALSE	0	FALSE	FALSE
+M00555	Betaine biosynthesis, choline => betaine	TRUE	TRUE	22	TRUE	FALSE
+M00563	Methanogenesis, methylamine/dimethylamine/trimethylamine => methane	FALSE	FALSE	0	FALSE	FALSE
+M00567	Methanogenesis, CO2 => methane	FALSE	FALSE	0	FALSE	FALSE
+M00568	Catechol ortho-cleavage, catechol => 3-oxoadipate	FALSE	FALSE	0	FALSE	FALSE
+M00569	Catechol meta-cleavage, catechol => acetyl-CoA / 4-methylcatechol => propanoyl-CoA	TRUE	TRUE	19	TRUE	FALSE
+M00570	Isoleucine biosynthesis, threonine => 2-oxobutanoate => isoleucine	FALSE	FALSE	0	FALSE	FALSE
+M00572	Pimeloyl-ACP biosynthesis, BioC-BioH pathway, malonyl-ACP => pimeloyl-ACP	FALSE	FALSE	0	FALSE	FALSE
+M00573	Biotin biosynthesis, BioI pathway, long-chain-acyl-ACP => pimeloyl-ACP => biotin	FALSE	FALSE	0	FALSE	FALSE
+M00577	Biotin biosynthesis, BioW pathway, pimelate => pimeloyl-CoA => biotin	FALSE	FALSE	0	FALSE	FALSE
+M00579	Phosphate acetyltransferase-acetate kinase pathway, acetyl-CoA => acetate	TRUE	TRUE	32	TRUE	FALSE
+M00580	Pentose phosphate pathway, archaea, fructose-6P => ribose-5P	TRUE	TRUE	2	FALSE	FALSE
+M00595	Sulfur oxidation, SOX system, thiosulfate => sulfate	FALSE	FALSE	0	FALSE	FALSE
+M00596	Dissimilatory sulfate reduction, sulfate => H2S	FALSE	FALSE	0	FALSE	FALSE
+M00608	2-Oxocarboxylic acid chain extension, 2-oxoglutarate => 2-oxoadipate => 2-oxopimelate => 2-oxosuberate	FALSE	FALSE	0	FALSE	FALSE
+M00609	Cysteine biosynthesis, methionine => cysteine	FALSE	FALSE	0	FALSE	FALSE
+M00620	Incomplete reductive citrate cycle, acetyl-CoA => oxoglutarate	TRUE	TRUE	22	TRUE	FALSE
+M00621	Glycine cleavage system	FALSE	FALSE	0	FALSE	FALSE
+M00622	Nicotinate degradation, nicotinate => fumarate	FALSE	FALSE	0	FALSE	FALSE
+M00623	Phthalate degradation, phthalate => protocatechuate	FALSE	FALSE	0	FALSE	FALSE
+M00624	Terephthalate degradation, terephthalate => 3,4-dihydroxybenzoate	FALSE	FALSE	0	FALSE	FALSE
+M00630	D-Galacturonate degradation (fungi), D-galacturonate => glycerol	FALSE	FALSE	0	FALSE	FALSE
+M00631	D-Galacturonate degradation (bacteria), D-galacturonate => pyruvate + D-glyceraldehyde-3P	FALSE	FALSE	0	FALSE	FALSE
+M00632	Galactose degradation, Leloir pathway, galactose => alpha-D-glucose-1P	FALSE	FALSE	0	FALSE	FALSE
+M00633	Semi-phosphorylative Entner-Doudoroff pathway, gluconate/galactonate => glycerate-3P	TRUE	TRUE	9	TRUE	FALSE
+M00636	Phthalate degradation, phthalate => protocatechuate	FALSE	FALSE	0	FALSE	FALSE
+M00637	Anthranilate degradation, anthranilate => catechol	TRUE	TRUE	14	TRUE	FALSE
+M00638	Salicylate degradation, salicylate => gentisate	TRUE	TRUE	4	TRUE	FALSE
+M00661	Paspaline biosynthesis, geranylgeranyl-PP + indoleglycerol phosphate => paspaline	FALSE	FALSE	0	FALSE	FALSE
+M00672	Penicillin biosynthesis, aminoadipate + cycteine + valine => penicillin	FALSE	FALSE	0	FALSE	FALSE
+M00673	Cephamycin C biosynthesis, aminoadipate + cycteine + valine => cephamycin C	FALSE	FALSE	0	FALSE	FALSE
+M00674	Clavaminate biosynthesis, arginine + glyceraldehyde-3P => clavaminate	FALSE	FALSE	0	FALSE	FALSE
+M00675	Carbapenem-3-carboxylate biosynthesis, pyrroline-5-carboxylate + malonyl-CoA => carbapenem-3-carboxylate	FALSE	FALSE	0	FALSE	FALSE
+M00736	Nocardicin A biosynthesis, L-pHPG + arginine + serine => nocardicin A	FALSE	FALSE	0	FALSE	FALSE
+M00740	Methylaspartate cycle	FALSE	FALSE	0	FALSE	FALSE
+M00741	Propanoyl-CoA metabolism, propanoyl-CoA => succinyl-CoA	TRUE	TRUE	32	TRUE	FALSE
+M00761	Und-P-alpha-L-Ara4N biosynthesis, UDP-Glc => UDP-L-Ara4FN => Und-P-alpha-L-Ara4N	FALSE	FALSE	0	FALSE	FALSE
+M00763	Ornithine biosynthesis, mediated by LysW, glutamate => ornithine	FALSE	FALSE	0	FALSE	FALSE
+M00773	Tylosin biosynthesis, methylmalonyl-CoA + malonyl-CoA => tylactone => tylosin	FALSE	FALSE	0	FALSE	FALSE
+M00774	Erythromycin biosynthesis, propanoyl-CoA + methylmalonyl-CoA => deoxyerythronolide B => erythromycin A/B	FALSE	FALSE	0	FALSE	FALSE
+M00775	Oleandomycin biosynthesis, malonyl-CoA + methylmalonyl-CoA => 8,8a-deoxyoleandolide => oleandomycin	TRUE	TRUE	5	TRUE	FALSE
+M00776	Pikromycin/methymycin biosynthesis, methylmalonyl-CoA + malonyl-CoA => narbonolide/10-deoxymethynolide => pikromycin/methymycin	TRUE	TRUE	9	TRUE	FALSE
+M00777	Avermectin biosynthesis, 2-methylbutanoyl-CoA/isobutyryl-CoA => 6,8a-Seco-6,8a-deoxy-5-oxoavermectin 1a/1b aglycone => avermectin A1a/B1a/A1b/B1b	FALSE	FALSE	0	FALSE	FALSE
+M00778	Type II polyketide backbone biosynthesis, acyl-CoA + malonyl-CoA => polyketide	FALSE	FALSE	0	FALSE	FALSE
+M00779	Dihydrokalafungin biosynthesis, octaketide => dihydrokalafungin	FALSE	FALSE	0	FALSE	FALSE
+M00780	Tetracycline/oxytetracycline biosynthesis, pretetramide => tetracycline/oxytetracycline	FALSE	FALSE	0	FALSE	FALSE
+M00781	Nogalavinone/aklavinone biosynthesis, deoxynogalonate/deoxyaklanonate => nogalavinone/aklavinone	FALSE	FALSE	0	FALSE	FALSE
+M00782	Mithramycin biosynthesis, 4-demethylpremithramycinone => mithramycin	TRUE	TRUE	10	TRUE	FALSE
+M00783	Tetracenomycin C/8-demethyltetracenomycin C biosynthesis, tetracenomycin F2 => tetracenomycin C/8-demethyltetracenomycin C	FALSE	FALSE	0	FALSE	FALSE
+M00784	Elloramycin biosynthesis, 8-demethyltetracenomycin C => elloramycin A	FALSE	FALSE	0	FALSE	FALSE
+M00785	Cycloserine biosynthesis, arginine/serine => cycloserine	TRUE	TRUE	1	TRUE	FALSE
+M00786	Fumitremorgin alkaloid biosynthesis, tryptophan + proline => fumitremorgin C/A	FALSE	FALSE	0	FALSE	FALSE
+M00787	Bacilysin biosynthesis, prephenate => bacilysin	FALSE	FALSE	0	FALSE	FALSE
+M00788	Terpentecin biosynthesis, GGAP => terpentecin	FALSE	FALSE	0	FALSE	FALSE
+M00789	Rebeccamycin biosynthesis, tryptophan => rebeccamycin	FALSE	FALSE	0	FALSE	FALSE
+M00790	Pyrrolnitrin biosynthesis, tryptophan => pyrrolnitrin	FALSE	FALSE	0	FALSE	FALSE
+M00793	dTDP-L-Rha biosynthesis, Glc-1P => dTDP-L-Rha	TRUE	TRUE	32	TRUE	FALSE
+M00794	dTDP-6-deoxy-D-allose biosynthesis	TRUE	TRUE	4	TRUE	FALSE
+M00795	dTDP-beta-L-noviose biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00796	dTDP-D-mycaminose biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00797	dTDP-D-desosamine biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00798	dTDP-L-mycarose biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00799	dTDP-L-oleandrose biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00800	dTDP-L-megosamine biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00801	dTDP-L-olivose biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00802	dTDP-D-forosamine biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00803	dTDP-D-angolosamine biosynthesis	TRUE	TRUE	6	TRUE	FALSE
+M00804	Complete nitrification, comammox, ammonia => nitrite => nitrate	FALSE	FALSE	0	FALSE	FALSE
+M00805	Staurosporine biosynthesis, tryptophan => staurosporine	FALSE	FALSE	0	FALSE	FALSE
+M00808	Violacein biosynthesis, tryptophan => violacein	FALSE	FALSE	0	FALSE	FALSE
+M00810	Nicotine degradation, pyridine pathway, nicotine => 2,6-dihydroxypyridine/succinate semialdehyde	FALSE	FALSE	0	FALSE	FALSE
+M00811	Nicotine degradation, pyrrolidine pathway, nicotine => succinate semialdehyde	FALSE	FALSE	0	FALSE	FALSE
+M00814	Acarbose biosynthesis, sedoheptulopyranose-7P => acarbose	FALSE	FALSE	0	FALSE	FALSE
+M00815	Validamycin A biosynthesis, sedoheptulopyranose-7P => validamycin A	FALSE	FALSE	0	FALSE	FALSE
+M00819	Pentalenolactone biosynthesis, farnesyl-PP => pentalenolactone	FALSE	FALSE	0	FALSE	FALSE
+M00823	Chlortetracycline biosynthesis, pretetramide => chlortetracycline	FALSE	FALSE	0	FALSE	FALSE
+M00826	C-1027 benzoxazolinate moiety biosynthesis, chorismate => benzoxazolinyl-CoA	FALSE	FALSE	0	FALSE	FALSE
+M00827	C-1027 beta-amino acid moiety biosynthesis, tyrosine => 3-chloro-4,5-dihydroxy-beta-phenylalanyl-PCP	FALSE	FALSE	0	FALSE	FALSE
+M00828	Maduropeptin beta-hydroxy acid moiety biosynthesis, tyrosine => 3-(4-hydroxyphenyl)-3-oxopropanoyl-PCP	FALSE	FALSE	0	FALSE	FALSE
+M00829	3,6-Dimethylsalicylyl-CoA biosynthesis, malonyl-CoA => 6-methylsalicylate => 3,6-dimethylsalicylyl-CoA	FALSE	FALSE	0	FALSE	FALSE
+M00830	Neocarzinostatin naphthoate moiety biosynthesis, malonyl-CoA => 2-hydroxy-5-methyl-1-naphthoate => 2-hydroxy-7-methoxy-5-methyl-1-naphthoyl-CoA	FALSE	FALSE	0	FALSE	FALSE
+M00831	Kedarcidin 2-hydroxynaphthoate moiety biosynthesis, malonyl-CoA => 3,6,8-trihydroxy-2-naphthoate => 3-hydroxy-7,8-dimethoxy-6-isopropoxy-2-naphthoyl-CoA	TRUE	TRUE	26	TRUE	FALSE
+M00832	Kedarcidin 2-aza-3-chloro-beta-tyrosine moiety biosynthesis, azatyrosine => 2-aza-3-chloro-beta-tyrosyl-PCP	FALSE	FALSE	0	FALSE	FALSE
+M00833	Calicheamicin biosynthesis, calicheamicinone => calicheamicin	FALSE	FALSE	0	FALSE	FALSE
+M00834	Calicheamicin orsellinate moiety biosynthesis, malonyl-CoA => orsellinate-ACP => 5-iodo-2,3-dimethoxyorsellinate-ACP	FALSE	FALSE	0	FALSE	FALSE
+M00835	Pyocyanine biosynthesis, chorismate => pyocyanine	FALSE	FALSE	0	FALSE	FALSE
+M00836	Coenzyme F430 biosynthesis, sirohydrochlorin => coenzyme F430	FALSE	FALSE	0	FALSE	FALSE
+M00837	Prodigiosin biosynthesis, L-proline => prodigiosin	FALSE	FALSE	0	FALSE	FALSE
+M00838	Undecylprodigiosin biosynthesis, L-proline => undecylprodigiosin	FALSE	FALSE	0	FALSE	FALSE
+M00840	Tetrahydrofolate biosynthesis, mediated by ribA and trpF, GTP => THF	FALSE	FALSE	0	FALSE	FALSE
+M00841	Tetrahydrofolate biosynthesis, mediated by PTPS, GTP => THF	FALSE	FALSE	0	FALSE	FALSE
+M00842	Tetrahydrobiopterin biosynthesis, GTP => BH4	FALSE	FALSE	0	FALSE	FALSE
+M00843	L-threo-Tetrahydrobiopterin biosynthesis, GTP => L-threo-BH4	FALSE	FALSE	0	FALSE	FALSE
+M00844	Arginine biosynthesis, ornithine => arginine	TRUE	TRUE	32	TRUE	FALSE
+M00845	Arginine biosynthesis, glutamate => acetylcitrulline => arginine	TRUE	TRUE	32	TRUE	FALSE
+M00846	Siroheme biosynthesis, glutamyl-tRNA => siroheme	TRUE	FALSE	0	FALSE	FALSE
+M00847	Heme biosynthesis, archaea, siroheme => heme	FALSE	FALSE	0	FALSE	FALSE
+M00848	Aurachin biosynthesis, anthranilate => aurachin A	TRUE	TRUE	14	TRUE	FALSE
+M00849	C5 isoprenoid biosynthesis, mevalonate pathway, archaea	FALSE	FALSE	0	FALSE	FALSE
+M00854	Glycogen biosynthesis, glucose-1P => glycogen/starch	TRUE	TRUE	32	TRUE	FALSE
+M00855	Glycogen degradation, glycogen => glucose-6P	TRUE	TRUE	32	TRUE	FALSE
+M00861	beta-Oxidation, peroxisome, VLCFA	FALSE	FALSE	0	FALSE	FALSE
+M00862	beta-Oxidation, peroxisome, tri/dihydroxycholestanoyl-CoA => choloyl/chenodeoxycholoyl-CoA	FALSE	FALSE	0	FALSE	FALSE
+M00867	KDO2-lipid A modification pathway	FALSE	FALSE	0	FALSE	FALSE
+M00868	Heme biosynthesis, animals and fungi, glycine => heme	FALSE	FALSE	0	FALSE	FALSE
+M00872	O-glycan biosynthesis, mannose type (core M3)	FALSE	FALSE	0	FALSE	FALSE
+M00875	Staphyloferrin B biosynthesis, L-serine => staphyloferrin B	FALSE	FALSE	0	FALSE	FALSE
+M00876	Staphyloferrin A biosynthesis, L-ornithine => staphyloferrin A	FALSE	FALSE	0	FALSE	FALSE
+M00877	Kanosamine biosynthesis, glucose-6P => kanosamine	FALSE	FALSE	0	FALSE	FALSE
+M00878	Phenylacetate degradation, phenylaxetate => acetyl-CoA/succinyl-CoA	FALSE	FALSE	0	TRUE	FALSE
+M00879	Arginine succinyltransferase pathway, arginine => glutamate	FALSE	FALSE	0	FALSE	FALSE
+M00880	Molybdenum cofactor biosynthesis, GTP => molybdenum cofactor	TRUE	TRUE	24	TRUE	FALSE
+M00881	Lipoic acid biosynthesis, plants and bacteria, octanoyl-ACP => dihydrolipoyl-E2/H	TRUE	TRUE	32	TRUE	FALSE
+M00882	Lipoic acid biosynthesis, eukaryotes, octanoyl-ACP => dihydrolipoyl-H	FALSE	FALSE	0	FALSE	FALSE
+M00883	Lipoic acid biosynthesis, animals and bacteria, octanoyl-ACP => dihydrolipoyl-H => dihydrolipoyl-E2	FALSE	FALSE	0	FALSE	FALSE
+M00884	Lipoic acid biosynthesis, octanoyl-CoA => dihydrolipoyl-E2	FALSE	FALSE	0	FALSE	FALSE
+M00885	Meromycolic acid biosynthesis, initiation and elongation FAS II (KasA)	FALSE	FALSE	0	FALSE	FALSE
+M00886	Meromycolic acid biosynthesis, initiation and elongation FAS II (KasA and KasB)	FALSE	FALSE	0	FALSE	FALSE
+M00887	Mycolic acid biosynthesis, meromycolic acid + alpha-carboxyacyl-CoA + trehalose => TMM => TDM/mAGP/GMM	TRUE	TRUE	32	TRUE	FALSE
+M00889	Puromycin biosynthesis, ATP => puromycin	FALSE	FALSE	0	FALSE	FALSE
+M00890	Roseoflavin biosynthesis, FMN => roseoflavin	FALSE	FALSE	0	FALSE	FALSE
+M00891	Ditryptophenaline biosynthesis, tryptophan + phenylalanine => ditryptophenaline	FALSE	FALSE	0	FALSE	FALSE
+M00892	UDP-GlcNAc biosynthesis, eukaryotes, Fru-6P => UDP-GlcNAc	FALSE	FALSE	0	FALSE	FALSE
+M00893	Lovastatin biosynthesis, malonyl-CoA => lovastatin acid	TRUE	TRUE	11	TRUE	FALSE
+M00894	Cannabidiol biosynthesis, malonyl-CoA => cannabidiol/dronabinol	FALSE	FALSE	0	FALSE	FALSE
+M00895	Thiamine biosynthesis, prokaryotes, AIR (+ DXP/glycine) => TMP/TPP	FALSE	FALSE	0	FALSE	FALSE
+M00896	Thiamine biosynthesis, archaea, AIR (+ NAD+) => TMP/TPP	FALSE	FALSE	0	FALSE	FALSE
+M00897	Thiamine biosynthesis, plants, AIR (+ NAD+) => TMP/thiamine/TPP	FALSE	FALSE	0	FALSE	FALSE
+M00898	Thiamine biosynthesis, pyridoxal-5P => TMP/thiamine/TPP	FALSE	FALSE	0	FALSE	FALSE
+M00899	Thiamine salvage pathway, HMP/HET => TMP	TRUE	TRUE	32	TRUE	FALSE
+M00900	Crocin biosynthesis, crocetin => crocin	TRUE	TRUE	25	TRUE	FALSE
+M00901	Fumiquinazoline biosynthesis, tryptophan + alanine + anthranilate => fumiquinazoline	FALSE	FALSE	0	FALSE	FALSE
+M00902	Podophyllotoxin biosynthesis, coniferyl alcohol => podophyllotoxin	FALSE	FALSE	0	FALSE	FALSE
+M00903	Fosfomycin biosynthesis, phosphoenolpyruvate => fosfomycin	TRUE	TRUE	17	TRUE	FALSE
+M00904	Dapdiamides biosynthesis, L-2,3-diaminopropanoate => dapdiamide A/B/C	FALSE	FALSE	0	FALSE	FALSE
+M00905	Grixazone biosynthesis, aspartate 4-semialdehyde => grixazone B	FALSE	FALSE	0	FALSE	FALSE
+M00906	Ethynylserine biosynthesis, lysine => ethynylserine	FALSE	FALSE	0	FALSE	FALSE
+M00909	UDP-GlcNAc biosynthesis, prokaryotes, Fru-6P => UDP-GlcNAc	TRUE	TRUE	32	TRUE	FALSE
+M00910	Phenylalanine biosynthesis, chorismate => arogenate => phenylalanine	FALSE	FALSE	0	FALSE	FALSE
+M00911	Riboflavin biosynthesis, fungi, GTP => riboflavin/FMN/FAD	FALSE	FALSE	0	FALSE	FALSE
+M00912	NAD biosynthesis, tryptophan => quinolinate => NAD	FALSE	FALSE	0	FALSE	FALSE
+M00913	Pantothenate biosynthesis, 2-oxoisovalerate/spermine => pantothenate	FALSE	FALSE	0	FALSE	FALSE
+M00914	Coenzyme A biosynthesis, archaea, 2-oxoisovalerate => 4-phosphopantoate => CoA	FALSE	FALSE	0	FALSE	FALSE
+M00915	Caffeine degradation, caffeine => xanthine	FALSE	FALSE	0	FALSE	FALSE
+M00916	Pyridoxal phosphate biosynthesis, R5P + glyceraldehyde-3P + glutamine => pyridoxal-P	TRUE	TRUE	32	TRUE	FALSE
+M00917	Phytosterol biosynthesis, squalene 2,3-epoxide => campesterol/sitosterol	FALSE	FALSE	0	FALSE	FALSE
+M00918	Aerobactin biosynthesis, lysine => aerobactin	FALSE	FALSE	0	FALSE	FALSE
+M00919	Ectoine degradation, ectoine => aspartate	FALSE	FALSE	0	FALSE	FALSE
+M00921	Cyclooctatin biosynthesis, dimethylallyl-PP + isopentenyl-PP => cyclooctatin	FALSE	FALSE	0	FALSE	FALSE
+M00922	CMP-Neu5Ac biosynthesis, bacteria, UDP-GlcNAc => CMP-Neu5Ac	FALSE	FALSE	0	FALSE	FALSE
+M00923	UDP-L-FucNAc biosynthesis, UDP-GlcNAc => UDP-L-FucNAc	TRUE	TRUE	29	TRUE	FALSE
+M00924	Cobalamin biosynthesis, anaerobic, uroporphyrinogen III => sirohydrochlorin => cobyrinate a,c-diamide	TRUE	TRUE	30	TRUE	FALSE
+M00925	Cobalamin biosynthesis, aerobic, uroporphyrinogen III => precorrin 2 => cobyrinate a,c-diamide	TRUE	TRUE	10	TRUE	FALSE
+M00926	Heme biosynthesis, bacteria, glutamyl-tRNA => coproporphyrin III => heme	FALSE	FALSE	0	FALSE	FALSE
+M00927	Gibberellin A12 biosynthesis, plants, GAPP => GA12	FALSE	FALSE	0	FALSE	FALSE
+M00928	Gibberellin A4/A1 biosynthesis, plants, GA12/GA53 => GA4/GA1	FALSE	FALSE	0	FALSE	FALSE
+M00929	Gibberellin A1 biosynthesis, GGPP => GA1	FALSE	FALSE	0	FALSE	FALSE
+M00930	Menaquinone biosynthesis, futalosine pathway	TRUE	TRUE	9	TRUE	FALSE
+M00932	Phylloquinone biosynthesis, chorismate (+ phytyl-PP) => phylloquinol	TRUE	TRUE	17	TRUE	FALSE
+M00933	Plastoquinone biosynthesis, homogentisate + solanesyl-PP => plastoquinol	FALSE	FALSE	0	FALSE	FALSE
+M00934	Mycinamicin biosynthesis, malonyl-CoA + methylmalonyl-CoA => protomycinolide IV => mycinamicin II	TRUE	TRUE	10	TRUE	FALSE
+M00935	Methanofuran biosynthesis	FALSE	FALSE	0	FALSE	FALSE
+M00936	Melatonin biosynthesis, plants, tryptophan => serotonin => melatonin	FALSE	FALSE	0	FALSE	FALSE
+M00937	Aflatoxin biosynthesis, malonyl-CoA => aflatoxin B1	FALSE	FALSE	0	FALSE	FALSE
+M00938	Pyrimidine deoxyribonucleotide biosynthesis, UDP => dTTP	FALSE	FALSE	0	FALSE	FALSE
+M00939	Pyrimidine degradation, uracil => 3-hydroxypropanoate	FALSE	FALSE	0	FALSE	FALSE
+M00940	Flavanone biosynthesis, p-coumaroyl-CoA => liquiritigenin	FALSE	FALSE	0	FALSE	FALSE
+M00941	Isoflavone biosynthesis, liquiritigenin/naringenin => daidzein/genistein	FALSE	FALSE	0	FALSE	FALSE
+M00942	Pterocarpan biosynthesis, daidzein => medicarpin	FALSE	FALSE	0	FALSE	FALSE
+M00943	Reticuline biosynthesis, dopamine + 4HPAA => (S)-reticuline	FALSE	FALSE	0	FALSE	FALSE
+M00944	Morphine biosynthesis, (S)-reticuline => morphine	FALSE	FALSE	0	FALSE	FALSE
+M00945	Sanguinarine biosynthesis, (S)-reticuline => sanguinarine	FALSE	FALSE	0	FALSE	FALSE
+M00946	Noscapine biosynthesis, (S)-reticuline => noscapine	FALSE	FALSE	0	FALSE	FALSE
+M00947	D-Arginine racemization, D-arginine => L-arginine	FALSE	FALSE	0	FALSE	FALSE
+M00948	Hydroxyproline degradation, trans-4-hydroxy-L-proline => 2-oxoglutarate	FALSE	FALSE	0	FALSE	FALSE
+M00950	Biotin biosynthesis, BioU pathway, pimeloyl-ACP/CoA => biotin	FALSE	FALSE	0	FALSE	FALSE
+M00951	Cremeomycin biosynthesis, aspartate/3,4-AHBA => cremeomycin	FALSE	FALSE	0	FALSE	FALSE
+M00952	Benzoxazinoid biosynthesis, indoleglycerol phosphate => DIMBOA-glucoside	FALSE	FALSE	0	FALSE	FALSE
+M00953	Mugineic acid biosynthesis, methionine => 3-epihydroxymugineic acid	FALSE	FALSE	0	FALSE	FALSE
+M00954	CMP-KDN biosynthesis, Man-6P => CMP-KDN	FALSE	FALSE	0	FALSE	FALSE
+M00955	CMP-Neu5Ac/Neu5Gc biosynthesis, animals, UDP-GlcNAc => CMP-Neu5Ac => CMP-Neu5Gc	FALSE	FALSE	0	FALSE	FALSE
+M00956	Lysine degradation, bacteria, L-lysine => succinate	FALSE	FALSE	0	FALSE	FALSE
+M00957	Lysine degradation, bacteria, L-lysine => glutarate => succinate/acetyl-CoA	FALSE	FALSE	0	FALSE	FALSE
+M00958	Adenine ribonucleotide degradation, AMP => Urate	TRUE	TRUE	2	FALSE	FALSE
+M00959	Guanine ribonucleotide degradation, GMP => Urate	FALSE	FALSE	0	FALSE	FALSE
+M00960	Lysine degradation, bacteria, L-lysine => D-lysine => succinate	FALSE	FALSE	0	FALSE	FALSE
+M00961	Betacyanin biosynthesis, L-tyrosine => amaranthin	FALSE	FALSE	0	FALSE	FALSE
+M00962	Psilocybin biosynthesis, tryptophan => psilocybin	FALSE	FALSE	0	FALSE	FALSE
+M00963	Chanoclavine aldehyde biosynthesis, tryptophan => chanoclavine-I aldehyde	FALSE	FALSE	0	FALSE	FALSE
+M00964	Fumigaclavine biosynthesis, chanoclavine-I aldehyde => fumigaclavine C	FALSE	FALSE	0	FALSE	FALSE
+M00965	Vinblastine biosynthesis, geissoschizine => vinblastine	FALSE	FALSE	0	FALSE	FALSE
+M00966	Equol biosynthesis, daidzein => equol	FALSE	FALSE	0	FALSE	FALSE
+M00967	Flavone degradation, luteolin/apigenin => DHCA/phloretate	FALSE	FALSE	0	FALSE	FALSE
+M00968	Pentose bisphosphate pathway (nucleoside degradation), archaea, nucleoside/NMP => 3-PGA/glycerone phosphate	FALSE	FALSE	0	FALSE	FALSE
+M00969	Fumagillin biosynthesis, farnesyl-PP => fumagillin	FALSE	FALSE	0	FALSE	FALSE
+M00970	Proline degradation, proline => glutamate	FALSE	FALSE	0	FALSE	FALSE
+M00971	QS-7 biosynthesis, 2,3-epoxysqualene => QS-7	FALSE	FALSE	0	FALSE	FALSE
+M00972	Proline metabolism	TRUE	TRUE	22	TRUE	FALSE
+M00973	Anammox, nitrite + ammonia => nitrogen	FALSE	FALSE	0	FALSE	FALSE
+M00974	Betaine metabolism, animals, betaine => glycine	FALSE	FALSE	0	FALSE	FALSE
+M00975	Betaine degradation, bacteria, betaine => pyruvate	TRUE	TRUE	32	TRUE	FALSE
+M00976	C19-Steroid hormone biosynthesis, pregnenolone => testosterone => dihydrotestosterone	FALSE	FALSE	0	FALSE	FALSE
+M00977	C19-Steroid hormone biosynthesis (androgen backdoor pathway), pregnenolone => androsterone => dihydrotestosterone	FALSE	FALSE	0	FALSE	FALSE
+M00978	Ornithine-ammonia cycle	FALSE	FALSE	0	FALSE	FALSE
+M00979	Ajmaline biosynthesis, geissoschizine => ajmaline	FALSE	FALSE	0	FALSE	FALSE
+M00980	Strychnine biosynthesis, geissoschizine => strychnine	FALSE	FALSE	0	FALSE	FALSE
+M00981	Geissoschizine biosynthesis, tryptophan => geissoschizine	FALSE	FALSE	0	FALSE	FALSE
+M00982	Methylcitrate cycle	TRUE	TRUE	22	TRUE	FALSE
+M00983	GPI-anchor remodeling	FALSE	FALSE	0	FALSE	FALSE
+M00984	Sulfur oxidation, tetrathionate intermediate (S4I) pathway, thiosulfate => sulfur + sulfate + thiosulfate	FALSE	FALSE	0	FALSE	FALSE
+M00985	Sulfide oxidation, sulfide => sulfur	TRUE	TRUE	17	TRUE	FALSE
+M00986	Sulfur reduction, sulfur => sulfide	TRUE	TRUE	31	TRUE	FALSE
+M00987	Assimilatory sulfate reduction, plants, sulfate => H2S	FALSE	FALSE	0	FALSE	FALSE
+M00989	Ubiquinone biosynthesis, O2-independent, prokaryotes, chorismate (+ polyprenyl-PP) => ubiquinol	FALSE	FALSE	0	FALSE	FALSE
+M00990	Dimethylsulfoniopropionate (DMSP) degradation, demethylation pathway, DMSP => methanethiol	FALSE	FALSE	0	FALSE	FALSE
+M00991	Dimethylsulfoniopropionate (DMSP) degradation, cleavage pathway, DMSP => acetyl-CoA	FALSE	FALSE	0	FALSE	FALSE
+M00992	Dimethylsulfoniopropionate (DMSP) degradation, cleavage pathway, DMSP => acrylate => acetyl-CoA	FALSE	FALSE	0	FALSE	FALSE
+M00993	Dimethylsulfoniopropionate (DMSP) degradation, cleavage pathway, DMSP => propionyl-CoA	TRUE	TRUE	18	TRUE	FALSE
+M00994	UDP-GlcA biosynthesis, myo-inositol => GlcA => UDP-GlcA	FALSE	FALSE	0	FALSE	FALSE
+M00995	UDP-MurNAc biosynthesis, Fru-6P => UDP-MurNAc	FALSE	FALSE	0	FALSE	FALSE
+M00996	UDP-MurNAc biosynthesis, anhMurNAc => UDP-MurNAc	FALSE	FALSE	0	FALSE	FALSE
+M00997	UDP-Xyl/L-Ara biosynthesis, UDP-Glc => UDP-Xyl => UDP-L-Ala	TRUE	TRUE	32	TRUE	FALSE
+M00998	UDP-L-Ara biosynthesis, L-Ala => UDP-L-Ala	FALSE	FALSE	0	FALSE	FALSE
+M00999	UDP-GlcA/GalA biosynthesis, UDP-Glc => UDP-GlcA => UDP-GalA	TRUE	TRUE	32	TRUE	FALSE
+M01000	GDP-Man biosynthesis, Fru-6P => GDP-Man	TRUE	TRUE	32	TRUE	FALSE
+M01001	GDP-L-Fuc biosynthesis, L-Fuc => GDP-L-Fuc	FALSE	FALSE	0	FALSE	FALSE
+M01002	UDP-GalNAc biosynthesis, Fru-6P => UDP-GalNAc	FALSE	FALSE	0	FALSE	FALSE
+M01003	UDP-GlcNAc biosynthesis, GlcNAc => UDP-GlcNAc	FALSE	FALSE	0	FALSE	FALSE
+M01005	UDP-XylNAc biosynthesis, UDP-GlcNAc => UDP-XylNAc	FALSE	FALSE	0	FALSE	FALSE
+M01006	GDP-D-Rha4N biosynthesis, Fru-6P => GDP-D-Rha4N	TRUE	TRUE	31	TRUE	FALSE
+M01007	CMP-Pse5Ac7Ac biosynthesis, UDP-GlcNAc => CMP-Pse5Ac7Ac	FALSE	FALSE	0	FALSE	FALSE
+M01008	CMP-8eLeg5Ac7Ac biosynthesis, UDP-GlcNAc => CMP-8eLeg5Ac7Ac	FALSE	FALSE	0	FALSE	FALSE
+M01009	UDP-QuiNAc biosynthesis, UDP-GlcNAc => UDP-QuiNAc	FALSE	FALSE	0	FALSE	FALSE
+M01010	UDP-BacNAc4NAc biosynthesis, UDP-GlcNAc => UDP-BacNAc4NAc	FALSE	FALSE	0	FALSE	FALSE
+M01011	CMP-Leg5Ac7Ac biosynthesis, UDP-BacNAc4NAc => CMP-Leg5Ac7Ac	TRUE	TRUE	32	TRUE	FALSE
+M01012	CMP-Leg5Ac7Ala biosynthesis, UDP-GlcNAc => CMP-Leg5Ac7Ala	FALSE	FALSE	0	FALSE	FALSE
+M01013	Molting hormone biosynthesis, insects, 2,22,25-trideoxyecdysone => ecdysone => 20-hydroxyecdysone	FALSE	FALSE	0	FALSE	FALSE
+M01014	UDP-ManNAcA biosynthesis, UDP-GlcNAc => UDP-ManNAcA	TRUE	TRUE	32	TRUE	FALSE
+M01015	GDP-Man biosynthesis, Man => GDP-Man	TRUE	TRUE	11	TRUE	FALSE
+M01016	GDP-L-Fuc biosynthesis, GDP-Man => GDP-L-Fuc	TRUE	TRUE	32	TRUE	FALSE
+M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	TRUE	TRUE	30	TRUE	FALSE
+M01020	GDP-D-Rha4NAc biosynthesis, GDP-Man => GDP-D-Rha4N => GDP-D-Rha4NAc	FALSE	FALSE	0	FALSE	FALSE
+M01021	UDP-L-Rha biosynthesis, UDP-Glc => UDP-L-Rha	FALSE	FALSE	0	FALSE	FALSE
+M01022	dTDP-6-deoxy-L-Tal biosynthesis, Glc-1P => dTDP-6-deoxy-L-Tal	TRUE	TRUE	29	TRUE	FALSE
+M01023	dTDP-D-Fuc3NAc biosynthesis, Glc-1P => dTDP-D-Fuc3NAc	TRUE	TRUE	32	TRUE	FALSE
+M01024	dTDP-Qui3NAc biosynthesis, Glc-1P => dTDP-Qui3NAc	TRUE	TRUE	32	TRUE	FALSE
+M01025	dTDP-D-Fuc4NAc biosynthesis, Glc-1P => dTDP-D-Fuc4NAc	TRUE	TRUE	22	TRUE	FALSE
+M01026	dTDP-Qui4NAc biosynthesis, Glc-1P => dTDP-Qui4NAc	FALSE	FALSE	0	FALSE	FALSE
+M01027	dTDP-D-Fucf biosynthesis, Glc-1P => dTDP-D-Fucf	TRUE	TRUE	32	TRUE	FALSE
+M01029	CDP-Tyv biosynthesis, Glc-1P => CDP-Par => CDP-Tyv	FALSE	FALSE	0	FALSE	FALSE
+M01030	CDP-Abe biosynthesis, Glc-1P => CDP-Abe	FALSE	FALSE	0	FALSE	FALSE
+M01031	CDP-Asc biosynthesis, Glc-1P => CDP-Asc	TRUE	TRUE	22	TRUE	FALSE
+M01032	UDP-D-FucNAc biosynthesis, UDP-GlcNAc => UDP-D-FucNAc	FALSE	FALSE	0	FALSE	FALSE
+M01033	UDP-yelosamine biosynthesis, UDP-GlcNAc => UDP-yelosamine	FALSE	FALSE	0	FALSE	FALSE
+M01034	GDP-D-Rha4NFormyl biosynthesis, GDP-Man => GDP-D-Rha4N => GDP-D-Rha4NFormyl	FALSE	FALSE	0	FALSE	FALSE
+M01035	UDP-ManNAc3NAcA biosynthesis, UDP-GlcNAc => UDP-ManNAc3NAcA	FALSE	FALSE	0	FALSE	FALSE
+M01036	UDP-GalNAcA biosynthesis, UDP-GlcNAc => UDP-GalNAcA	TRUE	TRUE	30	TRUE	FALSE
+M01037	UDP-D-FucNAc4N biosynthesis, UDP-GlcNAc => UDP-D-FucNAc4N	FALSE	FALSE	0	FALSE	FALSE
+M01038	Staphyloxanthin biosynthesis, bacteria, farnesyl-PP => staphyloxanthin	FALSE	FALSE	0	FALSE	FALSE
+M01039	Spirilloxanthin biosynthesis, bacteria, lycopene => spirilloxanthin	FALSE	FALSE	0	FALSE	FALSE
+M01040	Lutein biosynthesis, plants, lycopene => lutein	FALSE	FALSE	0	FALSE	FALSE
+M01041	Bacterioruberin biosynthesis, archaea, lycopene => bacterioruberin	FALSE	FALSE	0	FALSE	FALSE
+M01042	Neurosporaxanthin biosynthesis, fungi, lycopene => neurosporaxanthin	FALSE	FALSE	0	FALSE	FALSE
+M01043	Okenone biosynthesis, bacteria, lycopene => okenone	FALSE	FALSE	0	FALSE	FALSE
+M01044	Astaxanthin biosynthesis, beta-carotene => astaxanthin	TRUE	TRUE	18	TRUE	FALSE
+M01045	Zeaxanthin biosynthesis, lycopene => beta-carotene => zeaxanthin	FALSE	FALSE	0	FALSE	FALSE
+M01046	Xanthophyll cycle	FALSE	FALSE	0	FALSE	FALSE
+M01047	Juvenile hormone biosynthesis, insects, farnesyl-PP => juvenile hormone III	FALSE	FALSE	0	FALSE	FALSE

@@ -1,0 +1,74 @@
+module_id	module_name	trajectory	n_trajectories
+M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	successful_activation	9
+M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	successful_activation	8
+M00985	Sulfide oxidation, sulfide => sulfur	successful_deactivation	8
+M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	successful_activation	7
+M00846	Siroheme biosynthesis, glutamyl-tRNA => siroheme	successful_deactivation	7
+M00982	Methylcitrate cycle	successful_activation	6
+M00985	Sulfide oxidation, sulfide => sulfur	successful_activation	6
+M01025	dTDP-D-Fuc4NAc biosynthesis, Glc-1P => dTDP-D-Fuc4NAc	successful_activation	6
+M00136	GABA biosynthesis, prokaryotes, putrescine => GABA	successful_deactivation	5
+M00555	Betaine biosynthesis, choline => betaine	successful_activation	5
+M00620	Incomplete reductive citrate cycle, acetyl-CoA => oxoglutarate	successful_activation	5
+M00972	Proline metabolism	successful_deactivation	5
+M00345	Formaldehyde assimilation, ribulose monophosphate pathway	successful_deactivation	4
+M00775	Oleandomycin biosynthesis, malonyl-CoA + methylmalonyl-CoA => 8,8a-deoxyoleandolide => oleandomycin	successful_deactivation	4
+M00803	dTDP-D-angolosamine biosynthesis	successful_deactivation	4
+M00848	Aurachin biosynthesis, anthranilate => aurachin A	successful_deactivation	4
+M00900	Crocin biosynthesis, crocetin => crocin	successful_deactivation	4
+M00903	Fosfomycin biosynthesis, phosphoenolpyruvate => fosfomycin	successful_deactivation	4
+M00923	UDP-L-FucNAc biosynthesis, UDP-GlcNAc => UDP-L-FucNAc	successful_activation	4
+M00893	Lovastatin biosynthesis, malonyl-CoA => lovastatin acid	successful_deactivation	3
+M00925	Cobalamin biosynthesis, aerobic, uroporphyrinogen III => precorrin 2 => cobyrinate a,c-diamide	successful_deactivation	3
+M01015	GDP-Man biosynthesis, Man => GDP-Man	successful_activation	3
+M01044	Astaxanthin biosynthesis, beta-carotene => astaxanthin	successful_activation	3
+M01044	Astaxanthin biosynthesis, beta-carotene => astaxanthin	successful_deactivation	3
+M00072	N-glycosylation by oligosaccharyltransferase	successful_activation	2
+M00072	N-glycosylation by oligosaccharyltransferase	successful_deactivation	2
+M00082	Fatty acid biosynthesis, initiation	successful_activation	2
+M00083	Fatty acid biosynthesis, elongation	successful_activation	2
+M00087	beta-Oxidation	successful_deactivation	2
+M00141	C1-unit interconversion, eukaryotes	successful_activation	2
+M00535	Isoleucine biosynthesis, pyruvate => 2-oxobutanoate	successful_deactivation	2
+M00555	Betaine biosynthesis, choline => betaine	successful_deactivation	2
+M00633	Semi-phosphorylative Entner-Doudoroff pathway, gluconate/galactonate => glycerate-3P	successful_deactivation	2
+M00637	Anthranilate degradation, anthranilate => catechol	successful_deactivation	2
+M00638	Salicylate degradation, salicylate => gentisate	successful_deactivation	2
+M00776	Pikromycin/methymycin biosynthesis, methylmalonyl-CoA + malonyl-CoA => narbonolide/10-deoxymethynolide => pikromycin/methymycin	successful_deactivation	2
+M00782	Mithramycin biosynthesis, 4-demethylpremithramycinone => mithramycin	successful_deactivation	2
+M00785	Cycloserine biosynthesis, arginine/serine => cycloserine	successful_deactivation	2
+M00880	Molybdenum cofactor biosynthesis, GTP => molybdenum cofactor	successful_deactivation	2
+M00924	Cobalamin biosynthesis, anaerobic, uroporphyrinogen III => sirohydrochlorin => cobyrinate a,c-diamide	successful_activation	2
+M00930	Menaquinone biosynthesis, futalosine pathway	successful_deactivation	2
+M00932	Phylloquinone biosynthesis, chorismate (+ phytyl-PP) => phylloquinol	successful_deactivation	2
+M00982	Methylcitrate cycle	successful_deactivation	2
+M01025	dTDP-D-Fuc4NAc biosynthesis, Glc-1P => dTDP-D-Fuc4NAc	successful_deactivation	2
+M01031	CDP-Asc biosynthesis, Glc-1P => CDP-Asc	successful_deactivation	2
+M00017	Methionine biosynthesis, aspartate => homoserine => methionine	successful_activation	1
+M00017	Methionine biosynthesis, aspartate => homoserine => methionine	successful_deactivation	1
+M00024	Phenylalanine biosynthesis, chorismate => phenylpyruvate => phenylalanine	successful_deactivation	1
+M00025	Tyrosine biosynthesis, chorismate => HPP => tyrosine	successful_deactivation	1
+M00034	Methionine salvage pathway	successful_activation	1
+M00034	Methionine salvage pathway	successful_deactivation	1
+M00035	Methionine degradation	successful_activation	1
+M00035	Methionine degradation	successful_deactivation	1
+M00040	Tyrosine biosynthesis, chorismate => arogenate => tyrosine	successful_deactivation	1
+M00046	Pyrimidine degradation, uracil => beta-alanine, thymine => 3-aminoisobutanoate	successful_deactivation	1
+M00086	beta-Oxidation, acyl-CoA synthesis	successful_activation	1
+M00086	beta-Oxidation, acyl-CoA synthesis	successful_deactivation	1
+M00087	beta-Oxidation	successful_activation	1
+M00100	Sphingosine degradation	successful_activation	1
+M00100	Sphingosine degradation	successful_deactivation	1
+M00115	NAD biosynthesis, aspartate => quinolinate => NAD	successful_activation	1
+M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	successful_activation	1
+M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	successful_deactivation	1
+M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	successful_activation	1
+M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	successful_deactivation	1
+M00569	Catechol meta-cleavage, catechol => acetyl-CoA / 4-methylcatechol => propanoyl-CoA	successful_deactivation	1
+M00580	Pentose phosphate pathway, archaea, fructose-6P => ribose-5P	successful_deactivation	1
+M00794	dTDP-6-deoxy-D-allose biosynthesis	successful_deactivation	1
+M00958	Adenine ribonucleotide degradation, AMP => Urate	successful_deactivation	1
+M00993	Dimethylsulfoniopropionate (DMSP) degradation, cleavage pathway, DMSP => propionyl-CoA	successful_activation	1
+M00993	Dimethylsulfoniopropionate (DMSP) degradation, cleavage pathway, DMSP => propionyl-CoA	successful_deactivation	1
+M01015	GDP-Man biosynthesis, Man => GDP-Man	successful_deactivation	1
+M01022	dTDP-6-deoxy-L-Tal biosynthesis, Glc-1P => dTDP-6-deoxy-L-Tal	successful_activation	1

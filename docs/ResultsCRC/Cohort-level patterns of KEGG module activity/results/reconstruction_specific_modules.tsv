@@ -1,0 +1,95 @@
+module_id	module_name	trajectory	n_trajectories
+M00140	C1-unit interconversion, prokaryotes	lost_inactivity	28
+M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity	20
+M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity	17
+M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_inactivity	14
+M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	lost_inactivity	14
+M00776	Pikromycin/methymycin biosynthesis, methylmalonyl-CoA + malonyl-CoA => narbonolide/10-deoxymethynolide => pikromycin/methymycin	lost_activity	13
+M01017	GDP-L-Col biosynthesis, GDP-Man => GDP-L-Col	lost_inactivity	12
+M00064	ADP-LDmanHep biosynthesis, sedoheptulose-7P => ADP-LDmanHep	lost_inactivity	11
+M00531	Assimilatory nitrate reduction, nitrate => ammonia	lost_inactivity	9
+M00569	Catechol meta-cleavage, catechol => acetyl-CoA / 4-methylcatechol => propanoyl-CoA	lost_activity	9
+M00888	Galactofuranan biosynthesis, decaprenyl phosphate + UDP-GlcNAc (+ dTDP-Rha/UDP-Galf) => GL-5	lost_inactivity	9
+M00931	Menaquinone biosynthesis, modified futalosine pathway	lost_inactivity	9
+M00017	Methionine biosynthesis, aspartate => homoserine => methionine	lost_inactivity	7
+M00034	Methionine salvage pathway	lost_inactivity	7
+M00035	Methionine degradation	lost_inactivity	7
+M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	lost_inactivity	7
+M00100	Sphingosine degradation	lost_inactivity	7
+M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	lost_inactivity	7
+M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	lost_inactivity	7
+M00803	dTDP-D-angolosamine biosynthesis	lost_activity	7
+M00082	Fatty acid biosynthesis, initiation	lost_activity	6
+M00083	Fatty acid biosynthesis, elongation	lost_activity	6
+M00893	Lovastatin biosynthesis, malonyl-CoA => lovastatin acid	lost_activity	6
+M00087	beta-Oxidation	lost_activity	5
+M00555	Betaine biosynthesis, choline => betaine	lost_activity	5
+M00637	Anthranilate degradation, anthranilate => catechol	lost_activity	5
+M00982	Methylcitrate cycle	lost_activity	5
+M01015	GDP-Man biosynthesis, Man => GDP-Man	lost_inactivity	5
+M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	lost_inactivity	5
+M01025	dTDP-D-Fuc4NAc biosynthesis, Glc-1P => dTDP-D-Fuc4NAc	lost_activity	5
+M01028	GDP-DDmanHep biosynthesis, sedoheptulose-7P => GDP-DDmanHep	lost_inactivity	5
+M01044	Astaxanthin biosynthesis, beta-carotene => astaxanthin	lost_activity	5
+M00024	Phenylalanine biosynthesis, chorismate => phenylpyruvate => phenylalanine	lost_activity	4
+M00025	Tyrosine biosynthesis, chorismate => HPP => tyrosine	lost_activity	4
+M00040	Tyrosine biosynthesis, chorismate => arogenate => tyrosine	lost_activity	4
+M00072	N-glycosylation by oligosaccharyltransferase	lost_activity	4
+M00072	N-glycosylation by oligosaccharyltransferase	lost_inactivity	4
+M00141	C1-unit interconversion, eukaryotes	lost_inactivity	4
+M00175	Nitrogen fixation, nitrogen => ammonia	lost_inactivity	4
+M00620	Incomplete reductive citrate cycle, acetyl-CoA => oxoglutarate	lost_activity	4
+M00620	Incomplete reductive citrate cycle, acetyl-CoA => oxoglutarate	lost_inactivity	4
+M00782	Mithramycin biosynthesis, 4-demethylpremithramycinone => mithramycin	lost_activity	4
+M00880	Molybdenum cofactor biosynthesis, GTP => molybdenum cofactor	lost_activity	4
+M00988	PreQ1 biosynthesis, GTP => 7-Aminomethyl-7-deazaguanine	lost_inactivity	4
+M00993	Dimethylsulfoniopropionate (DMSP) degradation, cleavage pathway, DMSP => propionyl-CoA	lost_activity	4
+M01018	GDP-D-Rha biosynthesis, GDP-Man => GDP-D-Rha	lost_inactivity	4
+M01031	CDP-Asc biosynthesis, Glc-1P => CDP-Asc	lost_activity	4
+M00775	Oleandomycin biosynthesis, malonyl-CoA + methylmalonyl-CoA => 8,8a-deoxyoleandolide => oleandomycin	lost_activity	3
+M00831	Kedarcidin 2-hydroxynaphthoate moiety biosynthesis, malonyl-CoA => 3,6,8-trihydroxy-2-naphthoate => 3-hydroxy-7,8-dimethoxy-6-isopropoxy-2-naphthoyl-CoA	lost_activity	3
+M00848	Aurachin biosynthesis, anthranilate => aurachin A	lost_activity	3
+M00923	UDP-L-FucNAc biosynthesis, UDP-GlcNAc => UDP-L-FucNAc	lost_activity	3
+M00924	Cobalamin biosynthesis, anaerobic, uroporphyrinogen III => sirohydrochlorin => cobyrinate a,c-diamide	lost_inactivity	3
+M00934	Mycinamicin biosynthesis, malonyl-CoA + methylmalonyl-CoA => protomycinolide IV => mycinamicin II	lost_activity	3
+M01022	dTDP-6-deoxy-L-Tal biosynthesis, Glc-1P => dTDP-6-deoxy-L-Tal	lost_activity	3
+M00027	GABA (gamma-Aminobutyrate) shunt	lost_activity	2
+M00086	beta-Oxidation, acyl-CoA synthesis	lost_activity	2
+M00136	GABA biosynthesis, prokaryotes, putrescine => GABA	lost_activity	2
+M00580	Pentose phosphate pathway, archaea, fructose-6P => ribose-5P	lost_inactivity	2
+M00924	Cobalamin biosynthesis, anaerobic, uroporphyrinogen III => sirohydrochlorin => cobyrinate a,c-diamide	lost_activity	2
+M00932	Phylloquinone biosynthesis, chorismate (+ phytyl-PP) => phylloquinol	lost_activity	2
+M00949	Staphylopine biosynthesis, L-histidine => staphylopine	lost_inactivity	2
+M00972	Proline metabolism	lost_activity	2
+M00985	Sulfide oxidation, sulfide => sulfur	lost_inactivity	2
+M01044	Astaxanthin biosynthesis, beta-carotene => astaxanthin	lost_inactivity	2
+M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_activity	1
+M00017	Methionine biosynthesis, aspartate => homoserine => methionine	lost_activity	1
+M00034	Methionine salvage pathway	lost_activity	1
+M00035	Methionine degradation	lost_activity	1
+M00046	Pyrimidine degradation, uracil => beta-alanine, thymine => 3-aminoisobutanoate	lost_activity	1
+M00046	Pyrimidine degradation, uracil => beta-alanine, thymine => 3-aminoisobutanoate	lost_inactivity	1
+M00082	Fatty acid biosynthesis, initiation	lost_inactivity	1
+M00083	Fatty acid biosynthesis, elongation	lost_inactivity	1
+M00100	Sphingosine degradation	lost_activity	1
+M00115	NAD biosynthesis, aspartate => quinolinate => NAD	lost_activity	1
+M00115	NAD biosynthesis, aspartate => quinolinate => NAD	lost_inactivity	1
+M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	lost_activity	1
+M00345	Formaldehyde assimilation, ribulose monophosphate pathway	lost_activity	1
+M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	lost_activity	1
+M00550	Ascorbate degradation, ascorbate => D-xylulose-5P	lost_inactivity	1
+M00555	Betaine biosynthesis, choline => betaine	lost_inactivity	1
+M00633	Semi-phosphorylative Entner-Doudoroff pathway, gluconate/galactonate => glycerate-3P	lost_activity	1
+M00638	Salicylate degradation, salicylate => gentisate	lost_activity	1
+M00785	Cycloserine biosynthesis, arginine/serine => cycloserine	lost_activity	1
+M00794	dTDP-6-deoxy-D-allose biosynthesis	lost_activity	1
+M00900	Crocin biosynthesis, crocetin => crocin	lost_activity	1
+M00903	Fosfomycin biosynthesis, phosphoenolpyruvate => fosfomycin	lost_activity	1
+M00925	Cobalamin biosynthesis, aerobic, uroporphyrinogen III => precorrin 2 => cobyrinate a,c-diamide	lost_activity	1
+M00982	Methylcitrate cycle	lost_inactivity	1
+M00985	Sulfide oxidation, sulfide => sulfur	lost_activity	1
+M00986	Sulfur reduction, sulfur => sulfide	lost_activity	1
+M01006	GDP-D-Rha4N biosynthesis, Fru-6P => GDP-D-Rha4N	lost_activity	1
+M01015	GDP-Man biosynthesis, Man => GDP-Man	lost_activity	1
+M01025	dTDP-D-Fuc4NAc biosynthesis, Glc-1P => dTDP-D-Fuc4NAc	lost_inactivity	1
+M01036	UDP-GalNAcA biosynthesis, UDP-GlcNAc => UDP-GalNAcA	lost_activity	1

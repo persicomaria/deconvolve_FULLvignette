@@ -1,0 +1,105 @@
+module_id	module_name	trajectory	n_trajectories
+M00934	Mycinamicin biosynthesis, malonyl-CoA + methylmalonyl-CoA => protomycinolide IV => mycinamicin II	failed_activation	17
+M00878	Phenylacetate degradation, phenylaxetate => acetyl-CoA/succinyl-CoA	failed_activation	15
+M00633	Semi-phosphorylative Entner-Doudoroff pathway, gluconate/galactonate => glycerate-3P	failed_activation	14
+M00046	Pyrimidine degradation, uracil => beta-alanine, thymine => 3-aminoisobutanoate	failed_activation	12
+M00141	C1-unit interconversion, eukaryotes	failed_deactivation	12
+M00638	Salicylate degradation, salicylate => gentisate	failed_activation	12
+M00903	Fosfomycin biosynthesis, phosphoenolpyruvate => fosfomycin	failed_deactivation	11
+M00637	Anthranilate degradation, anthranilate => catechol	failed_activation	10
+M00782	Mithramycin biosynthesis, 4-demethylpremithramycinone => mithramycin	failed_activation	10
+M00932	Phylloquinone biosynthesis, chorismate (+ phytyl-PP) => phylloquinol	failed_deactivation	10
+M00086	beta-Oxidation, acyl-CoA synthesis	failed_deactivation	9
+M00115	NAD biosynthesis, aspartate => quinolinate => NAD	failed_deactivation	8
+M00893	Lovastatin biosynthesis, malonyl-CoA => lovastatin acid	failed_activation	8
+M00993	Dimethylsulfoniopropionate (DMSP) degradation, cleavage pathway, DMSP => propionyl-CoA	failed_activation	8
+M00024	Phenylalanine biosynthesis, chorismate => phenylpyruvate => phenylalanine	failed_activation	7
+M00025	Tyrosine biosynthesis, chorismate => HPP => tyrosine	failed_activation	7
+M00040	Tyrosine biosynthesis, chorismate => arogenate => tyrosine	failed_activation	7
+M00087	beta-Oxidation	failed_activation	7
+M00136	GABA biosynthesis, prokaryotes, putrescine => GABA	failed_activation	7
+M00175	Nitrogen fixation, nitrogen => ammonia	failed_activation	7
+M00785	Cycloserine biosynthesis, arginine/serine => cycloserine	failed_activation	7
+M00794	dTDP-6-deoxy-D-allose biosynthesis	failed_activation	7
+M00803	dTDP-D-angolosamine biosynthesis	failed_activation	7
+M00925	Cobalamin biosynthesis, aerobic, uroporphyrinogen III => precorrin 2 => cobyrinate a,c-diamide	failed_activation	7
+M01015	GDP-Man biosynthesis, Man => GDP-Man	failed_activation	7
+M00017	Methionine biosynthesis, aspartate => homoserine => methionine	failed_activation	6
+M00034	Methionine salvage pathway	failed_activation	6
+M00035	Methionine degradation	failed_activation	6
+M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	failed_deactivation	6
+M00072	N-glycosylation by oligosaccharyltransferase	failed_activation	6
+M00100	Sphingosine degradation	failed_activation	6
+M00136	GABA biosynthesis, prokaryotes, putrescine => GABA	failed_deactivation	6
+M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	failed_activation	6
+M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	failed_activation	6
+M00529	Denitrification, nitrate => nitrogen	failed_activation	6
+M00535	Isoleucine biosynthesis, pyruvate => 2-oxobutanoate	failed_activation	6
+M00848	Aurachin biosynthesis, anthranilate => aurachin A	failed_deactivation	6
+M01044	Astaxanthin biosynthesis, beta-carotene => astaxanthin	failed_activation	6
+M00345	Formaldehyde assimilation, ribulose monophosphate pathway	failed_deactivation	5
+M00345	Formaldehyde assimilation, ribulose monophosphate pathway	failed_activation	5
+M00620	Incomplete reductive citrate cycle, acetyl-CoA => oxoglutarate	failed_deactivation	5
+M00775	Oleandomycin biosynthesis, malonyl-CoA + methylmalonyl-CoA => 8,8a-deoxyoleandolide => oleandomycin	failed_deactivation	5
+M00880	Molybdenum cofactor biosynthesis, GTP => molybdenum cofactor	failed_deactivation	5
+M00903	Fosfomycin biosynthesis, phosphoenolpyruvate => fosfomycin	failed_activation	5
+M00930	Menaquinone biosynthesis, futalosine pathway	failed_deactivation	5
+M00972	Proline metabolism	failed_deactivation	5
+M01031	CDP-Asc biosynthesis, Glc-1P => CDP-Asc	failed_deactivation	5
+M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	failed_activation	4
+M00072	N-glycosylation by oligosaccharyltransferase	failed_deactivation	4
+M00082	Fatty acid biosynthesis, initiation	failed_deactivation	4
+M00083	Fatty acid biosynthesis, elongation	failed_deactivation	4
+M00531	Assimilatory nitrate reduction, nitrate => ammonia	failed_deactivation	4
+M00620	Incomplete reductive citrate cycle, acetyl-CoA => oxoglutarate	failed_activation	4
+M00775	Oleandomycin biosynthesis, malonyl-CoA + methylmalonyl-CoA => 8,8a-deoxyoleandolide => oleandomycin	failed_activation	4
+M00776	Pikromycin/methymycin biosynthesis, methylmalonyl-CoA + malonyl-CoA => narbonolide/10-deoxymethynolide => pikromycin/methymycin	failed_activation	4
+M00900	Crocin biosynthesis, crocetin => crocin	failed_deactivation	4
+M00925	Cobalamin biosynthesis, aerobic, uroporphyrinogen III => precorrin 2 => cobyrinate a,c-diamide	failed_deactivation	4
+M00932	Phylloquinone biosynthesis, chorismate (+ phytyl-PP) => phylloquinol	failed_activation	4
+M00985	Sulfide oxidation, sulfide => sulfur	failed_deactivation	4
+M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	failed_deactivation	4
+M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	failed_deactivation	3
+M00024	Phenylalanine biosynthesis, chorismate => phenylpyruvate => phenylalanine	failed_deactivation	3
+M00025	Tyrosine biosynthesis, chorismate => HPP => tyrosine	failed_deactivation	3
+M00040	Tyrosine biosynthesis, chorismate => arogenate => tyrosine	failed_deactivation	3
+M00046	Pyrimidine degradation, uracil => beta-alanine, thymine => 3-aminoisobutanoate	failed_deactivation	3
+M00555	Betaine biosynthesis, choline => betaine	failed_activation	3
+M00782	Mithramycin biosynthesis, 4-demethylpremithramycinone => mithramycin	failed_deactivation	3
+M00831	Kedarcidin 2-hydroxynaphthoate moiety biosynthesis, malonyl-CoA => 3,6,8-trihydroxy-2-naphthoate => 3-hydroxy-7,8-dimethoxy-6-isopropoxy-2-naphthoyl-CoA	failed_activation	3
+M00848	Aurachin biosynthesis, anthranilate => aurachin A	failed_activation	3
+M00930	Menaquinone biosynthesis, futalosine pathway	failed_activation	3
+M00934	Mycinamicin biosynthesis, malonyl-CoA + methylmalonyl-CoA => protomycinolide IV => mycinamicin II	failed_deactivation	3
+M00982	Methylcitrate cycle	failed_activation	3
+M01025	dTDP-D-Fuc4NAc biosynthesis, Glc-1P => dTDP-D-Fuc4NAc	failed_activation	3
+M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	failed_activation	2
+M00087	beta-Oxidation	failed_deactivation	2
+M00535	Isoleucine biosynthesis, pyruvate => 2-oxobutanoate	failed_deactivation	2
+M00569	Catechol meta-cleavage, catechol => acetyl-CoA / 4-methylcatechol => propanoyl-CoA	failed_activation	2
+M00633	Semi-phosphorylative Entner-Doudoroff pathway, gluconate/galactonate => glycerate-3P	failed_deactivation	2
+M00776	Pikromycin/methymycin biosynthesis, methylmalonyl-CoA + malonyl-CoA => narbonolide/10-deoxymethynolide => pikromycin/methymycin	failed_deactivation	2
+M00794	dTDP-6-deoxy-D-allose biosynthesis	failed_deactivation	2
+M00803	dTDP-D-angolosamine biosynthesis	failed_deactivation	2
+M00880	Molybdenum cofactor biosynthesis, GTP => molybdenum cofactor	failed_activation	2
+M00924	Cobalamin biosynthesis, anaerobic, uroporphyrinogen III => sirohydrochlorin => cobyrinate a,c-diamide	failed_deactivation	2
+M00958	Adenine ribonucleotide degradation, AMP => Urate	failed_deactivation	2
+M00972	Proline metabolism	failed_activation	2
+M01015	GDP-Man biosynthesis, Man => GDP-Man	failed_deactivation	2
+M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	failed_activation	2
+M01036	UDP-GalNAcA biosynthesis, UDP-GlcNAc => UDP-GalNAcA	failed_deactivation	2
+M00017	Methionine biosynthesis, aspartate => homoserine => methionine	failed_deactivation	1
+M00034	Methionine salvage pathway	failed_deactivation	1
+M00035	Methionine degradation	failed_deactivation	1
+M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	failed_deactivation	1
+M00082	Fatty acid biosynthesis, initiation	failed_activation	1
+M00083	Fatty acid biosynthesis, elongation	failed_activation	1
+M00100	Sphingosine degradation	failed_deactivation	1
+M00115	NAD biosynthesis, aspartate => quinolinate => NAD	failed_activation	1
+M00141	C1-unit interconversion, eukaryotes	failed_activation	1
+M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	failed_deactivation	1
+M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	failed_deactivation	1
+M00785	Cycloserine biosynthesis, arginine/serine => cycloserine	failed_deactivation	1
+M00893	Lovastatin biosynthesis, malonyl-CoA => lovastatin acid	failed_deactivation	1
+M00900	Crocin biosynthesis, crocetin => crocin	failed_activation	1
+M00993	Dimethylsulfoniopropionate (DMSP) degradation, cleavage pathway, DMSP => propionyl-CoA	failed_deactivation	1
+M01044	Astaxanthin biosynthesis, beta-carotene => astaxanthin	failed_deactivation	1

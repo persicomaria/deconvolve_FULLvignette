@@ -1,0 +1,334 @@
+healthy	attractor	pair_id	module_id	module_name	activation_type
+hea1	pat17	hea1_pat17	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_inactivity
+hea1	pat17	hea1_pat17	M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	lost_inactivity
+hea1	pat17	hea1_pat17	M00086	beta-Oxidation, acyl-CoA synthesis	successful_activation
+hea1	pat17	hea1_pat17	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea1	pat17	hea1_pat17	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea1	pat17	hea1_pat17	M00531	Assimilatory nitrate reduction, nitrate => ammonia	lost_inactivity
+hea1	pat17	hea1_pat17	M00888	Galactofuranan biosynthesis, decaprenyl phosphate + UDP-GlcNAc (+ dTDP-Rha/UDP-Galf) => GL-5	lost_inactivity
+hea1	pat17	hea1_pat17	M00931	Menaquinone biosynthesis, modified futalosine pathway	lost_inactivity
+hea1	pat17	hea1_pat17	M00985	Sulfide oxidation, sulfide => sulfur	successful_activation
+hea1	pat17	hea1_pat17	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea1	pat17	hea1_pat17	M01017	GDP-L-Col biosynthesis, GDP-Man => GDP-L-Col	lost_inactivity
+hea3	pat9	hea3_pat9	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_inactivity
+hea3	pat9	hea3_pat9	M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	lost_inactivity
+hea3	pat9	hea3_pat9	M00115	NAD biosynthesis, aspartate => quinolinate => NAD	lost_inactivity
+hea3	pat9	hea3_pat9	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea3	pat9	hea3_pat9	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea3	pat9	hea3_pat9	M00931	Menaquinone biosynthesis, modified futalosine pathway	lost_inactivity
+hea4	pat8	hea4_pat8	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_inactivity
+hea4	pat8	hea4_pat8	M00017	Methionine biosynthesis, aspartate => homoserine => methionine	lost_inactivity
+hea4	pat8	hea4_pat8	M00034	Methionine salvage pathway	lost_inactivity
+hea4	pat8	hea4_pat8	M00035	Methionine degradation	lost_inactivity
+hea4	pat8	hea4_pat8	M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	lost_inactivity
+hea4	pat8	hea4_pat8	M00064	ADP-LDmanHep biosynthesis, sedoheptulose-7P => ADP-LDmanHep	lost_inactivity
+hea4	pat8	hea4_pat8	M00100	Sphingosine degradation	lost_inactivity
+hea4	pat8	hea4_pat8	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea4	pat8	hea4_pat8	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea4	pat8	hea4_pat8	M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	lost_inactivity
+hea4	pat8	hea4_pat8	M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	lost_inactivity
+hea4	pat8	hea4_pat8	M00580	Pentose phosphate pathway, archaea, fructose-6P => ribose-5P	lost_inactivity
+hea4	pat8	hea4_pat8	M00931	Menaquinone biosynthesis, modified futalosine pathway	lost_inactivity
+hea4	pat8	hea4_pat8	M00985	Sulfide oxidation, sulfide => sulfur	lost_inactivity
+hea4	pat8	hea4_pat8	M01015	GDP-Man biosynthesis, Man => GDP-Man	lost_inactivity
+hea4	pat8	hea4_pat8	M01017	GDP-L-Col biosynthesis, GDP-Man => GDP-L-Col	lost_inactivity
+hea4	pat8	hea4_pat8	M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	successful_activation
+hea5	pat9	hea5_pat9	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_inactivity
+hea5	pat9	hea5_pat9	M00017	Methionine biosynthesis, aspartate => homoserine => methionine	lost_inactivity
+hea5	pat9	hea5_pat9	M00034	Methionine salvage pathway	lost_inactivity
+hea5	pat9	hea5_pat9	M00035	Methionine degradation	lost_inactivity
+hea5	pat9	hea5_pat9	M00064	ADP-LDmanHep biosynthesis, sedoheptulose-7P => ADP-LDmanHep	lost_inactivity
+hea5	pat9	hea5_pat9	M00072	N-glycosylation by oligosaccharyltransferase	lost_inactivity
+hea5	pat9	hea5_pat9	M00100	Sphingosine degradation	lost_inactivity
+hea5	pat9	hea5_pat9	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea5	pat9	hea5_pat9	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea5	pat9	hea5_pat9	M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	lost_inactivity
+hea5	pat9	hea5_pat9	M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	lost_inactivity
+hea5	pat9	hea5_pat9	M00531	Assimilatory nitrate reduction, nitrate => ammonia	lost_inactivity
+hea5	pat9	hea5_pat9	M00620	Incomplete reductive citrate cycle, acetyl-CoA => oxoglutarate	lost_inactivity
+hea5	pat9	hea5_pat9	M00924	Cobalamin biosynthesis, anaerobic, uroporphyrinogen III => sirohydrochlorin => cobyrinate a,c-diamide	lost_inactivity
+hea5	pat9	hea5_pat9	M01015	GDP-Man biosynthesis, Man => GDP-Man	lost_inactivity
+hea5	pat9	hea5_pat9	M01017	GDP-L-Col biosynthesis, GDP-Man => GDP-L-Col	lost_inactivity
+hea5	pat9	hea5_pat9	M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	lost_inactivity
+hea6	pat1	hea6_pat1	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	successful_activation
+hea6	pat1	hea6_pat1	M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	lost_inactivity
+hea6	pat1	hea6_pat1	M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	successful_activation
+hea6	pat1	hea6_pat1	M00064	ADP-LDmanHep biosynthesis, sedoheptulose-7P => ADP-LDmanHep	lost_inactivity
+hea6	pat1	hea6_pat1	M00115	NAD biosynthesis, aspartate => quinolinate => NAD	successful_activation
+hea6	pat1	hea6_pat1	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea6	pat1	hea6_pat1	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea6	pat1	hea6_pat1	M00531	Assimilatory nitrate reduction, nitrate => ammonia	lost_inactivity
+hea6	pat1	hea6_pat1	M00620	Incomplete reductive citrate cycle, acetyl-CoA => oxoglutarate	successful_activation
+hea6	pat1	hea6_pat1	M00888	Galactofuranan biosynthesis, decaprenyl phosphate + UDP-GlcNAc (+ dTDP-Rha/UDP-Galf) => GL-5	lost_inactivity
+hea6	pat1	hea6_pat1	M00924	Cobalamin biosynthesis, anaerobic, uroporphyrinogen III => sirohydrochlorin => cobyrinate a,c-diamide	successful_activation
+hea6	pat1	hea6_pat1	M00985	Sulfide oxidation, sulfide => sulfur	successful_activation
+hea6	pat1	hea6_pat1	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea6	pat1	hea6_pat1	M01017	GDP-L-Col biosynthesis, GDP-Man => GDP-L-Col	lost_inactivity
+hea6	pat1	hea6_pat1	M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	successful_activation
+hea7	pat6	hea7_pat6	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	successful_activation
+hea7	pat6	hea7_pat6	M00017	Methionine biosynthesis, aspartate => homoserine => methionine	lost_inactivity
+hea7	pat6	hea7_pat6	M00034	Methionine salvage pathway	lost_inactivity
+hea7	pat6	hea7_pat6	M00035	Methionine degradation	lost_inactivity
+hea7	pat6	hea7_pat6	M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	successful_activation
+hea7	pat6	hea7_pat6	M00064	ADP-LDmanHep biosynthesis, sedoheptulose-7P => ADP-LDmanHep	lost_inactivity
+hea7	pat6	hea7_pat6	M00072	N-glycosylation by oligosaccharyltransferase	lost_inactivity
+hea7	pat6	hea7_pat6	M00100	Sphingosine degradation	lost_inactivity
+hea7	pat6	hea7_pat6	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea7	pat6	hea7_pat6	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea7	pat6	hea7_pat6	M00141	C1-unit interconversion, eukaryotes	lost_inactivity
+hea7	pat6	hea7_pat6	M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	lost_inactivity
+hea7	pat6	hea7_pat6	M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	lost_inactivity
+hea7	pat6	hea7_pat6	M00555	Betaine biosynthesis, choline => betaine	successful_activation
+hea7	pat6	hea7_pat6	M00620	Incomplete reductive citrate cycle, acetyl-CoA => oxoglutarate	successful_activation
+hea7	pat6	hea7_pat6	M00923	UDP-L-FucNAc biosynthesis, UDP-GlcNAc => UDP-L-FucNAc	successful_activation
+hea7	pat6	hea7_pat6	M00982	Methylcitrate cycle	successful_activation
+hea7	pat6	hea7_pat6	M01015	GDP-Man biosynthesis, Man => GDP-Man	successful_activation
+hea7	pat6	hea7_pat6	M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	successful_activation
+hea7	pat6	hea7_pat6	M01025	dTDP-D-Fuc4NAc biosynthesis, Glc-1P => dTDP-D-Fuc4NAc	successful_activation
+hea7	pat6	hea7_pat6	M01044	Astaxanthin biosynthesis, beta-carotene => astaxanthin	successful_activation
+hea8	pat10	hea8_pat10	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_inactivity
+hea8	pat10	hea8_pat10	M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	lost_inactivity
+hea8	pat10	hea8_pat10	M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	lost_inactivity
+hea8	pat10	hea8_pat10	M00064	ADP-LDmanHep biosynthesis, sedoheptulose-7P => ADP-LDmanHep	lost_inactivity
+hea8	pat10	hea8_pat10	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea8	pat10	hea8_pat10	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea8	pat10	hea8_pat10	M00531	Assimilatory nitrate reduction, nitrate => ammonia	lost_inactivity
+hea8	pat10	hea8_pat10	M00550	Ascorbate degradation, ascorbate => D-xylulose-5P	lost_inactivity
+hea8	pat10	hea8_pat10	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea8	pat10	hea8_pat10	M01017	GDP-L-Col biosynthesis, GDP-Man => GDP-L-Col	lost_inactivity
+hea8	pat10	hea8_pat10	M01028	GDP-DDmanHep biosynthesis, sedoheptulose-7P => GDP-DDmanHep	lost_inactivity
+hea9	pat1	hea9_pat1	M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	lost_inactivity
+hea9	pat1	hea9_pat1	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea9	pat1	hea9_pat1	M00931	Menaquinone biosynthesis, modified futalosine pathway	lost_inactivity
+hea9	pat1	hea9_pat1	M00985	Sulfide oxidation, sulfide => sulfur	successful_activation
+hea9	pat1	hea9_pat1	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea9	pat1	hea9_pat1	M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	successful_activation
+hea10	pat13	hea10_pat13	M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	lost_inactivity
+hea10	pat13	hea10_pat13	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea10	pat13	hea10_pat13	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea10	pat13	hea10_pat13	M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	lost_inactivity
+hea11	pat18	hea11_pat18	M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	lost_inactivity
+hea11	pat18	hea11_pat18	M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	successful_activation
+hea11	pat18	hea11_pat18	M00087	beta-Oxidation	successful_activation
+hea11	pat18	hea11_pat18	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea11	pat18	hea11_pat18	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea11	pat18	hea11_pat18	M00141	C1-unit interconversion, eukaryotes	lost_inactivity
+hea11	pat18	hea11_pat18	M00175	Nitrogen fixation, nitrogen => ammonia	lost_inactivity
+hea11	pat18	hea11_pat18	M00555	Betaine biosynthesis, choline => betaine	lost_inactivity
+hea11	pat18	hea11_pat18	M00888	Galactofuranan biosynthesis, decaprenyl phosphate + UDP-GlcNAc (+ dTDP-Rha/UDP-Galf) => GL-5	lost_inactivity
+hea11	pat18	hea11_pat18	M00923	UDP-L-FucNAc biosynthesis, UDP-GlcNAc => UDP-L-FucNAc	successful_activation
+hea11	pat18	hea11_pat18	M00982	Methylcitrate cycle	lost_inactivity
+hea11	pat18	hea11_pat18	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea11	pat18	hea11_pat18	M01017	GDP-L-Col biosynthesis, GDP-Man => GDP-L-Col	lost_inactivity
+hea11	pat18	hea11_pat18	M01018	GDP-D-Rha biosynthesis, GDP-Man => GDP-D-Rha	lost_inactivity
+hea11	pat18	hea11_pat18	M01025	dTDP-D-Fuc4NAc biosynthesis, Glc-1P => dTDP-D-Fuc4NAc	lost_inactivity
+hea12	pat10	hea12_pat10	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_inactivity
+hea12	pat10	hea12_pat10	M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	lost_inactivity
+hea12	pat10	hea12_pat10	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea12	pat10	hea12_pat10	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea12	pat10	hea12_pat10	M00141	C1-unit interconversion, eukaryotes	lost_inactivity
+hea12	pat10	hea12_pat10	M00531	Assimilatory nitrate reduction, nitrate => ammonia	lost_inactivity
+hea12	pat10	hea12_pat10	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea12	pat10	hea12_pat10	M01017	GDP-L-Col biosynthesis, GDP-Man => GDP-L-Col	lost_inactivity
+hea12	pat10	hea12_pat10	M01044	Astaxanthin biosynthesis, beta-carotene => astaxanthin	lost_inactivity
+hea14	pat1	hea14_pat1	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	successful_activation
+hea14	pat1	hea14_pat1	M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	successful_activation
+hea14	pat1	hea14_pat1	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea14	pat1	hea14_pat1	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea15	pat9	hea15_pat9	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_inactivity
+hea15	pat9	hea15_pat9	M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	lost_inactivity
+hea15	pat9	hea15_pat9	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea15	pat9	hea15_pat9	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea15	pat9	hea15_pat9	M00141	C1-unit interconversion, eukaryotes	successful_activation
+hea15	pat9	hea15_pat9	M00620	Incomplete reductive citrate cycle, acetyl-CoA => oxoglutarate	lost_inactivity
+hea15	pat9	hea15_pat9	M00923	UDP-L-FucNAc biosynthesis, UDP-GlcNAc => UDP-L-FucNAc	successful_activation
+hea15	pat9	hea15_pat9	M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	lost_inactivity
+hea16	pat10	hea16_pat10	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_inactivity
+hea16	pat10	hea16_pat10	M00017	Methionine biosynthesis, aspartate => homoserine => methionine	lost_inactivity
+hea16	pat10	hea16_pat10	M00034	Methionine salvage pathway	lost_inactivity
+hea16	pat10	hea16_pat10	M00035	Methionine degradation	lost_inactivity
+hea16	pat10	hea16_pat10	M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	lost_inactivity
+hea16	pat10	hea16_pat10	M00064	ADP-LDmanHep biosynthesis, sedoheptulose-7P => ADP-LDmanHep	lost_inactivity
+hea16	pat10	hea16_pat10	M00100	Sphingosine degradation	lost_inactivity
+hea16	pat10	hea16_pat10	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea16	pat10	hea16_pat10	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea16	pat10	hea16_pat10	M00141	C1-unit interconversion, eukaryotes	lost_inactivity
+hea16	pat10	hea16_pat10	M00175	Nitrogen fixation, nitrogen => ammonia	lost_inactivity
+hea16	pat10	hea16_pat10	M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	lost_inactivity
+hea16	pat10	hea16_pat10	M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	lost_inactivity
+hea16	pat10	hea16_pat10	M00531	Assimilatory nitrate reduction, nitrate => ammonia	lost_inactivity
+hea16	pat10	hea16_pat10	M00580	Pentose phosphate pathway, archaea, fructose-6P => ribose-5P	lost_inactivity
+hea16	pat10	hea16_pat10	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea16	pat10	hea16_pat10	M01015	GDP-Man biosynthesis, Man => GDP-Man	lost_inactivity
+hea16	pat10	hea16_pat10	M01017	GDP-L-Col biosynthesis, GDP-Man => GDP-L-Col	lost_inactivity
+hea16	pat10	hea16_pat10	M01018	GDP-D-Rha biosynthesis, GDP-Man => GDP-D-Rha	lost_inactivity
+hea16	pat10	hea16_pat10	M01044	Astaxanthin biosynthesis, beta-carotene => astaxanthin	lost_inactivity
+hea17	pat1	hea17_pat1	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	successful_activation
+hea17	pat1	hea17_pat1	M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	lost_inactivity
+hea17	pat1	hea17_pat1	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea17	pat1	hea17_pat1	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea17	pat1	hea17_pat1	M00888	Galactofuranan biosynthesis, decaprenyl phosphate + UDP-GlcNAc (+ dTDP-Rha/UDP-Galf) => GL-5	lost_inactivity
+hea17	pat1	hea17_pat1	M00931	Menaquinone biosynthesis, modified futalosine pathway	lost_inactivity
+hea17	pat1	hea17_pat1	M00982	Methylcitrate cycle	successful_activation
+hea17	pat1	hea17_pat1	M00985	Sulfide oxidation, sulfide => sulfur	successful_activation
+hea17	pat1	hea17_pat1	M00993	Dimethylsulfoniopropionate (DMSP) degradation, cleavage pathway, DMSP => propionyl-CoA	successful_activation
+hea17	pat1	hea17_pat1	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea17	pat1	hea17_pat1	M01017	GDP-L-Col biosynthesis, GDP-Man => GDP-L-Col	lost_inactivity
+hea17	pat1	hea17_pat1	M01025	dTDP-D-Fuc4NAc biosynthesis, Glc-1P => dTDP-D-Fuc4NAc	successful_activation
+hea17	pat1	hea17_pat1	M01028	GDP-DDmanHep biosynthesis, sedoheptulose-7P => GDP-DDmanHep	lost_inactivity
+hea18	pat9	hea18_pat9	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_inactivity
+hea18	pat9	hea18_pat9	M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	lost_inactivity
+hea18	pat9	hea18_pat9	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea18	pat9	hea18_pat9	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea18	pat9	hea18_pat9	M00924	Cobalamin biosynthesis, anaerobic, uroporphyrinogen III => sirohydrochlorin => cobyrinate a,c-diamide	lost_inactivity
+hea18	pat9	hea18_pat9	M00931	Menaquinone biosynthesis, modified futalosine pathway	lost_inactivity
+hea19	pat1	hea19_pat1	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	successful_activation
+hea19	pat1	hea19_pat1	M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	lost_inactivity
+hea19	pat1	hea19_pat1	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea19	pat1	hea19_pat1	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea19	pat1	hea19_pat1	M00175	Nitrogen fixation, nitrogen => ammonia	lost_inactivity
+hea19	pat1	hea19_pat1	M00531	Assimilatory nitrate reduction, nitrate => ammonia	lost_inactivity
+hea19	pat1	hea19_pat1	M00985	Sulfide oxidation, sulfide => sulfur	successful_activation
+hea19	pat1	hea19_pat1	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea19	pat1	hea19_pat1	M01017	GDP-L-Col biosynthesis, GDP-Man => GDP-L-Col	lost_inactivity
+hea19	pat1	hea19_pat1	M01018	GDP-D-Rha biosynthesis, GDP-Man => GDP-D-Rha	lost_inactivity
+hea19	pat1	hea19_pat1	M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	successful_activation
+hea20	pat9	hea20_pat9	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_inactivity
+hea20	pat9	hea20_pat9	M00017	Methionine biosynthesis, aspartate => homoserine => methionine	lost_inactivity
+hea20	pat9	hea20_pat9	M00034	Methionine salvage pathway	lost_inactivity
+hea20	pat9	hea20_pat9	M00035	Methionine degradation	lost_inactivity
+hea20	pat9	hea20_pat9	M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	lost_inactivity
+hea20	pat9	hea20_pat9	M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	lost_inactivity
+hea20	pat9	hea20_pat9	M00072	N-glycosylation by oligosaccharyltransferase	lost_inactivity
+hea20	pat9	hea20_pat9	M00082	Fatty acid biosynthesis, initiation	lost_inactivity
+hea20	pat9	hea20_pat9	M00083	Fatty acid biosynthesis, elongation	lost_inactivity
+hea20	pat9	hea20_pat9	M00100	Sphingosine degradation	lost_inactivity
+hea20	pat9	hea20_pat9	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea20	pat9	hea20_pat9	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea20	pat9	hea20_pat9	M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	lost_inactivity
+hea20	pat9	hea20_pat9	M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	lost_inactivity
+hea20	pat9	hea20_pat9	M00555	Betaine biosynthesis, choline => betaine	successful_activation
+hea20	pat9	hea20_pat9	M00620	Incomplete reductive citrate cycle, acetyl-CoA => oxoglutarate	lost_inactivity
+hea20	pat9	hea20_pat9	M00924	Cobalamin biosynthesis, anaerobic, uroporphyrinogen III => sirohydrochlorin => cobyrinate a,c-diamide	lost_inactivity
+hea20	pat9	hea20_pat9	M00931	Menaquinone biosynthesis, modified futalosine pathway	lost_inactivity
+hea20	pat9	hea20_pat9	M00982	Methylcitrate cycle	successful_activation
+hea20	pat9	hea20_pat9	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea20	pat9	hea20_pat9	M01015	GDP-Man biosynthesis, Man => GDP-Man	lost_inactivity
+hea20	pat9	hea20_pat9	M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	lost_inactivity
+hea20	pat9	hea20_pat9	M01025	dTDP-D-Fuc4NAc biosynthesis, Glc-1P => dTDP-D-Fuc4NAc	successful_activation
+hea21	pat11	hea21_pat11	M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	successful_activation
+hea21	pat11	hea21_pat11	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea21	pat11	hea21_pat11	M00888	Galactofuranan biosynthesis, decaprenyl phosphate + UDP-GlcNAc (+ dTDP-Rha/UDP-Galf) => GL-5	lost_inactivity
+hea21	pat11	hea21_pat11	M00988	PreQ1 biosynthesis, GTP => 7-Aminomethyl-7-deazaguanine	lost_inactivity
+hea21	pat11	hea21_pat11	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea22	pat10	hea22_pat10	M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	lost_inactivity
+hea22	pat10	hea22_pat10	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea22	pat10	hea22_pat10	M00931	Menaquinone biosynthesis, modified futalosine pathway	lost_inactivity
+hea22	pat10	hea22_pat10	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea23	pat11	hea23_pat11	M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	successful_activation
+hea23	pat11	hea23_pat11	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea23	pat11	hea23_pat11	M00888	Galactofuranan biosynthesis, decaprenyl phosphate + UDP-GlcNAc (+ dTDP-Rha/UDP-Galf) => GL-5	lost_inactivity
+hea23	pat11	hea23_pat11	M00924	Cobalamin biosynthesis, anaerobic, uroporphyrinogen III => sirohydrochlorin => cobyrinate a,c-diamide	successful_activation
+hea23	pat11	hea23_pat11	M00931	Menaquinone biosynthesis, modified futalosine pathway	lost_inactivity
+hea23	pat11	hea23_pat11	M00988	PreQ1 biosynthesis, GTP => 7-Aminomethyl-7-deazaguanine	lost_inactivity
+hea23	pat11	hea23_pat11	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea23	pat11	hea23_pat11	M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	lost_inactivity
+hea24	pat6	hea24_pat6	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	successful_activation
+hea24	pat6	hea24_pat6	M00046	Pyrimidine degradation, uracil => beta-alanine, thymine => 3-aminoisobutanoate	lost_inactivity
+hea24	pat6	hea24_pat6	M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	successful_activation
+hea24	pat6	hea24_pat6	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea24	pat6	hea24_pat6	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea24	pat6	hea24_pat6	M00555	Betaine biosynthesis, choline => betaine	successful_activation
+hea24	pat6	hea24_pat6	M00620	Incomplete reductive citrate cycle, acetyl-CoA => oxoglutarate	successful_activation
+hea24	pat6	hea24_pat6	M00949	Staphylopine biosynthesis, L-histidine => staphylopine	lost_inactivity
+hea24	pat6	hea24_pat6	M00982	Methylcitrate cycle	successful_activation
+hea24	pat6	hea24_pat6	M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	successful_activation
+hea24	pat6	hea24_pat6	M01025	dTDP-D-Fuc4NAc biosynthesis, Glc-1P => dTDP-D-Fuc4NAc	successful_activation
+hea25	pat1	hea25_pat1	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	successful_activation
+hea25	pat1	hea25_pat1	M00017	Methionine biosynthesis, aspartate => homoserine => methionine	successful_activation
+hea25	pat1	hea25_pat1	M00034	Methionine salvage pathway	successful_activation
+hea25	pat1	hea25_pat1	M00035	Methionine degradation	successful_activation
+hea25	pat1	hea25_pat1	M00072	N-glycosylation by oligosaccharyltransferase	successful_activation
+hea25	pat1	hea25_pat1	M00082	Fatty acid biosynthesis, initiation	successful_activation
+hea25	pat1	hea25_pat1	M00083	Fatty acid biosynthesis, elongation	successful_activation
+hea25	pat1	hea25_pat1	M00100	Sphingosine degradation	successful_activation
+hea25	pat1	hea25_pat1	M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	successful_activation
+hea25	pat1	hea25_pat1	M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	successful_activation
+hea25	pat1	hea25_pat1	M00555	Betaine biosynthesis, choline => betaine	successful_activation
+hea25	pat1	hea25_pat1	M00982	Methylcitrate cycle	successful_activation
+hea25	pat1	hea25_pat1	M00985	Sulfide oxidation, sulfide => sulfur	successful_activation
+hea25	pat1	hea25_pat1	M01015	GDP-Man biosynthesis, Man => GDP-Man	successful_activation
+hea25	pat1	hea25_pat1	M01025	dTDP-D-Fuc4NAc biosynthesis, Glc-1P => dTDP-D-Fuc4NAc	successful_activation
+hea26	pat8	hea26_pat8	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_inactivity
+hea26	pat8	hea26_pat8	M00017	Methionine biosynthesis, aspartate => homoserine => methionine	lost_inactivity
+hea26	pat8	hea26_pat8	M00034	Methionine salvage pathway	lost_inactivity
+hea26	pat8	hea26_pat8	M00035	Methionine degradation	lost_inactivity
+hea26	pat8	hea26_pat8	M00072	N-glycosylation by oligosaccharyltransferase	successful_activation
+hea26	pat8	hea26_pat8	M00100	Sphingosine degradation	lost_inactivity
+hea26	pat8	hea26_pat8	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea26	pat8	hea26_pat8	M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	lost_inactivity
+hea26	pat8	hea26_pat8	M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	lost_inactivity
+hea26	pat8	hea26_pat8	M00888	Galactofuranan biosynthesis, decaprenyl phosphate + UDP-GlcNAc (+ dTDP-Rha/UDP-Galf) => GL-5	lost_inactivity
+hea26	pat8	hea26_pat8	M00988	PreQ1 biosynthesis, GTP => 7-Aminomethyl-7-deazaguanine	lost_inactivity
+hea26	pat8	hea26_pat8	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea26	pat8	hea26_pat8	M01015	GDP-Man biosynthesis, Man => GDP-Man	lost_inactivity
+hea26	pat8	hea26_pat8	M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	successful_activation
+hea27	pat6	hea27_pat6	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	successful_activation
+hea27	pat6	hea27_pat6	M00017	Methionine biosynthesis, aspartate => homoserine => methionine	lost_inactivity
+hea27	pat6	hea27_pat6	M00034	Methionine salvage pathway	lost_inactivity
+hea27	pat6	hea27_pat6	M00035	Methionine degradation	lost_inactivity
+hea27	pat6	hea27_pat6	M00064	ADP-LDmanHep biosynthesis, sedoheptulose-7P => ADP-LDmanHep	lost_inactivity
+hea27	pat6	hea27_pat6	M00072	N-glycosylation by oligosaccharyltransferase	lost_inactivity
+hea27	pat6	hea27_pat6	M00082	Fatty acid biosynthesis, initiation	successful_activation
+hea27	pat6	hea27_pat6	M00083	Fatty acid biosynthesis, elongation	successful_activation
+hea27	pat6	hea27_pat6	M00100	Sphingosine degradation	lost_inactivity
+hea27	pat6	hea27_pat6	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea27	pat6	hea27_pat6	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea27	pat6	hea27_pat6	M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	lost_inactivity
+hea27	pat6	hea27_pat6	M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	lost_inactivity
+hea27	pat6	hea27_pat6	M00949	Staphylopine biosynthesis, L-histidine => staphylopine	lost_inactivity
+hea27	pat6	hea27_pat6	M01015	GDP-Man biosynthesis, Man => GDP-Man	successful_activation
+hea27	pat6	hea27_pat6	M01022	dTDP-6-deoxy-L-Tal biosynthesis, Glc-1P => dTDP-6-deoxy-L-Tal	successful_activation
+hea27	pat6	hea27_pat6	M01028	GDP-DDmanHep biosynthesis, sedoheptulose-7P => GDP-DDmanHep	lost_inactivity
+hea28	pat8	hea28_pat8	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_inactivity
+hea28	pat8	hea28_pat8	M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	lost_inactivity
+hea28	pat8	hea28_pat8	M00064	ADP-LDmanHep biosynthesis, sedoheptulose-7P => ADP-LDmanHep	lost_inactivity
+hea28	pat8	hea28_pat8	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea28	pat8	hea28_pat8	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea28	pat8	hea28_pat8	M00141	C1-unit interconversion, eukaryotes	successful_activation
+hea28	pat8	hea28_pat8	M00175	Nitrogen fixation, nitrogen => ammonia	lost_inactivity
+hea28	pat8	hea28_pat8	M00531	Assimilatory nitrate reduction, nitrate => ammonia	lost_inactivity
+hea28	pat8	hea28_pat8	M00888	Galactofuranan biosynthesis, decaprenyl phosphate + UDP-GlcNAc (+ dTDP-Rha/UDP-Galf) => GL-5	lost_inactivity
+hea28	pat8	hea28_pat8	M00923	UDP-L-FucNAc biosynthesis, UDP-GlcNAc => UDP-L-FucNAc	successful_activation
+hea28	pat8	hea28_pat8	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea28	pat8	hea28_pat8	M01017	GDP-L-Col biosynthesis, GDP-Man => GDP-L-Col	lost_inactivity
+hea28	pat8	hea28_pat8	M01018	GDP-D-Rha biosynthesis, GDP-Man => GDP-D-Rha	lost_inactivity
+hea28	pat8	hea28_pat8	M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	successful_activation
+hea29	pat8	hea29_pat8	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_inactivity
+hea29	pat8	hea29_pat8	M00064	ADP-LDmanHep biosynthesis, sedoheptulose-7P => ADP-LDmanHep	lost_inactivity
+hea29	pat8	hea29_pat8	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea29	pat8	hea29_pat8	M00620	Incomplete reductive citrate cycle, acetyl-CoA => oxoglutarate	successful_activation
+hea29	pat8	hea29_pat8	M01028	GDP-DDmanHep biosynthesis, sedoheptulose-7P => GDP-DDmanHep	lost_inactivity
+hea29	pat8	hea29_pat8	M01044	Astaxanthin biosynthesis, beta-carotene => astaxanthin	successful_activation
+hea30	pat10	hea30_pat10	M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_inactivity
+hea30	pat10	hea30_pat10	M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	lost_inactivity
+hea30	pat10	hea30_pat10	M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	lost_inactivity
+hea30	pat10	hea30_pat10	M00064	ADP-LDmanHep biosynthesis, sedoheptulose-7P => ADP-LDmanHep	lost_inactivity
+hea30	pat10	hea30_pat10	M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivity
+hea30	pat10	hea30_pat10	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea30	pat10	hea30_pat10	M00531	Assimilatory nitrate reduction, nitrate => ammonia	lost_inactivity
+hea30	pat10	hea30_pat10	M00620	Incomplete reductive citrate cycle, acetyl-CoA => oxoglutarate	lost_inactivity
+hea30	pat10	hea30_pat10	M00888	Galactofuranan biosynthesis, decaprenyl phosphate + UDP-GlcNAc (+ dTDP-Rha/UDP-Galf) => GL-5	lost_inactivity
+hea30	pat10	hea30_pat10	M00988	PreQ1 biosynthesis, GTP => 7-Aminomethyl-7-deazaguanine	lost_inactivity
+hea30	pat10	hea30_pat10	M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity
+hea30	pat10	hea30_pat10	M01017	GDP-L-Col biosynthesis, GDP-Man => GDP-L-Col	lost_inactivity
+hea30	pat10	hea30_pat10	M01028	GDP-DDmanHep biosynthesis, sedoheptulose-7P => GDP-DDmanHep	lost_inactivity
+hea31	pat8	hea31_pat8	M00064	ADP-LDmanHep biosynthesis, sedoheptulose-7P => ADP-LDmanHep	lost_inactivity
+hea31	pat8	hea31_pat8	M00140	C1-unit interconversion, prokaryotes	lost_inactivity
+hea31	pat8	hea31_pat8	M00620	Incomplete reductive citrate cycle, acetyl-CoA => oxoglutarate	successful_activation
+hea31	pat8	hea31_pat8	M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	successful_activation
+hea32	pat8	hea32_pat8	M00555	Betaine biosynthesis, choline => betaine	successful_activation
+hea32	pat8	hea32_pat8	M00982	Methylcitrate cycle	successful_activation
+hea32	pat8	hea32_pat8	M00985	Sulfide oxidation, sulfide => sulfur	lost_inactivity
+hea32	pat8	hea32_pat8	M01025	dTDP-D-Fuc4NAc biosynthesis, Glc-1P => dTDP-D-Fuc4NAc	successful_activation
+hea32	pat8	hea32_pat8	M01044	Astaxanthin biosynthesis, beta-carotene => astaxanthin	successful_activation
