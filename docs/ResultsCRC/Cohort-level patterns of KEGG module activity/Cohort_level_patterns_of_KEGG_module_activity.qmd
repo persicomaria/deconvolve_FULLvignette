@@ -1,0 +1,805 @@
+---
+title: "KEGG module trajectories reveal recurrent functional changes across the cohort"
+format:
+  gfm:
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: true
+  message: false
+params:
+  work_dir: "../../.."
+  chapter_dir: "docs/ResultsCRC/KEGGModuleTrajectoriesRevealRecurrentFunctionalChangesAcrossCohort"
+  data_dir: "data/"
+  src_dir: "src/"
+  output_dir: "docs/ResultsCRC/KEGGModuleTrajectoriesRevealRecurrentFunctionalChangesAcrossCohort/results"
+  bacterial_presence_threshold: 0
+  png_dpi: 300
+  remove_uniform_stable_modules: true
+  max_label_length: 110
+---
+
+This workflow evaluates KEGG module activity along one optimal starting–reconstructed–reference trajectory per healthy individual. It uses the reusable composition profiles and approximation errors produced by the reference-selection workflow.
+
+Save this document in `docs/ResultsCRC/KEGGModuleTrajectoriesRevealRecurrentFunctionalChangesAcrossCohort/`. The default `work_dir: "../../.."` resolves the repository root relative to this document; an absolute repository path can also be supplied. All other path parameters are relative to `work_dir`. Tables and R objects are exported to `output_dir`; PNG figures are exported to `chapter_dir/figures/`. Upload the rendered `.md` and `figures/` together with the `.qmd`, preserving their relative locations.
+
+# Workflow overview
+
+````{=markdown}
+```mermaid
+flowchart TD
+    A["Composition profiles 
+    and errors"] --> B["Select optimal triplets"]
+    C["KO mapping and 
+    KEGG definitions"] --> D["Prepare module cache"]
+    B --> E["Evaluate module activity"]
+    D --> E
+    E --> F["Classify module trajectories"]
+    F --> G["Summarise cohort and 
+    references"]
+    F --> H["Build transition matrix"]
+    H --> I["Filter display and 
+    cluster rows"]
+    I --> J["Export PNG heatmap"]
+    G --> K["Export tables and R objects"]
+    H --> K
+```
+````
+
+# Inputs
+
+No analysis objects need to be present in the R environment before execution.
+
+| Input | File / object | Description |
+| ----- | ------------- | ----------- |
+| Bacterial compositions | `data/pairwise_reconstruction_composition_profiles.rdata`: `W_start`, `W_ref`, `W_hat` | Taxa × healthy and taxa × reference matrices; taxa × healthy × reference reconstruction array. |
+| Approximation errors | `data/pairwise_reconstruction_errors_and_distances.rdata`: `pred_err_matrix` | Healthy × CRC-reference errors used to select the minimum-error reference. `Ddist` and `Wdist` are loaded but not used here. |
+| Taxon-to-KO mapping | `data/kosbyspe_25816_331.rda`: `kosbyspe` | Input to the existing individual KO-profile builder. |
+| KEGG module definitions | `data/keggModules_detailed_flat.rda`: `detailed_flat` | Input to module-cache construction and topology classification. |
+| Module structure and engines | `src/kegg_module_structure.R`, `src/kegg_module_engines.R`, `src/kegg_module_activity.R` | Existing module definitions, KO-profile construction and activity evaluation. |
+| Triplet classification | `src/FunctionsTripletAnalysis_corrected.R` | Existing classification of activity in the starting, reconstructed and reference states. |
+
+# Outputs
+
+| Output | Type | Description |
+| ------ | ---- | ----------- |
+| `module_trajectory_cohort.rds` | RDS | Complete module-level trajectory table with healthy, reference and reconstruction-oriented group metadata. |
+| `module_attractor_summary.rds` | RDS | Module-category counts and proportions within each selected reference group. |
+| `module_transition_matrix.rds` | RDS | Complete categorical module × optimal-trajectory matrix. |
+| `module_transition_display.rds` | RDS | Matrix after the heatmap-only display filters, before clustering order is applied. |
+| `trajectory_info.tsv` | TSV | Selected reference and pair identifier for each healthy individual. |
+| `modules_per_trajectory.tsv` | TSV | Number of evaluated modules in each trajectory. |
+| `module_trajectory_summary.tsv` | TSV | Overall category counts and proportions across module–trajectory observations. |
+| `module_cohort_summary.tsv` | TSV | Module-specific category counts across the cohort. |
+| `module_activation_summary.tsv` | TSV | Counts of within-trajectory module activation events by reference-matching versus reconstruction-only category. |
+| `module_repertoire_overview.tsv` | TSV | Counts of unique modules active in starting, selected optimal-reference, and reconstructed communities. |
+| `new_cohort_modules.tsv` | TSV | Modules active in at least one reconstruction but absent from all starting communities and selected optimal references in the 32 trajectories. |
+| `module_recurrence_summary.tsv` | TSV | One row per module: stable, successful, unresolved and reconstruction-specific counts, conditional gain/loss recovery rates and recurrence across references. |
+| `module_recurrence_overview.tsv` | TSV | Number of modules showing each type of cohort-level behaviour. |
+| `module_gain_ranking.tsv`, `module_loss_ranking.tsv` | TSV | Modules ranked by number of successful gains or losses, including opportunity denominators. |
+| `module_attractor_summary.tsv` | TSV | Module-specific counts and proportions by selected reference. |
+| `module_group_summary.tsv` | TSV | Counts and proportions for reconstruction-oriented category groups. |
+| `successful_module_changes.tsv` | TSV | Gains and losses towards the reference. |
+| `unresolved_module_changes.tsv` | TSV | Start–reference differences remaining after reconstruction. |
+| `reconstruction_specific_modules.tsv` | TSV | Activity changes exclusive to the reconstructed state. |
+| `heatmap_module_selection.tsv` | TSV | Display inclusion and reasons for module exclusion. |
+| `Figure_KEGG_module_transition_by_attractor.png` | PNG | Reference-specific panels with a common clustered module order and categorical colours. |
+| `sessionInfo.txt` | Text | R version, platform and package information. |
+
+# Assumptions
+
+- The reference-selection workflow has already generated the two reusable `.rdata` files.
+- Profile matrices and the reconstruction array have consistent named taxon and sample dimensions. Every selected healthy–reference pair has a reconstructed profile.
+- Taxon identifiers are compatible with `kosbyspe`, and the sourced functions retain the interfaces used below.
+- Module evaluation and triplet classification return compatible module identifiers, module names and trajectory categories for every trajectory.
+- Required packages (`dplyr`, `tidyr`, `tibble`, `ComplexHeatmap`, `grid` and `knitr`) and the dependencies of the sourced KEGG functions are installed.
+- At least one module remains after the display filters for heatmap construction.
+
+# Methodological decisions
+
+| Decision | Rationale / interpretation |
+| -------- | -------------------------- |
+| Minimum-error reference | One optimal trajectory is selected per healthy individual. Ties use the first reference in the error-matrix column order. “Attractor” denotes this selected reference; no dynamical attraction is inferred. |
+| Presence-based activity | Taxa with non-missing abundance strictly greater than `bacterial_presence_threshold` contribute to the KO profile. The default of zero preserves the original criterion, including small positive solver values. This is functional potential from taxon presence, rather than abundance-weighted activity or measured expression. |
+| Existing KEGG logic | Module topology, activity evaluation and triplet categories are computed by the existing sourced functions without changing their rules. |
+| Cached starts and references | Each starting community and each selected reference is evaluated once; reconstructed profiles are evaluated for their corresponding optimal pair. |
+| Summary denominators | Overall proportions use all module–trajectory observations. Reference-specific proportions divide category counts by the number of trajectories assigned to that reference. |
+| Display-only filtering | Uniformly active or inactive modules and labels exceeding the configured length are omitted from the heatmap only. Complete results remain in the cohort summaries and full transition matrix. Set `remove_uniform_stable_modules: false` to retain stable modules; `.inf` for `max_label_length` disables the label-length filter. |
+| Hamming distance and average linkage | Modules are compared by the fraction of trajectories with different categories. One hierarchical row order is shared across all panels. |
+| Reference panels | The original preferred reference order is retained for selected references, with additional selected references appended. Healthy identifiers are sorted alphabetically within each panel; columns are not clustered. |
+| Categorical colours | The original eight category colours are preserved; colour encodes trajectory type, not an ordered numerical scale. |
+| PNG export | The heatmap is saved at 11 × 9 inches and the configured resolution (300 dpi by default). Its relative image link is suitable for the rendered GitHub Markdown. |
+
+# Main functions
+
+| Function / source | Role |
+| ----------------- | ---- |
+| `build_module_cache()` | Prepare reusable KEGG module structures from `detailed_flat`. |
+| `classify_all_modules_topology()` | Classify the topology of cached modules. |
+| `build_individual_ko_profile()` | Build a KO profile from the bacteria present in a community. |
+| `evaluate_all_modules_for_individual_basic()` | Evaluate module activity using the KO profile and cached topology. |
+| `evaluate_module_activity_from_bacteria()` | Local helper for the repeated KO-profile, module-evaluation and topology-join operation. |
+| `triplet_module_analysis()` | Classify the starting–reconstructed–reference activity pattern for each module. |
+| `stats::hclust()` | Cluster displayed module profiles using Hamming distance and average linkage. |
+| `ComplexHeatmap::Heatmap()`, `Legend()`, `draw()` | Assemble reference panels and draw the categorical heatmap. |
+| `grDevices::png()`, `knitr::include_graphics()` | Export and display the PNG heatmap. |
+| `saveRDS()`, `write.table()`, `sessionInfo()` | Export reusable results, summary tables and the execution environment. |
+
+# Analysis
+
+```{r}
+#| label: working-directory
+#| include: false
+document_dir <- dirname(normalizePath(
+  knitr::current_input(dir = TRUE), winslash = "/", mustWork = TRUE
+))
+work_dir <- path.expand(params$work_dir)
+if (!grepl("^(/|[A-Za-z]:[/\\\\])", work_dir)) {
+  work_dir <- file.path(document_dir, work_dir)
+}
+work_dir <- normalizePath(work_dir, winslash = "/", mustWork = TRUE)
+chapter_dir <- file.path(work_dir, params$chapter_dir)
+data_dir <- file.path(work_dir, params$data_dir)
+src_dir <- file.path(work_dir, params$src_dir)
+output_dir <- file.path(work_dir, params$output_dir)
+figure_dir <- file.path(chapter_dir, "figures")
+knitr::opts_knit$set(root.dir = chapter_dir)
+```
+
+## Packages and settings
+
+```{r}
+#| label: packages-settings
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ComplexHeatmap)
+library(grid)
+
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(figure_dir, recursive = TRUE, showWarnings = FALSE)
+
+bacterial_presence_threshold <- params$bacterial_presence_threshold
+png_dpi <- params$png_dpi
+remove_uniform_stable_modules <- params$remove_uniform_stable_modules
+max_label_length <- params$max_label_length
+
+source(file.path(src_dir, "kegg_module_structure.R"))
+source(file.path(src_dir, "kegg_module_engines.R"))
+source(file.path(src_dir, "kegg_module_activity.R"))
+source(file.path(src_dir, "FunctionsTripletAnalysis_corrected.R"))
+```
+
+## Load reusable inputs
+
+```{r}
+#| label: load-inputs
+# W_start: taxa x healthy individuals; W_ref: taxa x CRC references.
+# W_hat: taxa x healthy individuals x CRC references.
+load(file.path(data_dir, "pairwise_reconstruction_composition_profiles.rdata"))
+load(file.path(data_dir, "pairwise_reconstruction_errors_and_distances.rdata"))
+load(file.path(data_dir, "kosbyspe_25816_331.rda"))
+load(file.path(data_dir, "keggModules_detailed_flat.rda"))
+```
+
+## Prepare KEGG modules and optimal trajectories
+
+```{r}
+#| label: optimal-trajectories
+module_cache <- build_module_cache(detailed_flat)
+module_topology_df <- classify_all_modules_topology(module_cache)
+
+healthy_names <- rownames(pred_err_matrix)
+reference_names <- colnames(pred_err_matrix)
+best_reference <- reference_names[apply(pred_err_matrix, 1, which.min)]
+
+# Ties use the first reference in pred_err_matrix column order, as in the QMD.
+trajectory_info <- tibble(
+  healthy = healthy_names,
+  attractor = best_reference,
+  pair_id = paste(healthy_names, best_reference, sep = "_")
+)
+print(trajectory_info)
+cat("\nAttractor sizes:\n")
+print(table(trajectory_info$attractor))
+```
+
+## Repeated module evaluation
+
+```{r}
+#| label: module-evaluation
+# This longer operation is shared by starts, references and reconstructions.
+# Keep the original topology/activity join and the existing KEGG engine logic.
+evaluate_module_activity_from_bacteria <- function(bacteria_present) {
+  profile <- build_individual_ko_profile(
+    ko_by_spe = kosbyspe,
+    bacteria_present = bacteria_present,
+    build_support_table = FALSE
+  )
+  module_activity <- evaluate_all_modules_for_individual_basic(
+    profile = profile,
+    module_cache = module_cache,
+    module_topology_df = module_topology_df
+  )
+  module_topology_df %>%
+    left_join(
+      module_activity$summary,
+      by = intersect(names(module_topology_df), names(module_activity$summary))
+    )
+}
+```
+
+## Evaluate each starting community once
+
+```{r}
+#| label: healthy-activity
+healthy_module_cache <- setNames(vector("list", length(healthy_names)),
+                                 healthy_names)
+for (hea in healthy_names) {
+  abundance <- W_start[, hea]
+  bacteria_present <- rownames(W_start)[
+    !is.na(abundance) & abundance > bacterial_presence_threshold
+  ]
+  healthy_module_cache[[hea]] <-
+    evaluate_module_activity_from_bacteria(bacteria_present)
+  cat("Starting community:", hea, "done\n")
+}
+```
+
+## Evaluate each selected reference once
+
+```{r}
+#| label: reference-activity
+used_attractors <- unique(trajectory_info$attractor)
+reference_module_cache <- setNames(vector("list", length(used_attractors)),
+                                   used_attractors)
+for (pat in used_attractors) {
+  abundance <- W_ref[, pat]
+  bacteria_present <- rownames(W_ref)[
+    !is.na(abundance) & abundance > bacterial_presence_threshold
+  ]
+  reference_module_cache[[pat]] <-
+    evaluate_module_activity_from_bacteria(bacteria_present)
+  cat("Reference community:", pat, "done\n")
+}
+```
+
+## Evaluate reconstructions and classify the optimal triplets
+
+```{r}
+#| label: triplet-analysis
+module_trajectory_list <- vector("list", nrow(trajectory_info))
+for (i in seq_len(nrow(trajectory_info))) {
+  hea <- trajectory_info$healthy[i]
+  pat <- trajectory_info$attractor[i]
+  pair_id <- trajectory_info$pair_id[i]
+  cat("[", i, "/", nrow(trajectory_info), "] ", pair_id, "\n", sep = "")
+
+  # Read the selected reconstruction directly from the shared array.
+  abundance <- W_hat[, hea, pat]
+  reconstructed_bacteria <- dimnames(W_hat)[[1]][
+    !is.na(abundance) & abundance > bacterial_presence_threshold
+  ]
+  rec_module_df <- evaluate_module_activity_from_bacteria(reconstructed_bacteria)
+
+  module_trajectory_list[[i]] <- triplet_module_analysis(
+    pair_id = pair_id,
+    start_module_df = healthy_module_cache[[hea]],
+    rec_module_df = rec_module_df,
+    ref_module_df = reference_module_cache[[pat]]
+  ) %>%
+    mutate(healthy = hea, attractor = pat, .before = 1)
+}
+
+module_trajectory_cohort <- bind_rows(module_trajectory_list) %>%
+  mutate(
+    trajectory_group = case_when(
+      trajectory %in% c("successful_activation", "successful_deactivation") ~
+        "Successful convergence",
+      trajectory %in% c("failed_activation", "failed_deactivation") ~
+        "Unresolved start-reference difference",
+      trajectory %in% c("lost_inactivity",
+                        "lost_activity") ~
+        "Reconstruction-specific deviation",
+      trajectory %in% c("retained_activity", "retained_inactivity") ~ "Stable",
+      TRUE ~ "Other"
+    )
+  )
+
+cat("\nCohort table dimensions:", dim(module_trajectory_cohort), "\n")
+cat("Trajectories:", n_distinct(module_trajectory_cohort$pair_id), "\n")
+cat("Modules:", n_distinct(module_trajectory_cohort$module_id), "\n")
+modules_per_trajectory <- module_trajectory_cohort %>%
+  count(pair_id, name = "n_modules")
+print(modules_per_trajectory)
+```
+
+## Cohort and attractor summaries
+
+```{r}
+#| label: cohort-summaries
+module_trajectory_summary <- module_trajectory_cohort %>%
+  count(trajectory, name = "n") %>%
+  mutate(proportion = n / sum(n)) %>%
+  arrange(desc(n))
+
+module_cohort_summary <- module_trajectory_cohort %>%
+  count(module_id, module_name, trajectory, name = "n_trajectories") %>%
+  arrange(module_id, desc(n_trajectories))
+
+attractor_n <- trajectory_info %>%
+  count(attractor, name = "n_trajectories_attractor")
+module_attractor_summary <- module_trajectory_cohort %>%
+  count(attractor, module_id, module_name, trajectory, name = "count") %>%
+  left_join(attractor_n, by = "attractor") %>%
+  mutate(proportion = count / n_trajectories_attractor) %>%
+  arrange(attractor, module_id, desc(proportion))
+
+module_group_summary <- module_trajectory_cohort %>%
+  count(trajectory_group, name = "n") %>%
+  mutate(proportion = n / sum(n)) %>%
+  arrange(desc(n))
+
+successful_module_changes <- module_trajectory_cohort %>%
+  filter(trajectory %in% c("successful_activation", "successful_deactivation")) %>%
+  count(module_id, module_name, trajectory, name = "n_trajectories") %>%
+  arrange(desc(n_trajectories))
+
+unresolved_module_changes <- module_trajectory_cohort %>%
+  filter(trajectory %in% c("failed_activation", "failed_deactivation")) %>%
+  count(module_id, module_name, trajectory, name = "n_trajectories") %>%
+  arrange(desc(n_trajectories))
+
+reconstruction_specific_modules <- module_trajectory_cohort %>%
+  filter(trajectory %in% c("lost_inactivity",
+                          "lost_activity")) %>%
+  count(module_id, module_name, trajectory, name = "n_trajectories") %>%
+  arrange(desc(n_trajectories))
+
+print(module_trajectory_summary)
+print(module_group_summary)
+```
+
+## Module-oriented recurrence and recovery
+
+The preceding summaries count module–trajectory observations. Here each KEGG module
+is instead represented by **one row**, summarising its behaviour across all optimal
+reconstruction trajectories. Stable means `retained_activity` or `retained_inactivity` within a
+triplet; it does not require identical activity across different triplets.
+
+Recovery rates are conditional on a start–reference difference in the relevant
+direction. A missing opportunity yields `NA`, not zero. Counts across trajectories
+are descriptive and are not independent biological replicates. The analysis
+uses predicted module activity from KO presence, not measured pathway flux.
+
+```{r}
+#| label: module-level-recurrence
+
+# One observation per module and optimal healthy–reference pair is expected.
+stopifnot(!anyDuplicated(module_trajectory_cohort[c("module_id", "pair_id")]))
+
+module_recurrence_summary <- module_cohort_summary %>%
+  group_by(module_id) %>%
+  summarise(
+    module_name = first(module_name),
+    retained_activity = sum(n_trajectories[trajectory == "retained_activity"]),
+    retained_inactivity = sum(n_trajectories[trajectory == "retained_inactivity"]),
+    successful_activation = sum(n_trajectories[trajectory == "successful_activation"]),
+    successful_deactivation = sum(n_trajectories[trajectory == "successful_deactivation"]),
+    failed_activation = sum(n_trajectories[trajectory == "failed_activation"]),
+    failed_deactivation = sum(n_trajectories[trajectory == "failed_deactivation"]),
+    lost_inactivity = sum(n_trajectories[trajectory == "lost_inactivity"]),
+    lost_activity = sum(n_trajectories[trajectory == "lost_activity"]),
+    n_trajectories = sum(n_trajectories),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    n_stable = retained_activity + retained_inactivity,
+    n_successful_gain = successful_activation,
+    n_successful_loss = successful_deactivation,
+    n_successful_total = n_successful_gain + n_successful_loss,
+    n_unresolved_gain = failed_activation,
+    n_unresolved_loss = failed_deactivation,
+    n_unresolved_total = n_unresolved_gain + n_unresolved_loss,
+    n_reconstruction_specific = lost_inactivity +
+      lost_activity,
+    n_gain_opportunities = n_successful_gain + n_unresolved_gain,
+    n_loss_opportunities = n_successful_loss + n_unresolved_loss,
+    n_change_opportunities = n_gain_opportunities + n_loss_opportunities,
+    gain_recovery_rate = if_else(n_gain_opportunities > 0,
+                                 n_successful_gain / n_gain_opportunities,
+                                 NA_real_),
+    loss_recovery_rate = if_else(n_loss_opportunities > 0,
+                                 n_successful_loss / n_loss_opportunities,
+                                 NA_real_),
+    overall_recovery_rate = if_else(n_change_opportunities > 0,
+                                    n_successful_total / n_change_opportunities,
+                                    NA_real_),
+    stable_in_all_trajectories = n_stable == n_trajectories,
+    any_successful_change = n_successful_total > 0
+  )
+
+# How many distinct selected CRC references support successful module changes?
+module_reference_recurrence <- module_trajectory_cohort %>%
+  group_by(module_id) %>%
+  summarise(
+    n_references_successful_gain = n_distinct(
+      attractor[trajectory == "successful_activation"]),
+    n_references_successful_loss = n_distinct(
+      attractor[trajectory == "successful_deactivation"]),
+    n_references_successful_any = n_distinct(
+      attractor[trajectory %in% c("successful_activation", "successful_deactivation")]),
+    .groups = "drop"
+  )
+module_recurrence_summary <- module_recurrence_summary %>%
+  left_join(module_reference_recurrence, by = "module_id") %>%
+  arrange(desc(n_successful_total), desc(n_change_opportunities), module_id)
+
+stopifnot(
+  all(module_recurrence_summary$n_trajectories == nrow(trajectory_info)),
+  sum(module_recurrence_summary$n_trajectories) == nrow(module_trajectory_cohort)
+)
+
+module_recurrence_overview <- module_recurrence_summary %>%
+  summarise(
+    n_modules = n(),
+    n_stable_all_trajectories = sum(stable_in_all_trajectories),
+    n_any_successful_gain = sum(n_successful_gain > 0),
+    n_any_successful_loss = sum(n_successful_loss > 0),
+    n_any_successful_change = sum(any_successful_change),
+    n_any_unresolved_difference = sum(n_unresolved_total > 0),
+    n_any_reconstruction_specific_change = sum(n_reconstruction_specific > 0),
+    n_any_gain_opportunity = sum(n_gain_opportunities > 0),
+    n_any_loss_opportunity = sum(n_loss_opportunities > 0),
+    n_any_change_opportunity = sum(n_change_opportunities > 0)
+  )
+
+# Rank gains and losses separately, retaining denominators for interpretation.
+module_gain_ranking <- module_recurrence_summary %>%
+  filter(n_successful_gain > 0) %>%
+  arrange(desc(n_successful_gain), desc(gain_recovery_rate), module_id)
+module_loss_ranking <- module_recurrence_summary %>%
+  filter(n_successful_loss > 0) %>%
+  arrange(desc(n_successful_loss), desc(loss_recovery_rate), module_id)
+
+print(module_recurrence_overview)
+cat("\nMost frequent successful module gains:\n")
+print(module_gain_ranking %>%
+        select(module_id, module_name, n_successful_gain,
+               n_gain_opportunities, gain_recovery_rate,
+               n_references_successful_gain) %>% head(15))
+cat("\nMost frequent successful module losses:\n")
+print(module_loss_ranking %>%
+        select(module_id, module_name, n_successful_loss,
+               n_loss_opportunities, loss_recovery_rate,
+               n_references_successful_loss) %>% head(15))
+```
+
+## Functional activations and cohort-wide repertoire expansion
+
+Two complementary levels are distinguished: **activation events** within an
+optimal triplet (start inactive, reconstruction active), and **unique modules**
+active in at least one reconstruction but absent from *all* starting and
+selected optimal-reference communities represented in the 32 trajectories. These are descriptive, presence-based
+module calls; neither quantity is a directly optimized objective.
+
+The three binary states are derived from the eight triplet categories. Only the **optimal references selected in the 32 trajectories** are included
+in the reference repertoire (nine distinct CRC reference profiles); the other
+CRC reference profiles are outside the scope of this analysis.
+
+```{r}
+#| label: functional-repertoire-expansion
+trajectory_binary <- c(
+  retained_inactivity = "000", retained_activity = "111",
+  successful_activation = "011", successful_deactivation = "100",
+  failed_activation = "001", failed_deactivation = "110",
+  lost_inactivity = "010",
+  lost_activity = "101"
+)
+
+module_states <- module_trajectory_cohort %>%
+  mutate(
+    triplet_binary = unname(trajectory_binary[as.character(trajectory)]),
+    start_active = substr(triplet_binary, 1, 1) == "1",
+    reconstructed_active = substr(triplet_binary, 2, 2) == "1",
+    reference_active = substr(triplet_binary, 3, 3) == "1"
+  )
+
+# Within-trajectory activations: reference-matching versus reconstruction-only.
+module_activation_events <- module_states %>%
+  filter(!start_active, reconstructed_active) %>%
+  mutate(
+    activation_type = if_else(reference_active,
+                              "successful_activation",
+                              "lost_inactivity")
+  ) %>%
+  select(healthy, attractor, pair_id, module_id, module_name,
+         activation_type)
+
+module_activation_summary <- module_activation_events %>%
+  count(activation_type, name = "n_events") %>%
+  tidyr::complete(
+    activation_type = c("successful_activation",
+                        "lost_inactivity"),
+    fill = list(n_events = 0L)
+  )
+
+module_activation_by_module <- module_activation_events %>%
+  group_by(module_id, module_name) %>%
+  summarise(
+    successful_activation = sum(activation_type == "successful_activation"),
+    lost_inactivity = sum(activation_type == "lost_inactivity"),
+    .groups = "drop"
+  ) %>%
+  mutate(total_activations = successful_activation + lost_inactivity) %>%
+  arrange(desc(total_activations), module_id)
+
+# The start repertoire is already exhaustive across the 32 trajectories.
+start_repertoire <- module_states %>%
+  group_by(module_id) %>%
+  summarise(active_in_any_start = any(start_active), .groups = "drop")
+reconstructed_repertoire <- module_states %>%
+  group_by(module_id) %>%
+  summarise(active_in_any_reconstruction = any(reconstructed_active),
+            n_active_reconstructions = sum(reconstructed_active),
+            .groups = "drop")
+
+# The reference repertoire is restricted to optimal references in the
+# 32 evaluated trajectories; no unselected CRC references are included.
+reference_repertoire <- module_states %>%
+  group_by(module_id) %>%
+  summarise(active_in_any_reference = any(reference_active),
+            .groups = "drop")
+
+module_repertoire_summary <- module_states %>%
+  distinct(module_id, module_name) %>%
+  left_join(start_repertoire, by = "module_id") %>%
+  left_join(reconstructed_repertoire, by = "module_id") %>%
+  left_join(reference_repertoire, by = "module_id") %>%
+  mutate(
+    newly_active_at_cohort_level = active_in_any_reconstruction &
+      !active_in_any_start & !active_in_any_reference
+  ) %>%
+  arrange(desc(newly_active_at_cohort_level), module_id)
+
+new_cohort_modules <- module_repertoire_summary %>%
+  filter(newly_active_at_cohort_level) %>%
+  arrange(desc(n_active_reconstructions), module_id)
+
+module_repertoire_overview <- tibble(
+  metric = c("modules_total", "active_in_any_start",
+             "active_in_any_reference", "active_in_any_reconstruction",
+             "newly_active_in_reconstructions_only"),
+  n_modules = c(nrow(module_repertoire_summary),
+    sum(module_repertoire_summary$active_in_any_start),
+    sum(module_repertoire_summary$active_in_any_reference),
+    sum(module_repertoire_summary$active_in_any_reconstruction),
+    nrow(new_cohort_modules))
+)
+
+print(module_activation_summary)
+print(module_repertoire_overview)
+print(new_cohort_modules)
+```
+
+## Build the complete categorical matrix and module labels
+
+```{r}
+#| label: transition-matrix
+# Keep the full matrix separate from the filtered display matrix.
+module_transition_matrix <- module_trajectory_cohort %>%
+  select(module_id, pair_id, trajectory) %>%
+  pivot_wider(names_from = pair_id, values_from = trajectory) %>%
+  column_to_rownames("module_id") %>%
+  as.matrix()
+module_transition_matrix <- module_transition_matrix[
+  , trajectory_info$pair_id, drop = FALSE
+]
+
+# Define labels before using them in the optional long-name display filter.
+module_labels <- module_trajectory_cohort %>%
+  distinct(module_id, module_name) %>%
+  mutate(
+    module_label = if_else(
+      is.na(module_name) | module_name == "",
+      module_id,
+      paste0(module_name, " (", module_id, ")")
+    )
+  )
+module_label_vector <- setNames(module_labels$module_label,
+                                module_labels$module_id)
+```
+
+## Select modules for display only
+
+```{r}
+#| label: display-selection
+keep_modules <- rep(TRUE, nrow(module_transition_matrix))
+if (remove_uniform_stable_modules) {
+  keep_modules <- apply(module_transition_matrix, 1, function(x) {
+    !(all(x == "retained_inactivity") || all(x == "retained_activity"))
+  })
+}
+keep_modules_length <- nchar(
+  module_label_vector[rownames(module_transition_matrix)]
+) <= max_label_length
+
+heatmap_module_selection <- tibble(
+  module_id = rownames(module_transition_matrix),
+  uniform_stable = !keep_modules,
+  label_too_long = !keep_modules_length,
+  included_in_heatmap = keep_modules & keep_modules_length
+)
+module_transition_display <- module_transition_matrix[
+  heatmap_module_selection$included_in_heatmap, , drop = FALSE
+]
+cat("\nModules omitted as uniformly stable:", sum(!keep_modules), "\n")
+cat("Further modules omitted due to long names:",
+    sum(keep_modules & !keep_modules_length), "\n")
+cat("Modules displayed:", nrow(module_transition_display), "\n")
+```
+
+## Common module order: Hamming distance and average linkage
+
+```{r}
+#| label: module-clustering
+# Hamming distance is the fraction of trajectories with different categories.
+# This distance is needed once, so calculate it directly without another helper.
+n_modules <- nrow(module_transition_display)
+hamming_matrix <- matrix(0, n_modules, n_modules,
+                         dimnames = list(rownames(module_transition_display),
+                                         rownames(module_transition_display)))
+if (n_modules > 1) {
+  for (i in seq_len(n_modules - 1)) {
+    for (j in (i + 1):n_modules) {
+      hamming_matrix[i, j] <- mean(
+        module_transition_display[i, ] != module_transition_display[j, ]
+      )
+      hamming_matrix[j, i] <- hamming_matrix[i, j]
+    }
+  }
+  row_clustering <- hclust(as.dist(hamming_matrix), method = "average")
+  module_order <- rownames(module_transition_display)[row_clustering$order]
+} else {
+  module_order <- rownames(module_transition_display)
+}
+```
+
+## Attractor panels and original category colours
+
+```{r}
+#| label: heatmap-export
+module_transition_colors <- c(
+  retained_activity = "#4D4D4D",
+  retained_inactivity = "#F2F2F2",
+  successful_activation = "#0072B2",
+  successful_deactivation = "#D55E00",
+  failed_activation = "#56B4E9",
+  failed_deactivation = "#E69F00",
+  lost_inactivity = "#CC79A7",
+  lost_activity = "#009E73"
+)
+
+# Preserve the original preferred panel order; include any newly selected refs.
+attractor_order <- c("pat1", "pat8", "pat9", "pat10", "pat6",
+                     "pat11", "pat13", "pat17", "pat18")
+attractor_order <- c(
+  attractor_order[attractor_order %in% used_attractors],
+  setdiff(used_attractors, attractor_order)
+)
+
+ht_list <- NULL
+for (pat in attractor_order) {
+  # Preserve the original alphabetical healthy-ID order within each panel.
+  trajs <- trajectory_info %>%
+    filter(attractor == pat) %>%
+    arrange(healthy) %>%
+    pull(pair_id)
+  mat_pat <- module_transition_display[module_order, trajs, drop = FALSE]
+  n_pat <- length(trajs)
+
+  ht <- Heatmap(
+    mat_pat,
+    name = paste0("Transition_", pat),
+    col = module_transition_colors,
+    width = unit(max(3, n_pat * 3), "mm"),
+    column_title = paste0(pat, " (n = ", n_pat, ")"),
+    column_title_rot = ifelse(n_pat <= 3, 45, 0),
+    column_title_gp = gpar(fontsize = 9),
+    cluster_rows = FALSE,
+    cluster_columns = FALSE,
+    show_row_names = pat == attractor_order[1],
+    row_names_side = "left",
+    row_labels = module_label_vector[rownames(mat_pat)],
+    row_names_gp = gpar(fontsize = 6),
+    show_column_names = TRUE,
+    column_names_gp = gpar(fontsize = 6),
+    column_names_rot = 45,
+    rect_gp = gpar(col = "white", lwd = 0.2),
+    border = TRUE,
+    show_heatmap_legend = FALSE
+  )
+  ht_list <- if (is.null(ht_list)) ht else ht_list + ht
+}
+
+module_transition_legend <- Legend(
+  title = "Module transition",
+  labels = names(module_transition_colors),
+  legend_gp = gpar(fill = module_transition_colors),
+  labels_gp = gpar(fontsize = 7),
+  title_gp = gpar(fontsize = 8)
+)
+
+png(
+  file.path(figure_dir, "Figure_KEGG_module_transition_by_attractor.png"),
+  width = 11, height = 9, units = "in", res = png_dpi, bg = "white"
+)
+draw(
+  ht_list,
+  heatmap_legend_side = "right",
+  heatmap_legend_list = list(module_transition_legend),
+  padding = unit(c(2, 80, 2, 30), "mm")
+)
+invisible(dev.off())
+```
+
+```{r}
+#| label: fig-module-transitions
+#| echo: false
+#| fig-cap: "KEGG module trajectories across optimal reconstructions, grouped by the selected CRC reference. Panels share the same module order obtained using Hamming distance and average linkage. Uniformly stable modules and long labels are omitted according to the display settings; complete tables retain all evaluated modules."
+#| out-width: "100%"
+knitr::include_graphics(
+  file.path("figures", "Figure_KEGG_module_transition_by_attractor.png"),
+  rel_path = FALSE
+)
+```
+
+## Save results
+
+```{r}
+#| label: save-results
+# Individual save calls stay explicit; repetitive table exports share a loop.
+saveRDS(module_trajectory_cohort,
+        file.path(output_dir, "module_trajectory_cohort.rds"))
+saveRDS(module_attractor_summary,
+        file.path(output_dir, "module_attractor_summary.rds"))
+saveRDS(module_transition_matrix,
+        file.path(output_dir, "module_transition_matrix.rds"))
+saveRDS(module_transition_display,
+        file.path(output_dir, "module_transition_display.rds"))
+
+export_tables <- list(
+  trajectory_info = trajectory_info,
+  modules_per_trajectory = modules_per_trajectory,
+  module_trajectory_summary = module_trajectory_summary,
+  module_cohort_summary = module_cohort_summary,
+  module_recurrence_summary = module_recurrence_summary,
+  module_recurrence_overview = module_recurrence_overview,
+  module_gain_ranking = module_gain_ranking,
+  module_loss_ranking = module_loss_ranking,
+  module_attractor_summary = module_attractor_summary,
+  module_group_summary = module_group_summary,
+  module_activation_events = module_activation_events,
+  module_activation_summary = module_activation_summary,
+  module_activation_by_module = module_activation_by_module,
+  module_repertoire_summary = module_repertoire_summary,
+  module_repertoire_overview = module_repertoire_overview,
+  new_cohort_modules = new_cohort_modules,
+  successful_module_changes = successful_module_changes,
+  unresolved_module_changes = unresolved_module_changes,
+  reconstruction_specific_modules = reconstruction_specific_modules,
+  heatmap_module_selection = heatmap_module_selection
+)
+for (table_name in names(export_tables)) {
+  write.table(
+    export_tables[[table_name]],
+    file.path(output_dir, paste0(table_name, ".tsv")),
+    sep = "\t", quote = FALSE, row.names = FALSE, na = "NA"
+  )
+}
+writeLines(capture.output(sessionInfo()), file.path(output_dir, "sessionInfo.txt"))
+cat("\nCohort KEGG module trajectory analysis completed.\n")
+cat("Tables:", output_dir, "\nFigures:", figure_dir, "\n")
+```
+
