@@ -54,8 +54,7 @@ workflows.
 - **KEGG Module & Species Level Analysis:**
   - [Classify KEGG Modules Activity in
     Triplets](SingleIndividualStory/sis-classify-keggModules-activity-in-triplets.md)
-  - [KEGG Module Example with Species Names (hea27 /
-    pat6)](SingleIndividualStory/sis-kegg-module-individual-example-hea27-pat6-with-species-names.md)
+  - [KEGG Module Activity Individual Reconstruction](ResultsCRC/Dissecting%20reference-guided%20reconstruction%20at%20the%20individual%20level/KEGG%20module%20activity%20provides%20a%20functional%20interpretation%20of%20individual%20reconstruction/KEGG_module_activity_individual_reconstruction.md))
 
 ------------------------------------------------------------------------
 
