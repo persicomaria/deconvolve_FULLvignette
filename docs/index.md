@@ -42,15 +42,10 @@ profiles in compositional and metabolic-potential space.
 Analysis pipeline and visualizations for individual-level deconvolution
 workflows.
 
-- **Prediction Error & Principal Components Overview:**
-  - [Overview Prediction Error & PCs (indi27 allCRC
-    v6)](SingleIndividualStory/sis-overview-prederr-pcs-indi27_allCRCv6.md)
-- **Basic Visualization:**
-  - [Basic Visualization
-    v9](SingleIndividualStory/sis-wVecHeatmap-lollipop-indi27v9.md)
-- **Integrated Lasagna Heatmaps:**
-  - [Integrated View Lasagna Heatmap
-    v14](SingleIndividualStory/sinsto-integrated-view-deconvolution-lasagna-heatmapv14.md)
+- **Reference selection and variability in reconstruction performance**
+  - [Reference selection
+    ](ResultsCRC/ReferenceSelectionAndVariabilityInReconstructionPerformance/01_reference_selection_reconstruction_v3.md)
+
 - **KEGG Module & Species Level Analysis:**
   - [Classify KEGG Modules Activity in
     Triplets](SingleIndividualStory/sis-classify-keggModules-activity-in-triplets.md)
@@ -60,16 +55,11 @@ workflows.
 
 ## Cohort Level Analysis (`CohortLevelAnalysis/`)
 
-Multi-sample analyses, factor analyses, and compositional shift
-classification across cohorts.
+Multi-sample analyses, factor analyses, across cohorts.
 
-- **Categorization of Shifts & Heatmaps:**
-  - [Classify Compositional Shifts Heatmaps
-    v10](CohortLevelAnalysis/cl-classify-compositional-shifts-heatmapsv10.md)
-  - [Classify D-Vectors Shifts
-    v5](CohortLevelAnalysis/cl-classify-Dvectors-shiftsv5.md)
-- **Multi-Omics Factor Analysis:**
-  - [Multi-Omics Factors Analysis (4v delta
-    v11)](CohortLevelAnalysis/cole-multi-omics-factors-analysis_4vdeltav11.md)
-  - [Multi-Omics Factors Analysis (dgrnlr
-    v4)](CohortLevelAnalysis/cole-multi-omics-factors-analysis_dgrnlr_v4.md)
+- **Cohort-level patterns of KEGG module activity:**
+  - [Cohort_level_patterns_of_KEGG_module_activity](ResultsCRC/Cohort-level patterns of KEGG module activity/Cohort_level_patterns_of_KEGG_module_activity.md)
+- **Latent multi-omics factors capture coordinated microbial–metabolic trajectory patterns:**
+  - [Model construction
+    ](ResultsCRC/Latent-factors-capture-coordinated-microbial–metabolic-trajectory-patterns/1_mofa_model_22Oct2026.md)
+  - [Input generation for plots](ResultsCRC/Latent-factors-capture-coordinated-microbial–metabolic-trajectory-patterns/03_draw_multipanelFig20.md)
