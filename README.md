@@ -3,7 +3,7 @@ Maria Persico, Daniela De Canditiis, Kateřina Šumberová, Eva Budinská<br>
 Masarykova univerzita, Faculty of Science, RECETOX<br>
 IAC CNR Istituto per le Applicazioni del Calcolo 2<br>
 2026-09-06
-> microbiomeDeconvolution: reference-guided reconstruction of microbial communities towards a target metabolic potential.
+> Community metabolic potential is an emergent yet decomposable property. microbiomeDeconvolution enables reference-guided inverse design of personalized microbiomes.
 
 <p align="center">
   <!-- Main paper figure goes here -->
