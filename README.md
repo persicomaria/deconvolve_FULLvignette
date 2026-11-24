@@ -7,7 +7,7 @@ IAC CNR Istituto per le Applicazioni del Calcolo 2<br>
 
 <p align="center">
   <!-- Main paper figure goes here -->
-  <img src="schematic/overview.png" width="950"/>
+  <img src="schematic/newoverview.png" width="950"/>
 </p>
 
 
