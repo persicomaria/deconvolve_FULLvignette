@@ -1,0 +1,30 @@
+\begin{table*}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Equifinality on Factor~4.} Three trajectories at the high end of Factor~4 (scores 0.96, 0.88, 0.66), landing on different attractors, reach this position through different bacteria. For each trajectory: its route, its score, and its 3 strongest contributing bacteria, with the view, the bacterium's role in that trajectory, the metabolite through which it contributes most, and its contribution to the score. Contributions are centred feature values multiplied by the factor weights, summed over the bacterium's metabolites and expressed in units of the score (one constant per factor); the last two rows of each trajectory give the contribution of all other bacteria, positive and negative, and the sum over all bacteria, which approximates the score (correlation between reconstructed and actual scores over the 32 trajectories: 0.95). Bold: bacteria not among the top 5 contributors of the other trajectories shown (mean overlap of their top bacteria: 0.04). In the convergence view, contributions reflect differences between the estimated and the attractor community, including attractor bacteria that the estimate does not use (\emph{patient only, missed}).}
+\label{tab:equifinality-example-factor4}
+\begin{tabularx}{\textwidth}{@{}l c r r >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}p{2.0cm} r@{}}
+\toprule
+Trajectory & Route & Score & Rank & Bacterium & Main metabolite & View & Role & Contrib. \\
+\midrule
+hea26\_pat8 & 5 & 0.96 & 1 & \textbf{\textit{P. dorei DSM 17855}} & CMP & conv. & Patient only, missed & +0.68 \\
+ & &  & 2 & \textit{P. vulgatus ATCC 8482} & Glutathione & conv. & Shared, kept & +0.33 \\
+ & &  & 3 & \textbf{\textit{F. prausnitzii SL3/3}} & S-Adenosyl-L-homocysteine & traj. & Shared, kept & +0.04 \\
+ & & & & \emph{All other bacteria} & & & & $-$0.11 \\
+ & & & & \emph{Sum (reconstructed score)} & & & & +0.95 \\
+\midrule
+hea24\_pat6 & 6 & 0.88 & 1 & \textbf{\textit{M. gnavus ATCC 29149}} & Acetyl-CoA & traj. & Shared, kept & +0.47 \\
+ & &  & 2 & \textbf{\textit{[Clostridium] nexile DSM 1787}} & alpha-D-Ribose 1-phosphate & conv. & Patient only, missed & +0.13 \\
+ & &  & 3 & \textbf{\textit{E. coli K-12 MG1655}} & 2-Oxoglutarate & conv. & Patient only, missed & +0.09 \\
+ & & & & \emph{All other bacteria} & & & & +0.17 \\
+ & & & & \emph{Sum (reconstructed score)} & & & & +0.87 \\
+\midrule
+hea30\_pat10 & 3 & 0.66 & 1 & \textbf{\textit{A. rectalis M104/1}} & Anthranilate & traj. & Shared, kept & +0.41 \\
+ & &  & 2 & \textbf{\textit{B. bifidum PRL2010}} & D-Galactose & conv. & Patient only, missed & +0.04 \\
+ & &  & 3 & \textbf{\textit{P. coprocola}} & S-Adenosyl-L-homocysteine & conv. & Patient only, missed & +0.03 \\
+ & & & & \emph{All other bacteria} & & & & +0.11 \\
+ & & & & \emph{Sum (reconstructed score)} & & & & +0.58 \\
+\bottomrule
+\end{tabularx}
+\end{table*}

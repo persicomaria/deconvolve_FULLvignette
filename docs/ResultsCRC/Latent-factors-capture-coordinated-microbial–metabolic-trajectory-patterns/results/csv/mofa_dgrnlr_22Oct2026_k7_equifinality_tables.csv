@@ -1,0 +1,601 @@
+"factor","end","sample","route","score","rank","species","view","role","contrib"
+"Factor1","high","hea27_pat6","Route_6",7.23409843444824,1,"M. gnavus ATCC 29149","hat_minus_start","shared_kept",1079.18731145615
+"Factor1","high","hea27_pat6","Route_6",7.23409843444824,2,"P. merdae ATCC 43184","hat_minus_start","start_only_kept",343.209772569643
+"Factor1","high","hea27_pat6","Route_6",7.23409843444824,3,"S. salivarius JIM8777","hat_minus_ref","start_only_kept",320.644860216943
+"Factor1","high","hea27_pat6","Route_6",7.23409843444824,4,"B. ovatus ATCC 8483","hat_minus_ref","start_only_kept",313.702202167309
+"Factor1","high","hea27_pat6","Route_6",7.23409843444824,5,"B. fragilis 3 1 12","hat_minus_ref","patient_only_missed",294.690553258206
+"Factor1","high","hea27_pat6","Route_6",7.23409843444824,6,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",290.98076170761
+"Factor1","high","hea27_pat6","Route_6",7.23409843444824,7,"S. thermophilus LMG 18311","hat_minus_ref","patient_only_missed",266.045558413366
+"Factor1","high","hea27_pat6","Route_6",7.23409843444824,8,"C. aerofaciens ATCC 25986","hat_minus_ref","patient_only_missed",208.357771408643
+"Factor1","high","hea27_pat6","Route_6",7.23409843444824,9,"B. ovatus ATCC 8483","hat_minus_start","start_only_kept",144.662930136825
+"Factor1","high","hea27_pat6","Route_6",7.23409843444824,10,"B. cellulosilyticus DSM 14838","hat_minus_ref","patient_only_missed",135.496772877957
+"Factor1","high","hea24_pat6","Route_6",3.95256280899048,1,"M. gnavus ATCC 29149","hat_minus_start","shared_kept",1089.6635904663
+"Factor1","high","hea24_pat6","Route_6",3.95256280899048,2,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",290.98076170761
+"Factor1","high","hea24_pat6","Route_6",3.95256280899048,3,"B. cellulosilyticus DSM 14838","hat_minus_ref","patient_only_missed",135.496772877957
+"Factor1","high","hea24_pat6","Route_6",3.95256280899048,4,"B. stercoris ATCC 43183","hat_minus_start","shared_kept",83.8140082922726
+"Factor1","high","hea24_pat6","Route_6",3.95256280899048,5,"E. coli K-12 MG1655","hat_minus_ref","patient_only_missed",74.0167111972933
+"Factor1","high","hea24_pat6","Route_6",3.95256280899048,6,"V. parvula","hat_minus_ref","patient_only_missed",50.8887684249143
+"Factor1","high","hea24_pat6","Route_6",3.95256280899048,7,"L. eligens ATCC 27750","hat_minus_ref","patient_only_missed",45.5769046446039
+"Factor1","high","hea24_pat6","Route_6",3.95256280899048,8,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",42.4511270506217
+"Factor1","high","hea24_pat6","Route_6",3.95256280899048,9,"S. salivarius JIM8777","hat_minus_ref","start_only_kept",40.6568564277677
+"Factor1","high","hea24_pat6","Route_6",3.95256280899048,10,"B. adolescentis ATCC 15703","hat_minus_start","start_only_dropped",40.4946128848113
+"Factor1","high","hea7_pat6","Route_6",3.93716049194336,1,"M. gnavus ATCC 29149","hat_minus_start","shared_kept",1083.03136255051
+"Factor1","high","hea7_pat6","Route_6",3.93716049194336,2,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",290.98076170761
+"Factor1","high","hea7_pat6","Route_6",3.93716049194336,3,"S. thermophilus LMG 18311","hat_minus_ref","patient_only_missed",266.045558413366
+"Factor1","high","hea7_pat6","Route_6",3.93716049194336,4,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",175.6634839646
+"Factor1","high","hea7_pat6","Route_6",3.93716049194336,5,"S. salivarius JIM8777","hat_minus_ref","start_only_kept",170.545949685857
+"Factor1","high","hea7_pat6","Route_6",3.93716049194336,6,"B. ovatus ATCC 8483","hat_minus_ref","start_only_kept",168.001570320719
+"Factor1","high","hea7_pat6","Route_6",3.93716049194336,7,"B. cellulosilyticus DSM 14838","hat_minus_ref","patient_only_missed",135.496772877957
+"Factor1","high","hea7_pat6","Route_6",3.93716049194336,8,"B. caccae ATCC 43185","hat_minus_ref","patient_only_missed",111.372857589186
+"Factor1","high","hea7_pat6","Route_6",3.93716049194336,9,"E. coli K-12 MG1655","hat_minus_ref","patient_only_missed",74.0167111972933
+"Factor1","high","hea7_pat6","Route_6",3.93716049194336,10,"F. vincentii 4 1 13","hat_minus_ref","patient_only_missed",32.070493099603
+"Factor1","low","hea10_pat13","Route_3",-0.149788200855255,1,"M. gnavus ATCC 29149","hat_minus_start","shared_kept",-108.731722755771
+"Factor1","low","hea10_pat13","Route_3",-0.149788200855255,2,"[Clostridium] nexile DSM 1787","hat_minus_ref","start_only_dropped",-32.7631068850686
+"Factor1","low","hea10_pat13","Route_3",-0.149788200855255,3,"B. fragilis 3 1 12","hat_minus_ref","absent",-29.2217598224514
+"Factor1","low","hea10_pat13","Route_3",-0.149788200855255,4,"S. salivarius JIM8777","hat_minus_ref","absent",-28.7263713119991
+"Factor1","low","hea10_pat13","Route_3",-0.149788200855255,5,"S. thermophilus LMG 18311","hat_minus_ref","shared_kept",-17.4436681599894
+"Factor1","low","hea10_pat13","Route_3",-0.149788200855255,6,"B. thetaiotaomicron VPI-5482","hat_minus_ref","shared_kept",-16.9116239077024
+"Factor1","low","hea10_pat13","Route_3",-0.149788200855255,7,"C. aerofaciens ATCC 25986","hat_minus_ref","absent",-14.0845878443545
+"Factor1","low","hea10_pat13","Route_3",-0.149788200855255,8,"E. coli K-12 MG1655","hat_minus_ref","start_only_dropped",-13.326890868739
+"Factor1","low","hea10_pat13","Route_3",-0.149788200855255,9,"B. cellulosilyticus DSM 14838","hat_minus_ref","absent",-12.7683692739804
+"Factor1","low","hea10_pat13","Route_3",-0.149788200855255,10,"B. ovatus ATCC 8483","hat_minus_ref","shared_kept",-9.07111599318398
+"Factor1","low","hea20_pat9","Route_3",-0.275729537010193,1,"M. gnavus ATCC 29149","hat_minus_start","start_only_kept",-112.406539127359
+"Factor1","low","hea20_pat9","Route_3",-0.275729537010193,2,"B. ovatus ATCC 8483","hat_minus_ref","shared_kept",-39.5971652422611
+"Factor1","low","hea20_pat9","Route_3",-0.275729537010193,3,"[Clostridium] nexile DSM 1787","hat_minus_ref","absent",-32.7631068850686
+"Factor1","low","hea20_pat9","Route_3",-0.275729537010193,4,"S. thermophilus LMG 18311","hat_minus_ref","shared_kept",-23.8245176765218
+"Factor1","low","hea20_pat9","Route_3",-0.275729537010193,5,"L. eligens ATCC 27750","hat_minus_ref","shared_kept",-20.0389399916474
+"Factor1","low","hea20_pat9","Route_3",-0.275729537010193,6,"B. fragilis 3 1 12","hat_minus_ref","shared_kept",-16.4178496701595
+"Factor1","low","hea20_pat9","Route_3",-0.275729537010193,7,"E. coli K-12 MG1655","hat_minus_ref","patient_only_missed",-12.3583049658126
+"Factor1","low","hea20_pat9","Route_3",-0.275729537010193,8,"B. caccae ATCC 43185","hat_minus_ref","shared_kept",-9.92835580673132
+"Factor1","low","hea20_pat9","Route_3",-0.275729537010193,9,"B. bacterium 1 1 47","hat_minus_ref","patient_only_missed",-8.71436979823303
+"Factor1","low","hea20_pat9","Route_3",-0.275729537010193,10,"C. aerofaciens ATCC 25986","hat_minus_ref","shared_kept",-7.47798918541211
+"Factor1","low","hea31_pat8","Route_2",-0.275926351547241,1,"M. gnavus ATCC 29149","hat_minus_start","patient_only_missed",-112.657312207236
+"Factor1","low","hea31_pat8","Route_2",-0.275926351547241,2,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-40.0912342133829
+"Factor1","low","hea31_pat8","Route_2",-0.275926351547241,3,"B. ovatus ATCC 8483","hat_minus_ref","shared_kept",-37.2825034619047
+"Factor1","low","hea31_pat8","Route_2",-0.275926351547241,4,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",-33.9467181909535
+"Factor1","low","hea31_pat8","Route_2",-0.275926351547241,5,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",-28.9428582477331
+"Factor1","low","hea31_pat8","Route_2",-0.275926351547241,6,"B. fragilis 3 1 12","hat_minus_ref","shared_kept",-22.4666201635365
+"Factor1","low","hea31_pat8","Route_2",-0.275926351547241,7,"B. cellulosilyticus DSM 14838","hat_minus_ref","start_only_kept",-17.1016183183169
+"Factor1","low","hea31_pat8","Route_2",-0.275926351547241,8,"S. salivarius JIM8777","hat_minus_ref","start_only_kept",-15.4096227062421
+"Factor1","low","hea31_pat8","Route_2",-0.275926351547241,9,"E. coli K-12 MG1655","hat_minus_ref","shared_kept",-14.777476945032
+"Factor1","low","hea31_pat8","Route_2",-0.275926351547241,10,"C. aerofaciens ATCC 25986","hat_minus_ref","start_only_dropped",-14.0845878443545
+"Factor1","low","hea2_pat1","Route_4",-0.790415406227112,1,"B. eggerthii DSM 20697","hat_minus_start","shared_kept",-114.241254171911
+"Factor1","low","hea2_pat1","Route_4",-0.790415406227112,2,"M. gnavus ATCC 29149","hat_minus_start","shared_kept",-112.388553726474
+"Factor1","low","hea2_pat1","Route_4",-0.790415406227112,3,"B. ovatus ATCC 8483","hat_minus_ref","shared_dropped",-33.6663020022968
+"Factor1","low","hea2_pat1","Route_4",-0.790415406227112,4,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-29.9883759450804
+"Factor1","low","hea2_pat1","Route_4",-0.790415406227112,5,"B. fragilis 3 1 12","hat_minus_ref","start_only_dropped",-29.2217598224514
+"Factor1","low","hea2_pat1","Route_4",-0.790415406227112,6,"S. salivarius JIM8777","hat_minus_ref","start_only_dropped",-28.7263713119991
+"Factor1","low","hea2_pat1","Route_4",-0.790415406227112,7,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",-26.8143935500626
+"Factor1","low","hea2_pat1","Route_4",-0.790415406227112,8,"P. merdae ATCC 43184","hat_minus_start","absent",-16.4595497429445
+"Factor1","low","hea2_pat1","Route_4",-0.790415406227112,9,"C. aerofaciens ATCC 25986","hat_minus_ref","start_only_dropped",-14.0845878443545
+"Factor1","low","hea2_pat1","Route_4",-0.790415406227112,10,"E. coli K-12 MG1655","hat_minus_ref","shared_kept",-13.1237897917336
+"Factor1","low","hea17_pat1","Route_4",-0.819410145282745,1,"B. eggerthii DSM 20697","hat_minus_start","shared_kept",-112.049404222691
+"Factor1","low","hea17_pat1","Route_4",-0.819410145282745,2,"M. gnavus ATCC 29149","hat_minus_start","shared_kept",-103.79689517807
+"Factor1","low","hea17_pat1","Route_4",-0.819410145282745,3,"B. cellulosilyticus DSM 14838","hat_minus_ref","start_only_kept",-45.4854835507342
+"Factor1","low","hea17_pat1","Route_4",-0.819410145282745,4,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-34.5222386431508
+"Factor1","low","hea17_pat1","Route_4",-0.819410145282745,5,"B. ovatus ATCC 8483","hat_minus_ref","patient_only_missed",-33.6663020022968
+"Factor1","low","hea17_pat1","Route_4",-0.819410145282745,6,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",-29.772163947899
+"Factor1","low","hea17_pat1","Route_4",-0.819410145282745,7,"B. fragilis 3 1 12","hat_minus_ref","absent",-29.2217598224514
+"Factor1","low","hea17_pat1","Route_4",-0.819410145282745,8,"S. salivarius JIM8777","hat_minus_ref","start_only_dropped",-28.7263713119991
+"Factor1","low","hea17_pat1","Route_4",-0.819410145282745,9,"R. sp. 5 1 39BFAA","hat_minus_ref","patient_only_missed",-28.6301297429192
+"Factor1","low","hea17_pat1","Route_4",-0.819410145282745,10,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",-26.8143935500626
+"Factor1","low","hea9_pat1","Route_4",-0.83239334821701,1,"B. eggerthii DSM 20697","hat_minus_start","shared_kept",-112.754570236083
+"Factor1","low","hea9_pat1","Route_4",-0.83239334821701,2,"M. gnavus ATCC 29149","hat_minus_start","patient_only_missed",-112.657312207236
+"Factor1","low","hea9_pat1","Route_4",-0.83239334821701,3,"S. thermophilus LMG 18311","hat_minus_ref","shared_kept",-42.6335231216852
+"Factor1","low","hea9_pat1","Route_4",-0.83239334821701,4,"S. copri DSM 18205","hat_minus_start","start_only_dropped",-37.527679422289
+"Factor1","low","hea9_pat1","Route_4",-0.83239334821701,5,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-34.9985861077715
+"Factor1","low","hea9_pat1","Route_4",-0.83239334821701,6,"B. ovatus ATCC 8483","hat_minus_ref","patient_only_missed",-33.6663020022968
+"Factor1","low","hea9_pat1","Route_4",-0.83239334821701,7,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",-29.5079982738463
+"Factor1","low","hea9_pat1","Route_4",-0.83239334821701,8,"B. fragilis 3 1 12","hat_minus_ref","absent",-29.2217598224514
+"Factor1","low","hea9_pat1","Route_4",-0.83239334821701,9,"S. salivarius JIM8777","hat_minus_ref","start_only_dropped",-28.7263713119991
+"Factor1","low","hea9_pat1","Route_4",-0.83239334821701,10,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",-26.8143935500626
+"Factor1","low","hea19_pat1","Route_4",-0.864077866077423,1,"M. gnavus ATCC 29149","hat_minus_start","patient_only_missed",-112.657312207236
+"Factor1","low","hea19_pat1","Route_4",-0.864077866077423,2,"B. eggerthii DSM 20697","hat_minus_start","shared_kept",-112.206042920477
+"Factor1","low","hea19_pat1","Route_4",-0.864077866077423,3,"B. xylanisolvens SD CC 1b","hat_minus_ref","patient_only_missed",-43.0509557175374
+"Factor1","low","hea19_pat1","Route_4",-0.864077866077423,4,"B. caccae ATCC 43185","hat_minus_ref","start_only_kept",-40.8445830981141
+"Factor1","low","hea19_pat1","Route_4",-0.864077866077423,5,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-32.1327440730618
+"Factor1","low","hea19_pat1","Route_4",-0.864077866077423,6,"B. fragilis 3 1 12","hat_minus_ref","absent",-29.2217598224514
+"Factor1","low","hea19_pat1","Route_4",-0.864077866077423,7,"R. sp. 5 1 39BFAA","hat_minus_ref","patient_only_missed",-28.6301297429192
+"Factor1","low","hea19_pat1","Route_4",-0.864077866077423,8,"D. formicigenerans ATCC 27755","hat_minus_ref","shared_kept",-28.2093079153713
+"Factor1","low","hea19_pat1","Route_4",-0.864077866077423,9,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",-26.8143935500626
+"Factor1","low","hea19_pat1","Route_4",-0.864077866077423,10,"B. cellulosilyticus DSM 14838","hat_minus_ref","start_only_kept",-24.43970446468
+"Factor1","low","hea32_pat8","Route_5",-0.870278537273407,1,"M. gnavus ATCC 29149","hat_minus_start","shared_dropped",-125.135076789947
+"Factor1","low","hea32_pat8","Route_5",-0.870278537273407,2,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",-118.112316430823
+"Factor1","low","hea32_pat8","Route_5",-0.870278537273407,3,"P. dorei DSM 17855","hat_minus_ref","patient_only_missed",-63.6458828091989
+"Factor1","low","hea32_pat8","Route_5",-0.870278537273407,4,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",-58.2516111307768
+"Factor1","low","hea32_pat8","Route_5",-0.870278537273407,5,"B. fragilis 3 1 12","hat_minus_ref","shared_kept",-51.5276394198709
+"Factor1","low","hea32_pat8","Route_5",-0.870278537273407,6,"S. thermophilus LMG 18311","hat_minus_ref","shared_kept",-41.969431795482
+"Factor1","low","hea32_pat8","Route_5",-0.870278537273407,7,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-29.6935976838726
+"Factor1","low","hea32_pat8","Route_5",-0.870278537273407,8,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",-28.9428582477331
+"Factor1","low","hea32_pat8","Route_5",-0.870278537273407,9,"S. salivarius JIM8777","hat_minus_ref","start_only_dropped",-28.7263713119991
+"Factor1","low","hea32_pat8","Route_5",-0.870278537273407,10,"R. bromii L2-63","hat_minus_ref","patient_only_missed",-28.3858872707232
+"Factor1","low","hea26_pat8","Route_5",-0.911161124706268,1,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",-140.89192372625
+"Factor1","low","hea26_pat8","Route_5",-0.911161124706268,2,"M. gnavus ATCC 29149","hat_minus_start","shared_kept",-114.749113252363
+"Factor1","low","hea26_pat8","Route_5",-0.911161124706268,3,"P. dorei DSM 17855","hat_minus_ref","patient_only_missed",-63.6458828091989
+"Factor1","low","hea26_pat8","Route_5",-0.911161124706268,4,"B. ovatus ATCC 8483","hat_minus_ref","shared_kept",-55.4594702394053
+"Factor1","low","hea26_pat8","Route_5",-0.911161124706268,5,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",-52.4576119504609
+"Factor1","low","hea26_pat8","Route_5",-0.911161124706268,6,"B. cellulosilyticus DSM 14838","hat_minus_ref","start_only_kept",-49.3627237973609
+"Factor1","low","hea26_pat8","Route_5",-0.911161124706268,7,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-34.566798485908
+"Factor1","low","hea26_pat8","Route_5",-0.911161124706268,8,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",-28.9428582477331
+"Factor1","low","hea26_pat8","Route_5",-0.911161124706268,9,"S. salivarius JIM8777","hat_minus_ref","start_only_dropped",-28.7263713119991
+"Factor1","low","hea26_pat8","Route_5",-0.911161124706268,10,"A. rectalis M104/1","hat_minus_ref","shared_kept",-23.0927896412689
+"Factor2","high","hea2_pat1","Route_4",2.08819460868835,1,"B. eggerthii DSM 20697","hat_minus_start","shared_kept",690.517027488047
+"Factor2","high","hea2_pat1","Route_4",2.08819460868835,2,"A. rectalis M104/1","hat_minus_start","start_only_kept",329.096456093996
+"Factor2","high","hea2_pat1","Route_4",2.08819460868835,3,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",88.6191057378716
+"Factor2","high","hea2_pat1","Route_4",2.08819460868835,4,"R. intestinalis L1-82","hat_minus_start","start_only_kept",60.8053310603157
+"Factor2","high","hea2_pat1","Route_4",2.08819460868835,5,"O. sp. KLE 1745","hat_minus_ref","patient_only_missed",10.335357328684
+"Factor2","high","hea2_pat1","Route_4",2.08819460868835,6,"S. gordonii Challis CH1","hat_minus_ref","patient_only_missed",7.69802414864075
+"Factor2","high","hea2_pat1","Route_4",2.08819460868835,7,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",7.47516650941636
+"Factor2","high","hea2_pat1","Route_4",2.08819460868835,8,"P. massiliensis","hat_minus_start","start_only_dropped",4.94641176748598
+"Factor2","high","hea2_pat1","Route_4",2.08819460868835,9,"B. finegoldii DSM 17565","hat_minus_ref","start_only_kept",4.90306116068622
+"Factor2","high","hea2_pat1","Route_4",2.08819460868835,10,"E. coli K-12 MG1655","hat_minus_start","shared_kept",4.826533160349
+"Factor2","high","hea25_pat1","Route_4",1.85435652732849,1,"B. eggerthii DSM 20697","hat_minus_start","shared_kept",658.897483698174
+"Factor2","high","hea25_pat1","Route_4",1.85435652732849,2,"A. rectalis M104/1","hat_minus_start","start_only_kept",206.474766852186
+"Factor2","high","hea25_pat1","Route_4",1.85435652732849,3,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",50.9165078416618
+"Factor2","high","hea25_pat1","Route_4",1.85435652732849,4,"C. comes ATCC 27758","hat_minus_ref","patient_only_missed",16.1746746280065
+"Factor2","high","hea25_pat1","Route_4",1.85435652732849,5,"A. muciniphila ATCC BAA-835","hat_minus_start","start_only_dropped",13.4778513495296
+"Factor2","high","hea25_pat1","Route_4",1.85435652732849,6,"R. intestinalis L1-82","hat_minus_start","start_only_dropped",12.3026239880646
+"Factor2","high","hea25_pat1","Route_4",1.85435652732849,7,"O. sp. KLE 1745","hat_minus_ref","patient_only_missed",10.335357328684
+"Factor2","high","hea25_pat1","Route_4",1.85435652732849,8,"B. xylanisolvens SD CC 1b","hat_minus_ref","shared_kept",8.91360461746457
+"Factor2","high","hea25_pat1","Route_4",1.85435652732849,9,"A. putredinis DSM 17216","hat_minus_start","start_only_dropped",8.38720139229644
+"Factor2","high","hea25_pat1","Route_4",1.85435652732849,10,"S. gordonii Challis CH1","hat_minus_ref","patient_only_missed",7.69802414864075
+"Factor2","high","hea19_pat1","Route_4",1.58735084533691,1,"B. eggerthii DSM 20697","hat_minus_start","shared_kept",678.215446646382
+"Factor2","high","hea19_pat1","Route_4",1.58735084533691,2,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",94.9559605986526
+"Factor2","high","hea19_pat1","Route_4",1.58735084533691,3,"B. xylanisolvens SD CC 1b","hat_minus_ref","patient_only_missed",77.4065680845509
+"Factor2","high","hea19_pat1","Route_4",1.58735084533691,4,"R. sp. 5 1 39BFAA","hat_minus_ref","patient_only_missed",41.102405672029
+"Factor2","high","hea19_pat1","Route_4",1.58735084533691,5,"R. intestinalis L1-82","hat_minus_start","start_only_kept",33.5035922730486
+"Factor2","high","hea19_pat1","Route_4",1.58735084533691,6,"B. ovatus ATCC 8483","hat_minus_ref","shared_kept",21.5339925541458
+"Factor2","high","hea19_pat1","Route_4",1.58735084533691,7,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",13.6270820323875
+"Factor2","high","hea19_pat1","Route_4",1.58735084533691,8,"O. sp. KLE 1745","hat_minus_ref","patient_only_missed",10.335357328684
+"Factor2","high","hea19_pat1","Route_4",1.58735084533691,9,"A. rectalis M104/1","hat_minus_start","start_only_kept",8.17611972500078
+"Factor2","high","hea19_pat1","Route_4",1.58735084533691,10,"L. eligens ATCC 27750","hat_minus_start","start_only_dropped",8.02055414899281
+"Factor2","high","hea14_pat1","Route_4",1.57809495925903,1,"B. eggerthii DSM 20697","hat_minus_start","shared_kept",676.117182398128
+"Factor2","high","hea14_pat1","Route_4",1.57809495925903,2,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",112.927890712422
+"Factor2","high","hea14_pat1","Route_4",1.57809495925903,3,"A. putredinis DSM 17216","hat_minus_start","start_only_dropped",29.3351761801218
+"Factor2","high","hea14_pat1","Route_4",1.57809495925903,4,"R. bromii L2-63","hat_minus_start","start_only_kept",23.2201924186495
+"Factor2","high","hea14_pat1","Route_4",1.57809495925903,5,"C. aerofaciens ATCC 25986","hat_minus_start","start_only_dropped",23.1337173453016
+"Factor2","high","hea14_pat1","Route_4",1.57809495925903,6,"B. intestinihominis YIT 11860","hat_minus_start","start_only_kept",12.446017054817
+"Factor2","high","hea14_pat1","Route_4",1.57809495925903,7,"O. sp. KLE 1745","hat_minus_ref","patient_only_missed",10.335357328684
+"Factor2","high","hea14_pat1","Route_4",1.57809495925903,8,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",10.2112010500326
+"Factor2","high","hea14_pat1","Route_4",1.57809495925903,9,"S. gordonii Challis CH1","hat_minus_ref","patient_only_missed",7.69802414864075
+"Factor2","high","hea14_pat1","Route_4",1.57809495925903,10,"S. sanguinis SK36","hat_minus_ref","patient_only_missed",6.17580653219991
+"Factor2","high","hea17_pat1","Route_4",1.5338191986084,1,"B. eggerthii DSM 20697","hat_minus_start","shared_kept",677.26866355321
+"Factor2","high","hea17_pat1","Route_4",1.5338191986084,2,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",102.017192335728
+"Factor2","high","hea17_pat1","Route_4",1.5338191986084,3,"F. prausnitzii SL3/3","hat_minus_start","shared_kept",90.9195215908699
+"Factor2","high","hea17_pat1","Route_4",1.5338191986084,4,"R. sp. 5 1 39BFAA","hat_minus_ref","patient_only_missed",41.102405672029
+"Factor2","high","hea17_pat1","Route_4",1.5338191986084,5,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",18.3543767249717
+"Factor2","high","hea17_pat1","Route_4",1.5338191986084,6,"O. sp. KLE 1745","hat_minus_ref","patient_only_missed",10.335357328684
+"Factor2","high","hea17_pat1","Route_4",1.5338191986084,7,"S. gordonii Challis CH1","hat_minus_ref","patient_only_missed",7.69802414864075
+"Factor2","high","hea17_pat1","Route_4",1.5338191986084,8,"B. obeum A2-162","hat_minus_ref","shared_kept",7.096647451711
+"Factor2","high","hea17_pat1","Route_4",1.5338191986084,9,"B. xylanisolvens SD CC 1b","hat_minus_ref","shared_kept",7.05715929880708
+"Factor2","high","hea17_pat1","Route_4",1.5338191986084,10,"S. sanguinis SK36","hat_minus_ref","patient_only_missed",6.17580653219991
+"Factor2","high","hea9_pat1","Route_4",1.49727535247803,1,"B. eggerthii DSM 20697","hat_minus_start","shared_kept",681.530951664291
+"Factor2","high","hea9_pat1","Route_4",1.49727535247803,2,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",103.424853971438
+"Factor2","high","hea9_pat1","Route_4",1.49727535247803,3,"B. cellulosilyticus DSM 14838","hat_minus_start","start_only_dropped",20.4035776744931
+"Factor2","high","hea9_pat1","Route_4",1.49727535247803,4,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",18.1915200274254
+"Factor2","high","hea9_pat1","Route_4",1.49727535247803,5,"R. bromii L2-63","hat_minus_start","start_only_kept",13.0813201066211
+"Factor2","high","hea9_pat1","Route_4",1.49727535247803,6,"S. copri DSM 18205","hat_minus_start","start_only_dropped",12.597278526757
+"Factor2","high","hea9_pat1","Route_4",1.49727535247803,7,"O. sp. KLE 1745","hat_minus_ref","patient_only_missed",10.335357328684
+"Factor2","high","hea9_pat1","Route_4",1.49727535247803,8,"S. gordonii Challis CH1","hat_minus_ref","patient_only_missed",7.69802414864075
+"Factor2","high","hea9_pat1","Route_4",1.49727535247803,9,"A. muciniphila ATCC BAA-835","hat_minus_start","start_only_dropped",7.18358646603144
+"Factor2","high","hea9_pat1","Route_4",1.49727535247803,10,"S. sanguinis SK36","hat_minus_ref","patient_only_missed",6.17580653219991
+"Factor2","low","hea20_pat9","Route_3",-0.885779321193695,1,"B. eggerthii DSM 20697","hat_minus_start","start_only_kept",-238.685320994349
+"Factor2","low","hea20_pat9","Route_3",-0.885779321193695,2,"A. rectalis M104/1","hat_minus_start","shared_kept",-85.1700186123893
+"Factor2","low","hea20_pat9","Route_3",-0.885779321193695,3,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-34.5153022231533
+"Factor2","low","hea20_pat9","Route_3",-0.885779321193695,4,"R. bromii L2-63","hat_minus_start","shared_kept",-28.9589391766335
+"Factor2","low","hea20_pat9","Route_3",-0.885779321193695,5,"[Eubacterium] siraeum DSM 15702","hat_minus_start","shared_kept",-15.373731950784
+"Factor2","low","hea20_pat9","Route_3",-0.885779321193695,6,"P. dorei DSM 17855","hat_minus_ref","shared_kept",-13.4844749203732
+"Factor2","low","hea20_pat9","Route_3",-0.885779321193695,7,"M. gnavus ATCC 29149","hat_minus_start","start_only_kept",-12.9501024642016
+"Factor2","low","hea20_pat9","Route_3",-0.885779321193695,8,"C. eutactus ATCC 27759","hat_minus_ref","patient_only_missed",-10.8817014151077
+"Factor2","low","hea20_pat9","Route_3",-0.885779321193695,9,"B. stercoris ATCC 43183","hat_minus_start","start_only_kept",-10.8257767807731
+"Factor2","low","hea20_pat9","Route_3",-0.885779321193695,10,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",-9.96691369322025
+"Factor2","low","hea16_pat10","Route_3",-0.907036781311035,1,"A. rectalis M104/1","hat_minus_start","shared_kept",-228.21591813453
+"Factor2","low","hea16_pat10","Route_3",-0.907036781311035,2,"B. eggerthii DSM 20697","hat_minus_start","absent",-183.078835899016
+"Factor2","low","hea16_pat10","Route_3",-0.907036781311035,3,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-92.3359153966186
+"Factor2","low","hea16_pat10","Route_3",-0.907036781311035,4,"H. biformis DSM 3989","hat_minus_ref","patient_only_missed",-32.8820370828518
+"Factor2","low","hea16_pat10","Route_3",-0.907036781311035,5,"R. intestinalis L1-82","hat_minus_start","shared_kept",-25.3423058214478
+"Factor2","low","hea16_pat10","Route_3",-0.907036781311035,6,"P. coprocola","hat_minus_ref","patient_only_missed",-15.732648230512
+"Factor2","low","hea16_pat10","Route_3",-0.907036781311035,7,"M. gnavus ATCC 29149","hat_minus_start","absent",-12.9789934620463
+"Factor2","low","hea16_pat10","Route_3",-0.907036781311035,8,"[Ruminococcus] lactaris ATCC 29176","hat_minus_ref","patient_only_missed",-7.16721558535182
+"Factor2","low","hea16_pat10","Route_3",-0.907036781311035,9,"C. mitsuokai DSM 15897","hat_minus_ref","start_only_kept",-6.42637194992031
+"Factor2","low","hea16_pat10","Route_3",-0.907036781311035,10,"B. xylanisolvens SD CC 1b","hat_minus_ref","start_only_dropped",-6.42314199098259
+"Factor2","low","hea30_pat10","Route_3",-1.01136481761932,1,"A. rectalis M104/1","hat_minus_start","shared_kept",-291.920270812114
+"Factor2","low","hea30_pat10","Route_3",-1.01136481761932,2,"B. eggerthii DSM 20697","hat_minus_start","absent",-183.078835899016
+"Factor2","low","hea30_pat10","Route_3",-1.01136481761932,3,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-79.0841215063208
+"Factor2","low","hea30_pat10","Route_3",-1.01136481761932,4,"B. bifidum PRL2010","hat_minus_ref","patient_only_missed",-19.3651266983195
+"Factor2","low","hea30_pat10","Route_3",-1.01136481761932,5,"R. intestinalis L1-82","hat_minus_start","shared_kept",-19.0371285036868
+"Factor2","low","hea30_pat10","Route_3",-1.01136481761932,6,"P. coprocola","hat_minus_ref","patient_only_missed",-15.732648230512
+"Factor2","low","hea30_pat10","Route_3",-1.01136481761932,7,"B. longum subsp. infantis CCUG 52486","hat_minus_ref","shared_kept",-13.1402848248465
+"Factor2","low","hea30_pat10","Route_3",-1.01136481761932,8,"M. gnavus ATCC 29149","hat_minus_start","absent",-12.9789934620463
+"Factor2","low","hea30_pat10","Route_3",-1.01136481761932,9,"B. ovatus ATCC 8483","hat_minus_ref","shared_kept",-7.04408045530492
+"Factor2","low","hea30_pat10","Route_3",-1.01136481761932,10,"B. xylanisolvens SD CC 1b","hat_minus_ref","start_only_dropped",-6.42314199098259
+"Factor2","low","hea22_pat10","Route_3",-1.09658670425415,1,"A. rectalis M104/1","hat_minus_start","shared_kept",-300.173997078357
+"Factor2","low","hea22_pat10","Route_3",-1.09658670425415,2,"B. eggerthii DSM 20697","hat_minus_start","absent",-183.078835899016
+"Factor2","low","hea22_pat10","Route_3",-1.09658670425415,3,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-67.97235122684
+"Factor2","low","hea22_pat10","Route_3",-1.09658670425415,4,"[Eubacterium] siraeum DSM 15702","hat_minus_start","shared_dropped",-37.1248220601089
+"Factor2","low","hea22_pat10","Route_3",-1.09658670425415,5,"R. intestinalis L1-82","hat_minus_start","shared_kept",-36.2451282760601
+"Factor2","low","hea22_pat10","Route_3",-1.09658670425415,6,"F. prausnitzii SL3/3","hat_minus_start","shared_kept",-27.4834699738713
+"Factor2","low","hea22_pat10","Route_3",-1.09658670425415,7,"P. coprocola","hat_minus_ref","patient_only_missed",-15.732648230512
+"Factor2","low","hea22_pat10","Route_3",-1.09658670425415,8,"P. dorei DSM 17855","hat_minus_ref","shared_kept",-14.1083249658839
+"Factor2","low","hea22_pat10","Route_3",-1.09658670425415,9,"M. gnavus ATCC 29149","hat_minus_start","absent",-12.9789934620463
+"Factor2","low","hea22_pat10","Route_3",-1.09658670425415,10,"R. bromii L2-63","hat_minus_start","shared_kept",-10.8013333915594
+"Factor2","low","hea8_pat10","Route_3",-1.11001682281494,1,"A. rectalis M104/1","hat_minus_start","shared_kept",-299.620660682648
+"Factor2","low","hea8_pat10","Route_3",-1.11001682281494,2,"B. eggerthii DSM 20697","hat_minus_start","absent",-183.078835899016
+"Factor2","low","hea8_pat10","Route_3",-1.11001682281494,3,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-70.653682255683
+"Factor2","low","hea8_pat10","Route_3",-1.11001682281494,4,"R. intestinalis L1-82","hat_minus_start","shared_kept",-41.3823518885203
+"Factor2","low","hea8_pat10","Route_3",-1.11001682281494,5,"F. prausnitzii SL3/3","hat_minus_start","shared_kept",-24.8423962231367
+"Factor2","low","hea8_pat10","Route_3",-1.11001682281494,6,"B. bifidum PRL2010","hat_minus_ref","patient_only_missed",-19.3651266983195
+"Factor2","low","hea8_pat10","Route_3",-1.11001682281494,7,"P. dorei DSM 17855","hat_minus_ref","shared_kept",-17.8469331492218
+"Factor2","low","hea8_pat10","Route_3",-1.11001682281494,8,"P. coprocola","hat_minus_ref","patient_only_missed",-15.732648230512
+"Factor2","low","hea8_pat10","Route_3",-1.11001682281494,9,"M. gnavus ATCC 29149","hat_minus_start","absent",-12.9789934620463
+"Factor2","low","hea8_pat10","Route_3",-1.11001682281494,10,"B. longum subsp. infantis CCUG 52486","hat_minus_ref","shared_kept",-11.945857298234
+"Factor2","low","hea12_pat10","Route_3",-1.16813540458679,1,"A. rectalis M104/1","hat_minus_start","shared_kept",-239.34217967858
+"Factor2","low","hea12_pat10","Route_3",-1.16813540458679,2,"B. eggerthii DSM 20697","hat_minus_start","start_only_dropped",-230.403744551751
+"Factor2","low","hea12_pat10","Route_3",-1.16813540458679,3,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-94.0217393010766
+"Factor2","low","hea12_pat10","Route_3",-1.16813540458679,4,"R. intestinalis L1-82","hat_minus_start","shared_kept",-29.3277758967797
+"Factor2","low","hea12_pat10","Route_3",-1.16813540458679,5,"B. bifidum PRL2010","hat_minus_ref","patient_only_missed",-19.3651266983195
+"Factor2","low","hea12_pat10","Route_3",-1.16813540458679,6,"P. dorei DSM 17855","hat_minus_ref","shared_kept",-18.962550306299
+"Factor2","low","hea12_pat10","Route_3",-1.16813540458679,7,"P. coprocola","hat_minus_ref","patient_only_missed",-15.732648230512
+"Factor2","low","hea12_pat10","Route_3",-1.16813540458679,8,"M. gnavus ATCC 29149","hat_minus_start","absent",-12.9789934620463
+"Factor2","low","hea12_pat10","Route_3",-1.16813540458679,9,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",-8.18415730878725
+"Factor2","low","hea12_pat10","Route_3",-1.16813540458679,10,"R. bromii L2-63","hat_minus_start","shared_kept",-8.16791145438646
+"Factor3","high","hea9_pat1","Route_4",0.996283650398254,1,"B. eggerthii DSM 20697","hat_minus_start","shared_kept",353.503502361682
+"Factor3","high","hea9_pat1","Route_4",0.996283650398254,2,"P. dorei DSM 17855","hat_minus_ref","start_only_kept",96.3617476415712
+"Factor3","high","hea9_pat1","Route_4",0.996283650398254,3,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",86.6920279203992
+"Factor3","high","hea9_pat1","Route_4",0.996283650398254,4,"S. copri DSM 18205","hat_minus_start","start_only_dropped",79.1162507824374
+"Factor3","high","hea9_pat1","Route_4",0.996283650398254,5,"B. cellulosilyticus DSM 14838","hat_minus_start","start_only_dropped",15.7628224644696
+"Factor3","high","hea9_pat1","Route_4",0.996283650398254,6,"F. prausnitzii SL3/3","hat_minus_start","shared_kept",15.6104349042016
+"Factor3","high","hea9_pat1","Route_4",0.996283650398254,7,"R. bromii L2-63","hat_minus_ref","start_only_kept",14.5411386298076
+"Factor3","high","hea9_pat1","Route_4",0.996283650398254,8,"L. bacterium 1 1 57FAA","hat_minus_ref","patient_only_missed",13.91436142137
+"Factor3","high","hea9_pat1","Route_4",0.996283650398254,9,"B. fragilis 3 1 12","hat_minus_ref","absent",13.2182424995558
+"Factor3","high","hea9_pat1","Route_4",0.996283650398254,10,"O. sp. KLE 1745","hat_minus_ref","patient_only_missed",11.8363393305695
+"Factor3","high","hea17_pat1","Route_4",0.915770411491394,1,"B. eggerthii DSM 20697","hat_minus_start","shared_kept",351.292694808971
+"Factor3","high","hea17_pat1","Route_4",0.915770411491394,2,"R. sp. 5 1 39BFAA","hat_minus_ref","patient_only_missed",92.2924026283134
+"Factor3","high","hea17_pat1","Route_4",0.915770411491394,3,"P. dorei DSM 17855","hat_minus_ref","start_only_kept",72.6788932850907
+"Factor3","high","hea17_pat1","Route_4",0.915770411491394,4,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",33.5883106729734
+"Factor3","high","hea17_pat1","Route_4",0.915770411491394,5,"[Ruminococcus] torques ATCC 27756","hat_minus_ref","shared_kept",26.4603670319938
+"Factor3","high","hea17_pat1","Route_4",0.915770411491394,6,"L. bacterium 1 1 57FAA","hat_minus_ref","patient_only_missed",13.91436142137
+"Factor3","high","hea17_pat1","Route_4",0.915770411491394,7,"B. fragilis 3 1 12","hat_minus_ref","absent",13.2182424995558
+"Factor3","high","hea17_pat1","Route_4",0.915770411491394,8,"O. sp. KLE 1745","hat_minus_ref","patient_only_missed",11.8363393305695
+"Factor3","high","hea17_pat1","Route_4",0.915770411491394,9,"B. xylanisolvens SD CC 1b","hat_minus_ref","shared_kept",10.8441112116215
+"Factor3","high","hea17_pat1","Route_4",0.915770411491394,10,"A. communis","hat_minus_ref","start_only_kept",10.3889187067228
+"Factor3","high","hea8_pat10","Route_3",0.850693166255951,1,"A. rectalis M104/1","hat_minus_start","shared_kept",251.3528370484
+"Factor3","high","hea8_pat10","Route_3",0.850693166255951,2,"P. dorei DSM 17855","hat_minus_ref","shared_kept",109.649921831671
+"Factor3","high","hea8_pat10","Route_3",0.850693166255951,3,"B. bifidum PRL2010","hat_minus_ref","patient_only_missed",43.6180647721873
+"Factor3","high","hea8_pat10","Route_3",0.850693166255951,4,"R. intestinalis L1-82","hat_minus_start","shared_kept",38.9509476674283
+"Factor3","high","hea8_pat10","Route_3",0.850693166255951,5,"S. copri DSM 18205","hat_minus_start","start_only_kept",31.1040759956757
+"Factor3","high","hea8_pat10","Route_3",0.850693166255951,6,"[Ruminococcus] torques ATCC 27756","hat_minus_ref","shared_kept",30.9687103473126
+"Factor3","high","hea8_pat10","Route_3",0.850693166255951,7,"P. coprocola","hat_minus_ref","patient_only_missed",30.8689862755579
+"Factor3","high","hea8_pat10","Route_3",0.850693166255951,8,"R. bromii L2-63","hat_minus_ref","shared_kept",22.0063003264017
+"Factor3","high","hea8_pat10","Route_3",0.850693166255951,9,"B. longum subsp. infantis CCUG 52486","hat_minus_ref","shared_kept",21.9595566717918
+"Factor3","high","hea8_pat10","Route_3",0.850693166255951,10,"F. prausnitzii SL3/3","hat_minus_start","shared_kept",21.2993382354317
+"Factor3","high","hea14_pat1","Route_4",0.849471569061279,1,"B. eggerthii DSM 20697","hat_minus_start","shared_kept",350.695432688715
+"Factor3","high","hea14_pat1","Route_4",0.849471569061279,2,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",55.2357599684874
+"Factor3","high","hea14_pat1","Route_4",0.849471569061279,3,"P. dorei DSM 17855","hat_minus_ref","start_only_kept",54.4787905721716
+"Factor3","high","hea14_pat1","Route_4",0.849471569061279,4,"A. putredinis DSM 17216","hat_minus_start","start_only_dropped",27.6536939786159
+"Factor3","high","hea14_pat1","Route_4",0.849471569061279,5,"R. bromii L2-63","hat_minus_ref","start_only_kept",16.0120513374792
+"Factor3","high","hea14_pat1","Route_4",0.849471569061279,6,"F. prausnitzii SL3/3","hat_minus_start","shared_kept",13.7583914138399
+"Factor3","high","hea14_pat1","Route_4",0.849471569061279,7,"B. fragilis 3 1 12","hat_minus_ref","absent",13.2182424995558
+"Factor3","high","hea14_pat1","Route_4",0.849471569061279,8,"O. sp. KLE 1745","hat_minus_ref","patient_only_missed",11.8363393305695
+"Factor3","high","hea14_pat1","Route_4",0.849471569061279,9,"R. intestinalis L1-82","hat_minus_start","start_only_dropped",8.11226766146242
+"Factor3","high","hea14_pat1","Route_4",0.849471569061279,10,"B. intestinihominis YIT 11860","hat_minus_start","start_only_kept",8.09823825752852
+"Factor3","high","hea19_pat1","Route_4",0.82167512178421,1,"B. eggerthii DSM 20697","hat_minus_start","shared_kept",351.783782027506
+"Factor3","high","hea19_pat1","Route_4",0.82167512178421,2,"B. xylanisolvens SD CC 1b","hat_minus_ref","patient_only_missed",118.943812556522
+"Factor3","high","hea19_pat1","Route_4",0.82167512178421,3,"R. sp. 5 1 39BFAA","hat_minus_ref","patient_only_missed",92.2924026283134
+"Factor3","high","hea19_pat1","Route_4",0.82167512178421,4,"S. copri DSM 18205","hat_minus_start","start_only_dropped",49.7503379039527
+"Factor3","high","hea19_pat1","Route_4",0.82167512178421,5,"P. dorei DSM 17855","hat_minus_ref","start_only_dropped",35.7103897206113
+"Factor3","high","hea19_pat1","Route_4",0.82167512178421,6,"[Ruminococcus] torques ATCC 27756","hat_minus_ref","shared_kept",30.425870911112
+"Factor3","high","hea19_pat1","Route_4",0.82167512178421,7,"D. formicigenerans ATCC 27755","hat_minus_ref","shared_kept",17.6348493204422
+"Factor3","high","hea19_pat1","Route_4",0.82167512178421,8,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",15.5265825875025
+"Factor3","high","hea19_pat1","Route_4",0.82167512178421,9,"L. bacterium 1 1 57FAA","hat_minus_ref","patient_only_missed",13.91436142137
+"Factor3","high","hea19_pat1","Route_4",0.82167512178421,10,"B. fragilis 3 1 12","hat_minus_ref","absent",13.2182424995558
+"Factor3","high","hea22_pat10","Route_3",0.812768638134003,1,"A. rectalis M104/1","hat_minus_start","shared_kept",251.817032917208
+"Factor3","high","hea22_pat10","Route_3",0.812768638134003,2,"[Eubacterium] siraeum DSM 15702","hat_minus_start","shared_dropped",113.888549511569
+"Factor3","high","hea22_pat10","Route_3",0.812768638134003,3,"P. dorei DSM 17855","hat_minus_ref","shared_kept",86.6802557476069
+"Factor3","high","hea22_pat10","Route_3",0.812768638134003,4,"R. intestinalis L1-82","hat_minus_start","shared_kept",34.1155596589398
+"Factor3","high","hea22_pat10","Route_3",0.812768638134003,5,"P. coprocola","hat_minus_ref","patient_only_missed",30.8689862755579
+"Factor3","high","hea22_pat10","Route_3",0.812768638134003,6,"S. copri DSM 18205","hat_minus_start","start_only_kept",25.3822055787193
+"Factor3","high","hea22_pat10","Route_3",0.812768638134003,7,"F. prausnitzii SL3/3","hat_minus_start","shared_kept",23.5637382802726
+"Factor3","high","hea22_pat10","Route_3",0.812768638134003,8,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",19.4836473653853
+"Factor3","high","hea22_pat10","Route_3",0.812768638134003,9,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",16.6845848325333
+"Factor3","high","hea22_pat10","Route_3",0.812768638134003,10,"R. bromii L2-63","hat_minus_ref","shared_kept",14.1701170677955
+"Factor3","low","hea28_pat8","Route_1",-0.428065925836563,1,"B. eggerthii DSM 20697","hat_minus_start","start_only_kept",-96.0774077697526
+"Factor3","low","hea28_pat8","Route_1",-0.428065925836563,2,"B. fragilis 3 1 12","hat_minus_ref","patient_only_missed",-62.9800676951328
+"Factor3","low","hea28_pat8","Route_1",-0.428065925836563,3,"A. rectalis M104/1","hat_minus_start","shared_kept",-56.407427216173
+"Factor3","low","hea28_pat8","Route_1",-0.428065925836563,4,"[Eubacterium] siraeum DSM 15702","hat_minus_start","shared_kept",-30.7256623533095
+"Factor3","low","hea28_pat8","Route_1",-0.428065925836563,5,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-28.5051048152494
+"Factor3","low","hea28_pat8","Route_1",-0.428065925836563,6,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",-20.5398425895691
+"Factor3","low","hea28_pat8","Route_1",-0.428065925836563,7,"[Ruminococcus] torques ATCC 27756","hat_minus_ref","shared_kept",-16.1203001265118
+"Factor3","low","hea28_pat8","Route_1",-0.428065925836563,8,"B. xylanisolvens SD CC 1b","hat_minus_ref","shared_kept",-13.5034901578558
+"Factor3","low","hea28_pat8","Route_1",-0.428065925836563,9,"S. copri DSM 18205","hat_minus_start","absent",-12.4227960202523
+"Factor3","low","hea28_pat8","Route_1",-0.428065925836563,10,"R. sp. 5 1 39BFAA","hat_minus_ref","absent",-8.87072059634321
+"Factor3","low","hea23_pat11","Route_1",-0.44284987449646,1,"B. eggerthii DSM 20697","hat_minus_start","absent",-94.9612186219157
+"Factor3","low","hea23_pat11","Route_1",-0.44284987449646,2,"A. rectalis M104/1","hat_minus_start","shared_kept",-78.0049994793091
+"Factor3","low","hea23_pat11","Route_1",-0.44284987449646,3,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",-56.2011060146936
+"Factor3","low","hea23_pat11","Route_1",-0.44284987449646,4,"C. sp. ART55/1","hat_minus_ref","patient_only_missed",-51.7299805798709
+"Factor3","low","hea23_pat11","Route_1",-0.44284987449646,5,"A. putredinis DSM 17216","hat_minus_start","shared_kept",-21.3759383914787
+"Factor3","low","hea23_pat11","Route_1",-0.44284987449646,6,"A. muciniphila ATCC BAA-835","hat_minus_start","shared_kept",-20.39311191906
+"Factor3","low","hea23_pat11","Route_1",-0.44284987449646,7,"R. sp. 5 1 39BFAA","hat_minus_ref","start_only_kept",-13.54333332586
+"Factor3","low","hea23_pat11","Route_1",-0.44284987449646,8,"R. bromii L2-63","hat_minus_ref","patient_only_missed",-12.6901252577804
+"Factor3","low","hea23_pat11","Route_1",-0.44284987449646,9,"B. faecis MAJ27","hat_minus_ref","patient_only_missed",-12.3323317829357
+"Factor3","low","hea23_pat11","Route_1",-0.44284987449646,10,"B. finegoldii DSM 17565","hat_minus_ref","shared_kept",-6.95242825257653
+"Factor3","low","hea29_pat8","Route_1",-0.497490435838699,1,"B. eggerthii DSM 20697","hat_minus_start","start_only_kept",-137.083922882962
+"Factor3","low","hea29_pat8","Route_1",-0.497490435838699,2,"A. rectalis M104/1","hat_minus_start","shared_kept",-73.1579643449326
+"Factor3","low","hea29_pat8","Route_1",-0.497490435838699,3,"[Eubacterium] siraeum DSM 15702","hat_minus_start","shared_kept",-34.1593427779205
+"Factor3","low","hea29_pat8","Route_1",-0.497490435838699,4,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-29.4209708195782
+"Factor3","low","hea29_pat8","Route_1",-0.497490435838699,5,"R. intestinalis L1-82","hat_minus_start","shared_kept",-23.4254344921159
+"Factor3","low","hea29_pat8","Route_1",-0.497490435838699,6,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",-18.68172447361
+"Factor3","low","hea29_pat8","Route_1",-0.497490435838699,7,"F. prausnitzii SL3/3","hat_minus_start","shared_kept",-16.6254305561686
+"Factor3","low","hea29_pat8","Route_1",-0.497490435838699,8,"A. hadrus ATCC 29173","hat_minus_ref","patient_only_missed",-14.4992426096234
+"Factor3","low","hea29_pat8","Route_1",-0.497490435838699,9,"S. copri DSM 18205","hat_minus_start","start_only_dropped",-11.8834427285581
+"Factor3","low","hea29_pat8","Route_1",-0.497490435838699,10,"[Ruminococcus] torques ATCC 27756","hat_minus_ref","shared_kept",-11.2814756728558
+"Factor3","low","hea31_pat8","Route_2",-0.938948571681976,1,"A. rectalis M104/1","hat_minus_start","shared_kept",-233.306264648544
+"Factor3","low","hea31_pat8","Route_2",-0.938948571681976,2,"B. eggerthii DSM 20697","hat_minus_start","start_only_kept",-94.2318282483553
+"Factor3","low","hea31_pat8","Route_2",-0.938948571681976,3,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-33.9595409212006
+"Factor3","low","hea31_pat8","Route_2",-0.938948571681976,4,"[Eubacterium] siraeum DSM 15702","hat_minus_start","shared_kept",-33.9489426328713
+"Factor3","low","hea31_pat8","Route_2",-0.938948571681976,5,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",-19.0641254770029
+"Factor3","low","hea31_pat8","Route_2",-0.938948571681976,6,"A. hadrus ATCC 29173","hat_minus_ref","patient_only_missed",-14.4992426096234
+"Factor3","low","hea31_pat8","Route_2",-0.938948571681976,7,"B. xylanisolvens SD CC 1b","hat_minus_ref","shared_kept",-13.1876750332816
+"Factor3","low","hea31_pat8","Route_2",-0.938948571681976,8,"S. copri DSM 18205","hat_minus_start","absent",-12.4227960202523
+"Factor3","low","hea31_pat8","Route_2",-0.938948571681976,9,"[Ruminococcus] torques ATCC 27756","hat_minus_ref","shared_kept",-9.63556512211564
+"Factor3","low","hea31_pat8","Route_2",-0.938948571681976,10,"R. sp. 5 1 39BFAA","hat_minus_ref","absent",-8.87072059634321
+"Factor3","low","hea32_pat8","Route_5",-1.87957668304443,1,"P. dorei DSM 17855","hat_minus_ref","patient_only_missed",-806.186532192379
+"Factor3","low","hea32_pat8","Route_5",-1.87957668304443,2,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",-328.3932381393
+"Factor3","low","hea32_pat8","Route_5",-1.87957668304443,3,"R. bromii L2-63","hat_minus_ref","patient_only_missed",-243.416677706207
+"Factor3","low","hea32_pat8","Route_5",-1.87957668304443,4,"B. eggerthii DSM 20697","hat_minus_start","absent",-94.9612186219157
+"Factor3","low","hea32_pat8","Route_5",-1.87957668304443,5,"R. intestinalis L1-82","hat_minus_start","shared_kept",-49.208018559994
+"Factor3","low","hea32_pat8","Route_5",-1.87957668304443,6,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",-32.7135017172493
+"Factor3","low","hea32_pat8","Route_5",-1.87957668304443,7,"F. prausnitzii SL3/3","hat_minus_start","shared_kept",-29.5730893883025
+"Factor3","low","hea32_pat8","Route_5",-1.87957668304443,8,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-25.1521552136841
+"Factor3","low","hea32_pat8","Route_5",-1.87957668304443,9,"E. coli K-12 MG1655","hat_minus_ref","patient_only_missed",-21.8865243441286
+"Factor3","low","hea32_pat8","Route_5",-1.87957668304443,10,"B. uniformis ATCC 8492","hat_minus_ref","shared_kept",-17.7054408717066
+"Factor3","low","hea26_pat8","Route_5",-2.44514226913452,1,"P. dorei DSM 17855","hat_minus_ref","patient_only_missed",-806.186532192379
+"Factor3","low","hea26_pat8","Route_5",-2.44514226913452,2,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",-391.728453545625
+"Factor3","low","hea26_pat8","Route_5",-2.44514226913452,3,"A. rectalis M104/1","hat_minus_start","shared_kept",-107.633432896756
+"Factor3","low","hea26_pat8","Route_5",-2.44514226913452,4,"B. eggerthii DSM 20697","hat_minus_start","absent",-94.9612186219157
+"Factor3","low","hea26_pat8","Route_5",-2.44514226913452,5,"R. intestinalis L1-82","hat_minus_start","shared_kept",-61.2674956326657
+"Factor3","low","hea26_pat8","Route_5",-2.44514226913452,6,"[Eubacterium] siraeum DSM 15702","hat_minus_start","shared_kept",-33.6073396851545
+"Factor3","low","hea26_pat8","Route_5",-2.44514226913452,7,"A. communis","hat_minus_ref","patient_only_missed",-31.669878278688
+"Factor3","low","hea26_pat8","Route_5",-2.44514226913452,8,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",-29.4596517643353
+"Factor3","low","hea26_pat8","Route_5",-2.44514226913452,9,"B. uniformis ATCC 8492","hat_minus_start","shared_kept",-29.2800316759834
+"Factor3","low","hea26_pat8","Route_5",-2.44514226913452,10,"F. prausnitzii SL3/3","hat_minus_start","shared_kept",-27.8907606609083
+"Factor4","high","hea32_pat8","Route_5",1.52661621570587,1,"P. dorei DSM 17855","hat_minus_ref","patient_only_missed",678.427533694036
+"Factor4","high","hea32_pat8","Route_5",1.52661621570587,2,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",277.246099525147
+"Factor4","high","hea32_pat8","Route_5",1.52661621570587,3,"R. bromii L2-63","hat_minus_ref","patient_only_missed",190.651321617153
+"Factor4","high","hea32_pat8","Route_5",1.52661621570587,4,"A. rectalis M104/1","hat_minus_start","shared_kept",117.092285226729
+"Factor4","high","hea32_pat8","Route_5",1.52661621570587,5,"E. coli K-12 MG1655","hat_minus_ref","patient_only_missed",77.590406460235
+"Factor4","high","hea32_pat8","Route_5",1.52661621570587,6,"B. fragilis 3 1 12","hat_minus_ref","shared_kept",57.702765786953
+"Factor4","high","hea32_pat8","Route_5",1.52661621570587,7,"F. prausnitzii SL3/3","hat_minus_start","shared_kept",45.1899610291872
+"Factor4","high","hea32_pat8","Route_5",1.52661621570587,8,"E. coli Nissle 1917","hat_minus_ref","extra_used",24.3863320991216
+"Factor4","high","hea32_pat8","Route_5",1.52661621570587,9,"A. rectalis M104/1","hat_minus_ref","shared_kept",21.9212820689318
+"Factor4","high","hea32_pat8","Route_5",1.52661621570587,10,"C. comes ATCC 27758","hat_minus_ref","shared_kept",15.5885553465931
+"Factor4","high","hea26_pat8","Route_5",0.960246384143829,1,"P. dorei DSM 17855","hat_minus_ref","patient_only_missed",678.427533694036
+"Factor4","high","hea26_pat8","Route_5",0.960246384143829,2,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",330.716876004843
+"Factor4","high","hea26_pat8","Route_5",0.960246384143829,3,"F. prausnitzii SL3/3","hat_minus_start","shared_kept",42.61923300578
+"Factor4","high","hea26_pat8","Route_5",0.960246384143829,4,"A. rectalis M104/1","hat_minus_ref","shared_kept",29.4600036847447
+"Factor4","high","hea26_pat8","Route_5",0.960246384143829,5,"A. finegoldii DSM 17242","hat_minus_ref","shared_kept",21.9900622519967
+"Factor4","high","hea26_pat8","Route_5",0.960246384143829,6,"R. bromii L2-63","hat_minus_start","shared_kept",14.4208364130421
+"Factor4","high","hea26_pat8","Route_5",0.960246384143829,7,"R. bromii L2-63","hat_minus_ref","shared_kept",12.6353554244769
+"Factor4","high","hea26_pat8","Route_5",0.960246384143829,8,"C. aerofaciens ATCC 25986","hat_minus_ref","absent",12.3460073165542
+"Factor4","high","hea26_pat8","Route_5",0.960246384143829,9,"B. uniformis ATCC 8492","hat_minus_ref","shared_kept",11.0773277744061
+"Factor4","high","hea26_pat8","Route_5",0.960246384143829,10,"E. coli K-12 MG1655","hat_minus_start","shared_kept",10.6497536267362
+"Factor4","high","hea24_pat6","Route_6",0.880521714687347,1,"M. gnavus ATCC 29149","hat_minus_start","shared_kept",471.702141908693
+"Factor4","high","hea24_pat6","Route_6",0.880521714687347,2,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",134.246822129629
+"Factor4","high","hea24_pat6","Route_6",0.880521714687347,3,"E. coli K-12 MG1655","hat_minus_ref","patient_only_missed",85.2853797260722
+"Factor4","high","hea24_pat6","Route_6",0.880521714687347,4,"B. stercoris ATCC 43183","hat_minus_start","shared_kept",49.7841158106141
+"Factor4","high","hea24_pat6","Route_6",0.880521714687347,5,"B. adolescentis ATCC 15703","hat_minus_start","start_only_dropped",41.4099009707442
+"Factor4","high","hea24_pat6","Route_6",0.880521714687347,6,"F. vincentii 4 1 13","hat_minus_ref","extra_used_in_patient",30.4559110190465
+"Factor4","high","hea24_pat6","Route_6",0.880521714687347,7,"B. cellulosilyticus DSM 14838","hat_minus_ref","patient_only_missed",28.6495551189216
+"Factor4","high","hea24_pat6","Route_6",0.880521714687347,8,"E. coli Nissle 1917","hat_minus_ref","extra_used",21.1395808764385
+"Factor4","high","hea24_pat6","Route_6",0.880521714687347,9,"C. aerofaciens ATCC 25986","hat_minus_ref","shared_kept",20.2806178496686
+"Factor4","high","hea24_pat6","Route_6",0.880521714687347,10,"L. eligens ATCC 27750","hat_minus_ref","patient_only_missed",19.5142608702345
+"Factor4","high","hea7_pat6","Route_6",0.771989703178406,1,"M. gnavus ATCC 29149","hat_minus_start","shared_kept",468.83113094636
+"Factor4","high","hea7_pat6","Route_6",0.771989703178406,2,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",134.246822129629
+"Factor4","high","hea7_pat6","Route_6",0.771989703178406,3,"E. coli K-12 MG1655","hat_minus_ref","patient_only_missed",85.2853797260722
+"Factor4","high","hea7_pat6","Route_6",0.771989703178406,4,"B. fragilis 3 1 12","hat_minus_ref","shared_kept",72.4592016596838
+"Factor4","high","hea7_pat6","Route_6",0.771989703178406,5,"F. vincentii 4 1 13","hat_minus_ref","patient_only_missed",33.8267083246455
+"Factor4","high","hea7_pat6","Route_6",0.771989703178406,6,"B. cellulosilyticus DSM 14838","hat_minus_ref","patient_only_missed",28.6495551189216
+"Factor4","high","hea7_pat6","Route_6",0.771989703178406,7,"[Clostridium] symbiosum WAL-14673","hat_minus_ref","start_only_kept",19.3454450077632
+"Factor4","high","hea7_pat6","Route_6",0.771989703178406,8,"F. prausnitzii SL3/3","hat_minus_start","shared_kept",19.0519998087566
+"Factor4","high","hea7_pat6","Route_6",0.771989703178406,9,"S. vestibularis F0396","hat_minus_ref","shared_kept",15.7353047612373
+"Factor4","high","hea7_pat6","Route_6",0.771989703178406,10,"B. thetaiotaomicron VPI-5482","hat_minus_ref","patient_only_missed",13.7640471100916
+"Factor4","high","hea30_pat10","Route_3",0.662103712558746,1,"A. rectalis M104/1","hat_minus_start","shared_kept",405.176482534853
+"Factor4","high","hea30_pat10","Route_3",0.662103712558746,2,"B. bifidum PRL2010","hat_minus_ref","patient_only_missed",36.3746958410931
+"Factor4","high","hea30_pat10","Route_3",0.662103712558746,3,"B. fragilis 3 1 12","hat_minus_ref","start_only_dropped",32.7237261768931
+"Factor4","high","hea30_pat10","Route_3",0.662103712558746,4,"P. coprocola","hat_minus_ref","patient_only_missed",32.2854064537314
+"Factor4","high","hea30_pat10","Route_3",0.662103712558746,5,"B. longum subsp. infantis CCUG 52486","hat_minus_ref","shared_kept",25.3418812423982
+"Factor4","high","hea30_pat10","Route_3",0.662103712558746,6,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",24.4980200012388
+"Factor4","high","hea30_pat10","Route_3",0.662103712558746,7,"B. adolescentis ATCC 15703","hat_minus_start","shared_kept",19.80674321286
+"Factor4","high","hea30_pat10","Route_3",0.662103712558746,8,"A. rectalis M104/1","hat_minus_ref","shared_kept",15.6374570183449
+"Factor4","high","hea30_pat10","Route_3",0.662103712558746,9,"D. formicigenerans ATCC 27755","hat_minus_ref","shared_kept",12.3934895184741
+"Factor4","high","hea30_pat10","Route_3",0.662103712558746,10,"B. intestinihominis YIT 11860","hat_minus_ref","patient_only_missed",11.4085761529996
+"Factor4","high","hea22_pat10","Route_3",0.58441823720932,1,"A. rectalis M104/1","hat_minus_start","shared_kept",416.632404273546
+"Factor4","high","hea22_pat10","Route_3",0.58441823720932,2,"[Eubacterium] siraeum DSM 15702","hat_minus_start","shared_dropped",54.0879393132672
+"Factor4","high","hea22_pat10","Route_3",0.58441823720932,3,"B. fragilis 3 1 12","hat_minus_ref","absent",32.7237261768931
+"Factor4","high","hea22_pat10","Route_3",0.58441823720932,4,"P. coprocola","hat_minus_ref","patient_only_missed",32.2854064537314
+"Factor4","high","hea22_pat10","Route_3",0.58441823720932,5,"C. aerofaciens ATCC 25986","hat_minus_ref","shared_kept",13.5792253365372
+"Factor4","high","hea22_pat10","Route_3",0.58441823720932,6,"A. rectalis M104/1","hat_minus_ref","shared_kept",13.292013715668
+"Factor4","high","hea22_pat10","Route_3",0.58441823720932,7,"S. copri DSM 18205","hat_minus_start","start_only_kept",10.1856641316869
+"Factor4","high","hea22_pat10","Route_3",0.58441823720932,8,"B. eggerthii DSM 20697","hat_minus_start","absent",9.94241713128239
+"Factor4","high","hea22_pat10","Route_3",0.58441823720932,9,"E. coli K-12 MG1655","hat_minus_start","shared_dropped",8.71665565444912
+"Factor4","high","hea22_pat10","Route_3",0.58441823720932,10,"P. merdae ATCC 43184","hat_minus_start","start_only_kept",8.30743995679902
+"Factor4","low","hea6_pat1","Route_4",-0.522462010383606,1,"A. rectalis M104/1","hat_minus_start","start_only_kept",-255.205054352313
+"Factor4","low","hea6_pat1","Route_4",-0.522462010383606,2,"M. gnavus ATCC 29149","hat_minus_start","shared_kept",-47.6994848584934
+"Factor4","low","hea6_pat1","Route_4",-0.522462010383606,3,"F. prausnitzii SL3/3","hat_minus_start","shared_kept",-33.34096887282
+"Factor4","low","hea6_pat1","Route_4",-0.522462010383606,4,"P. dorei DSM 17855","hat_minus_ref","start_only_dropped",-30.0512482632574
+"Factor4","low","hea6_pat1","Route_4",-0.522462010383606,5,"E. coli K-12 MG1655","hat_minus_ref","shared_kept",-15.0271988553572
+"Factor4","low","hea6_pat1","Route_4",-0.522462010383606,6,"P. massiliensis","hat_minus_start","start_only_dropped",-13.8535590631952
+"Factor4","low","hea6_pat1","Route_4",-0.522462010383606,7,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",-13.5358798495066
+"Factor4","low","hea6_pat1","Route_4",-0.522462010383606,8,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",-12.3710828863875
+"Factor4","low","hea6_pat1","Route_4",-0.522462010383606,9,"B. eggerthii DSM 20697","hat_minus_start","shared_kept",-10.3621763063588
+"Factor4","low","hea6_pat1","Route_4",-0.522462010383606,10,"O. sp. KLE 1745","hat_minus_ref","patient_only_missed",-8.73577224596347
+"Factor4","low","hea29_pat8","Route_1",-0.555304944515228,1,"A. rectalis M104/1","hat_minus_start","shared_kept",-121.040178353654
+"Factor4","low","hea29_pat8","Route_1",-0.555304944515228,2,"M. gnavus ATCC 29149","hat_minus_start","shared_kept",-48.3331362598697
+"Factor4","low","hea29_pat8","Route_1",-0.555304944515228,3,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",-44.5212861892246
+"Factor4","low","hea29_pat8","Route_1",-0.555304944515228,4,"P. dorei DSM 17855","hat_minus_ref","shared_kept",-26.5776550585335
+"Factor4","low","hea29_pat8","Route_1",-0.555304944515228,5,"[Eubacterium] siraeum DSM 15702","hat_minus_start","shared_kept",-16.2229518865335
+"Factor4","low","hea29_pat8","Route_1",-0.555304944515228,6,"E. coli K-12 MG1655","hat_minus_ref","shared_kept",-13.9788376484124
+"Factor4","low","hea29_pat8","Route_1",-0.555304944515228,7,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",-13.3530709051161
+"Factor4","low","hea29_pat8","Route_1",-0.555304944515228,8,"[Ruminococcus] torques ATCC 27756","hat_minus_ref","shared_kept",-6.66374652064574
+"Factor4","low","hea29_pat8","Route_1",-0.555304944515228,9,"P. coprocola","hat_minus_ref","absent",-5.97877897291321
+"Factor4","low","hea29_pat8","Route_1",-0.555304944515228,10,"H. biformis DSM 3989","hat_minus_ref","absent",-5.82267691451361
+"Factor4","low","hea2_pat1","Route_4",-0.637614786624908,1,"A. rectalis M104/1","hat_minus_start","start_only_kept",-456.775900227469
+"Factor4","low","hea2_pat1","Route_4",-0.637614786624908,2,"M. gnavus ATCC 29149","hat_minus_start","shared_kept",-48.6516407289645
+"Factor4","low","hea2_pat1","Route_4",-0.637614786624908,3,"B. eggerthii DSM 20697","hat_minus_start","shared_kept",-37.4997376940173
+"Factor4","low","hea2_pat1","Route_4",-0.637614786624908,4,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",-34.3967557574264
+"Factor4","low","hea2_pat1","Route_4",-0.637614786624908,5,"P. dorei DSM 17855","hat_minus_ref","absent",-30.0512482632574
+"Factor4","low","hea2_pat1","Route_4",-0.637614786624908,6,"E. ramulus ATCC 29099","hat_minus_ref","patient_only_missed",-15.2797245051283
+"Factor4","low","hea2_pat1","Route_4",-0.637614786624908,7,"E. coli K-12 MG1655","hat_minus_ref","shared_kept",-15.1218201636886
+"Factor4","low","hea2_pat1","Route_4",-0.637614786624908,8,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",-12.3710828863875
+"Factor4","low","hea2_pat1","Route_4",-0.637614786624908,9,"[Ruminococcus] torques ATCC 27756","hat_minus_ref","shared_kept",-9.87660990327319
+"Factor4","low","hea2_pat1","Route_4",-0.637614786624908,10,"O. sp. KLE 1745","hat_minus_ref","patient_only_missed",-8.73577224596347
+"Factor4","low","hea27_pat6","Route_6",-0.66264009475708,1,"B. fragilis 3 1 12","hat_minus_ref","patient_only_missed",-330.006578328305
+"Factor4","low","hea27_pat6","Route_6",-0.66264009475708,2,"P. merdae ATCC 43184","hat_minus_start","start_only_kept",-198.726034494771
+"Factor4","low","hea27_pat6","Route_6",-0.66264009475708,3,"C. aerofaciens ATCC 25986","hat_minus_ref","patient_only_missed",-182.638398702103
+"Factor4","low","hea27_pat6","Route_6",-0.66264009475708,4,"P. vulgatus ATCC 8482","hat_minus_ref","patient_only_missed",-153.921685697872
+"Factor4","low","hea27_pat6","Route_6",-0.66264009475708,5,"D. formicigenerans ATCC 27755","hat_minus_ref","patient_only_missed",-121.408110169617
+"Factor4","low","hea27_pat6","Route_6",-0.66264009475708,6,"S. salivarius JIM8777","hat_minus_ref","start_only_kept",-74.306901862138
+"Factor4","low","hea27_pat6","Route_6",-0.66264009475708,7,"A. rectalis M104/1","hat_minus_ref","start_only_kept",-66.7534930290044
+"Factor4","low","hea27_pat6","Route_6",-0.66264009475708,8,"B. ovatus ATCC 8483","hat_minus_start","start_only_kept",-62.3856449490508
+"Factor4","low","hea27_pat6","Route_6",-0.66264009475708,9,"B. wadsworthia 3 1 6","hat_minus_ref","start_only_kept",-45.2814670193807
+"Factor4","low","hea27_pat6","Route_6",-0.66264009475708,10,"A. onderdonkii WAL 8169","hat_minus_ref","start_only_kept",-42.8582533374168
+"Factor4","low","hea5_pat9","Route_7",-0.784231305122375,1,"A. rectalis M104/1","hat_minus_start","shared_kept",-181.2061511213
+"Factor4","low","hea5_pat9","Route_7",-0.784231305122375,2,"P. dorei DSM 17855","hat_minus_ref","shared_kept",-110.355793782508
+"Factor4","low","hea5_pat9","Route_7",-0.784231305122375,3,"C. aerofaciens ATCC 25986","hat_minus_ref","patient_only_missed",-109.795700662119
+"Factor4","low","hea5_pat9","Route_7",-0.784231305122375,4,"B. fragilis 3 1 12","hat_minus_ref","patient_only_missed",-104.260669138311
+"Factor4","low","hea5_pat9","Route_7",-0.784231305122375,5,"E. coli K-12 MG1655","hat_minus_start","shared_kept",-88.9630354494802
+"Factor4","low","hea5_pat9","Route_7",-0.784231305122375,6,"M. gnavus ATCC 29149","hat_minus_start","start_only_kept",-47.219077684368
+"Factor4","low","hea5_pat9","Route_7",-0.784231305122375,7,"E. coli K-12 MG1655","hat_minus_ref","shared_kept",-44.7400638346872
+"Factor4","low","hea5_pat9","Route_7",-0.784231305122375,8,"F. prausnitzii SL3/3","hat_minus_start","shared_kept",-44.2948556271946
+"Factor4","low","hea5_pat9","Route_7",-0.784231305122375,9,"O. splanchnicus","hat_minus_ref","patient_only_missed",-43.7345307049627
+"Factor4","low","hea5_pat9","Route_7",-0.784231305122375,10,"C. eutactus ATCC 27759","hat_minus_ref","patient_only_missed",-33.2058647410569
+"Factor4","low","hea31_pat8","Route_2",-1.089311003685,1,"A. rectalis M104/1","hat_minus_start","shared_kept",-386.006255599718
+"Factor4","low","hea31_pat8","Route_2",-1.089311003685,2,"M. gnavus ATCC 29149","hat_minus_start","patient_only_missed",-48.7679830130797
+"Factor4","low","hea31_pat8","Route_2",-1.089311003685,3,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",-39.616962309983
+"Factor4","low","hea31_pat8","Route_2",-1.089311003685,4,"P. dorei DSM 17855","hat_minus_ref","shared_kept",-26.9328963684617
+"Factor4","low","hea31_pat8","Route_2",-1.089311003685,5,"E. coli K-12 MG1655","hat_minus_ref","shared_kept",-17.0272727910184
+"Factor4","low","hea31_pat8","Route_2",-1.089311003685,6,"[Eubacterium] siraeum DSM 15702","hat_minus_start","shared_kept",-16.1230286692675
+"Factor4","low","hea31_pat8","Route_2",-1.089311003685,7,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",-13.3530709051161
+"Factor4","low","hea31_pat8","Route_2",-1.089311003685,8,"A. finegoldii DSM 17242","hat_minus_ref","patient_only_missed",-8.03978081630381
+"Factor4","low","hea31_pat8","Route_2",-1.089311003685,9,"P. coprocola","hat_minus_ref","absent",-5.97877897291321
+"Factor4","low","hea31_pat8","Route_2",-1.089311003685,10,"A. shahii WAL 8301","hat_minus_ref","shared_kept",-5.93491574031216
+"Factor5","high","hea27_pat6","Route_6",1.58093369007111,1,"P. merdae ATCC 43184","hat_minus_start","start_only_kept",788.198978332626
+"Factor5","high","hea27_pat6","Route_6",1.58093369007111,2,"B. fragilis 3 1 12","hat_minus_ref","patient_only_missed",309.235816731089
+"Factor5","high","hea27_pat6","Route_6",1.58093369007111,3,"C. aerofaciens ATCC 25986","hat_minus_ref","patient_only_missed",274.243999462671
+"Factor5","high","hea27_pat6","Route_6",1.58093369007111,4,"B. ovatus ATCC 8483","hat_minus_start","start_only_kept",251.060837207902
+"Factor5","high","hea27_pat6","Route_6",1.58093369007111,5,"P. merdae ATCC 43184","hat_minus_ref","start_only_kept",166.739322711731
+"Factor5","high","hea27_pat6","Route_6",1.58093369007111,6,"D. formicigenerans ATCC 27755","hat_minus_ref","patient_only_missed",160.869557861355
+"Factor5","high","hea27_pat6","Route_6",1.58093369007111,7,"B. ovatus ATCC 8483","hat_minus_ref","start_only_kept",160.365899291758
+"Factor5","high","hea27_pat6","Route_6",1.58093369007111,8,"[Clostridium] clostridioforme CM201","hat_minus_ref","start_only_kept",115.032114554174
+"Factor5","high","hea27_pat6","Route_6",1.58093369007111,9,"S. salivarius JIM8777","hat_minus_ref","start_only_kept",108.059034244112
+"Factor5","high","hea27_pat6","Route_6",1.58093369007111,10,"B. wadsworthia 3 1 6","hat_minus_ref","start_only_kept",82.1537497073879
+"Factor5","high","hea32_pat8","Route_5",0.493508338928223,1,"P. dorei DSM 17855","hat_minus_ref","patient_only_missed",218.085578371459
+"Factor5","high","hea32_pat8","Route_5",0.493508338928223,2,"M. gnavus ATCC 29149","hat_minus_start","shared_dropped",104.203180003752
+"Factor5","high","hea32_pat8","Route_5",0.493508338928223,3,"A. rectalis M104/1","hat_minus_start","shared_kept",97.7214103945466
+"Factor5","high","hea32_pat8","Route_5",0.493508338928223,4,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",97.3974076406846
+"Factor5","high","hea32_pat8","Route_5",0.493508338928223,5,"R. bromii L2-63","hat_minus_ref","patient_only_missed",82.9827360120923
+"Factor5","high","hea32_pat8","Route_5",0.493508338928223,6,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",54.8676311303234
+"Factor5","high","hea32_pat8","Route_5",0.493508338928223,7,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",24.8289060157731
+"Factor5","high","hea32_pat8","Route_5",0.493508338928223,8,"B. stercoris ATCC 43183","hat_minus_start","absent",14.8748933527503
+"Factor5","high","hea32_pat8","Route_5",0.493508338928223,9,"F. prausnitzii SL3/3","hat_minus_ref","shared_kept",14.843577855877
+"Factor5","high","hea32_pat8","Route_5",0.493508338928223,10,"B. uniformis ATCC 8492","hat_minus_ref","shared_kept",8.15023830590611
+"Factor5","high","hea8_pat10","Route_3",0.359265714883804,1,"A. rectalis M104/1","hat_minus_start","shared_kept",347.066885392614
+"Factor5","high","hea8_pat10","Route_3",0.359265714883804,2,"M. gnavus ATCC 29149","hat_minus_start","absent",93.8126261941461
+"Factor5","high","hea8_pat10","Route_3",0.359265714883804,3,"B. bifidum PRL2010","hat_minus_ref","patient_only_missed",35.4166223005283
+"Factor5","high","hea8_pat10","Route_3",0.359265714883804,4,"B. adolescentis ATCC 15703","hat_minus_start","shared_kept",34.7038744080485
+"Factor5","high","hea8_pat10","Route_3",0.359265714883804,5,"[Clostridium] nexile DSM 1787","hat_minus_ref","absent",28.1061426162991
+"Factor5","high","hea8_pat10","Route_3",0.359265714883804,6,"P. coprocola","hat_minus_ref","patient_only_missed",23.3850749958643
+"Factor5","high","hea8_pat10","Route_3",0.359265714883804,7,"S. copri DSM 18205","hat_minus_start","start_only_kept",15.3078622488115
+"Factor5","high","hea8_pat10","Route_3",0.359265714883804,8,"[Ruminococcus] torques ATCC 27756","hat_minus_ref","shared_kept",15.0192759664339
+"Factor5","high","hea8_pat10","Route_3",0.359265714883804,9,"B. stercoris ATCC 43183","hat_minus_start","absent",14.8748933527503
+"Factor5","high","hea8_pat10","Route_3",0.359265714883804,10,"D. invisus DSM 15470","hat_minus_ref","patient_only_missed",12.732070510883
+"Factor5","high","hea30_pat10","Route_3",0.310068160295486,1,"A. rectalis M104/1","hat_minus_start","shared_kept",338.147105553022
+"Factor5","high","hea30_pat10","Route_3",0.310068160295486,2,"M. gnavus ATCC 29149","hat_minus_start","absent",93.8126261941461
+"Factor5","high","hea30_pat10","Route_3",0.310068160295486,3,"B. bifidum PRL2010","hat_minus_ref","patient_only_missed",35.4166223005283
+"Factor5","high","hea30_pat10","Route_3",0.310068160295486,4,"[Clostridium] nexile DSM 1787","hat_minus_ref","absent",28.1061426162991
+"Factor5","high","hea30_pat10","Route_3",0.310068160295486,5,"P. coprocola","hat_minus_ref","patient_only_missed",23.3850749958643
+"Factor5","high","hea30_pat10","Route_3",0.310068160295486,6,"B. intestinihominis YIT 11860","hat_minus_ref","patient_only_missed",16.9243278966382
+"Factor5","high","hea30_pat10","Route_3",0.310068160295486,7,"P. merdae ATCC 43184","hat_minus_ref","start_only_kept",8.29919336340669
+"Factor5","high","hea30_pat10","Route_3",0.310068160295486,8,"B. cellulosilyticus DSM 14838","hat_minus_ref","absent",6.14261943322993
+"Factor5","high","hea30_pat10","Route_3",0.310068160295486,9,"F. vincentii 4 1 13","hat_minus_ref","absent",5.39277516234635
+"Factor5","high","hea30_pat10","Route_3",0.310068160295486,10,"B. bacterium 1 1 47","hat_minus_ref","shared_kept",5.35979155249275
+"Factor5","high","hea22_pat10","Route_3",0.301930099725723,1,"A. rectalis M104/1","hat_minus_start","shared_kept",347.707844994635
+"Factor5","high","hea22_pat10","Route_3",0.301930099725723,2,"M. gnavus ATCC 29149","hat_minus_start","absent",93.8126261941461
+"Factor5","high","hea22_pat10","Route_3",0.301930099725723,3,"[Eubacterium] siraeum DSM 15702","hat_minus_start","shared_dropped",50.0173444694933
+"Factor5","high","hea22_pat10","Route_3",0.301930099725723,4,"B. adolescentis ATCC 15703","hat_minus_start","shared_kept",38.980121951049
+"Factor5","high","hea22_pat10","Route_3",0.301930099725723,5,"[Clostridium] nexile DSM 1787","hat_minus_ref","absent",28.1061426162991
+"Factor5","high","hea22_pat10","Route_3",0.301930099725723,6,"P. coprocola","hat_minus_ref","patient_only_missed",23.3850749958643
+"Factor5","high","hea22_pat10","Route_3",0.301930099725723,7,"B. stercoris ATCC 43183","hat_minus_start","absent",14.8748933527503
+"Factor5","high","hea22_pat10","Route_3",0.301930099725723,8,"D. invisus DSM 15470","hat_minus_ref","patient_only_missed",12.732070510883
+"Factor5","high","hea22_pat10","Route_3",0.301930099725723,9,"S. copri DSM 18205","hat_minus_start","start_only_kept",12.4918453331991
+"Factor5","high","hea22_pat10","Route_3",0.301930099725723,10,"B. cellulosilyticus DSM 14838","hat_minus_ref","start_only_kept",10.5854076772953
+"Factor5","high","hea16_pat10","Route_3",0.274166941642761,1,"A. rectalis M104/1","hat_minus_start","shared_kept",264.354893696257
+"Factor5","high","hea16_pat10","Route_3",0.274166941642761,2,"M. gnavus ATCC 29149","hat_minus_start","absent",93.8126261941461
+"Factor5","high","hea16_pat10","Route_3",0.274166941642761,3,"H. biformis DSM 3989","hat_minus_ref","patient_only_missed",30.3301251894462
+"Factor5","high","hea16_pat10","Route_3",0.274166941642761,4,"[Clostridium] nexile DSM 1787","hat_minus_ref","absent",28.1061426162991
+"Factor5","high","hea16_pat10","Route_3",0.274166941642761,5,"P. merdae ATCC 43184","hat_minus_ref","start_only_kept",26.1370008637588
+"Factor5","high","hea16_pat10","Route_3",0.274166941642761,6,"P. coprocola","hat_minus_ref","patient_only_missed",23.3850749958643
+"Factor5","high","hea16_pat10","Route_3",0.274166941642761,7,"S. copri DSM 18205","hat_minus_ref","start_only_kept",15.2078293540118
+"Factor5","high","hea16_pat10","Route_3",0.274166941642761,8,"B. stercoris ATCC 43183","hat_minus_start","absent",14.8748933527503
+"Factor5","high","hea16_pat10","Route_3",0.274166941642761,9,"B. adolescentis ATCC 15703","hat_minus_start","shared_kept",14.5206884023022
+"Factor5","high","hea16_pat10","Route_3",0.274166941642761,10,"[Ruminococcus] torques ATCC 27756","hat_minus_ref","shared_kept",14.1533264599659
+"Factor5","low","hea6_pat1","Route_4",-0.215027615427971,1,"A. rectalis M104/1","hat_minus_start","start_only_kept",-212.985832523764
+"Factor5","low","hea6_pat1","Route_4",-0.215027615427971,2,"P. merdae ATCC 43184","hat_minus_start","start_only_dropped",-37.7542329275167
+"Factor5","low","hea6_pat1","Route_4",-0.215027615427971,3,"B. fragilis 3 1 12","hat_minus_ref","absent",-30.6640802194224
+"Factor5","low","hea6_pat1","Route_4",-0.215027615427971,4,"A. onderdonkii WAL 8169","hat_minus_ref","shared_kept",-20.3546327950896
+"Factor5","low","hea6_pat1","Route_4",-0.215027615427971,5,"C. aerofaciens ATCC 25986","hat_minus_ref","absent",-18.5383711637206
+"Factor5","low","hea6_pat1","Route_4",-0.215027615427971,6,"P. massiliensis","hat_minus_start","start_only_dropped",-10.0779210394225
+"Factor5","low","hea6_pat1","Route_4",-0.215027615427971,7,"P. dorei DSM 17855","hat_minus_ref","start_only_dropped",-9.66019734280498
+"Factor5","low","hea6_pat1","Route_4",-0.215027615427971,8,"[Clostridium] clostridioforme CM201","hat_minus_ref","shared_dropped",-7.42369655040041
+"Factor5","low","hea6_pat1","Route_4",-0.215027615427971,9,"L. bacterium 1 4 56FAA","hat_minus_ref","start_only_kept",-6.62768122293423
+"Factor5","low","hea6_pat1","Route_4",-0.215027615427971,10,"B. ovatus ATCC 8483","hat_minus_ref","shared_kept",-6.56964809443491
+"Factor5","low","hea5_pat9","Route_7",-0.257351338863373,1,"A. rectalis M104/1","hat_minus_start","shared_kept",-151.228756236602
+"Factor5","low","hea5_pat9","Route_7",-0.257351338863373,2,"P. merdae ATCC 43184","hat_minus_ref","shared_kept",-51.1722701391901
+"Factor5","low","hea5_pat9","Route_7",-0.257351338863373,3,"E. coli K-12 MG1655","hat_minus_start","shared_kept",-45.9016230270678
+"Factor5","low","hea5_pat9","Route_7",-0.257351338863373,4,"P. merdae ATCC 43184","hat_minus_start","shared_kept",-37.0992288872421
+"Factor5","low","hea5_pat9","Route_7",-0.257351338863373,5,"P. dorei DSM 17855","hat_minus_ref","shared_kept",-35.4746909852769
+"Factor5","low","hea5_pat9","Route_7",-0.257351338863373,6,"O. splanchnicus","hat_minus_ref","patient_only_missed",-26.3093158718041
+"Factor5","low","hea5_pat9","Route_7",-0.257351338863373,7,"B. ovatus ATCC 8483","hat_minus_ref","patient_only_missed",-24.9908809606849
+"Factor5","low","hea5_pat9","Route_7",-0.257351338863373,8,"D. longicatena DSM 13814","hat_minus_ref","patient_only_missed",-21.4406549945697
+"Factor5","low","hea5_pat9","Route_7",-0.257351338863373,9,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",-15.3661895251744
+"Factor5","low","hea5_pat9","Route_7",-0.257351338863373,10,"F. prausnitzii SL3/3","hat_minus_ref","shared_kept",-14.8991587674893
+"Factor5","low","hea2_pat1","Route_4",-0.290724247694016,1,"A. rectalis M104/1","hat_minus_start","start_only_kept",-381.210300217774
+"Factor5","low","hea2_pat1","Route_4",-0.290724247694016,2,"P. merdae ATCC 43184","hat_minus_start","absent",-37.8002065444431
+"Factor5","low","hea2_pat1","Route_4",-0.290724247694016,3,"B. fragilis 3 1 12","hat_minus_ref","start_only_dropped",-30.6640802194224
+"Factor5","low","hea2_pat1","Route_4",-0.290724247694016,4,"C. aerofaciens ATCC 25986","hat_minus_ref","start_only_dropped",-18.5383711637206
+"Factor5","low","hea2_pat1","Route_4",-0.290724247694016,5,"B. ovatus ATCC 8483","hat_minus_ref","shared_dropped",-17.21035669857
+"Factor5","low","hea2_pat1","Route_4",-0.290724247694016,6,"E. ramulus ATCC 29099","hat_minus_ref","patient_only_missed",-12.8749649491894
+"Factor5","low","hea2_pat1","Route_4",-0.290724247694016,7,"S. salivarius JIM8777","hat_minus_ref","start_only_dropped",-9.68094089895048
+"Factor5","low","hea2_pat1","Route_4",-0.290724247694016,8,"P. dorei DSM 17855","hat_minus_ref","absent",-9.66019734280498
+"Factor5","low","hea2_pat1","Route_4",-0.290724247694016,9,"B. ovatus ATCC 8483","hat_minus_start","shared_dropped",-8.79911118116409
+"Factor5","low","hea2_pat1","Route_4",-0.290724247694016,10,"[Ruminococcus] torques ATCC 27756","hat_minus_ref","shared_kept",-8.10925991133143
+"Factor5","low","hea31_pat8","Route_2",-0.315311431884766,1,"A. rectalis M104/1","hat_minus_start","shared_kept",-322.148258062278
+"Factor5","low","hea31_pat8","Route_2",-0.315311431884766,2,"B. stercoris ATCC 43183","hat_minus_start","start_only_dropped",-52.7629003582102
+"Factor5","low","hea31_pat8","Route_2",-0.315311431884766,3,"B. fragilis 3 1 12","hat_minus_ref","shared_kept",-23.5755220472612
+"Factor5","low","hea31_pat8","Route_2",-0.315311431884766,4,"B. ovatus ATCC 8483","hat_minus_start","shared_kept",-20.1548058079846
+"Factor5","low","hea31_pat8","Route_2",-0.315311431884766,5,"B. ovatus ATCC 8483","hat_minus_ref","shared_kept",-19.0589742571453
+"Factor5","low","hea31_pat8","Route_2",-0.315311431884766,6,"C. aerofaciens ATCC 25986","hat_minus_ref","start_only_dropped",-18.5383711637206
+"Factor5","low","hea31_pat8","Route_2",-0.315311431884766,7,"[Eubacterium] siraeum DSM 15702","hat_minus_start","shared_kept",-14.9096284510226
+"Factor5","low","hea31_pat8","Route_2",-0.315311431884766,8,"P. merdae ATCC 43184","hat_minus_start","shared_kept",-13.1883198698375
+"Factor5","low","hea31_pat8","Route_2",-0.315311431884766,9,"P. dorei DSM 17855","hat_minus_ref","shared_kept",-8.65777992492775
+"Factor5","low","hea31_pat8","Route_2",-0.315311431884766,10,"P. vulgatus ATCC 8482","hat_minus_ref","shared_kept",-7.84028658383654
+"Factor5","low","hea24_pat6","Route_6",-1.33283889293671,1,"M. gnavus ATCC 29149","hat_minus_start","shared_kept",-907.390750648578
+"Factor5","low","hea24_pat6","Route_6",-1.33283889293671,2,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",-249.620611862077
+"Factor5","low","hea24_pat6","Route_6",-1.33283889293671,3,"B. stercoris ATCC 43183","hat_minus_start","shared_kept",-222.733518167142
+"Factor5","low","hea24_pat6","Route_6",-1.33283889293671,4,"B. adolescentis ATCC 15703","hat_minus_start","start_only_dropped",-114.527913416141
+"Factor5","low","hea24_pat6","Route_6",-1.33283889293671,5,"F. vincentii 4 1 13","hat_minus_ref","extra_used_in_patient",-71.3143964517826
+"Factor5","low","hea24_pat6","Route_6",-1.33283889293671,6,"B. cellulosilyticus DSM 14838","hat_minus_ref","patient_only_missed",-65.1849184778954
+"Factor5","low","hea24_pat6","Route_6",-1.33283889293671,7,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",-39.3448487366457
+"Factor5","low","hea24_pat6","Route_6",-1.33283889293671,8,"P. merdae ATCC 43184","hat_minus_start","absent",-37.8002065444431
+"Factor5","low","hea24_pat6","Route_6",-1.33283889293671,9,"C. aerofaciens ATCC 25986","hat_minus_ref","shared_kept",-30.4527294927663
+"Factor5","low","hea24_pat6","Route_6",-1.33283889293671,10,"F. animalis 4 8","hat_minus_ref","extra_used",-28.7298506851167
+"Factor5","low","hea7_pat6","Route_6",-1.37109112739563,1,"M. gnavus ATCC 29149","hat_minus_start","shared_kept",-901.867924778633
+"Factor5","low","hea7_pat6","Route_6",-1.37109112739563,2,"P. vulgatus ATCC 8482","hat_minus_start","shared_kept",-293.711497813724
+"Factor5","low","hea7_pat6","Route_6",-1.37109112739563,3,"[Clostridium] nexile DSM 1787","hat_minus_ref","patient_only_missed",-249.620611862077
+"Factor5","low","hea7_pat6","Route_6",-1.37109112739563,4,"F. vincentii 4 1 13","hat_minus_ref","patient_only_missed",-79.2073265059765
+"Factor5","low","hea7_pat6","Route_6",-1.37109112739563,5,"B. fragilis 3 1 12","hat_minus_ref","shared_kept",-67.8985871082355
+"Factor5","low","hea7_pat6","Route_6",-1.37109112739563,6,"B. cellulosilyticus DSM 14838","hat_minus_ref","patient_only_missed",-65.1849184778954
+"Factor5","low","hea7_pat6","Route_6",-1.37109112739563,7,"P. merdae ATCC 43184","hat_minus_start","absent",-37.8002065444431
+"Factor5","low","hea7_pat6","Route_6",-1.37109112739563,8,"A. rectalis M104/1","hat_minus_start","start_only_dropped",-35.7756552131095
+"Factor5","low","hea7_pat6","Route_6",-1.37109112739563,9,"[Clostridium] symbiosum WAL-14673","hat_minus_ref","start_only_kept",-35.386190395168
+"Factor5","low","hea7_pat6","Route_6",-1.37109112739563,10,"S. vestibularis F0396","hat_minus_ref","shared_kept",-28.4045455807437

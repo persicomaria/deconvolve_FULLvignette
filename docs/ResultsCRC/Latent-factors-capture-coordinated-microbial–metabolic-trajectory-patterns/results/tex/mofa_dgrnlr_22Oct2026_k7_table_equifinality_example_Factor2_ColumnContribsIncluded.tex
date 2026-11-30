@@ -1,0 +1,30 @@
+\begin{table*}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Equifinality on Factor~2.} Three trajectories at the high end of Factor~2 (scores 0.74, 0.62, 0.46), landing on different attractors, reach this position through different bacteria. For each trajectory: its route, its score, and its 3 strongest contributing bacteria, with the view, the bacterium's role in that trajectory, the metabolite through which it contributes most, and its contribution to the score. Contributions are centred feature values multiplied by the factor weights, summed over the bacterium's metabolites and expressed in units of the score (one constant per factor); the last two rows of each trajectory give the contribution of all other bacteria, positive and negative, and the sum over all bacteria, which approximates the score (correlation between reconstructed and actual scores over the 32 trajectories: 0.97). Bold: bacteria not among the top 5 contributors of the other trajectories shown (mean overlap of their top bacteria: 0.04). In the convergence view, contributions reflect differences between the estimated and the attractor community, including attractor bacteria that the estimate does not use (\emph{patient only, missed}).}
+\label{tab:equifinality-example-factor2}
+\begin{tabularx}{\textwidth}{@{}l c r r >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}p{2.0cm} r@{}}
+\toprule
+Trajectory & Route & Score & Rank & Bacterium & Main metabolite & View & Role & Contrib. \\
+\midrule
+hea26\_pat8 & 5 & 0.74 & 1 & \textbf{\textit{P. dorei DSM 17855}} & CMP & conv. & Patient only, missed & +0.21 \\
+ & &  & 2 & \textbf{\textit{A. rectalis M104/1}} & Anthranilate & traj. & Shared, kept & +0.20 \\
+ & &  & 3 & \textbf{\textit{B. uniformis ATCC 8492}} & S-Adenosyl-L-homocysteine & traj. & Shared, kept & +0.16 \\
+ & & & & \emph{All other bacteria} & & & & $-$0.10 \\
+ & & & & \emph{Sum (reconstructed score)} & & & & +0.47 \\
+\midrule
+hea27\_pat6 & 6 & 0.62 & 1 & \textbf{\textit{M. gnavus ATCC 29149}} & Acetyl-CoA & traj. & Shared, kept & +0.20 \\
+ & &  & 2 & \textbf{\textit{P. merdae ATCC 43184}} & Acetyl-CoA & traj. & Start only, kept & +0.13 \\
+ & &  & 3 & \textit{B. ovatus ATCC 8483} & Fumarate & conv. & Start only, kept & +0.09 \\
+ & & & & \emph{All other bacteria} & & & & $-$0.05 \\
+ & & & & \emph{Sum (reconstructed score)} & & & & +0.36 \\
+\midrule
+hea13\_pat1 & 4 & 0.46 & 1 & \textbf{\textit{B. eggerthii DSM 20697}} & Acetyl-CoA & traj. & Shared, kept & +0.34 \\
+ & &  & 2 & \textbf{\textit{B. xylanisolvens SD CC 1b}} & Ammonia & conv. & Patient only, missed & +0.12 \\
+ & &  & 3 & \textbf{\textit{P. vulgatus ATCC 8482}} & S-Adenosyl-L-homocysteine & traj. & Shared, kept & +0.03 \\
+ & & & & \emph{All other bacteria} & & & & +0.10 \\
+ & & & & \emph{Sum (reconstructed score)} & & & & +0.59 \\
+\bottomrule
+\end{tabularx}
+\end{table*}

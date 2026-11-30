@@ -1,0 +1,30 @@
+\begin{table*}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Equifinality on Factor~3.} Three trajectories at the high end of Factor~3 (scores 0.48, 0.35, 0.29), landing on different attractors, reach this position through different bacteria. For each trajectory: its route, its score, and its 3 strongest contributing bacteria, with the view, the bacterium's role in that trajectory, the metabolite through which it contributes most, and its contribution to the score. Contributions are centred feature values multiplied by the factor weights, summed over the bacterium's metabolites and expressed in units of the score (one constant per factor); the last two rows of each trajectory give the contribution of all other bacteria, positive and negative, and the sum over all bacteria, which approximates the score (correlation between reconstructed and actual scores over the 32 trajectories: 0.97). Bold: bacteria not among the top 5 contributors of the other trajectories shown (mean overlap of their top bacteria: 0.04). In the convergence view, contributions reflect differences between the estimated and the attractor community, including attractor bacteria that the estimate does not use (\emph{patient only, missed}).}
+\label{tab:equifinality-example-factor3}
+\begin{tabularx}{\textwidth}{@{}l c r r >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}p{2.0cm} r@{}}
+\toprule
+Trajectory & Route & Score & Rank & Bacterium & Main metabolite & View & Role & Contrib. \\
+\midrule
+hea16\_pat10 & 3 & 0.48 & 1 & \textbf{\textit{A. rectalis M104/1}} & Anthranilate & traj. & Shared, kept & +0.24 \\
+ & &  & 2 & \textbf{\textit{H. biformis DSM 3989}} & Ammonia & conv. & Patient only, missed & +0.09 \\
+ & &  & 3 & \textbf{\textit{R. bromii L2-63}} & S-Adenosyl-L-homocysteine & conv. & Shared, kept & +0.07 \\
+ & & & & \emph{All other bacteria} & & & & +0.18 \\
+ & & & & \emph{Sum (reconstructed score)} & & & & +0.57 \\
+\midrule
+hea24\_pat6 & 6 & 0.35 & 1 & \textbf{\textit{P. vulgatus ATCC 8482}} & Glutathione & conv. & Shared, kept & +0.15 \\
+ & &  & 2 & \textbf{\textit{M. gnavus ATCC 29149}} & Acetyl-CoA & traj. & Shared, kept & +0.07 \\
+ & &  & 3 & \textit{P. dorei DSM 17855} & CMP & conv. & Start only, kept & +0.06 \\
+ & & & & \emph{All other bacteria} & & & & +0.05 \\
+ & & & & \emph{Sum (reconstructed score)} & & & & +0.32 \\
+\midrule
+hea13\_pat1 & 4 & 0.29 & 1 & \textbf{\textit{B. xylanisolvens SD CC 1b}} & Ammonia & conv. & Patient only, missed & +0.15 \\
+ & &  & 2 & \textbf{\textit{B. eggerthii DSM 20697}} & Acetyl-CoA & traj. & Shared, kept & +0.14 \\
+ & &  & 3 & \textbf{\textit{[Eubacterium] siraeum DSM 15702}} & Reduced ferredoxin & traj. & Shared, kept & +0.05 \\
+ & & & & \emph{All other bacteria} & & & & +0.18 \\
+ & & & & \emph{Sum (reconstructed score)} & & & & +0.51 \\
+\bottomrule
+\end{tabularx}
+\end{table*}

@@ -3,6 +3,7 @@
 
 - [Purpose](#purpose)
 - [Workflow overview](#workflow-overview)
+  - [Where this document sits](#where-this-document-sits)
 - [Manuscript map](#manuscript-map)
 - [Inputs](#inputs)
 - [Outputs](#outputs)
@@ -28,7 +29,10 @@
   - [Summary table](#summary-table)
   - [Example across routes: Factor 4](#example-across-routes-factor-4)
   - [Examples within a route](#examples-within-a-route)
+  - [Worked example and groups](#worked-example-and-groups)
 - [Interpretation](#interpretation)
+- [Checks for the Methods (VERIFY
+  items)](#checks-for-the-methods-verify-items)
 - [Session information](#session-information)
 - [References](#references)
 
@@ -68,21 +72,50 @@ flowchart TD
     H --> I
 ```
 
+## Where this document sits
+
+The four documents of the cohort-level MOFA analysis. A reader can start
+here: this document only needs the locked bundle written by document 01.
+
+``` mermaid
+flowchart LR
+    D1["01_mofa_model<br>views, filtering, scaling,<br>number of factors, seeds<br>→ locked bundle"]
+    D2["02_factors_routes_equifinality<br>(this document)<br>factors, routes, DIABLO,<br>equifinality, tables"]
+    D3["03_draw_multipanel_figure<br>main MOFA figure"]
+    D4["04_metabolite_mapping"]
+    R[("results/csv<br>results/tex")]
+    D1 -- "mofa_lock_*.rds" --> D2
+    D2 -- "figure_inputs_k*.rds" --> D3
+    D2 -- "figure_inputs_k*.rds" --> D4
+    D2 --> R
+    style D2 fill:#fde9c9,stroke:#b8860b
+```
+
 # Manuscript map
 
-| Manuscript item | Chunk |
-|----|----|
-| Table: variance explained (`tab:factor-variance`) | `variance-explained-latex` |
-| Text: share of weight carried by the ten strongest bacteria | `drivers-bacteria` |
-| Loading plots per factor, both views (PDF) | `loadings-plot` |
-| Table: routes and attractors (`tab:routes-attractors`) | `routes-latex` |
-| Text and table: bacteria associated with each factor (`tab:factor-bacteria`) | `factor-characterisation` |
-| Figure panel C (DIABLO strips) and all driver-figure inputs | `diablo3-strip`, `export-figure-inputs` |
-| Table: equifinality per factor (`tab:equifinality-summary`) | `equifinality-summary` |
-| Table: equifinality on Factor 4 (`tab:equifinality-example-factor4`) | `equifinality-examples-contrib` |
-| Supplementary table: bacteria of Factor 1, Route 4, low end | `equifinality-bacteria-examples` |
-| Text: own-bacteria share (median, IQR) | `equifinality-weight` |
-| Table: hea9_pat1 vs hea19_pat1 (`tab:equifinality-hea19`) | `equifinality-pair-table` |
+The paper is for eLife: the tables that support the main MOFA figure are
+not in the article text but are linked to the figure as its source data,
+as one file (“Figure N—source data 1”, Tables 1–3). The LaTeX of each
+table is written to `results/tex/`.
+
+| Manuscript item | Where | Chunk |
+|----|----|----|
+| Table: routes and attractors (`tab:routes-attractors`) | main text | `routes-latex` |
+| Text: share of weight carried by the ten strongest bacteria | main text | `drivers-bacteria` |
+| Loading plots per factor, both views (PDF) | main text / figure supplement | `loadings-plot` |
+| Figure panel C (DIABLO strips) and all driver-figure inputs | main figure | `diablo3-strip`, `export-figure-inputs` |
+| Text: overlap and individual fraction of the strict groups | main text (numbers only) | `equifinality-weight`, `equifinality-pairs` |
+| Variance explained (`tab:factor-variance`) | Figure N—source data 1, Table 1 | `variance-explained-latex` |
+| Bacteria associated with each factor (`tab:factor-bacteria`) | Figure N—source data 1, Table 2 | `factor-characterisation` |
+| Worked example, Factor 1, hea9_pat1 vs hea19_pat1 (`tab:equif-f1`) | Figure N—source data 1, Table 3 | `equifinality-pairs` |
+
+Not in the manuscript (diagnostics, kept for checking and for
+reviewers): the groups table `tab:equifinality-groups`
+(`equifinality-pairs`), `tab:equifinality-summary`
+(`equifinality-summary`), `tab:equifinality-example-factor4`
+(`equifinality-examples-contrib`), the bacteria table of Factor 1, Route
+4, low end (`equifinality-bacteria-examples`), and the Factor 4 pair
+(`equifinality-pairs`, commented out).
 
 # Inputs
 
@@ -94,8 +127,13 @@ dictionaries of taxa and KEGG compounds.
 
 - `data/mofa_dgrnlr_<RUN_TAG_current>_figure_inputs_k<HC_K>.rds`: the
   only input of `03_draw_multipanel_figure.qmd` (also read by `04_*`);
-- in `figures/`: the LaTeX tables of the manuscript and their CSV
-  versions.
+- next to this document, in `results/csv/` the tables as CSV and in
+  `results/tex/` the LaTeX tables of the manuscript, ready to paste in
+  Overleaf without rendering again (file names carry the run tag and the
+  number of routes: `mofa_dgrnlr_<RUN_TAG_current>_k<HC_K>_*`);
+- in `figures/`: the loading plots (PDF);
+- the last section, *Checks for the Methods*, answers the `VERIFY`
+  comments of the manuscript’s Methods.
 
 Assumptions and methodological decisions are described in
 `01_mofa_model.qmd`.
@@ -105,14 +143,64 @@ Assumptions and methodological decisions are described in
 ## Setup
 
 ``` r
-# ── Paths ────────────────────────────────────────────────────────────────────
-PROJECT_ROOT <- path.expand("~/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project")
+# ── Paths: found from the location of this document, no path to edit ─────────
+# The folder of this document, however it is run: Quarto/knitr render, RStudio,
+# source("...R"), Rscript, or the working directory as a last resort. knitr is
+# asked first: under `quarto render`, --file= points to Quarto's own R script.
+get_script_dir <- function() {
+  inp <- tryCatch(knitr::current_input(dir = TRUE), error = function(e) NULL)   # 1. render
+  if (!is.null(inp) && nzchar(inp) && file.exists(inp))
+    return(dirname(normalizePath(inp, winslash = "/", mustWork = FALSE)))
+  for (i in rev(seq_len(sys.nframe()))) {                                       # 2. source("file.R")
+    f <- sys.frame(i)$ofile
+    if (!is.null(f) && nzchar(f)) return(dirname(normalizePath(f, winslash = "/", mustWork = FALSE)))
+  }
+  file_arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)   # 3. Rscript file.R
+  if (length(file_arg) > 0)
+    return(dirname(normalizePath(sub("^--file=", "", file_arg[1]), winslash = "/", mustWork = FALSE)))
+  if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) {   # 4. RStudio, line by line
+    path <- rstudioapi::getActiveDocumentContext()$path
+    if (!is.null(path) && nzchar(path))
+      return(dirname(normalizePath(path, winslash = "/", mustWork = FALSE)))
+  }
+  normalizePath(getwd(), winslash = "/", mustWork = FALSE)                       # 5. fallback
+}
+
+# Project root: the first folder, from the document upwards, that contains both
+# data/ and src/ (e.g. .../PROJECT/l1_docs/l2_section/l3_chapter -> .../PROJECT).
+# Set the environment variable MOFA_PROJECT_ROOT to override.
+find_project_root <- function(start, max_up = 6) {
+  env <- Sys.getenv("MOFA_PROJECT_ROOT")
+  if (nzchar(env)) return(normalizePath(env, winslash = "/", mustWork = TRUE))
+  d <- normalizePath(start, winslash = "/", mustWork = FALSE)
+  for (i in 0:max_up) {
+    if (dir.exists(file.path(d, "data")) && dir.exists(file.path(d, "src"))) return(d)
+    up <- dirname(d); if (identical(up, d)) break; d <- up
+  }
+  stop("No folder with data/ and src/ found above ", start,
+       ". Set MOFA_PROJECT_ROOT to the project folder.")
+}
+
+SCRIPT_DIR   <- get_script_dir()
+PROJECT_ROOT <- find_project_root(SCRIPT_DIR)
 SRC_DIR      <- file.path(PROJECT_ROOT, "src")
 DATA_DIR     <- file.path(PROJECT_ROOT, "data")
 FIG_DIR      <- file.path(PROJECT_ROOT, "figures")
 METADATA     <- file.path(DATA_DIR, "wirbel_meta.csv")
-dir.create(FIG_DIR, showWarnings = FALSE, recursive = TRUE)
 
+# Results next to this document: results/csv and results/tex
+RESULTS_DIR <- file.path(SCRIPT_DIR, "results")
+CSV_DIR     <- file.path(RESULTS_DIR, "csv")
+TEX_DIR     <- file.path(RESULTS_DIR, "tex")
+for (d in c(FIG_DIR, CSV_DIR, TEX_DIR)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
+cat("Document:", SCRIPT_DIR, "\nProject root:", PROJECT_ROOT, "\nResults:", RESULTS_DIR, "\n")
+```
+
+    Document: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/docs 
+    Project root: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project 
+    Results: /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/docs/results 
+
+``` r
 # Name dictionaries (id -> name). Adjust the file names to yours.
 DICT_TAXA_FILE <- file.path(DATA_DIR, "newNAMS_updated_inv.rda")        # contains newNAMS_updated
 DICT_CHEM_FILE <- file.path(DATA_DIR, "CHEMnamsKEGGCMPD_inv_new.rda")   # contains CHEMnamsKEGGCMPD_new
@@ -128,6 +216,19 @@ N_TOP        <- 55                  # drivers kept per factor and view
 N_SHOW       <- 10                  # drivers shown in the printed tables
 N_PLOT       <- 15                  # drivers shown in the loading plots
 WEAK_R2      <- 1                   # % variance below which a factor is weak
+
+# ── Check inputs and packages before starting ────────────────────────────────
+needed_files <- c(METADATA, DICT_TAXA_FILE, DICT_CHEM_FILE,
+                  file.path(DATA_DIR, sprintf("mofa_lock_%s.rds", RUN_TAG_lockMod)),
+                  file.path(SRC_DIR, "mofa_dGRNLR_build_metadata_optimal.v2.R"))
+if (any(!file.exists(needed_files)))
+  stop("Missing input files:\n  ", paste(needed_files[!file.exists(needed_files)], collapse = "\n  "))
+needed_pkgs <- c("MOFA2", "mixOmics", "ComplexHeatmap", "dplyr", "tidyr", "tibble", "ggplot2",
+                 "ggrepel", "RColorBrewer", "circlize", "umap", "knitr", "readr", "cluster")
+missing_pkgs <- needed_pkgs[!vapply(needed_pkgs, requireNamespace, logical(1), quietly = TRUE)]
+if (length(missing_pkgs))
+  stop("Install these packages first: ", paste(missing_pkgs, collapse = ", "),
+       "\n(MOFA2, mixOmics and ComplexHeatmap come from Bioconductor: BiocManager::install(...)).")
 
 library(MOFA2)
 library(mixOmics)        # before dplyr: mixOmics attaches MASS, whose select() would mask dplyr's
@@ -146,7 +247,10 @@ library(knitr)
 source(file.path(SRC_DIR, "mofa_dGRNLR_build_metadata_optimal.v2.R"))
 
 # Outputs carry the number of routes, so the 7- and 6-route renders do not overwrite each other
-OUT_PREFIX <- file.path(FIG_DIR, paste0("mofa_dgrnlr_", RUN_TAG_current, "_k", HC_K))
+RUN_STEM   <- paste0("mofa_dgrnlr_", RUN_TAG_current, "_k", HC_K)
+OUT_PREFIX <- file.path(FIG_DIR, RUN_STEM)   # figures (PDF)
+CSV_PREFIX <- file.path(CSV_DIR, RUN_STEM)   # tables as CSV
+TEX_PREFIX <- file.path(TEX_DIR, RUN_STEM)   # LaTeX tables, ready for Overleaf
 ```
 
 ## Helpers and fixed palettes
@@ -360,12 +464,12 @@ cat(sprintf("Total variance explained: trajectory %.1f %%, convergence %.1f %%\n
     Total variance explained: trajectory 22.2 %, convergence 23.6 %
 
 ``` r
-write.csv(ve_table, paste0(OUT_PREFIX, "_variance_explained.csv"), row.names = FALSE)
+write.csv(ve_table, paste0(CSV_PREFIX, "_variance_explained.csv"), row.names = FALSE)
 
 plot_variance_explained(mofa_model, x = "view", y = "factor")
 ```
 
-![](02_factors_routes_equifinalityV8_files/figure-commonmark/variance-explained-1.png)
+![](02_factors_routes_equifinalityV14_files/figure-commonmark/variance-explained-1.png)
 
 ``` r
 ve_latex <- ve_table %>%
@@ -390,7 +494,7 @@ tex_ve <- knitr::kable(ve_latex, format = "latex", booktabs = TRUE, digits = 1,
                                  "trajectory-driven if $s_k > 0.65$, convergence-driven if $s_k < 0.35$,",
                                  "mixed otherwise."),
                  label = "factor-variance")
-writeLines(tex_ve, paste0(OUT_PREFIX, "_table_factor_variance.tex"))   # also saved as a file
+writeLines(tex_ve, paste0(TEX_PREFIX, "_table_factor_variance.tex"))   # also saved as a file
 cat(tex_ve)
 ```
 
@@ -440,7 +544,7 @@ drivers <- weights_df %>%
   mutate(rank = row_number(), direction = ifelse(weight > 0, "+", "−")) %>%
   ungroup()
 
-write.csv(drivers, paste0(OUT_PREFIX, "_drivers_features.csv"), row.names = FALSE)
+write.csv(drivers, paste0(CSV_PREFIX, "_drivers_features.csv"), row.names = FALSE)
 ```
 
 ``` r
@@ -454,7 +558,7 @@ drivers_bact <- drivers %>%
             .groups = "drop") %>%
   arrange(factor, view, best_rank)
 
-write.csv(drivers_bact, paste0(OUT_PREFIX, "_drivers_bacteria.csv"), row.names = FALSE)
+write.csv(drivers_bact, paste0(CSV_PREFIX, "_drivers_bacteria.csv"), row.names = FALSE)
 
 # Share of each factor's absolute weight (trajectory view) carried by its ten strongest bacteria
 top10_share <- weights_df %>%
@@ -540,15 +644,15 @@ loading_plots <- setNames(lapply(FACTOR_NAMES, plot_loadings_factor), FACTOR_NAM
 for (p in loading_plots) print(p)
 ```
 
-![](02_factors_routes_equifinalityV8_files/figure-commonmark/loadings-plot-1.png)
+![](02_factors_routes_equifinalityV14_files/figure-commonmark/loadings-plot-1.png)
 
-![](02_factors_routes_equifinalityV8_files/figure-commonmark/loadings-plot-2.png)
+![](02_factors_routes_equifinalityV14_files/figure-commonmark/loadings-plot-2.png)
 
-![](02_factors_routes_equifinalityV8_files/figure-commonmark/loadings-plot-3.png)
+![](02_factors_routes_equifinalityV14_files/figure-commonmark/loadings-plot-3.png)
 
-![](02_factors_routes_equifinalityV8_files/figure-commonmark/loadings-plot-4.png)
+![](02_factors_routes_equifinalityV14_files/figure-commonmark/loadings-plot-4.png)
 
-![](02_factors_routes_equifinalityV8_files/figure-commonmark/loadings-plot-5.png)
+![](02_factors_routes_equifinalityV14_files/figure-commonmark/loadings-plot-5.png)
 
 ``` r
 pdf(paste0(OUT_PREFIX, "_loadings_by_factor_both_views.pdf"), width = 13, height = 8)
@@ -591,7 +695,7 @@ Trajectories per route and attractor
 ``` r
 scores_out <- data.frame(sample = samples, factors_matrix) %>%
   left_join(metadata, by = "sample")
-write.csv(scores_out, paste0(OUT_PREFIX, "_factor_scores.csv"), row.names = FALSE)
+write.csv(scores_out, paste0(CSV_PREFIX, "_factor_scores.csv"), row.names = FALSE)
 
 # Metadata in the row order of every panel
 meta_aligned <- metadata[match(samples, metadata$sample), ]
@@ -635,7 +739,7 @@ ggplot(umap_df, aes(UMAP1, UMAP2, colour = route, shape = CRC_stage)) +
   theme_classic(base_size = 9)
 ```
 
-![](02_factors_routes_equifinalityV8_files/figure-commonmark/umap-1.png)
+![](02_factors_routes_equifinalityV14_files/figure-commonmark/umap-1.png)
 
 ### Choice of the number of routes
 
@@ -692,7 +796,7 @@ tex_rt <- knitr::kable(rt_df, format = "latex", booktabs = TRUE, align = "c",
                                  "not patients: an attractor can receive trajectories from several",
                                  "healthy individuals and can appear in more than one route."),
                  label = "routes-attractors")
-writeLines(tex_rt, paste0(OUT_PREFIX, "_table_routes_attractors.tex"))  # also saved as a file
+writeLines(tex_rt, paste0(TEX_PREFIX, "_table_routes_attractors.tex"))  # also saved as a file
 cat(tex_rt)
 ```
 
@@ -879,7 +983,7 @@ adjusted R² of a linear model).
 
 ``` r
 for (nm in c("tab_fac_bact", "tab_fac_ar", "tab_fac_attr"))
-  write.csv(get(nm), paste0(OUT_PREFIX, "_factorChar_", sub("tab_fac_", "", nm), ".csv"), row.names = FALSE)
+  write.csv(get(nm), paste0(CSV_PREFIX, "_factorChar_", sub("tab_fac_", "", nm), ".csv"), row.names = FALSE)
 ```
 
 ## Discriminant analysis of routes
@@ -968,7 +1072,7 @@ contrib_table <- function(res, g) {
   }))))
 }
 loadings_tab <- bind_rows(lapply(names(fits), function(g) contrib_table(fits[[g]], g)))
-write.csv(loadings_tab, paste0(OUT_PREFIX, "_plotLoadings_selected_features.csv"), row.names = FALSE)
+write.csv(loadings_tab, paste0(CSV_PREFIX, "_plotLoadings_selected_features.csv"), row.names = FALSE)
 ```
 
 ``` r
@@ -1020,7 +1124,7 @@ diablo3_tab <- bind_rows(lapply(names(X3), function(block) bind_rows(lapply(seq_
   data.frame(block = block, component = comp, feature = rownames(sv),
              loading = sv$value.var, top_group = rownames(smr)[apply(smr, 2, which.max)])
 }))))
-write.csv(diablo3_tab, paste0(OUT_PREFIX, "_diablo3_routes_selected.csv"), row.names = FALSE)
+write.csv(diablo3_tab, paste0(CSV_PREFIX, "_diablo3_routes_selected.csv"), row.names = FALSE)
 
 cat(sprintf("Routes used: %s (removed: %s); clinical variables: %d\n",
             paste(levels(y3), collapse = ", "),
@@ -1227,7 +1331,7 @@ each end
 
 ``` r
 write.csv(bind_rows(lapply(names(eq), function(fc) cbind(factor = fc, eq[[fc]]$table))),
-          paste0(OUT_PREFIX, "_equifinality_tables.csv"), row.names = FALSE)
+          paste0(CSV_PREFIX, "_equifinality_tables.csv"), row.names = FALSE)
 ```
 
 ## Metabolites supplied by alternative bacteria
@@ -1313,7 +1417,7 @@ Metabolites driving trajectories within routes, and how many have
 alternative bacterial suppliers
 
 ``` r
-write.csv(metab_within, paste0(OUT_PREFIX, "_equifinality_metabolite_within_routes.csv"), row.names = FALSE)
+write.csv(metab_within, paste0(CSV_PREFIX, "_equifinality_metabolite_within_routes.csv"), row.names = FALSE)
 ```
 
 ## Within-route equifinality (strict comparison)
@@ -1460,8 +1564,8 @@ Trajectory-specific / route-core combinations, for ‘drives’ = top 5, 10
 and 20
 
 ``` r
-write.csv(strict_groups, paste0(OUT_PREFIX, "_equifinality_strict_groups.csv"), row.names = FALSE)
-write.csv(strict_all,    paste0(OUT_PREFIX, "_equifinality_strict_patterns.csv"), row.names = FALSE)
+write.csv(strict_groups, paste0(CSV_PREFIX, "_equifinality_strict_groups.csv"), row.names = FALSE)
+write.csv(strict_all,    paste0(CSV_PREFIX, "_equifinality_strict_patterns.csv"), row.names = FALSE)
 ```
 
 ## Summary table
@@ -1513,7 +1617,7 @@ tex_summary <- c(
   "\\cmidrule(lr){3-4}\\cmidrule(lr){6-7}",
   "Factor & Decomp.\\ $r$ & high & low & Groups (traj.) & core & specific & Alt.\\ suppl.\\\\",
   "\\midrule", rows, "\\bottomrule", "\\end{tabular}", "\\end{table}")
-writeLines(tex_summary, paste0(OUT_PREFIX, "_table_equifinality_summary.tex"))
+writeLines(tex_summary, paste0(TEX_PREFIX, "_table_equifinality_summary.tex"))
 cat(tex_summary, sep = "\n")
 ```
 
@@ -1741,7 +1845,7 @@ for (fc in EX_FACTORS) {
   sc <- contrib_scale(fc)
   scale_check[[fc]] <- data.frame(factor = fc, b = sc$b, r = sc$r, max_gap = sc$max_gap)
   tex <- example_latex_contrib(ex, fc, sc)
-  writeLines(tex, paste0(OUT_PREFIX, "_table_equifinality_example_", fc, "_ColumnContribsIncluded.tex"))
+  writeLines(tex, paste0(TEX_PREFIX, "_table_equifinality_example_", fc, "_ColumnContribsIncluded.tex"))
   cat("\n%% ──", fc, "────────────────────────────────────────────\n")
   cat(tex, sep = "\n")
 }
@@ -1897,8 +2001,9 @@ For the strict groups: the route-core and trajectory-specific bacteria
 of each trajectory (supplementary table: Factor 1, Route 4, low end),
 then how much of each reconstructed score comes from the route-core
 bacteria, from the trajectory’s own bacteria, and from everything else.
-`specific_share` is the part of the core + own contribution that comes
-from the trajectory’s own bacteria.
+`individual_fraction` is the fraction of the route-core + individual
+contribution (counting only contributions towards the trajectory’s
+position) that comes from the trajectory’s individual bacteria.
 
 ``` r
 EQB_TOP    <- EQ_RANK_STRONG   # "drives" = among the top 10 contributors (as in the strict table)
@@ -2009,7 +2114,7 @@ Route-core and trajectory-specific bacteria (view, rank) of each
 trajectory, per strict group
 
 ``` r
-write.csv(tab_eqb, paste0(OUT_PREFIX, "_equifinality_strict_bacteria_by_trajectory.csv"), row.names = FALSE)
+write.csv(tab_eqb, paste0(CSV_PREFIX, "_equifinality_strict_bacteria_by_trajectory.csv"), row.names = FALSE)
 
 # 2. Bacteria acting most often as trajectory-specific drivers
 tab_eqb_recurrent <- eq_bact %>%
@@ -2092,7 +2197,7 @@ eqb_latex <- function(fc, rt, en) {
 }
 
 tex_eqb <- eqb_latex(EQB_FACTOR, EQB_ROUTE, EQB_END)
-writeLines(tex_eqb, paste0(OUT_PREFIX, "_table_equifinality_bacteria_", EQB_FACTOR, "_", EQB_ROUTE, "_", EQB_END, ".tex"))
+writeLines(tex_eqb, paste0(TEX_PREFIX, "_table_equifinality_bacteria_", EQB_FACTOR, "_", EQB_ROUTE, "_", EQB_END, ".tex"))
 cat(tex_eqb, sep = "\n")
 ```
 
@@ -2139,16 +2244,16 @@ eq_weight <- strict_ranks %>%
          reconstructed = mapply(function(f, s) total_w[[f]][[s]], factor, sample),
          other         = reconstructed - core - specific,
          dir           = sign(score),
-         specific_share = pmax(dir * specific, 0) /
+         individual_fraction = pmax(dir * specific, 0) /
                           (pmax(dir * core, 0) + pmax(dir * specific, 0))) %>%
-  select(factor, route, end, sample, score, reconstructed, core, specific, other, specific_share) %>%
+  select(factor, route, end, sample, score, reconstructed, core, specific, other, individual_fraction) %>%
   arrange(factor, route, end, desc(abs(score)))
 
 kable(eq_weight, digits = 2, row.names = FALSE,
       caption = "Reconstructed score of each trajectory split into route-core, trajectory-specific and other contributions (units of the score)")
 ```
 
-| factor | route | end | sample | score | reconstructed | core | specific | other | specific_share |
+| factor | route | end | sample | score | reconstructed | core | specific | other | individual_fraction |
 |:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|
 | Factor1 | Route_3 | low | hea30_pat10 | -0.52 | -0.46 | -0.13 | -0.09 | -0.24 | 0.42 |
 | Factor1 | Route_3 | low | hea22_pat10 | -0.49 | -0.51 | -0.24 | -0.04 | -0.23 | 0.15 |
@@ -2213,20 +2318,20 @@ Reconstructed score of each trajectory split into route-core,
 trajectory-specific and other contributions (units of the score)
 
 ``` r
-# Per group: how much of the shared + specific contribution is the trajectories' own
+# Per group: the individual fraction of its trajectories
 tab_weight_group <- eq_weight %>%
   group_by(factor, route, end) %>%
   summarise(n_traj               = n(),
-            median_specific_share = median(specific_share, na.rm = TRUE),
-            min_specific_share    = min(specific_share, na.rm = TRUE),
-            max_specific_share    = max(specific_share, na.rm = TRUE),
+            median_individual_fraction = median(individual_fraction, na.rm = TRUE),
+            min_individual_fraction    = min(individual_fraction, na.rm = TRUE),
+            max_individual_fraction    = max(individual_fraction, na.rm = TRUE),
             .groups = "drop") %>%
-  arrange(desc(median_specific_share))
+  arrange(desc(median_individual_fraction))
 kable(tab_weight_group, digits = 2, row.names = FALSE,
-      caption = "Share of the trajectories' own (trajectory-specific) bacteria in the shared + specific contribution, per strict group (highest first)")
+      caption = "Individual fraction: fraction of the route-core + individual contribution coming from the trajectories' individual bacteria, per strict group (highest first)")
 ```
 
-| factor | route | end | n_traj | median_specific_share | min_specific_share | max_specific_share |
+| factor | route | end | n_traj | median_individual_fraction | min_individual_fraction | max_individual_fraction |
 |:---|:---|:---|---:|---:|---:|---:|
 | Factor1 | Route_3 | low | 3 | 0.41 | 0.15 | 0.42 |
 | Factor4 | Route_1 | low | 3 | 0.33 | 0.25 | 0.40 |
@@ -2241,88 +2346,339 @@ kable(tab_weight_group, digits = 2, row.names = FALSE,
 | Factor2 | Route_4 | high | 6 | 0.07 | 0.02 | 0.15 |
 | Factor3 | Route_4 | high | 4 | 0.06 | 0.04 | 0.10 |
 
-Share of the trajectories’ own (trajectory-specific) bacteria in the
-shared + specific contribution, per strict group (highest first)
+Individual fraction: fraction of the route-core + individual
+contribution coming from the trajectories’ individual bacteria, per
+strict group (highest first)
 
 ``` r
-write.csv(eq_weight, paste0(OUT_PREFIX, "_equifinality_strict_weight.csv"), row.names = FALSE)
+write.csv(eq_weight, paste0(CSV_PREFIX, "_equifinality_strict_weight.csv"), row.names = FALSE)
 
-# Across all strict groups: the own-bacteria share (reported in the manuscript)
-own <- eq_weight$specific_share
-cat(sprintf("Own-bacteria share over %d trajectory x factor cases: median %.2f (IQR %.2f-%.2f); %d cases >= 0.40\n",
+# Across all strict groups: the individual fraction
+own <- eq_weight$individual_fraction
+cat(sprintf("Individual fraction over %d trajectory x factor cases: median %.2f (IQR %.2f-%.2f); %d cases >= 0.40\n",
             sum(!is.na(own)), median(own, na.rm = TRUE), quantile(own, 0.25, na.rm = TRUE),
             quantile(own, 0.75, na.rm = TRUE), sum(own >= 0.4, na.rm = TRUE)))
 ```
 
-    Own-bacteria share over 58 trajectory x factor cases: median 0.15 (IQR 0.10-0.28); 7 cases >= 0.40
+    Individual fraction over 58 trajectory x factor cases: median 0.15 (IQR 0.10-0.28); 7 cases >= 0.40
 
-The pair shown in the manuscript: a typical pat1 trajectory of Route 4
-and hea19_pat1, which reaches the same position on Factor 1 almost
-without the route’s core bacteria.
+## Worked example and groups
+
+One pair of trajectories in the same route, landing on the same
+attractor and at the same end of a factor: a typical member of the group
+(hea9_pat1) and one that reaches the same position with a larger part of
+its individual bacteria (hea19_pat1), on Factor 1, low end. A single
+table (`tab:equif-f1`, source data of the main figure) gives, for each
+trajectory, its reconstructed score split into the route-core bacteria
+of the group, its individual (trajectory-specific) bacteria and all
+other bacteria. Every route-core and individual bacterium is listed with
+its view, main metabolite, role, rank and contribution, so the bacteria
+of each part add up to the part’s total and the parts add up to the
+reconstructed score. When a part’s bacteria pull in both directions, the
+part is shown as its net total, then the bacteria pushing towards the
+position and those pulling away from it.
+
+The table merges the former contributions table (rank, role, bacteria
+not among the other trajectory’s strongest contributors, overlap) into
+the former split table. The Factor 4 pair is not in the manuscript; to
+print it again, uncomment it in `EQP_PAIRS`.
+
+Then the table of the strict groups, with the overlap of top bacteria
+within each group (not in the manuscript; its ranges are quoted in the
+text).
 
 ``` r
-EQP_FACTOR <- "Factor1"; EQP_ROUTE <- "Route_4"; EQP_END <- "low"
-EQP_TYPICAL   <- "hea9_pat1"     # a typical member of the group
-EQP_EXCEPTION <- "hea19_pat1"    # same position, without the route's core
+EQP_PAIRS <- list(
+  f1 = list(factor = "Factor1", route = "Route_4", end = "low",
+            typical = "hea9_pat1",  exception = "hea19_pat1")
+  # , f4 = list(factor = "Factor4", route = "Route_3", end = "high",
+  #             typical = "hea8_pat10", exception = "hea16_pat10")
+)
 
-pair <- eq_weight %>%
-  filter(factor == EQP_FACTOR, route == EQP_ROUTE, end == EQP_END,
-         sample %in% c(EQP_TYPICAL, EQP_EXCEPTION))
-stopifnot(nrow(pair) == 2)
-pair <- pair[match(c(EQP_TYPICAL, EQP_EXCEPTION), pair$sample), ]
+num       <- function(x) ifelse(x < 0, sprintf("$-%.2f$", abs(x)), sprintf("$+%.2f$", x))
+fac_tex   <- function(fc) sub("^Factor", "Factor~", fc)
+route_tex <- function(r) sub("_", "~", r)
 
-core <- eq_bact %>%
-  filter(factor == EQP_FACTOR, route == EQP_ROUTE, end == EQP_END, pattern == "route core") %>%
-  distinct(species, view_s)
-own3 <- eq_bact %>%
-  filter(factor == EQP_FACTOR, route == EQP_ROUTE, end == EQP_END, sample == EQP_EXCEPTION,
-         pattern == "trajectory-specific") %>%
-  slice_min(rank, n = 3, with_ties = FALSE)
-it  <- function(x) paste(sprintf("\\textit{%s}", tex_escape(x)), collapse = ", ")
-num <- function(x) ifelse(x < 0, sprintf("$-%.2f$", abs(x)), sprintf("$%.2f$", x))
-attr_of <- sub("^hea\\d+_", "", EQP_TYPICAL)
+# Metabolite with the largest |contribution| of each bacterium (works for both directions)
+main_metab_abs <- function(fc, sel) {
+  contrib_by_feature(fc) %>%
+    filter(sample %in% sel, value != 0) %>%
+    mutate(taxon   = sub("^dGRNLR_[^_]+_(.+)$", "\\1", feature),
+           kegg_id = sub("^dGRNLR_([^_]+)_.*$", "\\1", feature)) %>%
+    group_by(sample, view, taxon) %>%
+    slice_max(abs(contrib), n = 1, with_ties = FALSE) %>%
+    ungroup() %>%
+    transmute(sample, view, taxon, metabolite = name_or_id(kegg_id, CHEMnamsKEGGCMPD))
+}
 
-tex_pair <- c(
-  "\\begin{table}",
-  sprintf(paste0("\\caption{\\label{tab:equifinality-hea19}\\textbf{Same position, different bacteria within a ",
-                 "route.} Two trajectories of %s landing on attractor %s, at the %s end of %s: their ",
-                 "reconstructed scores split into the contribution of the route-core bacteria of the group ",
-                 "(%s), of each trajectory's own (trajectory-specific) bacteria, and of all other bacteria, ",
-                 "in units of the score. %s's own bacteria are mainly %s.}"),
-          sub("_", "~", EQP_ROUTE), attr_of, EQP_END, sub("^Factor", "Factor~", EQP_FACTOR),
-          paste(sprintf("%s, %s", it(core$species), core$view_s), collapse = "; "),
-          tex_escape(EQP_EXCEPTION), it(own3$species)),
-  "\\centering", "\\footnotesize", "\\begin{tabular}{lrr}", "\\toprule",
-  sprintf(" & %s (typical) & %s \\\\", tex_escape(EQP_TYPICAL), tex_escape(EQP_EXCEPTION)),
-  "\\midrule",
-  sprintf("Route-core bacteria & %s & %s \\\\", num(pair$core[1]), num(pair$core[2])),
-  sprintf("Own bacteria & %s & %s \\\\", num(pair$specific[1]), num(pair$specific[2])),
-  sprintf("All other bacteria & %s & %s \\\\", num(pair$other[1]), num(pair$other[2])),
-  "\\midrule",
-  sprintf("Sum (reconstructed score) & %s & %s \\\\", num(pair$reconstructed[1]), num(pair$reconstructed[2])),
-  sprintf("%s score & %s & %s \\\\", sub("^Factor", "Factor~", EQP_FACTOR), num(pair$score[1]), num(pair$score[2])),
-  "\\bottomrule", "\\end{tabular}", "\\end{table}")
-writeLines(tex_pair, paste0(OUT_PREFIX, "_table_equifinality_", EQP_EXCEPTION, ".tex"))
-cat(tex_pair, sep = "\n")
+# ── The merged table: route core / individual / all other, one row per bacterium ──
+pair_latex_merged <- function(p, label) {
+  fc  <- p$factor
+  sel <- c(p$typical, p$exception)
+  w <- eq_weight %>% filter(factor == fc, route == p$route, end == p$end, sample %in% sel)
+  stopifnot(nrow(w) == 2)
+  w <- w[match(sel, w$sample), ]
+  lab_g <- strict_all %>%
+    filter(top == EQ_RANK_STRONG, factor == fc, route == p$route, end == p$end) %>%
+    select(view, taxon, pattern)
+  # rank: among the bacteria present in the trajectory, ordered by their contribution
+  # towards the trajectory's end of the factor (as in the strict comparison)
+  d_all <- strict_ranks %>%
+    filter(factor == fc, route == p$route, end == p$end, sample %in% sel) %>%
+    left_join(lab_g, by = c("view", "taxon")) %>%
+    mutate(part = case_when(pattern == "route core"                                  ~ "core",
+                            pattern == "trajectory-specific" & rank <= EQ_RANK_STRONG ~ "specific",
+                            TRUE                                                      ~ "other"),
+           contrib_score = contrib * b_fac[fc],
+           species = species_of(taxon),
+           view_s  = ifelse(view == VIEW_TRAJ, "traj.", "conv."),
+           role    = coalesce(unname(role_labels[lock$taxon_role[cbind(sample, taxon)]]), ""),
+           id      = paste(taxon, view)) %>%
+    left_join(main_metab_abs(fc, sel), by = c("sample", "view", "taxon"))
+  dir   <- sign(w$score[1])
+  d_all <- d_all %>% mutate(side = ifelse(dir * contrib_score > 0, "towards", "away"))
+
+  # Strongest contributors of each trajectory: bold = among this trajectory's EX_TOP_K
+  # strongest but not among the other trajectory's
+  top_k   <- lapply(setNames(sel, sel), function(s) d_all$id[d_all$sample == s & d_all$rank <= EX_TOP_K])
+  overlap <- jaccard(top_k[[1]], top_k[[2]])
+  d_all <- d_all %>%
+    mutate(bold = rank <= EX_TOP_K &
+             mapply(function(s, i) !i %in% top_k[[setdiff(sel, s)]], sample, id))
+
+  # Checks: the bacteria add up to each part's total
+  for (smp in sel) for (pt in c("core", "specific"))
+    stopifnot(abs(sum(d_all$contrib_score[d_all$sample == smp & d_all$part == pt]) -
+                  w[[pt]][w$sample == smp]) < 1e-8)
+
+  sub_tot  <- function(smp, pt, sd) sum(d_all$contrib_score[d_all$sample == smp & d_all$part == pt & d_all$side %in% sd])
+  has_away <- function(pt) any(d_all$part == pt & d_all$side == "away")   # in either trajectory
+  bact_rows <- function(smp, pt, sd, indent) {
+    d <- d_all %>% filter(sample == smp, part == pt, side == sd) %>% arrange(desc(abs(contrib_score)))
+    if (!nrow(d)) return(sprintf("%s\\emph{none} & & & & & \\\\", indent))
+    sp <- sprintf("\\textit{%s}", tex_escape(d$species))
+    sp <- ifelse(d$bold, sprintf("\\textbf{%s}", sp), sp)
+    sprintf("%s%s & %s & %s & %s & %d & %s \\\\", indent, sp, d$view_s,
+            tex_escape(coalesce(d$metabolite, "")), tex_escape(d$role), d$rank, num(d$contrib_score))
+  }
+  sum_row <- function(lab, x, bold = FALSE)
+    if (bold) sprintf("\\multicolumn{5}{@{}l}{\\textbf{%s}} & \\textbf{\\boldmath%s} \\\\", lab, num(x))
+    else      sprintf("\\multicolumn{5}{@{}l}{%s} & %s \\\\", lab, num(x))
+  part_rows <- function(smp, lab, pt) {
+    if (has_away(pt))
+      c(sum_row(sprintf("%s (net)", lab), sub_tot(smp, pt, c("towards", "away")), bold = TRUE),
+        sum_row("\\quad towards the position", sub_tot(smp, pt, "towards")),
+        bact_rows(smp, pt, "towards", "\\qquad "),
+        sum_row("\\quad away from the position", sub_tot(smp, pt, "away")),
+        bact_rows(smp, pt, "away", "\\qquad "))
+    else c(sum_row(lab, sub_tot(smp, pt, "towards"), bold = TRUE),
+           bact_rows(smp, pt, "towards", "\\quad "))
+  }
+  traj_block <- function(i) {
+    smp <- sel[i]
+    c(sprintf("\\multicolumn{6}{@{}l}{\\textbf{%s}%s: %s score %s} \\\\", tex_escape(smp),
+              if (i == 1) " (typical)" else "", fac_tex(fc), num(w$score[i])),
+      "\\addlinespace[2pt]",
+      part_rows(smp, "Route core", "core"),
+      part_rows(smp, "Individual", "specific"),
+      sum_row("\\textbf{All other bacteria}", w$other[i]),
+      sum_row("Sum (reconstructed score)", w$reconstructed[i]))
+  }
+
+  core_all  <- lab_g %>% filter(pattern == "route core") %>%
+    mutate(species = species_of(taxon)) %>% distinct(species) %>% pull(species)
+  attractor <- sub("^hea\\d+_", "", p$typical)
+  caption <- sprintf(paste0(
+    "\\textbf{Same position, different bacteria: two trajectories of %s at the %s end of %s.} ",
+    "Trajectories %s and %s both land on attractor %s (scores %s and %s). The reconstructed ",
+    "score of each trajectory is split into the contribution of the route-core bacteria of its group ",
+    "(the trajectories of %s at the %s end of %s; route core: among the %d strongest contributors of at ",
+    "least two thirds of the group's trajectories: %s), of its individual bacteria (among its %d ",
+    "strongest contributors but among those of fewer than half of the group's trajectories, and not ",
+    "selected by the discriminant analysis of routes; the same bacterium can therefore be individual in ",
+    "a few trajectories of a group), and of all other bacteria. Contributions are centred feature values ",
+    "multiplied by the factor weights, summed over the bacterium's metabolites and expressed in units of ",
+    "the score (one constant per factor); their sum approximates the score. All route-core and individual ",
+    "bacteria are listed, with the view, the metabolite through which each contributes most, its role in ",
+    "the trajectory, its rank among the bacteria present in the trajectory (ordered by their contribution ",
+    "towards the trajectory's end of the factor; a route-core bacterium pulling the trajectory away from ",
+    "its position therefore has a high rank) and its contribution. When some of a part's bacteria pull ",
+    "the trajectory away from its position, the part is split into the bacteria pushing towards it and ",
+    "those pulling away, whose contributions add up to the part's net contribution. Bold: among the %d ",
+    "strongest contributors of one trajectory but not of the other (overlap of their %d strongest ",
+    "contributors: %.2f). In the convergence view, contributions reflect differences between the ",
+    "estimated and the attractor community."),
+    route_tex(p$route), p$end, fac_tex(fc),
+    tex_escape(sel[1]), tex_escape(sel[2]), attractor, num(w$score[1]), num(w$score[2]),
+    route_tex(p$route), p$end, fac_tex(fc), EQ_RANK_STRONG,
+    paste(sprintf("\\textit{%s}", tex_escape(core_all)), collapse = ", "),
+    EQ_RANK_STRONG, EX_TOP_K, EX_TOP_K, overlap)
+
+  c("\\begin{table*}[ht]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}",
+    sprintf("\\caption{%s}", caption), sprintf("\\label{%s}", label),
+    paste0("\\begin{tabularx}{\\textwidth}{@{}>{\\raggedright\\arraybackslash}X l ",
+           ">{\\raggedright\\arraybackslash}X >{\\raggedright\\arraybackslash}p{2.9cm} r r@{}}"),
+    "\\toprule",
+    "Bacterium & View & Main metabolite & Role & Rank & Contrib. \\\\",
+    "\\midrule",
+    traj_block(1), "\\midrule", traj_block(2),
+    "\\bottomrule", "\\end{tabularx}", "\\end{table*}")
+}
+
+for (nm in names(EQP_PAIRS)) {
+  lab <- sprintf("tab:equif-%s", nm)
+  tex <- pair_latex_merged(EQP_PAIRS[[nm]], lab)
+  writeLines(tex, paste0(TEX_PREFIX, "_table_", sub("^tab:", "", lab), ".tex"))
+  cat("\n%% ──", lab, "──────────────────────────────────\n")
+  cat(tex, sep = "\n")
+}
 ```
 
-    \begin{table}
-    \caption{\label{tab:equifinality-hea19}\textbf{Same position, different bacteria within a route.} Two trajectories of Route~4 landing on attractor pat1, at the low end of Factor~1: their reconstructed scores split into the contribution of the route-core bacteria of the group (\textit{S. thermophilus LMG 18311}, \textit{B. ovatus ATCC 8483}, \textit{[Clostridium] nexile DSM 1787}, \textit{B. uniformis ATCC 8492}, \textit{P. vulgatus ATCC 8482}, \textit{B. eggerthii DSM 20697}, conv.; \textit{S. thermophilus LMG 18311}, \textit{B. ovatus ATCC 8483}, \textit{[Clostridium] nexile DSM 1787}, \textit{B. uniformis ATCC 8492}, \textit{P. vulgatus ATCC 8482}, \textit{B. eggerthii DSM 20697}, conv.; \textit{S. thermophilus LMG 18311}, \textit{B. ovatus ATCC 8483}, \textit{[Clostridium] nexile DSM 1787}, \textit{B. uniformis ATCC 8492}, \textit{P. vulgatus ATCC 8482}, \textit{B. eggerthii DSM 20697}, conv.; \textit{S. thermophilus LMG 18311}, \textit{B. ovatus ATCC 8483}, \textit{[Clostridium] nexile DSM 1787}, \textit{B. uniformis ATCC 8492}, \textit{P. vulgatus ATCC 8482}, \textit{B. eggerthii DSM 20697}, traj.; \textit{S. thermophilus LMG 18311}, \textit{B. ovatus ATCC 8483}, \textit{[Clostridium] nexile DSM 1787}, \textit{B. uniformis ATCC 8492}, \textit{P. vulgatus ATCC 8482}, \textit{B. eggerthii DSM 20697}, traj.; \textit{S. thermophilus LMG 18311}, \textit{B. ovatus ATCC 8483}, \textit{[Clostridium] nexile DSM 1787}, \textit{B. uniformis ATCC 8492}, \textit{P. vulgatus ATCC 8482}, \textit{B. eggerthii DSM 20697}, traj.), of each trajectory's own (trajectory-specific) bacteria, and of all other bacteria, in units of the score. hea19\_pat1's own bacteria are mainly \textit{B. xylanisolvens SD CC 1b}, \textit{B. caccae ATCC 43185}, \textit{R. sp. 5 1 39BFAA}.}
+    %% ── tab:equif-f1 ──────────────────────────────────
+    \begin{table*}[ht]
     \centering
     \footnotesize
-    \begin{tabular}{lrr}
+    \setlength{\tabcolsep}{3pt}
+    \caption{\textbf{Same position, different bacteria: two trajectories of Route~4 at the low end of Factor~1.} Trajectories hea9\_pat1 and hea19\_pat1 both land on attractor pat1 (scores $-0.83$ and $-0.86$). The reconstructed score of each trajectory is split into the contribution of the route-core bacteria of its group (the trajectories of Route~4 at the low end of Factor~1; route core: among the 10 strongest contributors of at least two thirds of the group's trajectories: \textit{S. thermophilus LMG 18311}, \textit{B. ovatus ATCC 8483}, \textit{[Clostridium] nexile DSM 1787}, \textit{B. uniformis ATCC 8492}, \textit{P. vulgatus ATCC 8482}, \textit{B. eggerthii DSM 20697}), of its individual bacteria (among its 10 strongest contributors but among those of fewer than half of the group's trajectories, and not selected by the discriminant analysis of routes; the same bacterium can therefore be individual in a few trajectories of a group), and of all other bacteria. Contributions are centred feature values multiplied by the factor weights, summed over the bacterium's metabolites and expressed in units of the score (one constant per factor); their sum approximates the score. All route-core and individual bacteria are listed, with the view, the metabolite through which each contributes most, its role in the trajectory, its rank among the bacteria present in the trajectory (ordered by their contribution towards the trajectory's end of the factor; a route-core bacterium pulling the trajectory away from its position therefore has a high rank) and its contribution. When some of a part's bacteria pull the trajectory away from its position, the part is split into the bacteria pushing towards it and those pulling away, whose contributions add up to the part's net contribution. Bold: among the 5 strongest contributors of one trajectory but not of the other (overlap of their 5 strongest contributors: 0.25). In the convergence view, contributions reflect differences between the estimated and the attractor community.}
+    \label{tab:equif-f1}
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.9cm} r r@{}}
     \toprule
-     & hea9\_pat1 (typical) & hea19\_pat1 \\
+    Bacterium & View & Main metabolite & Role & Rank & Contrib. \\
     \midrule
-    Route-core bacteria & $-0.44$ & $-0.04$ \\
-    Own bacteria & $-0.10$ & $-0.21$ \\
-    All other bacteria & $-0.35$ & $-0.43$ \\
+    \multicolumn{6}{@{}l}{\textbf{hea9\_pat1} (typical): Factor~1 score $-0.83$} \\
+    \addlinespace[2pt]
+    \multicolumn{5}{@{}l}{\textbf{Route core (net)}} & \textbf{\boldmath$-0.44$} \\
+    \multicolumn{5}{@{}l}{\quad towards the position} & $-0.44$ \\
+    \qquad \textit{B. eggerthii DSM 20697} & traj. & Acetyl-CoA & Shared, kept & 1 & $-0.18$ \\
+    \qquad \textbf{\textit{S. thermophilus LMG 18311}} & conv. & Thioredoxin & Shared, kept & 2 & $-0.07$ \\
+    \qquad \textit{B. uniformis ATCC 8492} & traj. & S-Adenosyl-L-homocysteine & Shared, kept & 4 & $-0.05$ \\
+    \qquad \textbf{\textit{B. ovatus ATCC 8483}} & conv. & beta-D-Glucose & Patient only, missed & 5 & $-0.05$ \\
+    \qquad \textit{P. vulgatus ATCC 8482} & traj. & S-Adenosyl-L-homocysteine & Shared, kept & 6 & $-0.05$ \\
+    \qquad \textit{[Clostridium] nexile DSM 1787} & conv. & alpha-D-Ribose 1-phosphate & Patient only, missed & 7 & $-0.04$ \\
+    \multicolumn{5}{@{}l}{\quad away from the position} & $+0.00$ \\
+    \qquad \emph{none} & & & & & \\
+    \multicolumn{5}{@{}l}{\textbf{Individual}} & \textbf{\boldmath$-0.10$} \\
+    \quad \textbf{\textit{S. copri DSM 18205}} & traj. & Ammonia & Start only, dropped & 3 & $-0.06$ \\
+    \quad \textit{P. merdae ATCC 43184} & traj. & Acetyl-CoA & Start only, dropped & 8 & $-0.02$ \\
+    \quad \textit{E. coli K-12 MG1655} & conv. & Ammonia & Shared, kept & 9 & $-0.02$ \\
+    \multicolumn{5}{@{}l}{\textbf{All other bacteria}} & $-0.35$ \\
+    \multicolumn{5}{@{}l}{Sum (reconstructed score)} & $-0.89$ \\
     \midrule
-    Sum (reconstructed score) & $-0.89$ & $-0.68$ \\
-    Factor~1 score & $-0.83$ & $-0.86$ \\
+    \multicolumn{6}{@{}l}{\textbf{hea19\_pat1}: Factor~1 score $-0.86$} \\
+    \addlinespace[2pt]
+    \multicolumn{5}{@{}l}{\textbf{Route core (net)}} & \textbf{\boldmath$-0.04$} \\
+    \multicolumn{5}{@{}l}{\quad towards the position} & $-0.30$ \\
+    \qquad \textit{B. eggerthii DSM 20697} & traj. & Acetyl-CoA & Shared, kept & 1 & $-0.17$ \\
+    \qquad \textit{B. uniformis ATCC 8492} & traj. & S-Adenosyl-L-homocysteine & Shared, kept & 4 & $-0.05$ \\
+    \qquad \textit{[Clostridium] nexile DSM 1787} & conv. & alpha-D-Ribose 1-phosphate & Patient only, missed & 7 & $-0.04$ \\
+    \qquad \textit{P. vulgatus ATCC 8482} & traj. & S-Adenosyl-L-homocysteine & Shared, kept & 10 & $-0.03$ \\
+    \multicolumn{5}{@{}l}{\quad away from the position} & $+0.26$ \\
+    \qquad \textit{B. ovatus ATCC 8483} & conv. & beta-D-Glucose & Shared, kept & 128 & $+0.19$ \\
+    \qquad \textit{S. thermophilus LMG 18311} & conv. & Thioredoxin & Patient only, missed & 127 & $+0.07$ \\
+    \multicolumn{5}{@{}l}{\textbf{Individual}} & \textbf{\boldmath$-0.21$} \\
+    \quad \textbf{\textit{B. xylanisolvens SD CC 1b}} & conv. & Ammonia & Patient only, missed & 2 & $-0.07$ \\
+    \quad \textbf{\textit{B. caccae ATCC 43185}} & conv. & D-Galactose & Start only, kept & 3 & $-0.06$ \\
+    \quad \textbf{\textit{R. sp. 5 1 39BFAA}} & conv. & S-Adenosyl-L-homocysteine & Patient only, missed & 5 & $-0.04$ \\
+    \quad \textit{S. copri DSM 18205} & traj. & Ammonia & Start only, dropped & 9 & $-0.04$ \\
+    \multicolumn{5}{@{}l}{\textbf{All other bacteria}} & $-0.43$ \\
+    \multicolumn{5}{@{}l}{Sum (reconstructed score)} & $-0.68$ \\
     \bottomrule
-    \end{tabular}
-    \end{table}
+    \end{tabularx}
+    \end{table*}
+
+``` r
+# ── 3. The strict groups, with the overlap of top bacteria within each group ──
+group_overlap <- strict_ranks %>%
+  filter(rank <= EQ_RANK_STRONG) %>%
+  mutate(id = paste(taxon, view)) %>%
+  inner_join(strict_groups %>% select(factor, route, end), by = c("factor", "route", "end")) %>%
+  group_by(factor, route, end) %>%
+  summarise(overlap = {
+              s <- split(id, sample)
+              mean(combn(names(s), 2, function(q) jaccard(s[[q[1]]], s[[q[2]]])))
+            }, .groups = "drop")
+
+tab_groups <- strict_groups %>%
+  left_join(group_overlap, by = c("factor", "route", "end")) %>%
+  left_join(tab_weight_group %>% select(factor, route, end, median_individual_fraction),
+            by = c("factor", "route", "end")) %>%
+  arrange(factor, route, end)
+kable(tab_groups, digits = 2, row.names = FALSE,
+      caption = "Strict groups: same route and same end of a factor, with the overlap of top bacteria and the median individual fraction")
+```
+
+| factor | route | end | n_traj | trajectories | overlap | median_individual_fraction |
+|:---|:---|:---|---:|:---|---:|---:|
+| Factor1 | Route_3 | low | 3 | hea11_pat18, hea22_pat10, hea30_pat10 | 0.28 | 0.41 |
+| Factor1 | Route_4 | low | 8 | hea1_pat17, hea14_pat1, hea17_pat1, hea19_pat1, hea2_pat1, hea25_pat1, hea6_pat1, hea9_pat1 | 0.36 | 0.17 |
+| Factor1 | Route_6 | high | 3 | hea24_pat6, hea27_pat6, hea7_pat6 | 0.34 | 0.14 |
+| Factor2 | Route_3 | low | 9 | hea10_pat13, hea12_pat10, hea15_pat9, hea16_pat10, hea20_pat9, hea22_pat10, hea30_pat10, hea4_pat8, hea8_pat10 | 0.33 | 0.15 |
+| Factor2 | Route_4 | high | 6 | hea14_pat1, hea17_pat1, hea19_pat1, hea2_pat1, hea25_pat1, hea9_pat1 | 0.37 | 0.07 |
+| Factor3 | Route_1 | low | 4 | hea18_pat9, hea23_pat11, hea28_pat8, hea29_pat8 | 0.20 | 0.31 |
+| Factor3 | Route_3 | high | 5 | hea12_pat10, hea16_pat10, hea22_pat10, hea30_pat10, hea8_pat10 | 0.53 | 0.15 |
+| Factor3 | Route_4 | high | 4 | hea14_pat1, hea17_pat1, hea19_pat1, hea9_pat1 | 0.34 | 0.06 |
+| Factor4 | Route_1 | low | 3 | hea18_pat9, hea23_pat11, hea29_pat8 | 0.21 | 0.33 |
+| Factor4 | Route_3 | high | 4 | hea16_pat10, hea22_pat10, hea30_pat10, hea8_pat10 | 0.27 | 0.12 |
+| Factor5 | Route_3 | high | 6 | hea10_pat13, hea12_pat10, hea16_pat10, hea22_pat10, hea30_pat10, hea8_pat10 | 0.23 | 0.14 |
+| Factor5 | Route_4 | low | 3 | hea1_pat17, hea2_pat1, hea6_pat1 | 0.18 | 0.16 |
+
+Strict groups: same route and same end of a factor, with the overlap of
+top bacteria and the median individual fraction
+
+``` r
+write.csv(tab_groups, paste0(CSV_PREFIX, "_equifinality_strict_groups_overlap.csv"), row.names = FALSE)
+
+rows_g <- sprintf("%s & %s & %s & %d & %s & %.2f & %.2f \\\\",
+                  sub("^Factor", "F", tab_groups$factor), sub("^Route_", "", tab_groups$route),
+                  tab_groups$end, tab_groups$n_traj, tex_escape(tab_groups$trajectories),
+                  tab_groups$overlap, tab_groups$median_individual_fraction)
+tex_groups <- c(
+  "\\begin{table*}[ht]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}",
+  paste0("\\caption{\\label{tab:equifinality-groups}\\textbf{Groups of trajectories compared for ",
+         "within-route equifinality.} A group gathers the trajectories with the same route and at the ",
+         "same end of a factor (absolute score above the median of the factor), when there are at least ",
+         "three. Overlap: mean overlap (Jaccard index) of the ten strongest contributing bacteria between ",
+         "the trajectories of the group (0: no bacterium in common; 1: the same bacteria). Individual ",
+         "fraction: median, over the group's trajectories, of the fraction of the route-core plus individual ",
+         "contribution that comes from each trajectory's individual (trajectory-specific) bacteria.}"),
+  "\\begin{tabularx}{\\textwidth}{@{}l c l r >{\\raggedright\\arraybackslash}X r r@{}}",
+  "\\toprule",
+  "Factor & Route & End & $n$ & Trajectories & Overlap & Individual fraction \\\\",
+  "\\midrule", rows_g, "\\bottomrule", "\\end{tabularx}", "\\end{table*}")
+writeLines(tex_groups, paste0(TEX_PREFIX, "_table_equifinality_groups.tex"))
+cat("\n%% ── tab:equifinality-groups ──────────────────────────────────\n")
+```
+
+    %% ── tab:equifinality-groups ──────────────────────────────────
+
+``` r
+cat(tex_groups, sep = "\n")
+```
+
+    \begin{table*}[ht]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \caption{\label{tab:equifinality-groups}\textbf{Groups of trajectories compared for within-route equifinality.} A group gathers the trajectories with the same route and at the same end of a factor (absolute score above the median of the factor), when there are at least three. Overlap: mean overlap (Jaccard index) of the ten strongest contributing bacteria between the trajectories of the group (0: no bacterium in common; 1: the same bacteria). Individual fraction: median, over the group's trajectories, of the fraction of the route-core plus individual contribution that comes from each trajectory's individual (trajectory-specific) bacteria.}
+    \begin{tabularx}{\textwidth}{@{}l c l r >{\raggedright\arraybackslash}X r r@{}}
+    \toprule
+    Factor & Route & End & $n$ & Trajectories & Overlap & Individual fraction \\
+    \midrule
+    F1 & 3 & low & 3 & hea11\_pat18, hea22\_pat10, hea30\_pat10 & 0.28 & 0.41 \\
+    F1 & 4 & low & 8 & hea1\_pat17, hea14\_pat1, hea17\_pat1, hea19\_pat1, hea2\_pat1, hea25\_pat1, hea6\_pat1, hea9\_pat1 & 0.36 & 0.17 \\
+    F1 & 6 & high & 3 & hea24\_pat6, hea27\_pat6, hea7\_pat6 & 0.34 & 0.14 \\
+    F2 & 3 & low & 9 & hea10\_pat13, hea12\_pat10, hea15\_pat9, hea16\_pat10, hea20\_pat9, hea22\_pat10, hea30\_pat10, hea4\_pat8, hea8\_pat10 & 0.33 & 0.15 \\
+    F2 & 4 & high & 6 & hea14\_pat1, hea17\_pat1, hea19\_pat1, hea2\_pat1, hea25\_pat1, hea9\_pat1 & 0.37 & 0.07 \\
+    F3 & 1 & low & 4 & hea18\_pat9, hea23\_pat11, hea28\_pat8, hea29\_pat8 & 0.20 & 0.31 \\
+    F3 & 3 & high & 5 & hea12\_pat10, hea16\_pat10, hea22\_pat10, hea30\_pat10, hea8\_pat10 & 0.53 & 0.15 \\
+    F3 & 4 & high & 4 & hea14\_pat1, hea17\_pat1, hea19\_pat1, hea9\_pat1 & 0.34 & 0.06 \\
+    F4 & 1 & low & 3 & hea18\_pat9, hea23\_pat11, hea29\_pat8 & 0.21 & 0.33 \\
+    F4 & 3 & high & 4 & hea16\_pat10, hea22\_pat10, hea30\_pat10, hea8\_pat10 & 0.27 & 0.12 \\
+    F5 & 3 & high & 6 & hea10\_pat13, hea12\_pat10, hea16\_pat10, hea22\_pat10, hea30\_pat10, hea8\_pat10 & 0.23 & 0.14 \\
+    F5 & 4 & low & 3 & hea1\_pat17, hea2\_pat1, hea6\_pat1 & 0.18 & 0.16 \\
+    \bottomrule
+    \end{tabularx}
+    \end{table*}
 
 # Interpretation
 
@@ -2344,6 +2700,412 @@ cat(tex_pair, sep = "\n")
   of their route.
 - All results are model-based (metabolic potential estimated by the
   deconvolution, 32 trajectories) and descriptive.
+
+# Checks for the Methods (VERIFY items)
+
+Each item answers one `% VERIFY` comment of the manuscript’s Methods,
+from the objects of this document and of the locked bundle written by
+`01_mofa_model.qmd`. Items marked *document 01* need the outputs of that
+document (read here from `data/` when present).
+
+``` r
+slot_or <- function(obj, s) tryCatch(methods::slot(obj, s), error = function(e) NULL)
+show_list <- function(x, keys) {
+  x0 <- x
+  x <- x[intersect(keys, names(x))]
+  if (!length(x)) return(invisible(cat("  (none of these keys stored; stored keys:",
+                                         paste(names(x0), collapse = ", "), ")\n")))
+  for (k in names(x)) cat(sprintf("  %-24s %s\n", k, paste(format(unlist(x[[k]])), collapse = ", ")))
+}
+latest_csv <- function(pattern) {
+  f <- list.files(DATA_DIR, pattern = pattern, full.names = TRUE)
+  if (length(f)) f[which.max(file.mtime(f))] else NA_character_
+}
+sess <- manifest$session
+pkg_version <- function(s, p) {
+  v <- s$otherPkgs[[p]]$Version
+  if (is.null(v)) v <- s$loadedOnly[[p]]$Version
+  if (is.null(v)) "not recorded" else v
+}
+
+cat("\n== VERIFY 1: zeros/missing values, scaling and centring, versions, likelihood, training ==\n")
+```
+
+    == VERIFY 1: zeros/missing values, scaling and centring, versions, likelihood, training ==
+
+``` r
+cat(sprintf("Missing values in the scaled views: %s\n",
+            paste(sprintf("%s %d", names(views_scaled), sapply(views_scaled, function(m) sum(is.na(m)))), collapse = "; ")))
+```
+
+    Missing values in the scaled views: hat_minus_start 0; ref_minus_start 0; hat_minus_ref 0
+
+``` r
+cat(sprintf("Share of zeros (absent features, coded 0): %s\n",
+            paste(sprintf("%s %.2f", names(views_scaled), sapply(views_scaled, function(m) mean(m == 0))), collapse = "; ")))
+```
+
+    Share of zeros (absent features, coded 0): hat_minus_start 0.28; ref_minus_start 0.19; hat_minus_ref 0.35
+
+``` r
+cat(sprintf("Overall SD of each scaled view (should be 1): %s\n",
+            paste(sprintf("%s %.3f", names(views_scaled), sapply(views_scaled, sd)), collapse = "; ")))
+```
+
+    Overall SD of each scaled view (should be 1): hat_minus_start 1.000; ref_minus_start 1.000; hat_minus_ref 1.000
+
+``` r
+if (!is.null(manifest$scaling)) cat("Scaling recorded in the bundle:", manifest$scaling, "\n")
+```
+
+    Scaling recorded in the bundle: each view divided by its overall standard deviation 
+
+``` r
+cat("MOFA2 data options:\n");     show_list(slot_or(mofa_model, "data_options"),     c("scale_views", "scale_groups", "center_groups"))
+```
+
+    MOFA2 data options:
+
+      (none of these keys stored; stored keys: loaded, views, groups )
+
+``` r
+cat("MOFA2 model options:\n");    show_list(slot_or(mofa_model, "model_options"),    c("likelihoods", "num_factors", "spikeslab_weights", "ard_weights", "ard_factors"))
+```
+
+    MOFA2 model options:
+
+      likelihoods              gaussian, gaussian
+      spikeslab_weights        FALSE
+      ard_weights              TRUE
+      ard_factors              FALSE
+
+``` r
+cat("MOFA2 training options:\n"); show_list(slot_or(mofa_model, "training_options"), c("maxiter", "convergence_mode", "drop_factor_threshold", "startELBO", "freqELBO", "stochastic", "seed"))
+```
+
+    MOFA2 training options:
+
+      maxiter                  1000
+      freqELBO                 5
+      stochastic               0
+      seed                     2024
+
+``` r
+elbo <- tryCatch(as.numeric(slot_or(mofa_model, "training_stats")$elbo), error = function(e) NULL)
+elbo <- elbo[is.finite(elbo)]
+if (length(elbo)) cat(sprintf("ELBO: final %.1f (%d values recorded, one every freqELBO iterations)\n",
+                              tail(elbo, 1), length(elbo)))
+```
+
+    ELBO: final -124783.2 (47 values recorded, one every freqELBO iterations)
+
+``` r
+if (!is.null(sess)) cat(sprintf("Training session (document 01): %s; MOFA2 %s; reticulate %s\n",
+                                sess$R.version$version.string, pkg_version(sess, "MOFA2"), pkg_version(sess, "reticulate")))
+```
+
+    Training session (document 01): R version 4.6.1 (2026-06-24); MOFA2 1.23.1; reticulate 1.46.0
+
+``` r
+# mofapy2 (Python backend used by document 01 for training). Read without loading Python:
+# 1. from the bundle, if document 01 recorded it; 2. `pip show` in the Python of RETICULATE_PYTHON
+# or of any conda environment called mofa_env under the home folder.
+mofapy2_version <- manifest$mofapy2_version
+if (is.null(mofapy2_version) || is.na(mofapy2_version)) {
+  py_candidates <- unique(c(Sys.getenv("RETICULATE_PYTHON"),
+                            Sys.glob(path.expand("~/*conda*/envs/mofa_env/bin/python"))))
+  py_candidates <- py_candidates[nzchar(py_candidates) & file.exists(py_candidates)]
+  for (py in py_candidates) {
+    out <- tryCatch(system2(py, c("-m", "pip", "show", "mofapy2"), stdout = TRUE, stderr = FALSE),
+                    error = function(e) character(0), warning = function(w) character(0))
+    v <- sub("^Version:\\s*", "", grep("^Version:", out, value = TRUE))
+    cat(sprintf("mofapy2 in %s: %s\n", py, if (length(v)) v else "not installed"))
+  }
+  if (!length(py_candidates))
+    cat("mofapy2 version: no mofa_env Python found on this computer; run `pip show mofapy2` where the model was trained.\n")
+} else cat("mofapy2 version (recorded by document 01):", mofapy2_version, "\n")
+```
+
+    mofapy2 in /home/maria/anaconda3/envs/mofa_env/bin/python: 0.7.3
+
+``` r
+cat("\n== VERIFY 2: excluded pair of views, factor matching, seeds (document 01) ==\n")
+```
+
+    == VERIFY 2: excluded pair of views, factor matching, seeds (document 01) ==
+
+``` r
+f_screen <- latest_csv("^mofa_config_screen_.*\\.csv$")
+if (!is.na(f_screen)) {
+  print(kable(read.csv(f_screen), digits = 3, caption = basename(f_screen)))
+} else cat("mofa_config_screen_<RUN_TAG>.csv not found in data/: see document 01, Step 4.\n")
+```
+
+    Table: mofa_config_screen_22Oct2026.csv
+
+    |run               |option                | total_r2| view_redundancy_cor| max_factor_cor| mean_factor_cor| silhouette| weak_frac| n_factors_requested| n_factors_retained| n_factors_dropped|had_warnings |warnings_text |
+    |:-----------------|:---------------------|--------:|-------------------:|--------------:|---------------:|----------:|---------:|-------------------:|------------------:|-----------------:|:------------|:-------------|
+    |screen_nf5_seed42 |hat-start + ref-start |   51.770|               1.000|          0.046|           0.018|      0.655|         0|                   5|                  5|                 0|FALSE        |NA            |
+    |screen_nf5_seed42 |hat-start + hat-ref   |   45.840|               0.770|          0.045|           0.016|      0.710|         0|                   5|                  5|                 0|FALSE        |NA            |
+    |screen_nf5_seed42 |hat-ref + ref-start   |   45.962|               0.766|          0.045|           0.016|      0.675|         0|                   5|                  5|                 0|FALSE        |NA            |
+
+``` r
+f_grid <- latest_csv("^mofa_nf_seed_grid_.*\\.csv$")
+if (!is.na(f_grid)) {
+  print(kable(read.csv(f_grid), digits = 3, caption = basename(f_grid)))
+} else cat("mofa_nf_seed_grid_<RUN_TAG>.csv not found in data/: see document 01, Step 5.\n")
+```
+
+    Table: mofa_nf_seed_grid_22Oct2026.csv
+
+    | nf| total_r2|total_r2_sd | max_factor_cor| dropped| r2_gain| seed_stability|
+    |--:|--------:|:-----------|--------------:|-------:|-------:|--------------:|
+    |  3|   35.165|NA          |          0.039|       0|      NA|              1|
+    |  4|   38.237|NA          |          0.034|       0|   3.071|              1|
+    |  5|   45.840|NA          |          0.045|       0|   7.604|              1|
+    |  6|   48.218|NA          |          0.042|       0|   2.378|              1|
+
+``` r
+cat(sprintf("Bundle: configuration %s; factors tested %s; seeds %s\n",
+            paste(names(manifest$configuration), collapse = ", "),
+            paste(manifest$nf_grid, collapse = ", "), paste(manifest$seeds, collapse = ", ")))
+```
+
+    Bundle: configuration hat-ref + hat-start; factors tested 3, 4, 5, 6; seeds 1, 7, 42, 123, 2024
+
+``` r
+cat("Factor matching: best_factor_match() in document 01 pairs each factor with the factor of the\n",
+    "other model of highest |Pearson r| between scores; the r >= [0.999] value is the smallest\n",
+    "diagonal value of the matrix printed in document 01, Step 4 (not saved to a file).\n")
+```
+
+    Factor matching: best_factor_match() in document 01 pairs each factor with the factor of the
+     other model of highest |Pearson r| between scores; the r >= [0.999] value is the smallest
+     diagonal value of the matrix printed in document 01, Step 4 (not saved to a file).
+
+``` r
+cat("\n== VERIFY 3: silhouette, UMAP, plotted contrast ==\n")
+```
+
+    == VERIFY 3: silhouette, UMAP, plotted contrast ==
+
+``` r
+cat(sprintf("Routes: hclust(Ward.D2) on 1 - Pearson correlation of the factor scores; k = %d\n", HC_K))
+```
+
+    Routes: hclust(Ward.D2) on 1 - Pearson correlation of the factor scores; k = 7
+
+``` r
+cat("Silhouette: cluster::silhouette() on the same distance, mean width per k:\n")
+```
+
+    Silhouette: cluster::silhouette() on the same distance, mean width per k:
+
+``` r
+print(kable(k_check, digits = 3, row.names = FALSE))
+```
+
+    |  k| mean_silhouette| smallest_route| single_routes| merge_height|
+    |--:|---------------:|--------------:|-------------:|------------:|
+    |  2|           0.547|             11|             0|        4.218|
+    |  3|           0.630|              3|             0|        2.668|
+    |  4|           0.650|              3|             0|        2.265|
+    |  5|           0.720|              2|             0|        1.590|
+    |  6|           0.735|              2|             0|        1.065|
+    |  7|           0.710|              1|             2|        0.574|
+    |  8|           0.663|              1|             3|        0.538|
+    |  9|           0.618|              1|             3|        0.310|
+    | 10|           0.660|              1|             3|        0.299|
+
+``` r
+cat("UMAP (umap package):\n")
+```
+
+    UMAP (umap package):
+
+``` r
+show_list(unclass(umap_config), c("n_neighbors", "n_components", "metric", "min_dist", "n_epochs", "random_state"))
+```
+
+      n_neighbors              10
+      n_components             2
+      metric                   euclidean
+      min_dist                 0.1
+      n_epochs                 200
+      random_state             42
+
+``` r
+dbase <- lock$delta_w_traj - lock$delta_w_conv
+cat(sprintf("Plotted contrast in the figure: delta_w_traj = estimate - start (w_hat - w_start).\n  Check: (hat - start) - (hat - ref) equals the stored ref - start: %s\n",
+            isTRUE(all.equal(dbase, lock$delta_w_base, check.attributes = FALSE))))
+```
+
+    Plotted contrast in the figure: delta_w_traj = estimate - start (w_hat - w_start).
+      Check: (hat - start) - (hat - ref) equals the stored ref - start: TRUE
+
+``` r
+cat("\n== VERIFY 4: DIABLO ==\n")
+```
+
+    == VERIFY 4: DIABLO ==
+
+``` r
+cat(sprintf("mixOmics %s, block.splsda(); outcome: routes with >= %d trajectories (%d routes, %d trajectories)\n",
+            as.character(packageVersion("mixOmics")), MIN_GROUP_N, nlevels(y3), length(y3)))
+```
+
+    mixOmics 6.37.0, block.splsda(); outcome: routes with >= 2 trajectories (5 routes, 30 trajectories)
+
+``` r
+cat(sprintf("Blocks: %s (variables: %s)\n", paste(names(X3), collapse = ", "),
+            paste(sapply(X3, ncol), collapse = ", ")))
+```
+
+    Blocks: trajectory, convergence, clinical (variables: 10000, 10000, 17)
+
+``` r
+cat("Design matrix:\n"); print(design3)
+```
+
+    Design matrix:
+
+                trajectory convergence clinical
+    trajectory         0.0         0.1      0.1
+    convergence        0.1         0.0      0.1
+    clinical           0.1         0.1      0.0
+
+``` r
+cat(sprintf("Components: %d; keepX per component: trajectory %d, convergence %d, clinical %d; max.iter 1000\n",
+            LOAD_NCOMP, LOAD_KEEPX, LOAD_KEEPX, min(KEEP_CLIN, ncol(X3$clinical))))
+```
+
+    Components: 2; keepX per component: trajectory 20, convergence 20, clinical 10; max.iter 1000
+
+``` r
+cat("No tuning (keepX fixed) and no resampling (no tune()/perf()): the analysis is descriptive.\n")
+```
+
+    No tuning (keepX fixed) and no resampling (no tune()/perf()): the analysis is descriptive.
+
+``` r
+cat("The bacteria 'selected by DIABLO' in the equifinality analysis come from the two-block model\n",
+    "(trajectory + convergence), same settings, without the clinical block.\n")
+```
+
+    The bacteria 'selected by DIABLO' in the equifinality analysis come from the two-block model
+     (trajectory + convergence), same settings, without the clinical block.
+
+``` r
+cat("\n== VERIFY 5: cutoff of the strict groups ==\n")
+```
+
+    == VERIFY 5: cutoff of the strict groups ==
+
+``` r
+cut_chk <- sapply(FACTOR_NAMES, function(fc) {
+  z <- abs(factors_matrix[, fc])
+  c(threshold = unname(quantile(z, STRICT_QUANT)), median_abs_score = median(z))
+})
+print(kable(t(cut_chk), digits = 4,
+            caption = sprintf("STRICT_QUANT = %.2f: threshold = median absolute score; groups need >= %d trajectories",
+                              STRICT_QUANT, STRICT_MIN_N)))
+```
+
+    Table: STRICT_QUANT = 0.50: threshold = median absolute score; groups need >= 3 trajectories
+
+    |        | threshold| median_abs_score|
+    |:-------|---------:|----------------:|
+    |Factor1 |    0.4731|           0.4731|
+    |Factor2 |    0.6558|           0.6558|
+    |Factor3 |    0.3481|           0.3481|
+    |Factor4 |    0.4363|           0.4363|
+    |Factor5 |    0.1907|           0.1907|
+
+``` r
+cat("\n== VERIFY 6: scaling constant, preprocessing, eligible and ranked taxa ==\n")
+```
+
+    == VERIFY 6: scaling constant, preprocessing, eligible and ranked taxa ==
+
+``` r
+cat("Contribution of feature j to trajectory i: C_ij = (Y_ij - mean_j(Y)) * W_jk, with Y the scaled\n",
+    "views of the bundle (as fed to MOFA2) and the mean over the 32 trajectories (MOFA2 centring);\n",
+    "summed over the features of a bacterium, per view.\n")
+```
+
+    Contribution of feature j to trajectory i: C_ij = (Y_ij - mean_j(Y)) * W_jk, with Y the scaled
+     views of the bundle (as fed to MOFA2) and the mean over the 32 trajectories (MOFA2 centring);
+     summed over the features of a bacterium, per view.
+
+``` r
+cat("Scaling constant b_k: least squares through the origin of the 32 scores on the summed\n",
+    "contributions, z_ik ~ b_k * sum_j C_ij (lm(z ~ 0 + total)).\n")
+```
+
+    Scaling constant b_k: least squares through the origin of the 32 scores on the summed
+     contributions, z_ik ~ b_k * sum_j C_ij (lm(z ~ 0 + total)).
+
+``` r
+print(kable(bind_rows(lapply(FACTOR_NAMES, function(fc) {
+  sc <- contrib_scale(fc); data.frame(factor = fc, b = sc$b, r = sc$r, max_gap = sc$max_gap)
+})), digits = 4, row.names = FALSE, caption = "Scaling constant, correlation and largest gap per factor"))
+```
+
+    Table: Scaling constant, correlation and largest gap per factor
+
+    |factor  |      b|      r| max_gap|
+    |:-------|------:|------:|-------:|
+    |Factor1 | 0.0016| 0.9949|  0.6293|
+    |Factor2 | 0.0016| 0.9729|  0.5616|
+    |Factor3 | 0.0012| 0.9713|  0.4321|
+    |Factor4 | 0.0010| 0.9476|  0.5793|
+    |Factor5 | 0.0008| 0.9710|  0.3141|
+
+``` r
+cat("Eligible: a bacterium is present in a trajectory and view if any of its features is non-zero.\n",
+    "Ranked: within each trajectory, bacterium-view combinations by contribution x sign(score).\n")
+```
+
+    Eligible: a bacterium is present in a trajectory and view if any of its features is non-zero.
+     Ranked: within each trajectory, bacterium-view combinations by contribution x sign(score).
+
+``` r
+cat("\n== VERIFY 7: individual taxa, DIABLO mapping, signs, zero denominators ==\n")
+```
+
+    == VERIFY 7: individual taxa, DIABLO mapping, signs, zero denominators ==
+
+``` r
+ind <- strict_ranks %>%
+  inner_join(strict_all %>% filter(top == EQ_RANK_STRONG, pattern == "trajectory-specific") %>%
+               select(factor, route, end, view, taxon), by = c("factor", "route", "end", "view", "taxon"))
+cat(sprintf(paste0("A bacterium labelled individual in a group counts as individual for a trajectory only where it\n",
+                   "  ranks in that trajectory's top %d: %d of %d bacterium x trajectory cases; the other %d go to 'other bacteria'.\n"),
+            EQ_RANK_STRONG, sum(ind$rank <= EQ_RANK_STRONG), nrow(ind), sum(ind$rank > EQ_RANK_STRONG)))
+```
+
+    A bacterium labelled individual in a group counts as individual for a trajectory only where it
+      ranks in that trajectory's top 10: 216 of 706 bacterium x trajectory cases; the other 490 go to 'other bacteria'.
+
+``` r
+cat(sprintf("DIABLO mapping: by species name, any view and component; %d species selected.\n",
+            n_distinct(diablo_route$species)))
+```
+
+    DIABLO mapping: by species name, any view and component; 5 species selected.
+
+``` r
+cat("Individual fraction: max(s*individual, 0) / (max(s*core, 0) + max(s*individual, 0)), s = sign of the score.\n")
+```
+
+    Individual fraction: max(s*individual, 0) / (max(s*core, 0) + max(s*individual, 0)), s = sign of the score.
+
+``` r
+cat(sprintf("Zero denominators (individual fraction undefined): %d of %d trajectory x factor cases (NaN), left out of the group medians.\n",
+            sum(is.na(eq_weight$individual_fraction)), nrow(eq_weight)))
+```
+
+    Zero denominators (individual fraction undefined): 0 of 58 trajectory x factor cases (NaN), left out of the group medians.
 
 # Session information
 

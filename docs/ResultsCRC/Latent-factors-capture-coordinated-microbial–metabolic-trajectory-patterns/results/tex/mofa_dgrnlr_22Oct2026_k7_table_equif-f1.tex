@@ -1,0 +1,50 @@
+\begin{table*}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Same position, different bacteria: two trajectories of Route~4 at the low end of Factor~1.} Trajectories hea9\_pat1 and hea19\_pat1 both land on attractor pat1 (scores $-0.83$ and $-0.86$). The reconstructed score of each trajectory is split into the contribution of the route-core bacteria of its group (the trajectories of Route~4 at the low end of Factor~1; route core: among the 10 strongest contributors of at least two thirds of the group's trajectories: \textit{S. thermophilus LMG 18311}, \textit{B. ovatus ATCC 8483}, \textit{[Clostridium] nexile DSM 1787}, \textit{B. uniformis ATCC 8492}, \textit{P. vulgatus ATCC 8482}, \textit{B. eggerthii DSM 20697}), of its individual bacteria (among its 10 strongest contributors but among those of fewer than half of the group's trajectories, and not selected by the discriminant analysis of routes; the same bacterium can therefore be individual in a few trajectories of a group), and of all other bacteria. Contributions are centred feature values multiplied by the factor weights, summed over the bacterium's metabolites and expressed in units of the score (one constant per factor); their sum approximates the score. All route-core and individual bacteria are listed, with the view, the metabolite through which each contributes most, its role in the trajectory, its rank among the bacteria present in the trajectory (ordered by their contribution towards the trajectory's end of the factor; a route-core bacterium pulling the trajectory away from its position therefore has a high rank) and its contribution. When some of a part's bacteria pull the trajectory away from its position, the part is split into the bacteria pushing towards it and those pulling away, whose contributions add up to the part's net contribution. Bold: among the 5 strongest contributors of one trajectory but not of the other (overlap of their 5 strongest contributors: 0.25). In the convergence view, contributions reflect differences between the estimated and the attractor community.}
+\label{tab:equif-f1}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.9cm} r r@{}}
+\toprule
+Bacterium & View & Main metabolite & Role & Rank & Contrib. \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{hea9\_pat1} (typical): Factor~1 score $-0.83$} \\
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\textbf{Route core (net)}} & \textbf{\boldmath$-0.44$} \\
+\multicolumn{5}{@{}l}{\quad towards the position} & $-0.44$ \\
+\qquad \textit{B. eggerthii DSM 20697} & traj. & Acetyl-CoA & Shared, kept & 1 & $-0.18$ \\
+\qquad \textbf{\textit{S. thermophilus LMG 18311}} & conv. & Thioredoxin & Shared, kept & 2 & $-0.07$ \\
+\qquad \textit{B. uniformis ATCC 8492} & traj. & S-Adenosyl-L-homocysteine & Shared, kept & 4 & $-0.05$ \\
+\qquad \textbf{\textit{B. ovatus ATCC 8483}} & conv. & beta-D-Glucose & Patient only, missed & 5 & $-0.05$ \\
+\qquad \textit{P. vulgatus ATCC 8482} & traj. & S-Adenosyl-L-homocysteine & Shared, kept & 6 & $-0.05$ \\
+\qquad \textit{[Clostridium] nexile DSM 1787} & conv. & alpha-D-Ribose 1-phosphate & Patient only, missed & 7 & $-0.04$ \\
+\multicolumn{5}{@{}l}{\quad away from the position} & $+0.00$ \\
+\qquad \emph{none} & & & & & \\
+\multicolumn{5}{@{}l}{\textbf{Individual}} & \textbf{\boldmath$-0.10$} \\
+\quad \textbf{\textit{S. copri DSM 18205}} & traj. & Ammonia & Start only, dropped & 3 & $-0.06$ \\
+\quad \textit{P. merdae ATCC 43184} & traj. & Acetyl-CoA & Start only, dropped & 8 & $-0.02$ \\
+\quad \textit{E. coli K-12 MG1655} & conv. & Ammonia & Shared, kept & 9 & $-0.02$ \\
+\multicolumn{5}{@{}l}{\textbf{All other bacteria}} & $-0.35$ \\
+\multicolumn{5}{@{}l}{Sum (reconstructed score)} & $-0.89$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{hea19\_pat1}: Factor~1 score $-0.86$} \\
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\textbf{Route core (net)}} & \textbf{\boldmath$-0.04$} \\
+\multicolumn{5}{@{}l}{\quad towards the position} & $-0.30$ \\
+\qquad \textit{B. eggerthii DSM 20697} & traj. & Acetyl-CoA & Shared, kept & 1 & $-0.17$ \\
+\qquad \textit{B. uniformis ATCC 8492} & traj. & S-Adenosyl-L-homocysteine & Shared, kept & 4 & $-0.05$ \\
+\qquad \textit{[Clostridium] nexile DSM 1787} & conv. & alpha-D-Ribose 1-phosphate & Patient only, missed & 7 & $-0.04$ \\
+\qquad \textit{P. vulgatus ATCC 8482} & traj. & S-Adenosyl-L-homocysteine & Shared, kept & 10 & $-0.03$ \\
+\multicolumn{5}{@{}l}{\quad away from the position} & $+0.26$ \\
+\qquad \textit{B. ovatus ATCC 8483} & conv. & beta-D-Glucose & Shared, kept & 128 & $+0.19$ \\
+\qquad \textit{S. thermophilus LMG 18311} & conv. & Thioredoxin & Patient only, missed & 127 & $+0.07$ \\
+\multicolumn{5}{@{}l}{\textbf{Individual}} & \textbf{\boldmath$-0.21$} \\
+\quad \textbf{\textit{B. xylanisolvens SD CC 1b}} & conv. & Ammonia & Patient only, missed & 2 & $-0.07$ \\
+\quad \textbf{\textit{B. caccae ATCC 43185}} & conv. & D-Galactose & Start only, kept & 3 & $-0.06$ \\
+\quad \textbf{\textit{R. sp. 5 1 39BFAA}} & conv. & S-Adenosyl-L-homocysteine & Patient only, missed & 5 & $-0.04$ \\
+\quad \textit{S. copri DSM 18205} & traj. & Ammonia & Start only, dropped & 9 & $-0.04$ \\
+\multicolumn{5}{@{}l}{\textbf{All other bacteria}} & $-0.43$ \\
+\multicolumn{5}{@{}l}{Sum (reconstructed score)} & $-0.68$ \\
+\bottomrule
+\end{tabularx}
+\end{table*}
