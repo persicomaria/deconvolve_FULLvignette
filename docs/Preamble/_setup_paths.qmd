@@ -1,0 +1,52 @@
+## Setup
+
+Paths are found from the location of this document, so the repository
+can be cloned anywhere. Set the environment variable
+`PROJECT_ROOT_OVERRIDE` [TODO: final name] to point to the project
+folder explicitly.
+
+```{r setup}
+# ── Paths: found from the location of this document, no path to edit ─────────
+# The folder of this document, however it is run: Quarto/knitr render, RStudio,
+# source("...R"), Rscript, or the working directory as a last resort. knitr is
+# asked first: under `quarto render`, --file= points to Quarto's own R script.
+get_script_dir <- function() {
+  inp <- tryCatch(knitr::current_input(dir = TRUE), error = function(e) NULL)   # 1. render
+  if (!is.null(inp) && nzchar(inp) && file.exists(inp))
+    return(dirname(normalizePath(inp, winslash = "/", mustWork = FALSE)))
+  for (i in rev(seq_len(sys.nframe()))) {                                       # 2. source("file.R")
+    f <- sys.frame(i)$ofile
+    if (!is.null(f) && nzchar(f)) return(dirname(normalizePath(f, winslash = "/", mustWork = FALSE)))
+  }
+  file_arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)   # 3. Rscript file.R
+  if (length(file_arg) > 0)
+    return(dirname(normalizePath(sub("^--file=", "", file_arg[1]), winslash = "/", mustWork = FALSE)))
+  if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) {   # 4. RStudio, line by line
+    path <- rstudioapi::getActiveDocumentContext()$path
+    if (!is.null(path) && nzchar(path))
+      return(dirname(normalizePath(path, winslash = "/", mustWork = FALSE)))
+  }
+  normalizePath(getwd(), winslash = "/", mustWork = FALSE)                       # 5. fallback
+}
+
+# Project root: the first folder, from the document upwards, that contains both
+# data/ and src/ (e.g. .../PROJECT/docs/1_Preamble -> .../PROJECT).
+# Set the environment variable PROJECT_ROOT_OVERRIDE to override.
+find_project_root <- function(start, max_up = 6) {
+  env <- Sys.getenv("PROJECT_ROOT_OVERRIDE")
+  if (nzchar(env)) return(normalizePath(env, winslash = "/", mustWork = TRUE))
+  d <- normalizePath(start, winslash = "/", mustWork = FALSE)
+  for (i in 0:max_up) {
+    if (dir.exists(file.path(d, "data")) && dir.exists(file.path(d, "src"))) return(d)
+    up <- dirname(d); if (identical(up, d)) break; d <- up
+  }
+  stop("No folder with data/ and src/ found above ", start,
+       ". Set PROJECT_ROOT_OVERRIDE to the project folder.")
+}
+
+SCRIPT_DIR   <- get_script_dir()
+PROJECT_ROOT <- find_project_root(SCRIPT_DIR)
+SRC_DIR      <- file.path(PROJECT_ROOT, "src")
+DATA_DIR     <- file.path(PROJECT_ROOT, "data")
+FIG_DIR      <- file.path(PROJECT_ROOT, "figures")
+```
