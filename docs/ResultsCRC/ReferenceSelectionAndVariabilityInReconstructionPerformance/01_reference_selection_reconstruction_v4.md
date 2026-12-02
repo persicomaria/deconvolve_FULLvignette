@@ -1,31 +1,59 @@
----
-title: "Reference selection and variability in reconstruction performance"
-format:
-  gfm:
-    toc: true
-    toc-depth: 3
-execute:
-  echo: true
-  warning: true
-  message: false
-params:
-  work_dir: "../../.."
-  chapter_dir: "docs/ResultsCRC/ReferenceSelectionAndVariabilityInReconstructionPerformance/"
-  data_dcnvlt_dir: "data/dcvltn_results_2Oct2026"
-  data_dir: "data/"
-  plot_function: "src/plot_reconstruction_pca_v3.R"
-  output_dir: "docs/ResultsCRC/ReferenceSelectionAndVariabilityInReconstructionPerformance/results"
----
+# Reference selection and variability in reconstruction performance
 
-This document recomputes the analysis of all 32 healthy starting individuals and 22 CRC references (704 pairs), exports the tables and profiles, and saves all figures as PNG files at 300 dpi.
 
-Save this document in `docs/ResultsCRC/ReferenceSelectionAndVariabilityInReconstructionPerformance/`. The default `work_dir: "../../.."` locates the repository root relative to this document; it can also be set to an absolute local repository path. All other path parameters are relative to `work_dir`. The plotting function is read from `src/`, and input files and annotations from `data/`.
+- [Workflow overview](#workflow-overview)
+- [Inputs](#inputs)
+- [Outputs](#outputs)
+- [Assumptions](#assumptions)
+- [Methodological decisions](#methodological-decisions)
+- [Main functions](#main-functions)
+- [Analysis](#analysis)
+  - [Packages and settings](#packages-and-settings)
+  - [Locate and load reconstruction
+    results](#locate-and-load-reconstruction-results)
+  - [Initial distances and saved
+    profiles](#initial-distances-and-saved-profiles)
+  - [Reference selection and pairwise
+    associations](#reference-selection-and-pairwise-associations)
+  - [Manuscript tables](#manuscript-tables)
+  - [Figure: initial distances and reconstruction
+    errors](#figure-initial-distances-and-reconstruction-errors)
+  - [Cohort PCA inputs](#cohort-pca-inputs)
+  - [Figure: microbial compositions](#figure-microbial-compositions)
+  - [Figure “metabolic-potential PCA”: metabolic-potential
+    profiles](#figure-metabolic-potential-pca-metabolic-potential-profiles)
+  - [Figure “metabolic-potential PCA”: reference-specific
+    panels](#figure-metabolic-potential-pca-reference-specific-panels)
+  - [Figure: hea27 reconstructed towards all
+    references](#figure-hea27-reconstructed-towards-all-references)
+  - [Figure: reconstruction errors for
+    hea27](#figure-reconstruction-errors-for-hea27)
+  - [Additional reference-performance
+    overview](#additional-reference-performance-overview)
+  - [Numerical summary and session
+    information](#numerical-summary-and-session-information)
 
-The three reusable `.rdata` files are saved in the repository's `data/` directory. Chapter tables and session information are saved in the chapter's `results/` directory, and PNG figures in its `figures/` directory. The rendered Markdown uses relative `figures/...png` links. Upload the `.qmd`, rendered `.md` and `figures/` together, preserving their directory structure.
+This document recomputes the analysis of all 32 healthy starting
+individuals and 22 CRC references (704 pairs), exports the tables and
+profiles, and saves all figures as PNG files at 300 dpi.
+
+Save this document in
+`docs/ResultsCRC/ReferenceSelectionAndVariabilityInReconstructionPerformance/`.
+The default `work_dir: "../../.."` locates the repository root relative
+to this document; it can also be set to an absolute local repository
+path. All other path parameters are relative to `work_dir`. The plotting
+function is read from `src/`, and input files and annotations from
+`data/`.
+
+The three reusable `.rdata` files are saved in the repository’s `data/`
+directory. Chapter tables and session information are saved in the
+chapter’s `results/` directory, and PNG figures in its `figures/`
+directory. The rendered Markdown uses relative `figures/...png` links.
+Upload the `.qmd`, rendered `.md` and `figures/` together, preserving
+their directory structure.
 
 # Workflow overview
 
-````{=markdown}
 ```mermaid
 ---
 config:
@@ -51,28 +79,31 @@ pooled Spearman associations`"]
     F --> I
     G --> J["`PNG figures and rendered Markdown`"]
 ```
-````
 
 # Inputs
 
-All file parameters except `work_dir` are relative to the repository root. The workflow loads its inputs from disk; no analysis objects need to be present in the R environment beforehand.
+All file parameters except `work_dir` are relative to the repository
+root. The workflow loads its inputs from disk; no analysis objects need
+to be present in the R environment beforehand.
 
 | Input | File / object | Description |
-| ----- | ------------- | ----------- |
+|----|----|----|
 | Pairwise reconstruction results | `data/dcvltn_results_2Oct2026/`: `.rda` or `.rdata` files containing `res` | One completed reconstruction for each of the 32 healthy × 22 CRC pairs; filenames contain `heaX_patY`. The directory is searched recursively. |
 | Microbial-composition vectors | `res$wStart`, `res$wHat`, `res$wRef` | Named taxon-abundance vectors for the starting, reconstructed and reference communities. |
 | Metabolic-potential vectors | `res$dStart`, `res$dHat`, `res$dRef` | Named feature vectors for the corresponding metabolic-potential profiles. |
 | Approximation error | `res$predErr` | Scalar reconstruction error produced by the upstream reconstruction workflow. It is read directly, rather than recalculated here. |
 | Taxon labels | `data/newNAMS.rda`: `newNAMS` | Named vector mapping taxon IDs to readable labels for loading annotations. |
 | Metabolite labels | `data/CHEMnamsKEGGCMPD.rda`: `CHEMnamsKEGGCMPD` | Named vector mapping metabolic-feature IDs to readable labels for loading annotations. |
-| PCA plotting function | `src/plot_reconstruction_pca_v3.R`: `plot_reconstruction_pca()` | Shared drawing function for both composition and metabolic-potential PCA plots. |
+| PCA plotting function | `src/plot_reconstruction_pca_v4.R`: `plot_reconstruction_pca()` | Shared drawing function for both composition and metabolic-potential PCA plots. |
 
 # Outputs
 
-Shared R objects are saved in `data/`. Chapter tables and session information are saved in `chapter_dir/results/`; all figures are saved in `chapter_dir/figures/`.
+Shared R objects are saved in `data/`. Chapter tables and session
+information are saved in `chapter_dir/results/`; all figures are saved
+in `chapter_dir/figures/`.
 
 | Output | Type | Description |
-| ------ | ---- | ----------- |
+|----|----|----|
 | `pairwise_reconstruction_errors_and_distances.rdata` | Shared R data file | `pred_err_matrix`, `Ddist` and `Wdist`: 32 × 22 matrices of approximation errors and initial distances. |
 | `pairwise_reconstruction_metabolic_profiles.rdata` | Shared R data file | `D_start`, `D_ref` and `D_hat`: metabolic-potential matrices and the feature × healthy × reference reconstruction array. |
 | `pairwise_reconstruction_composition_profiles.rdata` | Shared R data file | `W_start`, `W_ref` and `W_hat`: composition matrices and the taxon × healthy × reference reconstruction array. |
@@ -81,43 +112,60 @@ Shared R objects are saved in `data/`. Chapter tables and session information ar
 | `correlation_summary.tsv` | Chapter table | Pooled Spearman coefficients, nominal p-values and the number of pairs. |
 | `reference_performance_summary.tsv` | Chapter table | Selection frequency and mean, median, minimum, maximum and cumulative error for each CRC reference. |
 | `hea27_reference_errors.tsv` | Chapter table | Errors, initial distances and their ranks across all 22 CRC references for hea27. |
-| `Figure9_pairwise_reconstruction.png` | PNG | Error matrix and the two error–distance scatter plots. |
-| `Figure10_microbiome_PCA.png` | PNG | Cohort PCA of starting, best-reconstructed and reference microbial compositions. |
-| `Figure11-v2_metabolic_PCA.png` | PNG | Corresponding cohort PCA of metabolic-potential profiles. |
-| `Figure11-patY_metabolic_PCA.png` | PNG, one per best reference | The same cohort PCA highlighting triplets associated with one best-performing reference. |
-| `Figure11_metabolic_PCA_3x3.png` | PNG | Combined reference-specific panels with a shared legend. |
-| `Figure12_hea27_metabolic_PCA.png` | PNG | Separate PCA of hea27 and its reconstructions towards all CRC references. |
-| `Figure13_hea27_errors.png` | PNG | Approximation errors for hea27, ordered from largest to smallest. |
+| `Figure_pairwise_reconstruction.png` | PNG | Error matrix and the two error–distance scatter plots. |
+| `Figure_microbiome_PCA.png` | PNG | Cohort PCA of starting, best-reconstructed and reference microbial compositions. |
+| `Figure_metabolic_PCA.png` | PNG | Corresponding cohort PCA of metabolic-potential profiles. |
+| `Figure-patY_metabolic_PCA.png` | PNG, one per best reference | The same cohort PCA highlighting triplets associated with one best-performing reference. |
+| `Figure_metabolic_PCA_3x3.png` | PNG | Combined reference-specific panels with a shared legend. |
+| `Figure_hea27_metabolic_PCA.png` | PNG | Separate PCA of hea27 and its reconstructions towards all CRC references. |
+| `Figure_hea27_errors.png` | PNG | Approximation errors for hea27, ordered from largest to smallest. |
 | `Figure_reference_performance.png` | PNG | Number of healthy individuals for which each CRC reference is selected as best. |
 | `sessionInfo.txt` | Text | R version, platform and loaded package versions. |
 | `01_reference_selection_reconstruction.md` | GitHub-flavoured Markdown | Executed analysis with code, tables and relative links to PNG figures. |
 
 # Assumptions
 
-- Upstream reconstruction has completed for all 704 pairs. The result directory contains exactly the required pairwise files, with one file per pair and no unrelated `.rda` or `.rdata` files.
-- Each file contains `res` with all seven required components listed under Inputs. `predErr` is finite and uses the same definition across pairs.
-- Taxon and metabolic-feature IDs are unique and consistent across files. Feature order may differ: vectors are aligned by name when loaded. The first result defines the feature sets used throughout.
-- A starting profile is identical across references for the same healthy individual; a reference profile is identical across healthy individuals for the same CRC individual. The script assigns these repeated profiles without performing consistency checks.
-- Composition values are finite, non-negative and expressed in consistent units. The upstream processing and reconstruction used a common taxon set and abundance convention.
-- Metabolic profiles are finite and use the same feature definitions and units across starts, reconstructions and references. No alternative metabolic matrix is reconstructed here.
-- The annotations and plotting function are available at the configured paths. R packages `corrplot`, `compositions`, `ggplot2`, `ggrepel`, `patchwork` and `knitr`, and Quarto, are installed.
-- The document is stored in the configured chapter directory, and the export directories are writable. The fixed 3 × 3 layout is intended for the nine best-performing references in this dataset.
+- Upstream reconstruction has completed for all 704 pairs. The result
+  directory contains exactly the required pairwise files, with one file
+  per pair and no unrelated `.rda` or `.rdata` files.
+- Each file contains `res` with all seven required components listed
+  under Inputs. `predErr` is finite and uses the same definition across
+  pairs.
+- Taxon and metabolic-feature IDs are unique and consistent across
+  files. Feature order may differ: vectors are aligned by name when
+  loaded. The first result defines the feature sets used throughout.
+- A starting profile is identical across references for the same healthy
+  individual; a reference profile is identical across healthy
+  individuals for the same CRC individual. The script assigns these
+  repeated profiles without performing consistency checks.
+- Composition values are finite, non-negative and expressed in
+  consistent units. The upstream processing and reconstruction used a
+  common taxon set and abundance convention.
+- Metabolic profiles are finite and use the same feature definitions and
+  units across starts, reconstructions and references. No alternative
+  metabolic matrix is reconstructed here.
+- The annotations and plotting function are available at the configured
+  paths. R packages `corrplot`, `compositions`, `ggplot2`, `ggrepel`,
+  `patchwork` and `knitr`, and Quarto, are installed.
+- The document is stored in the configured chapter directory, and the
+  export directories are writable. The fixed 3 × 3 layout is intended
+  for the nine best-performing references in this dataset.
 
 # Methodological decisions
 
 | Decision | Rationale and implementation |
-| -------- | ---------------------------- |
+|----|----|
 | Use upstream reconstruction outputs directly | Errors and profiles are read from `res`; this workflow evaluates completed reconstructions and does not rerun the optimisation or recompute profiles from a different metabolic matrix. |
 | Full-dimensional metabolic distance | Euclidean distance is calculated from the original `dStart` and `dRef` profiles using all metabolic features. |
 | Aitchison distance for composition | A pseudocount of `1e-6` is added to every abundance before CLR transformation. Euclidean distance in CLR space measures compositional separation; explicit renormalisation before CLR is unnecessary. The same pseudocount is used for composition PCA. |
 | Select references by minimum error | For each healthy individual, the best reference minimises `predErr`. Initial distance is assessed afterwards, rather than used to select that reference. Ties are resolved by the first reference in `pat1`–`pat22` order. Distance ranks use `ties.method = "min"`. |
 | Summarise performance across references | Minimum error describes the best available reconstruction; cumulative error sums errors across all 22 references. Reference selection frequency and error summaries describe performance across healthy starts. |
 | Pooled Spearman associations | Spearman correlation describes monotonic associations without assuming linearity. Pairs share individuals, so the returned p-values are nominal and the pooled associations are interpreted descriptively. |
-| Cluster Figure 9 for display | Rows and columns are ordered separately by `hclust(dist(...))`, using Euclidean distances between error patterns and the default complete linkage. This changes display order only. A sequential yellow–orange–brown colour scale shows error magnitude; red frames mark the best reference for each start. |
+| Cluster Figure “Figure_pairwise_reconstruction” for display | Rows and columns are ordered separately by `hclust(dist(...))`, using Euclidean distances between error patterns and the default complete linkage. This changes display order only. A sequential yellow–orange–brown colour scale shows error magnitude; red frames mark the best reference for each start. |
 | PCA without feature filtering or variance scaling | All features are retained, centered and analysed with `scale. = FALSE`. This preserves the geometry of the corresponding full-dimensional Euclidean or CLR distances before projection. PC1 and PC2 represent only part of that geometry. |
 | Include each cohort reference once | Cohort PCA contains 32 starts, 32 best reconstructions and 22 unique references. Shared references are not duplicated according to their selection frequency. |
-| Separate hea27 PCA | Figure 12 fits a new PCA to 45 profiles: one start, 22 reconstructions and 22 references. Its axes are not the cohort PCA axes used in Figure 11. |
-| Select loading arrows by angular sector | One largest loading vector is selected per occupied sector: 30 degrees for composition and 20 degrees for metabolic potential. Taxa `411470` and `349741` are additionally requested in Figure 10. This selection changes annotations only; empty sectors contribute no arrows. |
+| Separate hea27 PCA | Figure “hea27 reconstructed towards all references” fits a new PCA to 45 profiles: one start, 22 reconstructions and 22 references. Its axes are not the cohort PCA axes used in Figure “metabolic-potential PCA”. |
+| Select loading arrows by angular sector | One largest loading vector is selected per occupied sector: 30 degrees for composition and 20 degrees for metabolic potential. Taxa `411470` and `349741` are additionally requested in Figure “microbial compositions”. This selection changes annotations only; empty sectors contribute no arrows. |
 | Scale loading arrows for display | With `loading_scale = NULL`, the longest selected loading vector is scaled to 85% of the largest absolute displayed score. Arrow length is a visual adjustment, not a change to the fitted PCA. |
 | Reuse PCA across reference panels | Each panel uses the same fitted cohort PCA and loading selection. Highlighted triplets retain their category colours; all other points and labels become `grey90`, preserving shapes and sizes. Connections are restricted to highlighted triplets. Loading layers are drawn above the grey background and below highlighted profiles. |
 | Preserve category symbols and colours | Starts are dark-green circles, reconstructions blue triangles, selected references orange squares and other CRC references gold squares. Reconstructed points are drawn above reference squares. |
@@ -126,14 +174,14 @@ Shared R objects are saved in `data/`. Chapter tables and session information ar
 # Main functions
 
 | Function / source | Role |
-| ----------------- | ---- |
-| `plot_reconstruction_pca()` — `src/plot_reconstruction_pca_v3.R` | Draws an existing PCA, selects and labels loading arrows, applies category styling and optionally highlights one reference's triplets. PCA fitting is performed in this document. |
+|----|----|
+| `plot_reconstruction_pca()` — `src/plot_reconstruction_pca_v3.R` | Draws an existing PCA, selects and labels loading arrows, applies category styling and optionally highlights one reference’s triplets. PCA fitting is performed in this document. |
 | `load()`, `save()` — base R | Load pairwise results and annotations; save reusable matrices and arrays. |
 | `compositions::clr()` | Transforms microbial compositions to CLR coordinates for Aitchison distances and PCA. |
-| `stats::dist()` | Computes full-dimensional Euclidean distances and distances between error patterns for Figure 9 ordering. |
+| `stats::dist()` | Computes full-dimensional Euclidean distances and distances between error patterns for Figure “Figure_pairwise_reconstruction” ordering. |
 | `stats::cor.test()` | Calculates pooled Spearman coefficients and nominal p-values. |
 | `which.min()`, `which.max()`, `rank()` — base R | Selects best and worst references and determines initial-distance and error ranks. |
-| `stats::hclust()` | Orders rows and columns of the Figure 9 error matrix by hierarchical clustering. |
+| `stats::hclust()` | Orders rows and columns of the Figure “Figure_pairwise_reconstruction” error matrix by hierarchical clustering. |
 | `stats::prcomp()` | Fits centered, unscaled PCA to cohort composition, cohort metabolic potential and hea27 metabolic potential. |
 | `corrplot::corrplot()` | Draws the pairwise approximation-error matrix. |
 | `ggplot2::ggsave()`, `grDevices::png()` | Export PCA plots and base-R plots as PNG files. |
@@ -143,38 +191,37 @@ Shared R objects are saved in `data/`. Chapter tables and session information ar
 
 # Analysis
 
-
-```{r}
-#| label: working-directory
-#| include: false
-# Resolve the repository root relative to the document, independently of getwd().
-document_dir <- dirname(normalizePath(
-  knitr::current_input(dir = TRUE), winslash = "/", mustWork = TRUE
-))
-work_dir <- path.expand(params$work_dir)
-if (!grepl("^(/|[A-Za-z]:[/\\\\])", work_dir)) {
-  work_dir <- file.path(document_dir, work_dir)
-}
-work_dir <- normalizePath(work_dir, winslash = "/", mustWork = TRUE)
-
-# Every remaining parameter is relative to the repository root.
-chapter_dir <- file.path(work_dir, params$chapter_dir)
-results_dir <- file.path(work_dir, params$data_dcnvlt_dir)
-data_dir <- file.path(work_dir, params$data_dir)
-plot_function <- file.path(work_dir, params$plot_function)
-output_dir <- file.path(work_dir, params$output_dir)
-figure_dir <- file.path(chapter_dir, "figures")
-
-# Execute chunks beside the document so figures/... links also work on GitHub.
-knitr::opts_knit$set(root.dir = chapter_dir)
-```
-
 ## Packages and settings
 
-```{r}
-#| label: settings
+``` r
 library(corrplot)
+```
+
+    corrplot 0.95 loaded
+
+``` r
 library(compositions)
+```
+
+    Welcome to compositions, a package for compositional data analysis.
+    Find an intro with "? compositions"
+
+
+    Attaching package: 'compositions'
+
+    The following objects are masked from 'package:stats':
+
+        anova, cor, cov, dist, var
+
+    The following object is masked from 'package:graphics':
+
+        segments
+
+    The following objects are masked from 'package:base':
+
+        %*%, norm, scale, scale.default
+
+``` r
 library(ggplot2)
 library(ggrepel)
 library(patchwork)
@@ -203,10 +250,7 @@ metabolic_label_map <- CHEMnamsKEGGCMPD
 
 ## Locate and load reconstruction results
 
-```{r}
-#| label: locate-results
-
-
+``` r
 result_files <- list.files(
   results_dir,
   pattern = "\\.(rda|rdata)$",
@@ -228,9 +272,7 @@ file_index <- data.frame(
 )
 ```
 
-```{r}
-#| label: load-results
-#| results: hide
+``` r
 # Each file contains res$wStart/wHat/wRef, dStart/dHat/dRef and predErr.
 # Start depends only on the healthy individual; ref depends only on the CRC one.
 # Named indexing explicitly aligns features when the vectors have different order.
@@ -274,10 +316,12 @@ rm(loaded, res)
 
 ## Initial distances and saved profiles
 
-Metabolic-potential distance is the Euclidean distance between the original profiles. Aitchison distance is the Euclidean distance between CLR-transformed compositions. The three reusable `.rdata` exports are written to the repository’s `data` directory for subsequent analyses.
+Metabolic-potential distance is the Euclidean distance between the
+original profiles. Aitchison distance is the Euclidean distance between
+CLR-transformed compositions. The three reusable `.rdata` exports are
+written to the repository’s `data` directory for subsequent analyses.
 
-```{r}
-#| label: distances-and-profiles
+``` r
 D_all_dist <- as.matrix(stats::dist(t(cbind(D_start, D_ref))))
 Ddist <- D_all_dist[healthy_names, reference_names, drop = FALSE]
 
@@ -314,10 +358,11 @@ save(
 
 ## Reference selection and pairwise associations
 
-The pooled correlations are descriptive: pairs share healthy individuals and CRC references, so the nominal p-values do not assume the dependence structure of these data.
+The pooled correlations are descriptive: pairs share healthy individuals
+and CRC references, so the nominal p-values do not assume the dependence
+structure of these data.
 
-```{r}
-#| label: reference-selection
+``` r
 expected_pairs <- expand.grid(
   healthy = healthy_names,
   reference = reference_names,
@@ -339,13 +384,20 @@ cat(
   "Spearman rho: approximation error vs metabolic-potential distance =",
   round(rho_d$estimate, 2), "\n"
 )
+```
 
+    Spearman rho: approximation error vs metabolic-potential distance = 0.32 
+
+``` r
 cat(
   "Spearman rho: approximation error vs Aitchison distance =",
   round(rho_w$estimate, 2), "\n"
 )
+```
 
+    Spearman rho: approximation error vs Aitchison distance = 0.49 
 
+``` r
 # P-values are nominal: the 704 pairs share individuals, so these are descriptive
 # pooled associations, not 704 independent observations.
 
@@ -400,8 +452,7 @@ hea27_closest_d <- hea27_errors[which.min(hea27_errors$d_distance), ]
 
 ## Manuscript tables
 
-```{r}
-#| label: export-and-display-tables
+``` r
 write.table(df_pairs, file.path(output_dir, "all_pairwise_errors_and_distances.tsv"),
             sep = "\t", quote = FALSE, row.names = FALSE)
 write.table(summary_table, file.path(output_dir, "best_reference_summary.tsv"),
@@ -413,24 +464,86 @@ write.table(reference_performance_summary, file.path(output_dir, "reference_perf
 write.table(hea27_errors, file.path(output_dir, "hea27_reference_errors.tsv"),
             sep = "\t", quote = FALSE, row.names = FALSE)
 knitr::kable(summary_table, digits = 4, caption = "Table 1. Best-performing references and reconstruction errors by healthy individual.")
-knitr::kable(correlation_summary, digits = 4, caption = "Pooled Spearman associations across healthy–CRC pairs.")
+```
 
+|  | healthy | best_reference | rank_by_ddist | rank_by_wdist | min_error | worst_reference | max_error | cumulative_error | closest_reference_ddist | closest_reference_wdist |
+|:---|:---|:---|---:|---:|---:|:---|---:|---:|:---|:---|
+| 29 | hea29 | pat8 | 9 | 15 | 0.0009 | pat15 | 0.1109 | 0.6962 | pat7 | pat11 |
+| 31 | hea31 | pat8 | 9 | 4 | 0.0011 | pat6 | 0.2411 | 1.7428 | pat10 | pat7 |
+| 4 | hea4 | pat8 | 15 | 13 | 0.0022 | pat6 | 0.2434 | 0.9996 | pat21 | pat20 |
+| 14 | hea14 | pat1 | 21 | 6 | 0.0022 | pat15 | 0.1364 | 1.0157 | pat21 | pat12 |
+| 10 | hea10 | pat13 | 9 | 1 | 0.0024 | pat1 | 0.1396 | 0.8796 | pat8 | pat13 |
+| 1 | hea1 | pat17 | 7 | 2 | 0.0025 | pat6 | 0.2515 | 1.6100 | pat12 | pat18 |
+| 9 | hea9 | pat1 | 19 | 18 | 0.0026 | pat6 | 0.1559 | 0.9398 | pat4 | pat17 |
+| 22 | hea22 | pat10 | 17 | 1 | 0.0026 | pat6 | 0.2556 | 1.1117 | pat13 | pat10 |
+| 21 | hea21 | pat11 | 16 | 2 | 0.0032 | pat6 | 0.2505 | 1.0920 | pat9 | pat10 |
+| 25 | hea25 | pat1 | 20 | 19 | 0.0035 | pat6 | 0.2475 | 1.4268 | pat9 | pat13 |
+| 3 | hea3 | pat9 | 2 | 4 | 0.0036 | pat6 | 0.1516 | 1.0252 | pat7 | pat7 |
+| 12 | hea12 | pat10 | 4 | 2 | 0.0037 | pat6 | 0.2485 | 1.4499 | pat7 | pat18 |
+| 30 | hea30 | pat10 | 6 | 1 | 0.0039 | pat19 | 0.1922 | 1.6541 | pat22 | pat10 |
+| 2 | hea2 | pat1 | 21 | 9 | 0.0042 | pat14 | 0.1173 | 1.0146 | pat10 | pat10 |
+| 28 | hea28 | pat8 | 14 | 14 | 0.0042 | pat15 | 0.1156 | 0.8025 | pat10 | pat10 |
+| 8 | hea8 | pat10 | 20 | 2 | 0.0046 | pat6 | 0.2596 | 1.7312 | pat4 | pat7 |
+| 13 | hea13 | pat1 | 3 | 19 | 0.0048 | pat15 | 0.1206 | 1.1131 | pat4 | pat20 |
+| 20 | hea20 | pat9 | 4 | 4 | 0.0050 | pat15 | 0.1181 | 0.8466 | pat13 | pat17 |
+| 15 | hea15 | pat9 | 6 | 11 | 0.0052 | pat14 | 0.1164 | 0.8526 | pat16 | pat7 |
+| 6 | hea6 | pat1 | 2 | 21 | 0.0053 | pat15 | 0.1321 | 1.0744 | pat8 | pat13 |
+| 26 | hea26 | pat8 | 14 | 3 | 0.0056 | pat19 | 0.2028 | 1.5807 | pat10 | pat10 |
+| 17 | hea17 | pat1 | 21 | 17 | 0.0058 | pat14 | 0.1264 | 1.0613 | pat18 | pat13 |
+| 18 | hea18 | pat9 | 3 | 1 | 0.0064 | pat19 | 0.1989 | 1.5286 | pat7 | pat9 |
+| 24 | hea24 | pat6 | 22 | 21 | 0.0069 | pat19 | 0.1955 | 1.7819 | pat4 | pat22 |
+| 11 | hea11 | pat18 | 4 | 1 | 0.0071 | pat6 | 0.2536 | 2.0125 | pat22 | pat18 |
+| 19 | hea19 | pat1 | 19 | 21 | 0.0073 | pat6 | 0.2582 | 1.3617 | pat17 | pat7 |
+| 32 | hea32 | pat8 | 12 | 2 | 0.0083 | pat1 | 0.1300 | 1.1827 | pat16 | pat13 |
+| 7 | hea7 | pat6 | 22 | 10 | 0.0086 | pat19 | 0.2153 | 2.0752 | pat8 | pat10 |
+| 5 | hea5 | pat9 | 2 | 10 | 0.0091 | pat1 | 0.1184 | 1.1225 | pat12 | pat7 |
+| 16 | hea16 | pat10 | 7 | 9 | 0.0097 | pat6 | 0.2625 | 1.1754 | pat16 | pat22 |
+| 23 | hea23 | pat11 | 14 | 2 | 0.0099 | pat6 | 0.2435 | 1.4270 | pat8 | pat13 |
+| 27 | hea27 | pat6 | 21 | 17 | 0.0157 | pat19 | 0.2024 | 2.3484 | pat3 | pat19 |
+
+Table 1. Best-performing references and reconstruction errors by healthy
+individual.
+
+``` r
+knitr::kable(correlation_summary, digits = 4, caption = "Pooled Spearman associations across healthy–CRC pairs.")
+```
+
+| comparison            | spearman_rho | nominal_p_value | n_pairs |
+|:----------------------|-------------:|----------------:|--------:|
+| metabolic_potential   |       0.3180 |               0 |     704 |
+| composition_aitchison |       0.4885 |               0 |     704 |
+
+Pooled Spearman associations across healthy–CRC pairs.
+
+``` r
 cat("Best is initially closest in d-space:",
     sum(summary_table$best_reference == summary_table$closest_reference_ddist), "of 32\n")
+```
+
+    Best is initially closest in d-space: 0 of 32
+
+``` r
 cat("Best is initially closest in w-space:",
     sum(summary_table$best_reference == summary_table$closest_reference_wdist), "of 32\n")
+```
+
+    Best is initially closest in w-space: 5 of 32
+
+``` r
 cat("Best-reference rank ranges: d =", range(summary_table$rank_by_ddist),
     "; w =", range(summary_table$rank_by_wdist), "\n")
 ```
 
-The best-performing reference is initially nearest in metabolic-potential space for `r sum(summary_table$best_reference == summary_table$closest_reference_ddist)` of `r length(healthy_names)` starting individuals, and nearest in compositional space for `r sum(summary_table$best_reference == summary_table$closest_reference_wdist)` (`r sprintf("%.1f", 100 * mean(summary_table$best_reference == summary_table$closest_reference_wdist))`%). Its distance rank ranges from `r min(summary_table$rank_by_ddist)` to `r max(summary_table$rank_by_ddist)` in metabolic-potential space and from `r min(summary_table$rank_by_wdist)` to `r max(summary_table$rank_by_wdist)` in compositional space.
+    Best-reference rank ranges: d = 2 22 ; w = 1 21 
 
-## Figure 9: initial distances and reconstruction errors
+The best-performing reference is initially nearest in
+metabolic-potential space for 0 of 32 starting individuals, and nearest
+in compositional space for 5 (15.6%). Its distance rank ranges from 2 to
+22 in metabolic-potential space and from 1 to 21 in compositional space.
 
-```{r}
-#| label: pairwise-reconstruction
-#| out-width: "100%"
-#| fig-cap: "Figure 9. Initial similarity and reconstruction performance across healthy\u2013CRC pairs. (A) Approximation errors for all 704 pairs; red boxes mark each healthy individual\u2019s best-performing reference. (B) Initial metabolic-potential distance versus approximation error. (C) Initial Aitchison distance versus approximation error."
+## Figure: initial distances and reconstruction errors
+
+``` r
 selected_healthy <- c("hea29", "hea5", "hea27")
 highlight_colours <- c(hea29 = "#0072B2", hea5 = "#E69F00", hea27 = "#CC79A7")
 highlight_symbols <- c(hea29 = 16, hea5 = 17, hea27 = 15)
@@ -438,7 +551,7 @@ row_order <- hclust(dist(pred_err_matrix))$order
 column_order <- hclust(dist(t(pred_err_matrix)))$order
 errors_plot <- pred_err_matrix[row_order, column_order]
 
-png(file.path(figure_dir, "Figure9_pairwise_reconstruction.png"),
+png(file.path(figure_dir, "Figure_pairwise_reconstruction.png"),
     width = 15, height = 5.2, units = "in", res = png_dpi)
 layout(matrix(1:3, nrow = 1), widths = c(1.25, 1, 1))
 par(mar = c(4.5, 4.5, 2, 1))
@@ -479,17 +592,21 @@ for (panel in 1:2) {
 invisible(dev.off())
 
 knitr::include_graphics(
-  file.path("figures", "Figure9_pairwise_reconstruction.png"),
+  file.path("figures", "Figure_pairwise_reconstruction.png"),
   rel_path = FALSE
 )
 ```
 
+<img src="figures/Figure_pairwise_reconstruction.png"
+style="width:100.0%"
+alt="Initial similarity and reconstruction performance across healthy–CRC pairs. (A) Approximation errors for all 704 pairs; red boxes mark each healthy individual’s best-performing reference. (B) Initial metabolic-potential distance versus approximation error. (C) Initial Aitchison distance versus approximation error." />
+
 ## Cohort PCA inputs
 
-The cohort PCA includes 32 starting profiles, 32 reconstructions towards their best-performing references, and 22 unique CRC reference profiles.
+The cohort PCA includes 32 starting profiles, 32 reconstructions towards
+their best-performing references, and 22 unique CRC reference profiles.
 
-```{r}
-#| label: cohort-pca-inputs
+``` r
 # Only reconstructed profiles vary by selected pair; original references occur once.
 
 source(plot_function)
@@ -514,12 +631,9 @@ cohort_triplets <- data.frame(start = paste0("start:", healthy_names),
   hat = colnames(W_hat_best), ref = paste0("ref:", best_reference))
 ```
 
-## Figure 10: microbial compositions
+## Figure: microbial compositions
 
-```{r}
-#| label: microbiome-pca
-#| out-width: "100%"
-#| fig-cap: "Figure 10. PCA of CLR-transformed starting, reconstructed and reference microbial compositions, using all taxa. Loading arrows are selected by 30-degree sectors, with the two manually specified taxa added."
+``` r
 W_cohort <- cbind(W_start, W_hat_best, W_ref)
 colnames(W_cohort) <- cohort_info$id
 
@@ -542,23 +656,23 @@ figure10 <- plot_reconstruction_pca(pr_w,
                                     title = "Starting, reconstructed and reference microbial compositions"
                                     )
 
-ggsave(file.path(figure_dir, "Figure10_microbiome_PCA.png"), figure10,
+ggsave(file.path(figure_dir, "Figure_microbiome_PCA.png"), figure10,
        width = 14, height = 14, units = "in", dpi = png_dpi, device = "png")
 
 
 
 knitr::include_graphics(
-  file.path("figures", "Figure10_microbiome_PCA.png"),
+  file.path("figures", "Figure_microbiome_PCA.png"),
   rel_path = FALSE
 )
 ```
 
-## Figure 11: metabolic-potential profiles
+<img src="figures/Figure_microbiome_PCA.png" style="width:100.0%"
+alt="PCA of CLR-transformed starting, reconstructed and reference microbial compositions, using all taxa. Loading arrows are selected by 30-degree sectors, with the two manually specified taxa added." />
 
-```{r}
-#| label: metabolic-pca
-#| out-width: "100%"
-#| fig-cap: "Figure 11. PCA of starting, reconstructed and reference metabolic-potential profiles, using all features without variance scaling. Grey lines connect starting, reconstructed and best-performing reference profiles; loading arrows are selected by 20-degree sectors."
+## Figure “metabolic-potential PCA”: metabolic-potential profiles
+
+``` r
 # Native dStart/dHat/dRef are used directly; no Smat normalisation or recalculation.
 
 D_cohort <- cbind(D_start, D_hat_best, D_ref)
@@ -579,26 +693,31 @@ figure11 <- plot_reconstruction_pca(pr_d,
                                     title = "Starting, reconstructed and reference metabolic-potential profiles"
                                     )
 
-ggsave(file.path(figure_dir, "Figure11-v2_metabolic_PCA.png"), figure11,
+ggsave(file.path(figure_dir, "Figure_metabolic_PCA.png"), figure11,
        width = 14, height = 14, units = "in", dpi = png_dpi,  device = grDevices::png)
 
 
 
 
 knitr::include_graphics(
-  file.path("figures", "Figure11-v2_metabolic_PCA.png"),
+  file.path("figures", "Figure_metabolic_PCA.png"),
   rel_path = FALSE
 )
 ```
 
-## Figure 11: reference-specific panels
+<img src="figures/Figure_metabolic_PCA.png" style="width:100.0%"
+alt="PCA of starting, reconstructed and reference metabolic-potential profiles, using all features without variance scaling. Grey lines connect starting, reconstructed and best-performing reference profiles; loading arrows are selected by 20-degree sectors." />
 
-Each panel highlights the triplets sharing one best-performing reference. Other profiles and their labels remain light grey, with their original shapes and sizes. Loading arrows appear above the grey profiles and below highlighted profiles. All panels reuse the same PCA, loading selection and arrow scaling. Individual panels and the combined 3 × 3 figure are saved as PNG.
+## Figure “metabolic-potential PCA”: reference-specific panels
 
-```{r}
-#| label: metabolic-pca-reference-panels
-#| out-width: "100%"
-#| fig-cap: "Figure 11, reference-specific view. Nine panels highlighting starting profiles and reconstructions associated with each best-performing CRC reference, in the same cohort PCA space. Connections are shown only for highlighted triplets."
+Each panel highlights the triplets sharing one best-performing
+reference. Other profiles and their labels remain light grey, with their
+original shapes and sizes. Loading arrows appear above the grey profiles
+and below highlighted profiles. All panels reuse the same PCA, loading
+selection and arrow scaling. Individual panels and the combined 3 × 3
+figure are saved as PNG.
+
+``` r
 best_references <- unique(sub("^ref:", "", cohort_triplets$ref))
 figure11_panels <- list()
 
@@ -620,7 +739,7 @@ for (reference in best_references) {
     title = reference
   )
   ggsave(
-    file.path(figure_dir, paste0("Figure11-", reference, "_metabolic_PCA.png")),
+    file.path(figure_dir, paste0("Figure-", reference, "_metabolic_PCA.png")),
     figure11_panels[[reference]],
     width = 14,
     height = 14,
@@ -645,7 +764,7 @@ figure11_combined <- figure11_combined &
   theme(legend.position = "bottom")
 
 ggsave(
-  file.path(figure_dir, "Figure11_metabolic_PCA_3x3.png"),
+  file.path(figure_dir, "Figure_metabolic_PCA_3x3.png"),
   figure11_combined,
   width = 24,
   height = 24,
@@ -655,19 +774,20 @@ ggsave(
 )
 
 knitr::include_graphics(
-  file.path("figures", "Figure11_metabolic_PCA_3x3.png"),
+  file.path("figures", "Figure_metabolic_PCA_3x3.png"),
   rel_path = FALSE
 )
 ```
 
-## Figure 12: hea27 reconstructed towards all references
+<img src="figures/Figure_metabolic_PCA_3x3.png" style="width:100.0%"
+alt="Metabolic PCA reference-specific view. Nine panels highlighting starting profiles and reconstructions associated with each best-performing CRC reference, in the same cohort PCA space. Connections are shown only for highlighted triplets." />
 
-This separate PCA includes hea27, its 22 reconstructed profiles, and the 22 CRC references. Its PCA basis is fitted to these 45 profiles.
+## Figure: hea27 reconstructed towards all references
 
-```{r}
-#| label: hea27-metabolic-pca
-#| out-width: "100%"
-#| fig-cap: "Figure 12. Metabolic-potential PCA of hea27 and its reconstructions towards all 22 CRC references, using all features without variance scaling. The best-performing reference is distinguished from the other CRC references."
+This separate PCA includes hea27, its 22 reconstructed profiles, and the
+22 CRC references. Its PCA basis is fitted to these 45 profiles.
+
+``` r
 # 1 start + 22 estimates + 22 unique references = 45 profiles.
 # Only the best reference for hea27 is marked ref; the other 21 are candidate.
 
@@ -699,26 +819,26 @@ figure12 <- plot_reconstruction_pca(pr_hea27,
                                     sector_width = 20,
                                     title = "hea27 reconstructed towards all 22 CRC reference profiles")
 
-ggsave(file.path(figure_dir, "Figure12_hea27_metabolic_PCA.png"), figure12,
+ggsave(file.path(figure_dir, "Figure_hea27_metabolic_PCA.png"), figure12,
        width = 12, height = 12, units = "in", dpi = png_dpi, device = "png")
 
 #Set show_segments = TRUE in any of the three calls above to draw triplet links.
 
 knitr::include_graphics(
-  file.path("figures", "Figure12_hea27_metabolic_PCA.png"),
+  file.path("figures", "Figure_hea27_metabolic_PCA.png"),
   rel_path = FALSE
 )
 ```
 
-## Figure 13: reconstruction errors for hea27
+<img src="figures/Figure_hea27_metabolic_PCA.png" style="width:100.0%"
+alt="Metabolic-potential PCA of hea27 and its reconstructions towards all 22 CRC references, using all features without variance scaling. The best-performing reference is distinguished from the other CRC references." />
 
-```{r}
-#| label: hea27-errors
-#| out-width: "100%"
-#| fig-cap: "Figure 13. Approximation errors for hea27 across the 22 CRC references, ordered from largest to smallest. The best-performing, worst-performing and initially nearest metabolic-potential references are highlighted."
+## Figure: reconstruction errors for hea27
+
+``` r
 hea27_plot <- hea27_errors[order(-hea27_errors$approximation_error), ]
 
-png(file.path(figure_dir, "Figure13_hea27_errors.png"),
+png(file.path(figure_dir, "Figure_hea27_errors.png"),
     width = 9, height = 5.5, units = "in", res = png_dpi)
   par(mar = c(6, 4.5, 2, 1))
   plot(seq_len(nrow(hea27_plot)), hea27_plot$approximation_error, type = "o",
@@ -732,7 +852,7 @@ png(file.path(figure_dir, "Figure13_hea27_errors.png"),
     points(j, hea27_plot$approximation_error[j], pch = 21,
            bg = highlight_ref_colours[i], cex = 1.5)
   }
-  legend("topright", legend = c(paste("Best reconstruction:", hea27_best$reference),
+  legend("topright", legend = c(paste("Best reconstruction (attractor):", hea27_best$reference),
     paste("Worst reconstruction:", hea27_worst$reference),
     paste("Initially nearest in d-space:", hea27_closest_d$reference)),
     pch = 21, pt.bg = highlight_ref_colours, bty = "n", cex = 0.82)
@@ -741,19 +861,22 @@ invisible(dev.off())
 
 
 knitr::include_graphics(
-  file.path("figures", "Figure13_hea27_errors.png"),
+  file.path("figures", "Figure_hea27_errors.png"),
   rel_path = FALSE
 )
 ```
 
-For hea27, pairwise errors range from `r sprintf("%.4f", hea27_best$approximation_error)` for `r hea27_best$reference` to `r sprintf("%.4f", hea27_worst$approximation_error)` for `r hea27_worst$reference`. The cumulative error across all references is `r sprintf("%.4f", cumulative_error["hea27"])`. Its best-performing reference ranks `r hea27_best$rank_by_ddist` in initial metabolic-potential distance and `r hea27_best$rank_by_wdist` in initial compositional distance.
+<img src="figures/Figure_hea27_errors.png" style="width:100.0%"
+alt="Approximation errors for hea27 across the 22 CRC references, ordered from largest to smallest. The best-performing, worst-performing and initially nearest metabolic-potential references are highlighted." />
+
+For hea27, pairwise errors range from 0.0157 for pat6 to 0.2024 for
+pat19. The cumulative error across all references is 2.3484. Its
+best-performing reference ranks 21 in initial metabolic-potential
+distance and 17 in initial compositional distance.
 
 ## Additional reference-performance overview
 
-```{r}
-#| label: reference-performance
-#| out-width: "100%"
-#| fig-cap: "Reference-performance overview (provisional Figure XA). Number of healthy starting individuals for which each CRC reference yields the lowest approximation error."
+``` r
 png(file.path(figure_dir, "Figure_reference_performance.png"),
     width = 10, height = 5.5, units = "in", res = png_dpi)
   par(mar = c(6, 4.5, 2, 1))
@@ -768,15 +891,64 @@ knitr::include_graphics(
 )
 ```
 
+<img src="figures/Figure_reference_performance.png" style="width:100.0%"
+alt="Reference-performance overview (provisional Figure XA). Number of healthy starting individuals for which each CRC reference yields the lowest approximation error." />
+
 ## Numerical summary and session information
 
-```{r}
-#| label: session-information
+``` r
 cat("hea27: minimum error =", hea27_best$approximation_error, "for", hea27_best$reference,
     "; maximum individual-pair error =", hea27_worst$approximation_error,
     "for", hea27_worst$reference, "; cumulative error =", cumulative_error["hea27"], "\n")
+```
+
+    hea27: minimum error = 0.01574296 for pat6 ; maximum individual-pair error = 0.2023973 for pat19 ; cumulative error = 2.3484 
+
+``` r
 cat("Figures saved in:", normalizePath(figure_dir), "\n")
+```
+
+    Figures saved in: /home/eva/Documents/microbiomeDeconvolve/docs/ResultsCRC/ReferenceSelectionAndVariabilityInReconstructionPerformance/figures 
+
+``` r
 writeLines(capture.output(sessionInfo()), file.path(output_dir, "sessionInfo.txt"))
 sessionInfo()
 ```
 
+    R version 4.5.2 (2025-10-31)
+    Platform: x86_64-pc-linux-gnu
+    Running under: Manjaro Linux
+
+    Matrix products: default
+    BLAS/LAPACK: /usr/lib/libopenblas.so.0.3;  LAPACK version 3.12.0
+
+    locale:
+     [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
+     [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    
+     [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
+     [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
+     [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+    [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+
+    time zone: Europe/Prague
+    tzcode source: system (glibc)
+
+    attached base packages:
+    [1] stats     graphics  grDevices utils     datasets  methods   base     
+
+    other attached packages:
+    [1] patchwork_1.3.2    ggrepel_0.9.6      ggplot2_4.0.3      compositions_2.0-9
+    [5] corrplot_0.95     
+
+    loaded via a namespace (and not attached):
+     [1] gtable_0.3.6       jsonlite_2.0.0     dplyr_1.2.1        compiler_4.5.2    
+     [5] tidyselect_1.2.1   Rcpp_1.1.1         bayesm_3.1-7       textshaping_1.0.4 
+     [9] systemfonts_1.3.1  scales_1.4.0       yaml_2.3.12        fastmap_1.2.0     
+    [13] R6_2.6.1           labeling_0.4.3     generics_0.1.4     robustbase_0.99-7 
+    [17] knitr_1.51         MASS_7.3-65        tibble_3.3.1       pillar_1.11.1     
+    [21] RColorBrewer_1.1-3 rlang_1.2.0        xfun_0.56          S7_0.2.1          
+    [25] otel_0.2.0         cli_3.6.6          withr_3.0.2        magrittr_2.0.4    
+    [29] digest_0.6.39      grid_4.5.2         rstudioapi_0.18.0  lifecycle_1.0.5   
+    [33] DEoptimR_1.1-4     vctrs_0.7.1        evaluate_1.0.5     glue_1.8.0        
+    [37] tensorA_0.36.2.1   farver_2.1.2       ragg_1.5.0         rmarkdown_2.30    
+    [41] tools_4.5.2        pkgconfig_2.0.3    htmltools_0.5.9   
