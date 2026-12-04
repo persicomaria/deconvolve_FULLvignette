@@ -1,0 +1,922 @@
+---
+title: "Cohort level: multi-omics factor analysis (2/4) — factors and reconstruction routes"
+format:
+  gfm:
+    toc: true
+    toc-depth: 2
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    number-sections: true
+    code-fold: true
+    code-tools: true
+    fig-width: 12
+    fig-height: 9
+    fig-responsive: true
+    embed-resources: true
+execute:
+  echo: true
+  warning: false
+  message: false
+  cache: false
+editor:
+  markdown:
+    wrap: 72
+bibliography: mofa_references.bib
+nocite: '@*'
+---
+
+# Purpose
+
+Interpret the MOFA model locked by document 01 and summarize cohort-level
+reconstruction patterns using view-specific loadings, clustering of the
+shared factor scores and three-block DIABLO. Generate the manuscript's
+combined factor-summary table and the inputs for the multipanel figures.
+This document reads the locked model; it does not retrain MOFA.
+
+# Workflow overview
+
+```{mermaid}
+flowchart TD
+    A["Locked MOFA bundle"] --> C["Variance explained and loadings"]
+    C --> T["Combined manuscript table"]
+    A --> E["Clustering of factor scores"]
+    B["Individual metadata"] --> H["Three-block DIABLO"]
+    E --> H
+    A --> H
+    C --> F["Figure inputs for document 03"]
+    E --> F
+    H --> F
+```
+
+# Manuscript map
+
+| Manuscript item | Where | Chunk |
+|---|---|---|
+| Variance explained and bacterial representation among the strongest loadings (`tab:mofa-factor-summary`) | Main text | `drivers-table-latex` |
+| Share of absolute loadings associated with the ten highest-ranking bacteria | Main text | `drivers-bacteria` |
+| Selected taxon–metabolite loadings | CSV | `drivers` |
+| Loading plots per factor, both views | PDF | `loadings-plot` |
+| Reconstruction routes and UMAP | Main figure and figure supplement | `routes`, `umap` |
+| DIABLO features and multipanel figure inputs | Main figure and figure supplement | `diablo3-fit`, `diablo3-strip`, `export-figure-inputs` |
+
+# Inputs
+
+All in `data/`: the locked bundle `mofa_lock_<RUN_TAG_lockMod>.rds`
+written by `01_mofa_model.qmd`, `wirbel_meta.csv`, and the name
+dictionaries of taxa and KEGG compounds.
+
+# Outputs
+
+- `data/mofa_dgrnlr_<RUN_TAG_current>_figure_inputs_k<HC_K>.rds`: the
+  only input of `03_draw_multipanel_figure.qmd` (also read by `04_*`);
+- next to this document, in `results/csv/` the tables as CSV and in
+  `results/tex/` the combined LaTeX manuscript table, ready to include in
+  Overleaf without rendering again (file names carry the run tag and
+  the number of routes: `mofa_dgrnlr_<RUN_TAG_current>_k<HC_K>_*`);
+- in `figures/`: the loading plots (PDF);
+- the last section, *Checks for the Methods*, reports diagnostics for
+  the retained analyses.
+
+Assumptions and methodological decisions are described in
+`01_mofa_model.qmd`.
+
+# Analysis
+
+## Setup
+
+```{r setup, echo=TRUE, eval=TRUE}
+# ── Paths: found from the location of this document, no path to edit ─────────
+# The folder of this document, however it is run: Quarto/knitr render, RStudio,
+# source("...R"), Rscript, or the working directory as a last resort. knitr is
+# asked first: under `quarto render`, --file= points to Quarto's own R script.
+get_script_dir <- function() {
+  inp <- tryCatch(knitr::current_input(dir = TRUE), error = function(e) NULL)   # 1. render
+  if (!is.null(inp) && nzchar(inp) && file.exists(inp))
+    return(dirname(normalizePath(inp, winslash = "/", mustWork = FALSE)))
+  for (i in rev(seq_len(sys.nframe()))) {                                       # 2. source("file.R")
+    f <- sys.frame(i)$ofile
+    if (!is.null(f) && nzchar(f)) return(dirname(normalizePath(f, winslash = "/", mustWork = FALSE)))
+  }
+  file_arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)   # 3. Rscript file.R
+  if (length(file_arg) > 0)
+    return(dirname(normalizePath(sub("^--file=", "", file_arg[1]), winslash = "/", mustWork = FALSE)))
+  if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) {   # 4. RStudio, line by line
+    path <- rstudioapi::getActiveDocumentContext()$path
+    if (!is.null(path) && nzchar(path))
+      return(dirname(normalizePath(path, winslash = "/", mustWork = FALSE)))
+  }
+  normalizePath(getwd(), winslash = "/", mustWork = FALSE)                       # 5. fallback
+}
+
+# Project root: the first folder, from the document upwards, that contains both
+# data/ and src/ (e.g. .../PROJECT/l1_docs/l2_section/l3_chapter -> .../PROJECT).
+# Set the environment variable MOFA_PROJECT_ROOT to override.
+find_project_root <- function(start, max_up = 6) {
+  env <- Sys.getenv("MOFA_PROJECT_ROOT")
+  if (nzchar(env)) return(normalizePath(env, winslash = "/", mustWork = TRUE))
+  d <- normalizePath(start, winslash = "/", mustWork = FALSE)
+  for (i in 0:max_up) {
+    if (dir.exists(file.path(d, "data")) && dir.exists(file.path(d, "src"))) return(d)
+    up <- dirname(d); if (identical(up, d)) break; d <- up
+  }
+  stop("No folder with data/ and src/ found above ", start,
+       ". Set MOFA_PROJECT_ROOT to the project folder.")
+}
+
+SCRIPT_DIR   <- get_script_dir()
+PROJECT_ROOT <- find_project_root(SCRIPT_DIR)
+SRC_DIR      <- file.path(PROJECT_ROOT, "src")
+DATA_DIR     <- file.path(PROJECT_ROOT, "data")
+FIG_DIR      <- file.path(PROJECT_ROOT, "figures")
+METADATA     <- file.path(DATA_DIR, "wirbel_meta.csv")
+
+# Results next to this document: results/csv and results/tex
+RESULTS_DIR <- file.path(SCRIPT_DIR, "results")
+CSV_DIR     <- file.path(RESULTS_DIR, "csv")
+TEX_DIR     <- file.path(RESULTS_DIR, "tex")
+for (d in c(FIG_DIR, CSV_DIR, TEX_DIR)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
+cat("Document:", SCRIPT_DIR, "\nProject root:", PROJECT_ROOT, "\nResults:", RESULTS_DIR, "\n")
+
+# Name dictionaries (id -> name). Adjust the file names to yours.
+DICT_TAXA_FILE <- file.path(DATA_DIR, "newNAMS_updated_inv.rda")        # contains newNAMS_updated
+DICT_CHEM_FILE <- file.path(DATA_DIR, "CHEMnamsKEGGCMPD_inv_new.rda")   # contains CHEMnamsKEGGCMPD_new
+
+# ── Run to load ──────────────────────────────────────────────────────────────
+RUN_TAG_lockMod <- "5Oct2026"
+RUN_TAG_current <- "22Oct2026"
+# ── Parameters ───────────────────────────────────────────────────────────────
+VIEW_TRAJ    <- "hat_minus_start"   # trajectory: start -> estimate
+VIEW_CNVRGNZ <- "hat_minus_ref"     # convergence: estimate vs reference
+HC_K         <- 7                   # routes: 7 for the manuscript; 6 (highest silhouette) for the appendix
+N_TOP        <- 55                  # drivers kept per factor and view
+N_PLOT       <- 15                  # drivers shown in the loading plots
+WEAK_R2      <- 1                   # % variance below which a factor is weak
+
+# ── Check inputs and packages before starting ────────────────────────────────
+needed_files <- c(METADATA, DICT_TAXA_FILE, DICT_CHEM_FILE,
+                  file.path(DATA_DIR, sprintf("mofa_lock_%s.rds", RUN_TAG_lockMod)),
+                  file.path(SRC_DIR, "mofa_dGRNLR_build_metadata_optimal.v2.R"))
+if (any(!file.exists(needed_files)))
+  stop("Missing input files:\n  ", paste(needed_files[!file.exists(needed_files)], collapse = "\n  "))
+needed_pkgs <- c("MOFA2", "mixOmics", "ComplexHeatmap", "dplyr", "tidyr", "tibble", "ggplot2",
+                 "ggrepel", "RColorBrewer", "circlize", "umap", "knitr", "readr", "cluster")
+missing_pkgs <- needed_pkgs[!vapply(needed_pkgs, requireNamespace, logical(1), quietly = TRUE)]
+if (length(missing_pkgs))
+  stop("Install these packages first: ", paste(missing_pkgs, collapse = ", "),
+       "\n(MOFA2, mixOmics and ComplexHeatmap come from Bioconductor: BiocManager::install(...)).")
+
+library(MOFA2)
+library(mixOmics)        # before dplyr: mixOmics attaches MASS, whose select() would mask dplyr's
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(ggrepel)
+library(RColorBrewer)
+library(ComplexHeatmap)
+library(circlize)
+library(grid)
+library(umap)
+library(knitr)
+
+source(file.path(SRC_DIR, "mofa_dGRNLR_build_metadata_optimal.v2.R"))
+
+# Outputs carry the number of routes, so the 7- and 6-route renders do not overwrite each other
+RUN_STEM   <- paste0("mofa_dgrnlr_", RUN_TAG_current, "_k", HC_K)
+OUT_PREFIX <- file.path(FIG_DIR, RUN_STEM)   # figures (PDF)
+CSV_PREFIX <- file.path(CSV_DIR, RUN_STEM)   # tables as CSV
+TEX_PREFIX <- file.path(TEX_DIR, RUN_STEM)   # LaTeX manuscript table, ready for Overleaf
+```
+
+## Helpers and fixed palettes
+
+```{r helpers, echo=TRUE, eval=TRUE}
+FIG_W_MM <- 180          # \textwidth of the Overleaf template, in mm
+FIG_H_MM <- 250          # A4 page minus margins and room for the caption
+
+short_name <- function(x) sub("^([A-Z])[a-z]+ ", "\\1. ", gsub("_", " ", x))
+trunc_lab  <- function(x, n = 28) ifelse(nchar(x) > n, paste0(substr(x, 1, n - 1), "\u2026"), x)
+name_or_id <- function(ids, dict) {
+  nm <- unname(dict[ids])
+  ifelse(is.na(nm) | nm == "", ids, nm)
+}
+fshort <- function(f) sub("^Factor", "F", f)
+
+stage_cols <- c("0" = "#FEE5D9", "i" = "#FCAE91", "ii" = "#FB6A4A",   # one hue, light to dark
+                "iii" = "#CB181D", "iv" = "#67000D")
+
+# Roles of a bacterium in a pair (defined in document 1, Step 6)
+role_cols <- c(extra_used            = "#D95F02",
+               extra_used_in_patient = "#E7298A",
+               start_only_kept       = "#7570B3",
+               shared_kept           = "#1B9E77",
+               shared_dropped        = "#A6DBA0",
+               start_only_dropped    = "#CBC9E2",
+               patient_only_missed   = "#666666",
+               absent                = "#F0F0F0")
+role_labels <- c(extra_used            = "Extra, used",
+                 extra_used_in_patient = "Extra, used, also in patient",
+                 start_only_kept       = "Start only, kept",
+                 shared_kept           = "Shared, kept",
+                 shared_dropped        = "Shared, dropped",
+                 start_only_dropped    = "Start only, dropped",
+                 patient_only_missed   = "Patient only, missed",
+                 absent                = "Absent")
+```
+
+## The locked model
+
+```{r load-lock, echo=TRUE, eval=TRUE}
+
+lock <- readRDS(file.path(DATA_DIR, sprintf("mofa_lock_%s.rds", RUN_TAG_lockMod)))
+
+mofa_model <- lock$final_model
+manifest   <- lock$manifest
+
+# The views used here must be the views of the locked model
+stopifnot(all(c(VIEW_TRAJ, VIEW_CNVRGNZ) %in% views_names(mofa_model)))
+
+factors_matrix <- get_factors(mofa_model)[[1]]   # trajectories × factors
+samples        <- rownames(factors_matrix)       # the order every panel follows
+FACTOR_NAMES   <- colnames(factors_matrix)
+N_FACT         <- length(FACTOR_NAMES)
+
+# The bundle must contain the outputs of Step 6 of document 1 (current version)
+needed_in_lock <- c("delta_w_traj", "delta_w_conv", "delta_w_base", "taxon_role")
+missing_in_lock <- setdiff(needed_in_lock, names(lock))
+if (length(missing_in_lock) > 0)
+  stop(sprintf(paste0("The bundle mofa_lock_%s.rds was written by an older version of ",
+                      "document 1 and lacks: %s. Re-render 01_mofa_model.qmd ",
+                      "(RUN_TAG = \"%s\"): only Step 6 and the lock will run."),
+               RUN_TAG_lockMod, paste(missing_in_lock, collapse = ", "), RUN_TAG_lockMod))
+
+stopifnot(identical(samples, manifest$samples),
+          all(vapply(lock[needed_in_lock], function(m) identical(rownames(m), samples), logical(1))))
+
+stopifnot(setequal(names(role_cols), manifest$roles))      # roles as defined in document 1
+
+cat(sprintf("Run %s | configuration: %s | %d factors | %d trajectories | created %s\n",
+            manifest$run_tag, names(manifest$configuration), N_FACT,
+            length(samples), format(manifest$created, "%Y-%m-%d")))
+```
+
+## Name dictionaries
+
+```{r dictionaries, echo=TRUE, eval=TRUE}
+load(DICT_TAXA_FILE)
+load(DICT_CHEM_FILE)
+newNAMS          <- newNAMS_updated        # taxon id -> species
+CHEMnamsKEGGCMPD <- CHEMnamsKEGGCMPD_new   # KEGG id  -> compound
+
+# Feature names are dGRNLR_<KEGG>_<taxon>. MOFA appends _<view> to features
+# present in both views; this suffix is removed before parsing.
+SUFFIX_RX  <- "_(hat_minus_start|ref_minus_start|hat_minus_ref)$"
+feat_clean <- sub(SUFFIX_RX, "", unlist(features_names(mofa_model)))
+kegg_all   <- unique(sub("^dGRNLR_([^_]+)_.*$", "\\1", feat_clean))
+taxa_all   <- unique(sub("^dGRNLR_[^_]+_(.+)$", "\\1", feat_clean))
+
+# Share of the model's ids that get a readable name (should be close to 1)
+round(c(taxa_named = mean(taxa_all %in% names(newNAMS)),
+        kegg_named = mean(kegg_all %in% names(CHEMnamsKEGGCMPD))), 3)
+```
+
+## Metadata
+
+Each trajectory is described by its **attractor** patient (age, sex,
+BMI, tumour stage) and, with the prefix `hea_`, by its healthy origin.
+
+```{r metadata, echo=TRUE, eval=TRUE}
+metadata <- build_mofa_metadata_optimal_trajectories(
+  indiStringPairs = samples,
+  wirbel_csv_path = METADATA,
+  attractor       = "pat",
+  pred_err_table  = lock$best_per_hea,
+  extra_cols      = NULL
+)
+
+# Characteristics of the healthy origin of each trajectory
+wb <- readr::read_csv(METADATA, col_types = readr::cols(.default = "c"),
+                      show_col_types = FALSE, name_repair = "minimal")
+names(wb)[1] <- "healthy_id"
+wb_hea <- wb %>%
+  filter(grepl("^hea", healthy_id)) %>%
+  mutate(age = as.numeric(age), BMI = as.numeric(BMI)) %>%
+  select(healthy_id, hea_age = age, hea_gender = gender, hea_BMI = BMI)
+
+metadata <- left_join(metadata, wb_hea, by = "healthy_id")
+stopifnot(identical(metadata$sample, samples))
+
+kable(head(metadata[, c("sample", "attractor_id", "pred_err", "CRC_stage",
+                        "age", "gender", "BMI", "hea_age", "hea_gender", "hea_BMI")]),
+      digits = 4)
+```
+
+## Variance explained
+
+Per factor and per view, in percent. A factor is trajectory-driven or
+convergence-driven according to the ratio of the two view-specific R²
+values (trajectory share > 0.65 or < 0.35, respectively); mixed otherwise.
+Factors with less than 1 % variance explained in both views are weak.
+
+```{r variance-explained, echo=TRUE, eval=TRUE, fig.width=7, fig.height=5}
+ve        <- get_variance_explained(mofa_model)
+var_exp   <- ve$r2_per_factor[[1]][FACTOR_NAMES, , drop = FALSE]   # factors × views, %
+total_var <- ve$r2_total[[1]]                                      # per view, %
+
+classify_factor <- function(r2_row) {
+  traj <- r2_row[[VIEW_TRAJ]]; conv <- r2_row[[VIEW_CNVRGNZ]]
+  if (max(traj, conv) < WEAK_R2) return("weak")
+  ratio <- traj / (traj + conv)
+  if (ratio > 0.65) return("trajectory_driven")
+  if (ratio < 0.35) return("convergence_driven")
+  "mixed"
+}
+factor_classes      <- apply(var_exp, 1, classify_factor)
+total_r2_per_factor <- rowSums(var_exp)
+
+cat(sprintf("Total variance explained: trajectory %.1f %%, convergence %.1f %%\n",
+            total_var[[VIEW_TRAJ]], total_var[[VIEW_CNVRGNZ]]))
+
+
+plot_variance_explained(mofa_model, x = "view", y = "factor")
+```
+
+## Drivers
+
+Each feature is one metabolite–bacterium combination; its weight says
+how strongly, and in which direction, it follows a factor. Because the
+compound features of one bacterium move together (C = S·w), the
+bacterium is the natural unit of a driver.
+
+```{r drivers, echo=TRUE, eval=TRUE}
+weights_df <- get_weights(mofa_model, as.data.frame = TRUE) %>%
+  as_tibble() %>%
+  transmute(feature = sub(SUFFIX_RX, "", as.character(feature)),
+            factor  = as.character(factor),
+            view    = as.character(view),
+            weight  = value) %>%
+  mutate(kegg_id  = sub("^dGRNLR_([^_]+)_.*$", "\\1", feature),
+         taxon_id = sub("^dGRNLR_[^_]+_(.+)$", "\\1", feature),
+         compound = unname(CHEMnamsKEGGCMPD[kegg_id]),
+         species  = unname(newNAMS[taxon_id]),
+         label    = paste0(coalesce(species, taxon_id), " | ", coalesce(compound, kegg_id)))
+
+# Parsing check: KEGG compound (C#####) or glycan (G#####) ids expected
+stopifnot(all(grepl("^[CG][0-9]{5}$", weights_df$kegg_id)))
+
+drivers <- weights_df %>%
+  group_by(factor, view) %>%
+  slice_max(abs(weight), n = N_TOP, with_ties = FALSE) %>%
+  mutate(rank = row_number(), direction = ifelse(weight > 0, "+", "−")) %>%
+  ungroup()
+
+write.csv(drivers, paste0(CSV_PREFIX, "_drivers_features.csv"), row.names = FALSE)
+```
+
+```{r drivers-bacteria, echo=TRUE, eval=TRUE}
+drivers_bact <- drivers %>%
+  group_by(factor, view, taxon_id) %>%
+  summarise(species        = coalesce(first(species), first(taxon_id)),
+            n_features     = n(),
+            max_abs_weight = max(abs(weight)),
+            best_rank      = min(rank),
+            compounds      = paste(head(coalesce(compound, kegg_id), 6), collapse = "; "),
+            .groups = "drop") %>%
+  arrange(factor, view, best_rank)
+
+write.csv(drivers_bact, paste0(CSV_PREFIX, "_drivers_bacteria.csv"), row.names = FALSE)
+
+# Share of each factor's absolute weight (trajectory view) carried by its ten strongest bacteria
+top10_share <- weights_df %>%
+  filter(view == VIEW_TRAJ) %>%
+  group_by(factor, taxon_id) %>%
+  summarise(w = sum(abs(weight)), .groups = "drop") %>%
+  group_by(factor) %>%
+  summarise(n_bacteria  = n(),
+            top10_share = 100 * sum(sort(w, decreasing = TRUE)[1:10]) / sum(w),
+            .groups = "drop")
+kable(top10_share, digits = 1, row.names = FALSE,
+      caption = "Share (%) of each factor's absolute weight (trajectory view) carried by its ten strongest bacteria")
+```
+
+### Bacterial representation among the strongest factor loadings
+
+```{r drivers-table-latex, echo=TRUE, eval=TRUE, comment=''}
+# Combined main-text table: variance explained and top N_TOP features.
+# Run after the drivers-bacteria chunk; no new model fitting is required.
+# n_features counts selected taxon--metabolite pairs, not all metabolites.
+# max_abs_weight is the largest absolute MOFA loading for that taxon.
+
+stopifnot(all(is.finite(drivers_bact$max_abs_weight)),
+          all(drivers_bact$n_features > 0),
+          !anyDuplicated(drivers_bact[c("factor", "view", "taxon_id")]))
+counts <- drivers_bact %>%
+  group_by(factor, view) %>%
+  summarise(n = sum(n_features), .groups = "drop")
+stopifnot(nrow(counts) == length(FACTOR_NAMES) * 2L,
+          all(counts$n == N_TOP),
+          setequal(counts$factor, FACTOR_NAMES),
+          setequal(counts$view, c(VIEW_TRAJ, VIEW_CNVRGNZ)),
+          !anyDuplicated(counts[c("factor", "view")]),
+          all(is.finite(var_exp[FACTOR_NAMES, c(VIEW_TRAJ, VIEW_CNVRGNZ)])))
+
+# Compact species labels (strain-level identifiers remain in the CSV).
+# If different taxon IDs share a short name, keep their full strain labels.
+driver_name <- function(x) {
+  parts <- strsplit(gsub("_", " ", x), " +")[[1]]
+  if (length(parts) < 2L) return(x)
+  genus <- parts[1]
+  if (parts[2] == "sp.") return(paste(genus, parts[2]))
+  abbrev <- if (startsWith(genus, "[")) {
+    paste0("[", substr(genus, 2, 2), ".]")
+  } else paste0(substr(genus, 1, 1), ".")
+  paste(abbrev, parts[2])
+}
+
+driver_table <- drivers_bact %>%
+  mutate(display = vapply(species, driver_name, character(1)))
+ambiguous <- driver_table %>%
+  distinct(taxon_id, display) %>% count(display) %>%
+  filter(n > 1L) %>% pull(display)
+driver_table <- driver_table %>%
+  mutate(display = ifelse(display %in% ambiguous,
+                          gsub("_", " ", species), display)) %>%
+  arrange(match(factor, FACTOR_NAMES),
+          match(view, c(VIEW_TRAJ, VIEW_CNVRGNZ)),
+          desc(n_features), desc(max_abs_weight), taxon_id)
+
+# One row per factor; each cell lists taxon (n; maximum absolute loading).
+driver_summary <- driver_table %>%
+  mutate(entry = sprintf("%s (%d; %.3f)", display, n_features, max_abs_weight),
+         View = ifelse(view == VIEW_TRAJ, "Trajectory view", "Convergence view")) %>%
+  group_by(factor, View) %>%
+  summarise(entries = paste(entry, collapse = ", "), .groups = "drop") %>%
+  tidyr::pivot_wider(names_from = View, values_from = entries) %>%
+  arrange(match(factor, FACTOR_NAMES)) %>%
+  mutate(Factor = fshort(factor)) %>%
+  select(Factor, `Trajectory view`, `Convergence view`) %>%
+  mutate(Class = gsub("_", "-", unname(factor_classes[FACTOR_NAMES])),
+         `Trajectory R2 (%)` = round(var_exp[FACTOR_NAMES, VIEW_TRAJ], 1),
+         `Convergence R2 (%)` = round(var_exp[FACTOR_NAMES, VIEW_CNVRGNZ], 1)) %>%
+  select(Factor, Class, `Trajectory R2 (%)`, `Trajectory view`,
+         `Convergence R2 (%)`, `Convergence view`)
+write.csv(driver_summary, paste0(CSV_PREFIX, "_mofa_factor_summary.csv"), row.names = FALSE)
+knitr::kable(driver_summary, row.names = FALSE,
+  caption = sprintf("Variance explained and bacterial representation among the %d strongest absolute loadings per factor and view. Values in parentheses: number of selected pairs; maximum absolute loading.", N_TOP))
+
+# Compact LaTeX table; booktabs required.
+driver_tex_escape <- function(x) {
+  gsub("([_&%#$])", "\\\\\\1", x)
+}
+driver_cells <- function(d) {
+  labels <- vapply(d$display, function(x) {
+    if (endsWith(x, " sp.")) {
+      paste0("\\textit{", driver_tex_escape(sub(" sp\\.$", "", x)), "} sp.")
+    } else sprintf("\\textit{%s}", driver_tex_escape(x))
+  }, character(1))
+  paste(sprintf("%s (%d; %.3f)", labels, d$n_features, d$max_abs_weight), collapse = ", ")
+}
+driver_rows <- unlist(lapply(seq_along(FACTOR_NAMES), function(k) {
+  fc <- FACTOR_NAMES[k]
+  tr <- filter(driver_table, factor == fc, view == VIEW_TRAJ)
+  co <- filter(driver_table, factor == fc, view == VIEW_CNVRGNZ)
+  row <- paste0(paste(c(fshort(fc), gsub("_", "-", factor_classes[[fc]]), sprintf("%.1f", var_exp[fc, VIEW_TRAJ]), driver_cells(tr), sprintf("%.1f", var_exp[fc, VIEW_CNVRGNZ]), driver_cells(co)), collapse = " & "), " \\\\")
+  if (k < length(FACTOR_NAMES)) c(row, "\\addlinespace") else row
+}), use.names = FALSE)
+tex_driver_table <- c(
+  "\\begin{table}[htbp]",
+  "\\centering",
+  "\\small",
+  "\\setlength{\\tabcolsep}{3pt}",
+  sub("N_TOP_PLACEHOLDER", as.character(N_TOP), "\\caption{\\textbf{Variance explained and bacterial representation among the strongest MOFA loadings.} For each factor and view, $R^2$ is the percentage of variance explained and the listed taxa represent the N_TOP_PLACEHOLDER taxon--metabolite pairs with the largest absolute loadings. Values in parentheses indicate the number of selected pairs and their maximum absolute loading ($n; |\\lambda|_{\\max}$), respectively. Taxa are ordered by decreasing $n$, with ties resolved by decreasing maximum absolute loading. Factors are classified using $s_k=R^2_{k,\\mathrm{traj}}/(R^2_{k,\\mathrm{traj}}+R^2_{k,\\mathrm{conv}})$: trajectory-driven if $s_k>0.65$, convergence-driven if $s_k<0.35$, and mixed otherwise; factors with less than 1\\% variance explained in both views are classified as weak.}", fixed = TRUE),
+  "\\label{tab:mofa-factor-summary}",
+  "\\begin{tabular}{@{}l p{0.12\\linewidth} r p{0.24\\linewidth} r p{0.35\\linewidth}@{}}",
+  "\\toprule",
+  " & & \\multicolumn{2}{c}{Trajectory view} & \\multicolumn{2}{c}{Convergence view} \\\\",
+  "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}",
+  "Factor & Class & $R^2$ (\\%) & Taxa & $R^2$ (\\%) & Taxa \\\\",
+  "\\midrule",
+  driver_rows,
+  "\\bottomrule", "\\end{tabular}", "\\end{table}"
+)
+writeLines(tex_driver_table, paste0(TEX_PREFIX, "_table_mofa_factor_summary.tex"))
+# Stable filename for the manuscript: \input{mofa_factor_summary.tex}.
+# The run-tagged copy above is retained for reproducibility.
+if (HC_K == 7L) {
+  writeLines(tex_driver_table, file.path(TEX_DIR, "mofa_factor_summary.tex"))
+}
+cat(tex_driver_table, sep = "\n")
+```
+
+### Loading plots
+
+```{r loadings-plot, echo=TRUE, eval=TRUE, fig.width=16, fig.height=12}
+view_labels <- setNames(c("Trajectory (hat − start)", "Convergence (hat − ref)"),
+                        c(VIEW_TRAJ, VIEW_CNVRGNZ))
+
+plot_loadings_factor <- function(fc, n = N_PLOT) {
+  top <- drivers %>% filter(factor == fc, rank <= n)          # top n in each view
+  top_feats <- unique(top$feature)
+
+  d <- tidyr::expand_grid(feature = top_feats, view = c(VIEW_TRAJ, VIEW_CNVRGNZ)) %>%
+    left_join(weights_df %>% filter(factor == fc) %>% select(feature, view, weight),
+              by = c("feature", "view")) %>%
+    left_join(weights_df %>% distinct(feature, label), by = "feature") %>%
+    mutate(is_top = paste(feature, view) %in% paste(top$feature, top$view),
+           view   = factor(view, levels = names(view_labels), labels = view_labels))
+
+  # Row order, from bottom to top:
+  #   1. top trajectory features with a negative trajectory weight (blue, left panel)
+  #   2. features top only in the convergence view, ordered by their convergence
+  #      weight, so the middle of the right panel reads blue then red
+  #   3. top trajectory features with a positive trajectory weight (red, left panel)
+  w_wide <- d %>%
+    select(feature, view, weight, is_top) %>%
+    mutate(view = ifelse(view == view_labels[[VIEW_TRAJ]], "traj", "conv")) %>%
+    tidyr::pivot_wider(names_from = view, values_from = c(weight, is_top))
+  ord <- w_wide %>%
+    mutate(block = case_when(is_top_traj & coalesce(weight_traj, 0) < 0 ~ 1L,
+                             !is_top_traj                               ~ 2L,
+                             TRUE                                       ~ 3L),
+           key   = ifelse(block == 2L, coalesce(weight_conv, 0), coalesce(weight_traj, 0))) %>%
+    arrange(block, key) %>%
+    pull(feature)
+  d$feature <- factor(d$feature, levels = ord)
+  labs_y <- setNames(d$label, d$feature)
+
+  ggplot(d, aes(weight, feature)) +
+    geom_vline(xintercept = 0, colour = "grey60") +
+    geom_col(aes(fill = weight > 0, alpha = is_top), na.rm = TRUE) +
+    geom_point(data = filter(d, is.na(weight)), aes(x = 0), shape = 4, colour = "grey40") +
+    facet_grid(. ~ view) +
+    scale_y_discrete(labels = labs_y) +
+    scale_fill_manual(values = c(`TRUE` = "#B2182B", `FALSE` = "#2166AC"), guide = "none") +
+    scale_alpha_manual(values = c(`TRUE` = 1, `FALSE` = 0.35),
+                       labels = c(`TRUE` = sprintf("top %d in this view", n),
+                                  `FALSE` = "outside top in this view"),
+                       name = NULL) +
+    labs(title = sprintf("%s (%s) — R² trajectory %.1f %%, convergence %.1f %%",
+                         fc, factor_classes[[fc]],
+                         var_exp[fc, VIEW_TRAJ], var_exp[fc, VIEW_CNVRGNZ]),
+         subtitle = "× = feature not among the 10,000 kept in that view",
+         x = "Weight (views scaled to unit SD)", y = NULL) +
+    theme_bw(base_size = 10) +
+    theme(legend.position = "bottom")
+}
+
+loading_plots <- setNames(lapply(FACTOR_NAMES, plot_loadings_factor), FACTOR_NAMES)
+for (p in loading_plots) print(p)
+
+pdf(paste0(OUT_PREFIX, "_loadings_by_factor_both_views.pdf"), width = 13, height = 8)
+for (p in loading_plots) print(p)
+invisible(dev.off())
+```
+
+## Routes
+
+Trajectories are clustered on their factor scores (Ward linkage on
+correlation distance). The manuscript reports seven routes
+(`HC_K <- 7`); six routes give the highest average silhouette and are
+reported in the appendix (this document rendered with `HC_K <- 6`).
+
+```{r routes, echo=TRUE, eval=TRUE}
+d_corr      <- as.dist(1 - cor(t(factors_matrix), method = "pearson"))
+hc_final    <- hclust(d_corr, method = "ward.D2")
+hc_clusters <- cutree(hc_final, k = HC_K)          # named by trajectory
+
+# Routes are assigned by trajectory name, never by position
+metadata$route <- factor(paste0("Route_", hc_clusters[metadata$sample]),
+                         levels = paste0("Route_", seq_len(HC_K)))
+
+kable(table(Route = metadata$route, Attractor = metadata$attractor_id),
+      caption = "Trajectories per route and attractor")
+
+scores_out <- data.frame(sample = samples, factors_matrix) %>%
+  left_join(metadata, by = "sample")
+write.csv(scores_out, paste0(CSV_PREFIX, "_factor_scores.csv"), row.names = FALSE)
+
+# Metadata in the row order of every panel
+meta_aligned <- metadata[match(samples, metadata$sample), ]
+stopifnot(identical(meta_aligned$sample, samples))
+
+# Route colours. Routes are nested in the dendrogram, so each route of the
+# current cut is a union of routes of the previous cut (HC_K_PREVIOUS). Each
+# route keeps the colour of the previous route it shares most trajectories
+# with, so routes that did not change keep their colour across versions.
+ROUTE_PALETTE <- c("#E41A1C", "#377EB8", "gold3", "#4DAF4A", "#6666CC", "magenta", "brown")
+HC_K_PREVIOUS <- 7
+
+routes_prev <- cutree(hc_final, k = HC_K_PREVIOUS)
+routes_now  <- cutree(hc_final, k = HC_K)
+carry <- table(now = routes_now, previous = routes_prev[names(routes_now)])
+colour_from <- apply(carry, 1, function(r) as.integer(names(r)[which.max(r)]))
+route_cols  <- setNames(ROUTE_PALETTE[colour_from], paste0("Route_", seq_len(HC_K)))
+stopifnot(!anyDuplicated(route_cols))
+```
+
+### Factor space (UMAP)
+
+For visualization only (panel B of the driver figures).
+
+```{r umap, echo=TRUE, eval=TRUE, fig.width=6, fig.height=5}
+umap_config <- umap.defaults
+umap_config$n_neighbors  <- min(10, length(samples) - 1)
+umap_config$random_state <- 42
+umap_res <- umap(factors_matrix, config = umap_config)
+
+umap_df <- data.frame(sample = samples,
+                      UMAP1  = umap_res$layout[samples, 1],
+                      UMAP2  = umap_res$layout[samples, 2]) %>%
+  left_join(metadata, by = "sample")
+
+ggplot(umap_df, aes(UMAP1, UMAP2, colour = route, shape = CRC_stage)) +
+  geom_point(size = 2) +
+  geom_text_repel(aes(label = sample), size = 2.5, max.overlaps = 20, show.legend = FALSE) +
+  scale_colour_manual(values = route_cols) +
+  labs(colour = "Route", shape = "Attractor stage") +
+  theme_classic(base_size = 9)
+```
+
+### Choice of the number of routes
+
+```{r routes-k-choice, echo=TRUE, eval=TRUE}
+library(cluster)
+k_range <- 2:10
+k_check <- data.frame(
+  k               = k_range,
+  mean_silhouette = sapply(k_range, function(k)
+                      mean(silhouette(cutree(hc_final, k), d_corr)[, "sil_width"])),
+  smallest_route  = sapply(k_range, function(k) min(table(cutree(hc_final, k)))),
+  single_routes   = sapply(k_range, function(k) sum(table(cutree(hc_final, k)) == 1)),
+  merge_height    = rev(hc_final$height)[k_range - 1]
+)
+kable(k_check, digits = 3, row.names = FALSE,
+      caption = "Number of routes: average silhouette, smallest route and dendrogram merge heights")
+```
+
+## Discriminant analysis of routes
+
+Three-block sparse multiblock discriminant analysis (DIABLO,
+`mixOmics::block.splsda()`) uses reconstruction routes as the outcome,
+with trajectory, convergence and clinical/individual metadata blocks.
+Routes containing only one reconstruction are excluded. The analysis
+is descriptive and provides panel C of the driver figures.
+
+```{r routes-discriminant-setup, echo=TRUE, eval=TRUE}
+LOAD_NCOMP  <- 2          # components per model
+LOAD_KEEPX  <- 20         # features selected per view and component
+MIN_GROUP_N <- 2          # groups with fewer trajectories are removed
+
+views_scaled <- lock$views_scaled                     # features × trajectories, per view
+
+# Readable, unique feature names: "B. ovatus | S-Adenosyl-L-methionine"
+lab_map  <- weights_df %>% distinct(feature, species, compound, taxon_id, kegg_id)
+readable <- function(f) {
+  i <- match(f, lab_map$feature)
+  paste0(short_name(coalesce(lab_map$species[i], lab_map$taxon_id[i])), " | ",
+         trunc_lab(coalesce(lab_map$compound[i], lab_map$kegg_id[i]), 30))
+}
+
+# Blocks: trajectories × features, one per view
+X_all <- list(trajectory  = t(views_scaled[[VIEW_TRAJ]])[samples, ],
+              convergence = t(views_scaled[[VIEW_CNVRGNZ]])[samples, ])
+X_all <- lapply(X_all, function(m) { colnames(m) <- make.unique(readable(colnames(m))); m })
+```
+
+```{r diablo3-fit, echo=TRUE, eval=TRUE}
+KEEP_CLIN     <- 10   # clinical variables selected per component (at most)
+
+# Clinical block: trajectories × variables
+clin <- data.frame(
+  `Attractor stage`  = meta_aligned$stage_num,
+  `Attractor age`    = meta_aligned$age,
+  `Attractor male`   = as.integer(meta_aligned$gender == "male"),
+  `Attractor BMI`    = meta_aligned$BMI,
+  `Healthy age`      = meta_aligned$hea_age,
+  `Healthy male`     = as.integer(meta_aligned$hea_gender == "male"),
+  `Healthy BMI`      = meta_aligned$hea_BMI,
+  `Approximation error` = meta_aligned$pred_err,
+  check.names = FALSE
+)
+attr_dummies <- model.matrix(~ 0 + attractor_id, data = meta_aligned)
+colnames(attr_dummies) <- sub("^attractor_id", "Attractor ", colnames(attr_dummies))
+X_clin <- cbind(as.matrix(clin), attr_dummies)
+rownames(X_clin) <- samples
+stopifnot(!anyNA(X_clin))
+
+# Outcome: routes, without single-trajectory routes
+y_all <- factor(meta_aligned$route)
+n_rt  <- table(y_all)
+keep3 <- y_all %in% names(n_rt)[n_rt >= MIN_GROUP_N]
+y3    <- droplevels(y_all[keep3])
+
+X3 <- list(trajectory  = X_all$trajectory[keep3, , drop = FALSE],
+           convergence = X_all$convergence[keep3, , drop = FALSE],
+           clinical    = X_clin[keep3, , drop = FALSE])
+X3 <- lapply(X3, function(m) m[, apply(m, 2, sd) > 0, drop = FALSE])   # drop constant columns
+
+design3 <- matrix(0.1, 3, 3, dimnames = list(names(X3), names(X3))); diag(design3) <- 0
+fit3 <- block.splsda(X3, y3, ncomp = LOAD_NCOMP, design = design3, max.iter = 1000,
+                     keepX = list(trajectory  = rep(LOAD_KEEPX, LOAD_NCOMP),
+                                  convergence = rep(LOAD_KEEPX, LOAD_NCOMP),
+                                  clinical    = rep(min(KEEP_CLIN, ncol(X3$clinical)), LOAD_NCOMP)))
+
+# Selected variables, loadings and the route in which each is highest
+diablo3_tab <- bind_rows(lapply(names(X3), function(block) bind_rows(lapply(seq_len(LOAD_NCOMP), function(comp) {
+  sv  <- selectVar(fit3, comp = comp)[[block]]$value
+  Xb  <- X3[[block]][, rownames(sv), drop = FALSE]
+  fun <- if (block == "clinical") mean else median
+  smr <- apply(Xb, 2, function(x) tapply(x, y3, fun))
+  smr <- matrix(smr, nrow = nlevels(y3), dimnames = list(levels(y3), colnames(Xb)))
+  data.frame(block = block, component = comp, feature = rownames(sv),
+             loading = sv$value.var, top_group = rownames(smr)[apply(smr, 2, which.max)])
+}))))
+write.csv(diablo3_tab, paste0(CSV_PREFIX, "_diablo3_routes_selected.csv"), row.names = FALSE)
+
+cat(sprintf("Routes used: %s (removed: %s); clinical variables: %d\n",
+            paste(levels(y3), collapse = ", "),
+            paste(names(n_rt)[n_rt < MIN_GROUP_N], collapse = ", "), ncol(X3$clinical)))
+kable(diablo3_tab %>% filter(block == "clinical") %>% arrange(component, desc(abs(loading))),
+      digits = 3, row.names = FALSE,
+      caption = "Clinical variables selected by the three-block DIABLO, with the route in which each is highest")
+```
+
+### Data of the DIABLO strips (panel C of the driver figures)
+
+Each variable is shown by its correlation with the consensus DIABLO
+component, on the same −1 to 1 scale for every block.
+
+```{r diablo3-strip, echo=TRUE, eval=TRUE}
+N_STRIP           <- 10     # variables per block and component
+
+# ── Data: correlation of each variable with the consensus DIABLO component ──────
+block_variates <- lapply(fit3$variates[names(X3)], function(v) scale(v[, seq_len(LOAD_NCOMP), drop = FALSE]))
+consensus <- Reduce(`+`, block_variates) / length(block_variates)
+
+sel_strip <- diablo3_tab %>%
+  group_by(block, component) %>%
+  slice_max(abs(loading), n = N_STRIP, with_ties = FALSE) %>%
+  ungroup()
+vars_strip <- sel_strip %>% distinct(block, feature)
+
+strip_df <- bind_rows(lapply(seq_len(nrow(vars_strip)), function(i) {
+  b <- vars_strip$block[i]; f <- vars_strip$feature[i]
+  data.frame(block = b, feature = f, component = seq_len(LOAD_NCOMP),
+             r = as.vector(cor(X3[[b]][, f], consensus)))
+})) %>%
+  left_join(sel_strip %>% transmute(block, feature, component, selected = TRUE),
+            by = c("block", "feature", "component")) %>%
+  mutate(selected = coalesce(selected, FALSE)) %>%
+  left_join(diablo3_tab %>% distinct(block, feature, top_group), by = c("block", "feature"))
+
+ord <- strip_df %>% filter(component == 1) %>%
+  arrange(match(block, names(X3)), r) %>%
+  transmute(key = paste(block, feature, sep = "___"))
+strip_df <- strip_df %>%
+  mutate(key   = factor(paste(block, feature, sep = "___"), levels = ord$key),
+         block = factor(block, levels = names(X3)))
+
+kable(strip_df %>% count(block, component, selected),
+      caption = "Variables in the DIABLO strips, per block and component")
+```
+
+## Inputs of the driver figures (document 03)
+
+```{r export-figure-inputs, echo=TRUE, eval=TRUE}
+fig_inputs <- list(
+  HC_K = HC_K, samples = samples, metadata = metadata,
+  factors_matrix = factors_matrix, FACTOR_NAMES = FACTOR_NAMES,
+  VIEW_TRAJ = VIEW_TRAJ, VIEW_CNVRGNZ = VIEW_CNVRGNZ,
+  var_exp = var_exp, total_var = total_var, factor_classes = factor_classes,
+  total_r2_per_factor = total_r2_per_factor, hc_final = hc_final,
+  route_cols = route_cols, role_cols = role_cols, role_labels = role_labels,
+  delta_w_traj = lock$delta_w_traj, delta_w_conv = lock$delta_w_conv,
+  taxon_role = lock$taxon_role, umap_df = umap_df,
+  weights_df = weights_df %>% select(view, factor, taxon_id, kegg_id, weight),
+  strip_df = strip_df,                            # DIABLO correlations, all three blocks
+  newNAMS = newNAMS, CHEMnamsKEGGCMPD = CHEMnamsKEGGCMPD)
+f_inputs <- file.path(DATA_DIR, sprintf("mofa_dgrnlr_%s_figure_inputs_k%d.rds", RUN_TAG_current, HC_K))
+saveRDS(fig_inputs, f_inputs)
+cat("Figure inputs saved to", f_inputs, "\n")
+```
+
+# Interpretation
+
+The shared latent space summarizes reconstruction patterns across both
+views. The combined manuscript table reports variance explained and the
+bacterial representation among the strongest taxon–metabolite loadings.
+Hierarchical clustering groups similar factor profiles into routes, and
+the three-block DIABLO model characterizes these routes using the two
+contribution views and additional individual and reconstruction variables.
+
+# Checks for the Methods (VERIFY items)
+
+Diagnostics for the retained analyses, from the objects of this document
+and the locked bundle written by document 01.
+
+```{r verify, echo=TRUE, eval=TRUE, comment=''}
+slot_or <- function(obj, s) tryCatch(methods::slot(obj, s), error = function(e) NULL)
+show_list <- function(x, keys) {
+  x0 <- x
+  x <- x[intersect(keys, names(x))]
+  if (!length(x)) return(invisible(cat("  (none of these keys stored; stored keys:",
+                                         paste(names(x0), collapse = ", "), ")\n")))
+  for (k in names(x)) cat(sprintf("  %-24s %s\n", k, paste(format(unlist(x[[k]])), collapse = ", ")))
+}
+latest_csv <- function(pattern) {
+  f <- list.files(DATA_DIR, pattern = pattern, full.names = TRUE)
+  if (length(f)) f[which.max(file.mtime(f))] else NA_character_
+}
+sess <- manifest$session
+pkg_version <- function(s, p) {
+  v <- s$otherPkgs[[p]]$Version
+  if (is.null(v)) v <- s$loadedOnly[[p]]$Version
+  if (is.null(v)) "not recorded" else v
+}
+
+cat("\n== VERIFY 1: zeros/missing values, scaling and centring, versions, likelihood, training ==\n")
+cat(sprintf("Missing values in the scaled views: %s\n",
+            paste(sprintf("%s %d", names(views_scaled), sapply(views_scaled, function(m) sum(is.na(m)))), collapse = "; ")))
+cat(sprintf("Share of zeros (absent features, coded 0): %s\n",
+            paste(sprintf("%s %.2f", names(views_scaled), sapply(views_scaled, function(m) mean(m == 0))), collapse = "; ")))
+cat(sprintf("Overall SD of each scaled view (should be 1): %s\n",
+            paste(sprintf("%s %.3f", names(views_scaled), sapply(views_scaled, sd)), collapse = "; ")))
+if (!is.null(manifest$scaling)) cat("Scaling recorded in the bundle:", manifest$scaling, "\n")
+cat("MOFA2 data options:\n");     show_list(slot_or(mofa_model, "data_options"),     c("scale_views", "scale_groups", "center_groups"))
+cat("MOFA2 model options:\n");    show_list(slot_or(mofa_model, "model_options"),    c("likelihoods", "num_factors", "spikeslab_weights", "ard_weights", "ard_factors"))
+cat("MOFA2 training options:\n"); show_list(slot_or(mofa_model, "training_options"), c("maxiter", "convergence_mode", "drop_factor_threshold", "startELBO", "freqELBO", "stochastic", "seed"))
+elbo <- tryCatch(as.numeric(slot_or(mofa_model, "training_stats")$elbo), error = function(e) NULL)
+elbo <- elbo[is.finite(elbo)]
+if (length(elbo)) cat(sprintf("ELBO: final %.1f (%d values recorded, one every freqELBO iterations)\n",
+                              tail(elbo, 1), length(elbo)))
+if (!is.null(sess)) cat(sprintf("Training session (document 01): %s; MOFA2 %s; reticulate %s\n",
+                                sess$R.version$version.string, pkg_version(sess, "MOFA2"), pkg_version(sess, "reticulate")))
+# mofapy2 (Python backend used by document 01 for training). Read without loading Python:
+# 1. from the bundle, if document 01 recorded it; 2. `pip show` in the Python of RETICULATE_PYTHON
+# or of any conda environment called mofa_env under the home folder.
+mofapy2_version <- manifest$mofapy2_version
+if (is.null(mofapy2_version) || is.na(mofapy2_version)) {
+  py_candidates <- unique(c(Sys.getenv("RETICULATE_PYTHON"),
+                            Sys.glob(path.expand("~/*conda*/envs/mofa_env/bin/python"))))
+  py_candidates <- py_candidates[nzchar(py_candidates) & file.exists(py_candidates)]
+  for (py in py_candidates) {
+    out <- tryCatch(system2(py, c("-m", "pip", "show", "mofapy2"), stdout = TRUE, stderr = FALSE),
+                    error = function(e) character(0), warning = function(w) character(0))
+    v <- sub("^Version:\\s*", "", grep("^Version:", out, value = TRUE))
+    cat(sprintf("mofapy2 in %s: %s\n", py, if (length(v)) v else "not installed"))
+  }
+  if (!length(py_candidates))
+    cat("mofapy2 version: no mofa_env Python found on this computer; run `pip show mofapy2` where the model was trained.\n")
+} else cat("mofapy2 version (recorded by document 01):", mofapy2_version, "\n")
+
+cat("\n== VERIFY 2: excluded pair of views, factor matching, seeds (document 01) ==\n")
+f_screen <- latest_csv("^mofa_config_screen_.*\\.csv$")
+if (!is.na(f_screen)) {
+  print(kable(read.csv(f_screen), digits = 3, caption = basename(f_screen)))
+} else cat("mofa_config_screen_<RUN_TAG>.csv not found in data/: see document 01, Step 4.\n")
+f_grid <- latest_csv("^mofa_nf_seed_grid_.*\\.csv$")
+if (!is.na(f_grid)) {
+  print(kable(read.csv(f_grid), digits = 3, caption = basename(f_grid)))
+} else cat("mofa_nf_seed_grid_<RUN_TAG>.csv not found in data/: see document 01, Step 5.\n")
+cat(sprintf("Bundle: configuration %s; factors tested %s; seeds %s\n",
+            paste(names(manifest$configuration), collapse = ", "),
+            paste(manifest$nf_grid, collapse = ", "), paste(manifest$seeds, collapse = ", ")))
+cat("Factor matching: best_factor_match() in document 01 pairs each factor with the factor of the\n",
+    "other model of highest |Pearson r| between scores; the r >= [0.999] value is the smallest\n",
+    "diagonal value of the matrix printed in document 01, Step 4 (not saved to a file).\n")
+
+cat("\n== VERIFY 3: silhouette, UMAP, plotted contrast ==\n")
+cat(sprintf("Routes: hclust(Ward.D2) on 1 - Pearson correlation of the factor scores; k = %d\n", HC_K))
+cat("Silhouette: cluster::silhouette() on the same distance, mean width per k:\n")
+print(kable(k_check, digits = 3, row.names = FALSE))
+cat("UMAP (umap package):\n")
+show_list(unclass(umap_config), c("n_neighbors", "n_components", "metric", "min_dist", "n_epochs", "random_state"))
+dbase <- lock$delta_w_traj - lock$delta_w_conv
+cat(sprintf("Plotted contrast in the figure: delta_w_traj = estimate - start (w_hat - w_start).\n  Check: (hat - start) - (hat - ref) equals the stored ref - start: %s\n",
+            isTRUE(all.equal(dbase, lock$delta_w_base, check.attributes = FALSE))))
+
+cat("\n== VERIFY 4: DIABLO ==\n")
+cat(sprintf("mixOmics %s, block.splsda(); outcome: routes with >= %d trajectories (%d routes, %d trajectories)\n",
+            as.character(packageVersion("mixOmics")), MIN_GROUP_N, nlevels(y3), length(y3)))
+cat(sprintf("Blocks: %s (variables: %s)\n", paste(names(X3), collapse = ", "),
+            paste(sapply(X3, ncol), collapse = ", ")))
+cat("Design matrix:\n"); print(design3)
+cat(sprintf("Components: %d; keepX per component: trajectory %d, convergence %d, clinical %d; max.iter 1000\n",
+            LOAD_NCOMP, LOAD_KEEPX, LOAD_KEEPX, min(KEEP_CLIN, ncol(X3$clinical))))
+cat("No tuning (keepX fixed) and no resampling (no tune()/perf()): the analysis is descriptive.\n")
+
+```
+
+# Session information
+
+```{r session-info, echo=TRUE, eval=TRUE}
+sessionInfo()
+```
+
+# References
+
+::: {#refs}
+:::
