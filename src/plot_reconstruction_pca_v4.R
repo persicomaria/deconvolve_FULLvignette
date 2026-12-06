@@ -177,18 +177,17 @@ plot_reconstruction_pca <- function(
   shapes <- c(candidate = 15, start = 16, hat = 17, ref = 15)
   sizes <- c(candidate = 3, start = 3, hat = 3.5, ref = 6.5)
 
-  prefix <- if (profile_type == "microbiome") "w" else "d"
-  category_labels <- c(
-    candidate = "Other CRC reference",
-    start = paste0("Initial state (", prefix, "_start)"),
-    hat = paste0("Reconstructed profile (", prefix, "_hat)"),
-    ref = paste0("Best-performing reference (", prefix, "_ref)")
-  )
-  legend_title <- if (profile_type == "microbiome") {
-    "Microbiome position"
-  } else {
-    "Metabolic-potential position"
-  }
+prefix <- if (profile_type == "microbiome") "w" else "d"
+
+category_labels <- setNames(
+  parse(text = c(
+    candidate = '"Other CRC reference"',
+    start = sprintf('"Initial state ("*%s[start]*")"', prefix),
+    hat = sprintf('"Reconstructed profile ("*hat(%s)*")"', prefix),
+    ref = sprintf('"Attractor (best-performing reference) ("*%s[ref]*")"', prefix)
+  )),
+  c("candidate", "start", "hat", "ref")
+)
   arrow_colour <- if (profile_type == "microbiome") "pink3" else "#8B1A1A"
 
   # 5. Optional triplet connections -------------------------------------------
