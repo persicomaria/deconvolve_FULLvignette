@@ -188,6 +188,12 @@ category_labels <- setNames(
   )),
   c("candidate", "start", "hat", "ref")
 )
+
+    legend_title <- if (profile_type == "microbiome") {
+  ""
+} else {
+  ""
+}
   arrow_colour <- if (profile_type == "microbiome") "pink3" else "#8B1A1A"
 
   # 5. Optional triplet connections -------------------------------------------
