@@ -94,8 +94,8 @@ METADATA     <- file.path(DATA_DIR, "wirbel_meta.csv")
 dir.create(FIG_DIR, showWarnings = FALSE, recursive = TRUE)
 
 # Name dictionaries (id -> name). Adjust the file names to yours.
-DICT_TAXA_FILE <- file.path(DATA_DIR, "newNAMS_updated_inv.rda")        # contains newNAMS_updated
-DICT_CHEM_FILE <- file.path(DATA_DIR, "CHEMnamsKEGGCMPD_inv_new.rda")   # contains CHEMnamsKEGGCMPD_new
+DICT_TAXA_FILE <- file.path(DATA_DIR, "newNAMS.rda")        # contains newNAMS_updated
+DICT_CHEM_FILE <- file.path(DATA_DIR, "CHEMnamsKEGGCMPD.rda")   # contains CHEMnamsKEGGCMPD_new
 
 # ── Run to load ──────────────────────────────────────────────────────────────
 RUN_TAG_lockMod <- "5Oct2026"

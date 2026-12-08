@@ -24,7 +24,7 @@
 #file_paths_result<-fileNameList_result#"/home/maria/deconvolve_github_persicomaria/FULL/codechuncks/ReverseB_Smat_18Sept2025/dcvltn_WvecRescaled_Smat18Sept2025_hea32_pat8.rda"
 #file_paths_result2<-fileNameList_result2#"/home/maria/deconvolve_github_persicomaria/FULL/codechuncks/ReverseB_Smat_18Sept2025/proc_res_WvecRescaled_ReverseB_smat18Sept2025_hea32_pat8.rda"
 #chemNAMS<-CHEMnamsKEGGCMPD
-#chemNAMSinv<-CHEMnamsKEGGCMPDinv
+#chemNAMSinv<-CHEMnamsKEGGCMPD_inv
 #output_dir = "."
 #threshold = 3.5
 #output_pdf = FALSE
@@ -276,7 +276,7 @@ batch_derive_lollipops <- function(
 #   file_paths_result = fileNameList_result,
 #   file_paths_result2 = fileNameList_result2,
 #   chemNAMS = CHEMnamsKEGGCMPD,
-#   chemNAMSinv = CHEMnamsKEGGCMPDinv,
+#   chemNAMSinv = CHEMnamsKEGGCMPD_inv,
 #   threshold = 3.5,
 #   output_pdf = TRUE,
 #   output_dir = RAW_FOLDER

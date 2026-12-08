@@ -56,18 +56,18 @@ derive_lollipop_withModulatedMetabolites <- function(
   # Load the result object from file
   #fpath2 <- fileNameList_result2[ele]
   #load(fpath2)  # This loads the 'result' object
-  #load("./DataRR/CHEMnamsKEGGCMPDwithGlycansWithInv.rda")
+  #load("./DataRR/CHEMnamsKEGGCMPD.rda")
   # solution for the problem: 
   #temp3<-"Reduced [2Fe-2S] ferredoxin"
   #names(temp3)<-"C22150"
   #CHEMnamsKEGGCMPD<-c(CHEMnamsKEGGCMPD,temp3)
   #temp3bis<-"C22150"
   #names(temp3bis)<-"Reduced [2Fe-2S] ferredoxin"
-  #CHEMnamsKEGGCMPDinv<-c(CHEMnamsKEGGCMPDinv,temp3bis)
-  #save(CHEMnamsKEGGCMPDinv,CHEMnamsKEGGCMPD,file ="./DataRR/CHEMnamsKEGGCMPDwithGlycansWithInv.rda")
-  #load("./DataRR/CHEMnamsKEGGCMPDwithGlycansWithInv.rda")
+  #CHEMnamsKEGGCMPD_inv<-c(CHEMnamsKEGGCMPD_inv,temp3bis)
+  #save(CHEMnamsKEGGCMPD_inv,CHEMnamsKEGGCMPD,file ="./DataRR/CHEMnamsKEGGCMPD.rda")
+  #load("./DataRR/CHEMnamsKEGGCMPD.rda")
   #chemNAMS<-CHEMnamsKEGGCMPD
-  #chemNAMSinv<-CHEMnamsKEGGCMPDinv
+  #chemNAMSinv<-CHEMnamsKEGGCMPD_inv
   
   # Load required libraries
   require(ggplot2)
@@ -345,7 +345,7 @@ derive_lollipop_withModulatedMetabolites <- function(
 #   result2 = result2,
 #   element_name = "hea27_pat6",
 #   chemNAMS = CHEMnamsKEGGCMPD,
-#   chemNAMSinv = CHEMnamsKEGGCMPDinv,
+#   chemNAMSinv = CHEMnamsKEGGCMPD_inv,
 #   threshold = 10,
 #   output_pdf = TRUE,
 #   pdf_width_base = 8,

@@ -30,9 +30,9 @@ represented in the model.
 | Input | `DataRR/S.mat.final.rdata` | `S.mat.final`; columns are NCBI Taxonomy IDs or UniProt proteome IDs |
 | Input | KEGG REST API | Compound and glycan identifiers and names |
 | Input | NCBI Taxonomy and UniProt Proteomes | Current taxonomic annotations |
-| Output | `DataRR/CHEMnamsKEGGCMPD.rda` | `CHEMnamsKEGGCMPD` and `CHEMnamsKEGGCMPDinv` |
+| Output | `DataRR/CHEMnamsKEGGCMPD.rda` | `CHEMnamsKEGGCMPD` and `CHEMnamsKEGGCMPD_inv` |
 | Output | `taxonomy_update_table.tsv` | Full audit trail for taxonomic mappings |
-| Output | `DataRR/newNAMS.rda` | `newNAMS` and `newNAMSinv` |
+| Output | `DataRR/newNAMS.rda` | `newNAMS` and `newNAMS_inv` |
 
 # KEGG compound and glycan names
 
@@ -77,9 +77,9 @@ CHEMnamsKEGGCMPD <- c(
     kegg_glycan$KEGG_ID)
 )
 
-CHEMnamsKEGGCMPDinv<-setNames(names(CHEMnamsKEGGCMPD),CHEMnamsKEGGCMPD)
+CHEMnamsKEGGCMPD_inv<-setNames(names(CHEMnamsKEGGCMPD),CHEMnamsKEGGCMPD)
 
-save(CHEMnamsKEGGCMPD, CHEMnamsKEGGCMPDinv, file="DataRR/CHEMnamsKEGGCMPD.rda")
+save(CHEMnamsKEGGCMPD, CHEMnamsKEGGCMPD_inv, file="DataRR/CHEMnamsKEGGCMPD.rda")
 ```
 
 # Taxonomic names for `S.mat.final`
@@ -466,7 +466,7 @@ taxonomy_update_table %>%
 ## Save the audit table and named vectors
 
 `newNAMS` preserves the exact column identifiers from `S.mat.final` as its
-names. `newNAMSinv` provides the reverse mapping required by existing code.
+names. `newNAMS_inv` provides the reverse mapping required by existing code.
 
 ```{r}
 ## ---------------------------------------------------------
@@ -489,10 +489,10 @@ write.table(
 
 newNAMS <- taxonomy_update_table$proposed_taxon_name
 names(newNAMS) <- taxonomy_update_table$ID
-newNAMSinv <-  setNames(object = names(newNAMS), nm = newNAMS)
+newNAMS_inv <-  setNames(object = names(newNAMS), nm = newNAMS)
 
 save(
-  newNAMS, newNAMSinv,
+  newNAMS, newNAMS_inv,
   file = "DataRR/newNAMS.rda"
 )
 ```
