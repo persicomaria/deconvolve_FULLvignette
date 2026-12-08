@@ -141,8 +141,8 @@ for (d in c(FIG_DIR, CSV_DIR, TEX_DIR)) dir.create(d, recursive = TRUE, showWarn
 cat("Document:", SCRIPT_DIR, "\nProject root:", PROJECT_ROOT, "\nResults:", RESULTS_DIR, "\n")
 
 # Name dictionaries (id -> name). Adjust the file names to yours.
-DICT_TAXA_FILE <- file.path(DATA_DIR, "newNAMS.rda")        # contains newNAMS_updated
-DICT_CHEM_FILE <- file.path(DATA_DIR, "CHEMnamsKEGGCMPD.rda")   # contains CHEMnamsKEGGCMPD_new
+DICT_TAXA_FILE <- file.path(DATA_DIR, "newNAMS.rda")        # contains newNAMS
+DICT_CHEM_FILE <- file.path(DATA_DIR, "CHEMnamsKEGGCMPD.rda")   # contains CHEMnamsKEGGCMPD
 
 # ── Run to load ──────────────────────────────────────────────────────────────
 RUN_TAG_lockMod <- "5Oct2026"
@@ -268,8 +268,8 @@ cat(sprintf("Run %s | configuration: %s | %d factors | %d trajectories | created
 ```{r dictionaries, echo=TRUE, eval=TRUE}
 load(DICT_TAXA_FILE)
 load(DICT_CHEM_FILE)
-newNAMS          <- newNAMS_updated        # taxon id -> species
-CHEMnamsKEGGCMPD <- CHEMnamsKEGGCMPD_new   # KEGG id  -> compound
+newNAMS          <- newNAMS        # taxon id -> species
+CHEMnamsKEGGCMPD <- CHEMnamsKEGGCMPD   # KEGG id  -> compound
 
 # Feature names are dGRNLR_<KEGG>_<taxon>. MOFA appends _<view> to features
 # present in both views; this suffix is removed before parsing.

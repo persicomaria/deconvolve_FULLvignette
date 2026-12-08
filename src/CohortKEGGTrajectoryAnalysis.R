@@ -29,7 +29,7 @@ source("KEGG/kegg_module_triplet/FunctionsTripletAnalysis_corrected.R")
 load("DataRR/reordered.listOfDataFramesBoth.rda")
 load("DataRR/kosbyspe_25816_331.rda")
 load("DataRR/keggModules_detailed_flat.rda")
-load("DataRR/newNAMS_updated-3-9-2026.rda")
+load("DataRR/newNAMS.rda")
 
 load("pairwise_reconstruction_errors_and_distances.rdata")
 
