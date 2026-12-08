@@ -25,11 +25,29 @@ MAP=(
   'newNAMS_updated_inv\.rda|newNAMS.rda'
   'CHEMnamsKEGGCMPDwithGlycansWithInv\.rda|CHEMnamsKEGGCMPD.rda'
   'CHEMnamsKEGGCMPD_inv_new\.rda|CHEMnamsKEGGCMPD.rda'
+  'newNAMS_updated-[0-9-]+\.rda|newNAMS.rda'
+  'newNAMS_updated_inv|newNAMS_inv'
+  'newNAMS_updated|newNAMS'
   'newNAMSinv|newNAMS_inv'
   'CHEMnamsKEGGCMPDinv|CHEMnamsKEGGCMPD_inv'
+  'CHEMnamsKEGGCMPD_new|CHEMnamsKEGGCMPD'
 )
 
+# Final names: anything else matching newNAMS* / CHEMnams* is reported as NOT HANDLED
+CANONICAL='^(newNAMS|newNAMS_inv|CHEMnamsKEGGCMPD|CHEMnamsKEGGCMPD_inv|newNAMS\.rda|CHEMnamsKEGGCMPD\.rda)$'
+
 cd "$REPO"
+
+# Variants still present that are neither final names nor covered by MAP
+unhandled() {
+  grep -ohE '\b(newNAMS|CHEMnams)[A-Za-z0-9_]*(\.rda|\.rdata)?\b' "${FILES[@]}" | sort -u |
+  while read -r name; do
+    [[ "$name" =~ $CANONICAL ]] && continue
+    covered=0
+    for pair in "${MAP[@]}"; do [[ "$name" =~ ^${pair%%|*}$ ]] && covered=1; done
+    (( covered )) || echo "$name"
+  done
+}
 mapfile -d '' FILES < <(find . -type f \( -name '*.qmd' -o -name '*.R' -o -name '*.Rmd' \) \
                           -not -path './.git/*' -not -path '*/renv/*' -print0)
 echo "Repository: $REPO   (${#FILES[@]} source files)"
@@ -44,6 +62,12 @@ case "$MODE" in
     echo "── Where each variant appears ───────────────────────────────────────"
     grep -nE '\b(newNAMS|CHEMnams)[A-Za-z0-9_]*' "${FILES[@]}" | sed 's/^\.\///'
     echo
+    left="$(unhandled)"
+    if [[ -n "$left" ]]; then
+      echo "── NOT HANDLED by the renaming table (add them to MAP before --apply) ──"
+      echo "$left" | sed 's/^/  /'
+      echo
+    fi
     echo "Check the renaming table (MAP) at the top of this script, then run --apply."
     ;;
 
@@ -62,6 +86,13 @@ case "$MODE" in
     echo
     git --no-pager diff --stat
     echo
+    left="$(unhandled)"
+    if [[ -n "$left" ]]; then
+      echo "WARNING: names still not unified (not in MAP):"
+      echo "$left" | sed 's/^/  /'
+      grep -nE "\\b($(echo "$left" | paste -sd'|'))\\b" "${FILES[@]}" | sed 's/^\.\///;s/^/    /'
+      echo
+    fi
     echo "Review with: git diff        Undo with: git checkout ."
     ;;
 
