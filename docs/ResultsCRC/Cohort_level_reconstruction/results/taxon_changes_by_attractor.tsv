@@ -1,0 +1,1435 @@
+attractor	taxon	category	count	n_trajectories	proportion	label_plain
+pat1	1006003	Increased	1	8	0.125	Citrobacter freundii ATCC 8090
+pat1	1006003	Removed	1	8	0.125	Citrobacter freundii ATCC 8090
+pat1	1033732	Decreased	1	8	0.125	Alistipes senegalensis JC50
+pat1	1033732	Increased	1	8	0.125	Alistipes senegalensis JC50
+pat1	1033732	Removed	4	8	0.5	Alistipes senegalensis JC50
+pat1	1034346	Increased	2	8	0.25	Dielma fastidiosa
+pat1	1035184	Removed	1	8	0.125	Streptococcus constellatus subsp. pharyngis SK1060
+pat1	1035188	Increased	1	8	0.125	Haemophilus pittmaniae HK 85
+pat1	1042402	Extra	3	8	0.375	Lactococcus lactis subsp. lactis CNCM I-1631
+pat1	1077285	Decreased	1	8	0.125	Bacteroides faecis MAJ27
+pat1	1077285	Removed	2	8	0.25	Bacteroides faecis MAJ27
+pat1	1118060	Increased	1	8	0.125	Enorma massiliensis phI
+pat1	1121101	Decreased	2	8	0.25	Bacteroides salyersiae WAL 10018
+pat1	1121101	Removed	2	8	0.25	Bacteroides salyersiae WAL 10018
+pat1	1121445	Decreased	1	8	0.125	Desulfovibrio desulfuricans DSM 642
+pat1	1121445	Increased	1	8	0.125	Desulfovibrio desulfuricans DSM 642
+pat1	1122975	Removed	1	8	0.125	Porphyromonas somerae DSM 23386
+pat1	1122984	Extra	2	8	0.25	Prevotella intermedia ATCC 25611
+pat1	1123263	Extra	1	8	0.125	Solobacterium moorei DSM 22971
+pat1	1123263	Removed	1	8	0.125	Solobacterium moorei DSM 22971
+pat1	1123488	Decreased	1	8	0.125	Varibaculum cambriense DSM 15806
+pat1	1125630	Decreased	1	8	0.125	Klebsiella pneumoniae subsp. pneumoniae HS11286
+pat1	1125630	Increased	1	8	0.125	Klebsiella pneumoniae subsp. pneumoniae HS11286
+pat1	1130804	Increased	1	8	0.125	Streptococcus pneumoniae ST556
+pat1	1130804	Removed	1	8	0.125	Streptococcus pneumoniae ST556
+pat1	1140001	Removed	1	8	0.125	Enterococcus durans ATCC 6056
+pat1	1203611	Decreased	4	8	0.5	Alistipes onderdonkii WAL 8169
+pat1	1203611	Increased	4	8	0.5	Alistipes onderdonkii WAL 8169
+pat1	1211813	Decreased	2	8	0.25	Alistipes ihumii AP11
+pat1	1235789	Increased	1	8	0.125	Parabacteroides goldsteinii dnLKV18
+pat1	1235789	Removed	1	8	0.125	Parabacteroides goldsteinii dnLKV18
+pat1	1256225	Extra	3	8	0.375	Lacticaseibacillus paracasei subsp. paracasei Lpp225
+pat1	1256908	Decreased	1	8	0.125	Eubacterium ramulus ATCC 29099
+pat1	1256908	Increased	6	8	0.75	Eubacterium ramulus ATCC 29099
+pat1	1278306	Extra	3	8	0.375	Fusobacterium russii ATCC 25533
+pat1	1295826	Increased	2	8	0.25	Lactococcus cremoris subsp. cremoris KW2
+pat1	1295826	Removed	1	8	0.125	Lactococcus cremoris subsp. cremoris KW2
+pat1	1349822	Increased	5	8	0.625	Coprobacter fastidiosus NSB1
+pat1	1384484	Decreased	3	8	0.375	Adlercreutzia equolifaciens DSM 19450
+pat1	1384484	Increased	1	8	0.125	Adlercreutzia equolifaciens DSM 19450
+pat1	1408260	Extra	5	8	0.625	Lactococcus lactis subsp. lactis bv. diacetylactis LD61
+pat1	1547	Removed	2	8	0.25	Thomasclavelia ramosa
+pat1	168384	Removed	1	8	0.125	Marvinbryantia formatexigens
+pat1	204516	Removed	7	8	0.875	Phocaeicola massiliensis
+pat1	2100482	Extra	1	8	0.125	Escherichia coli O83:H31
+pat1	226186	Decreased	2	8	0.25	Bacteroides thetaiotaomicron VPI-5482
+pat1	226186	Increased	1	8	0.125	Bacteroides thetaiotaomicron VPI-5482
+pat1	226186	Removed	5	8	0.625	Bacteroides thetaiotaomicron VPI-5482
+pat1	252598	Extra	1	8	0.125	Saccharomyces cerevisiae strain:ATCC MYA-797
+pat1	2585118	Decreased	4	8	0.5	Alistipes communis
+pat1	2585118	Increased	2	8	0.25	Alistipes communis
+pat1	2585118	Removed	1	8	0.125	Alistipes communis
+pat1	264199	Decreased	1	8	0.125	Streptococcus thermophilus LMG 18311
+pat1	264199	Increased	6	8	0.75	Streptococcus thermophilus LMG 18311
+pat1	28118	Decreased	2	8	0.25	Odoribacter splanchnicus
+pat1	28118	Removed	2	8	0.25	Odoribacter splanchnicus
+pat1	29466	Increased	2	8	0.25	Veillonella parvula
+pat1	29466	Removed	1	8	0.125	Veillonella parvula
+pat1	310297	Decreased	1	8	0.125	Phocaeicola plebeius
+pat1	316435	Extra	4	8	0.5	Escherichia coli Nissle 1917
+pat1	326425	Extra	2	8	0.25	Lactobacillus helveticus CNRZ32
+pat1	347253	Decreased	1	8	0.125	Streptococcus salivarius JIM8777
+pat1	347253	Increased	3	8	0.375	Streptococcus salivarius JIM8777
+pat1	347253	Removed	4	8	0.5	Streptococcus salivarius JIM8777
+pat1	349741	Decreased	1	8	0.125	Akkermansia muciniphila ATCC BAA-835
+pat1	349741	Increased	1	8	0.125	Akkermansia muciniphila ATCC BAA-835
+pat1	349741	Removed	6	8	0.75	Akkermansia muciniphila ATCC BAA-835
+pat1	365659	Increased	1	8	0.125	Streptococcus mitis B6
+pat1	365659	Removed	1	8	0.125	Streptococcus mitis B6
+pat1	367928	Decreased	1	8	0.125	Bifidobacterium adolescentis ATCC 15703
+pat1	367928	Increased	1	8	0.125	Bifidobacterium adolescentis ATCC 15703
+pat1	367928	Removed	1	8	0.125	Bifidobacterium adolescentis ATCC 15703
+pat1	388919	Increased	3	8	0.375	Streptococcus sanguinis SK36
+pat1	405566	Extra	4	8	0.5	Lactobacillus helveticus DPC 4571
+pat1	411460	Decreased	1	8	0.125	[Ruminococcus] torques ATCC 27756
+pat1	411460	Increased	7	8	0.875	[Ruminococcus] torques ATCC 27756
+pat1	411461	Increased	8	8	1	Dorea formicigenerans ATCC 27755
+pat1	411462	Decreased	1	8	0.125	Dorea longicatena DSM 13814
+pat1	411462	Increased	1	8	0.125	Dorea longicatena DSM 13814
+pat1	411462	Removed	6	8	0.75	Dorea longicatena DSM 13814
+pat1	411463	Decreased	2	8	0.25	Eubacterium ventriosum ATCC 27560
+pat1	411463	Increased	3	8	0.375	Eubacterium ventriosum ATCC 27560
+pat1	411464	Removed	1	8	0.125	Desulfovibrio piger ATCC 29098
+pat1	411466	Increased	2	8	0.25	Schaalia dentiphila ATCC 17982
+pat1	411467	Decreased	1	8	0.125	Pseudoflavonifractor capillosus ATCC 29799
+pat1	411467	Increased	3	8	0.375	Pseudoflavonifractor capillosus ATCC 29799
+pat1	411467	Removed	1	8	0.125	Pseudoflavonifractor capillosus ATCC 29799
+pat1	411470	Increased	5	8	0.625	Mediterraneibacter gnavus ATCC 29149
+pat1	411471	Increased	1	8	0.125	Subdoligranulum variabile DSM 15176
+pat1	411473	Decreased	2	8	0.25	Ruminococcus callidus ATCC 27760
+pat1	411473	Increased	2	8	0.25	Ruminococcus callidus ATCC 27760
+pat1	411475	Decreased	1	8	0.125	Flavonifractor plautii ATCC 29863
+pat1	411475	Increased	3	8	0.375	Flavonifractor plautii ATCC 29863
+pat1	411475	Removed	1	8	0.125	Flavonifractor plautii ATCC 29863
+pat1	411476	Decreased	3	8	0.375	Bacteroides ovatus ATCC 8483
+pat1	411476	Removed	3	8	0.375	Bacteroides ovatus ATCC 8483
+pat1	411477	Removed	7	8	0.875	Parabacteroides merdae ATCC 43184
+pat1	411479	Increased	8	8	1	Bacteroides uniformis ATCC 8492
+pat1	411487	Decreased	3	8	0.375	Eubacterium sp. L2-7
+pat1	411487	Increased	4	8	0.5	Eubacterium sp. L2-7
+pat1	411901	Decreased	1	8	0.125	Bacteroides caccae ATCC 43185
+pat1	411901	Increased	1	8	0.125	Bacteroides caccae ATCC 43185
+pat1	411901	Removed	3	8	0.375	Bacteroides caccae ATCC 43185
+pat1	411902	Decreased	1	8	0.125	Enterocloster bolteae ATCC BAA-613
+pat1	411902	Removed	3	8	0.375	Enterocloster bolteae ATCC BAA-613
+pat1	411903	Removed	6	8	0.75	Collinsella aerofaciens ATCC 25986
+pat1	420247	Increased	1	8	0.125	Methanobrevibacter smithii ATCC 35061
+pat1	420247	Removed	2	8	0.25	Methanobrevibacter smithii ATCC 35061
+pat1	420889	Removed	1	8	0.125	Lactococcus garvieae ATCC 49156
+pat1	428125	Decreased	3	8	0.375	[Clostridium] leptum DSM 753
+pat1	428125	Increased	2	8	0.25	[Clostridium] leptum DSM 753
+pat1	428125	Removed	2	8	0.25	[Clostridium] leptum DSM 753
+pat1	428128	Decreased	4	8	0.5	[Eubacterium] siraeum DSM 15702
+pat1	428128	Increased	2	8	0.25	[Eubacterium] siraeum DSM 15702
+pat1	435590	Decreased	1	8	0.125	Phocaeicola vulgatus ATCC 8482
+pat1	435590	Increased	7	8	0.875	Phocaeicola vulgatus ATCC 8482
+pat1	435591	Decreased	2	8	0.25	Parabacteroides distasonis ATCC 8503
+pat1	435591	Removed	5	8	0.625	Parabacteroides distasonis ATCC 8503
+pat1	445970	Removed	7	8	0.875	Alistipes putredinis DSM 17216
+pat1	445972	Increased	2	8	0.25	Anaerotruncus colihominis DSM 17241
+pat1	445973	Decreased	1	8	0.125	Intestinibacter bartlettii DSM 16795
+pat1	445973	Increased	2	8	0.25	Intestinibacter bartlettii DSM 16795
+pat1	449673	Decreased	1	8	0.125	Bacteroides stercoris ATCC 43183
+pat1	449673	Increased	1	8	0.125	Bacteroides stercoris ATCC 43183
+pat1	451640	Removed	1	8	0.125	Catenibacterium mitsuokai DSM 15897
+pat1	457402	Increased	1	8	0.125	Eubacterium sp. 3 1 31
+pat1	457412	Increased	5	8	0.625	Ruminococcus sp. 5 1 39BFAA
+pat1	457421	Removed	2	8	0.25	Clostridiales bacterium 1 7 47FAA
+pat1	457422	Decreased	1	8	0.125	Erysipelotrichaceae bacterium 2 2 44A
+pat1	457422	Increased	1	8	0.125	Erysipelotrichaceae bacterium 2 2 44A
+pat1	457424	Decreased	1	8	0.125	Bacteroides fragilis 3 1 12
+pat1	457424	Removed	2	8	0.25	Bacteroides fragilis 3 1 12
+pat1	469604	Extra	1	8	0.125	Fusobacterium vincentii 3 1 36A2
+pat1	469610	Increased	3	8	0.375	Burkholderiales bacterium 1 1 47
+pat1	469610	Removed	2	8	0.25	Burkholderiales bacterium 1 1 47
+pat1	469613	Increased	1	8	0.125	Enterobacteriaceae bacterium 9 2 54FAA
+pat1	469614	Removed	1	8	0.125	Erysipelotrichaceae bacterium 6 1 45
+pat1	469616	Extra	2	8	0.25	Fusobacterium mortiferum ATCC 9817
+pat1	469617	Extra	1	8	0.125	Fusobacterium ulcerans ATCC 49185
+pat1	470146	Decreased	4	8	0.5	Coprococcus comes ATCC 27758
+pat1	470146	Increased	3	8	0.375	Coprococcus comes ATCC 27758
+pat1	471189	Decreased	1	8	0.125	Gordonibacter pamelaeae
+pat1	471189	Increased	1	8	0.125	Gordonibacter pamelaeae
+pat1	471189	Removed	3	8	0.375	Gordonibacter pamelaeae
+pat1	471870	Removed	1	8	0.125	Bacteroides intestinalis DSM 17393
+pat1	471875	Removed	4	8	0.5	[Ruminococcus] lactaris ATCC 29176
+pat1	473819	Increased	1	8	0.125	Bifidobacterium dentium ATCC 27678
+pat1	476272	Removed	2	8	0.25	Blautia hydrogenotrophica DSM 10507
+pat1	479437	Increased	1	8	0.125	Eggerthella lenta DSM 2243
+pat1	483215	Decreased	1	8	0.125	Bacteroides finegoldii DSM 17565
+pat1	483215	Removed	3	8	0.375	Bacteroides finegoldii DSM 17565
+pat1	483216	Increased	8	8	1	Bacteroides eggerthii DSM 20697
+pat1	483217	Decreased	3	8	0.375	Phocaeicola dorei DSM 17855
+pat1	483217	Removed	4	8	0.5	Phocaeicola dorei DSM 17855
+pat1	483218	Decreased	1	8	0.125	[Bacteroides] pectinophilus ATCC 43243
+pat1	511145	Decreased	2	8	0.25	Escherichia coli K-12 MG1655
+pat1	511145	Increased	3	8	0.375	Escherichia coli K-12 MG1655
+pat1	511680	Removed	1	8	0.125	Eshraghiella crossota DSM 2876
+pat1	515620	Decreased	1	8	0.125	Lachnospira eligens ATCC 27750
+pat1	515620	Removed	5	8	0.625	Lachnospira eligens ATCC 27750
+pat1	518636	Increased	4	8	0.5	[Clostridium] asparagiforme DSM 15981
+pat1	518636	Removed	1	8	0.125	[Clostridium] asparagiforme DSM 15981
+pat1	518637	Removed	1	8	0.125	Holdemanella biformis DSM 3989
+pat1	521003	Removed	1	8	0.125	Collinsella intestinalis DSM 13280
+pat1	521095	Removed	1	8	0.125	Lancefieldella parvula DSM 20469
+pat1	525279	Removed	2	8	0.25	Enterococcus faecium TX1330
+pat1	536231	Decreased	3	8	0.375	Roseburia intestinalis L1-82
+pat1	536231	Removed	5	8	0.625	Roseburia intestinalis L1-82
+pat1	537006	Removed	1	8	0.125	Parabacteroides johnsonii DSM 18315
+pat1	537011	Increased	1	8	0.125	Segatella copri DSM 18205
+pat1	537011	Removed	2	8	0.25	Segatella copri DSM 18205
+pat1	537012	Decreased	2	8	0.25	Bacteroides cellulosilyticus DSM 14838
+pat1	537012	Increased	1	8	0.125	Bacteroides cellulosilyticus DSM 14838
+pat1	537012	Removed	2	8	0.25	Bacteroides cellulosilyticus DSM 14838
+pat1	537937	Decreased	3	8	0.375	Bifidobacterium longum subsp. infantis CCUG 52486
+pat1	537937	Increased	1	8	0.125	Bifidobacterium longum subsp. infantis CCUG 52486
+pat1	537937	Removed	1	8	0.125	Bifidobacterium longum subsp. infantis CCUG 52486
+pat1	543734	Increased	1	8	0.125	Lacticaseibacillus casei BL23
+pat1	546273	Removed	2	8	0.25	Veillonella dispar ATCC 17748
+pat1	547043	Removed	2	8	0.25	Bifidobacterium pseudocatenulatum DSM 20438
+pat1	552398	Decreased	1	8	0.125	Ruminococcaceae bacterium D16
+pat1	552398	Increased	2	8	0.25	Ruminococcaceae bacterium D16
+pat1	552531	Removed	1	8	0.125	Bifidobacterium animalis subsp. lactis BB-12
+pat1	553184	Increased	1	8	0.125	Lancefieldella rimae ATCC 49626
+pat1	553973	Removed	1	8	0.125	[Clostridium] hylemonae DSM 15053
+pat1	556264	Extra	1	8	0.125	Fusobacterium animalis D11
+pat1	556269	Increased	2	8	0.25	Oxalobacter formigenes OXCC13
+pat1	559292	Removed	1	8	0.125	Saccharomyces cerevisiae S288C
+pat1	562982	Extra	4	8	0.5	Gemella morbillorum M424
+pat1	563192	Decreased	2	8	0.25	Bilophila wadsworthia 3 1 6
+pat1	563192	Increased	2	8	0.25	Bilophila wadsworthia 3 1 6
+pat1	563192	Removed	2	8	0.25	Bilophila wadsworthia 3 1 6
+pat1	566552	Removed	1	8	0.125	Bifidobacterium catenulatum DSM 16992
+pat1	568703	Removed	1	8	0.125	Lacticaseibacillus rhamnosus GG
+pat1	585394	Decreased	2	8	0.25	Roseburia hominis A2-183
+pat1	585394	Increased	3	8	0.375	Roseburia hominis A2-183
+pat1	585394	Removed	2	8	0.25	Roseburia hominis A2-183
+pat1	592028	Increased	1	8	0.125	Dialister invisus DSM 15470
+pat1	592028	Removed	4	8	0.5	Dialister invisus DSM 15470
+pat1	596315	Extra	5	8	0.625	Peptostreptococcus stomatis DSM 17678
+pat1	61171	Decreased	1	8	0.125	Holdemania filiformis
+pat1	61171	Increased	2	8	0.25	Holdemania filiformis
+pat1	61171	Removed	3	8	0.375	Holdemania filiformis
+pat1	622312	Decreased	1	8	0.125	Roseburia inulinivorans DSM 16841
+pat1	622312	Increased	1	8	0.125	Roseburia inulinivorans DSM 16841
+pat1	622312	Removed	4	8	0.5	Roseburia inulinivorans DSM 16841
+pat1	626939	Decreased	1	8	0.125	Phascolarctobacterium succinatutens YIT 12067
+pat1	638301	Removed	1	8	0.125	Granulicatella adiacens ATCC 49175
+pat1	644042	Extra	1	8	0.125	Lactiplantibacillus plantarum JDM1
+pat1	649757	Increased	1	8	0.125	Anaerostipes hadrus ATCC 29173
+pat1	649757	Removed	3	8	0.375	Anaerostipes hadrus ATCC 29173
+pat1	657314	Decreased	4	8	0.5	Blautia obeum A2-162
+pat1	657314	Increased	4	8	0.5	Blautia obeum A2-162
+pat1	657317	Decreased	6	8	0.75	Agathobacter rectalis M104/1
+pat1	657317	Removed	2	8	0.25	Agathobacter rectalis M104/1
+pat1	657321	Decreased	3	8	0.375	Ruminococcus bromii L2-63
+pat1	657321	Removed	2	8	0.25	Ruminococcus bromii L2-63
+pat1	657322	Decreased	3	8	0.375	Faecalibacterium prausnitzii SL3/3
+pat1	657322	Increased	5	8	0.625	Faecalibacterium prausnitzii SL3/3
+pat1	658081	Decreased	1	8	0.125	Lachnospiraceae bacterium 1 1 57FAA
+pat1	658081	Increased	4	8	0.5	Lachnospiraceae bacterium 1 1 57FAA
+pat1	658082	Increased	3	8	0.375	Lachnospiraceae bacterium 2 1 58FAA
+pat1	658085	Increased	1	8	0.125	Lachnospiraceae bacterium 5 1 57FAA
+pat1	658086	Increased	3	8	0.375	Lachnospiraceae bacterium 3 1 57FAA CT1
+pat1	658087	Decreased	1	8	0.125	Lachnospiraceae bacterium 7 1 58FAA
+pat1	658087	Increased	6	8	0.75	Lachnospiraceae bacterium 7 1 58FAA
+pat1	658088	Increased	1	8	0.125	Lachnospiraceae bacterium 9 1 43BFAA
+pat1	658089	Increased	1	8	0.125	Lachnospiraceae bacterium 5 1 63FAA
+pat1	658089	Removed	5	8	0.625	Lachnospiraceae bacterium 5 1 63FAA
+pat1	658655	Increased	1	8	0.125	Lachnospiraceae bacterium 1 4 56FAA
+pat1	658657	Increased	1	8	0.125	Erysipelotrichaceae bacterium 21 3
+pat1	658657	Removed	1	8	0.125	Erysipelotrichaceae bacterium 21 3
+pat1	665950	Decreased	1	8	0.125	Lachnospiraceae bacterium 3 1 46FAA
+pat1	665950	Increased	1	8	0.125	Lachnospiraceae bacterium 3 1 46FAA
+pat1	665950	Removed	4	8	0.5	Lachnospiraceae bacterium 3 1 46FAA
+pat1	665956	Decreased	1	8	0.125	Subdoligranulum sp. 4 3 54A2FAA
+pat1	679935	Decreased	3	8	0.375	Alistipes finegoldii DSM 17242
+pat1	679935	Increased	2	8	0.25	Alistipes finegoldii DSM 17242
+pat1	679935	Removed	2	8	0.25	Alistipes finegoldii DSM 17242
+pat1	680646	Increased	1	8	0.125	Rothia mucilaginosa DY-18
+pat1	680646	Removed	2	8	0.25	Rothia mucilaginosa DY-18
+pat1	702447	Decreased	1	8	0.125	Bacteroides xylanisolvens SD CC 1b
+pat1	702447	Increased	5	8	0.625	Bacteroides xylanisolvens SD CC 1b
+pat1	702459	Removed	2	8	0.25	Bifidobacterium bifidum PRL2010
+pat1	706433	Extra	2	8	0.25	Solobacterium moorei F0204
+pat1	716541	Removed	1	8	0.125	Enterobacter cloacae subsp. cloacae ATCC 13047
+pat1	717959	Decreased	4	8	0.5	Alistipes shahii WAL 8301
+pat1	717959	Increased	4	8	0.5	Alistipes shahii WAL 8301
+pat1	717960	Decreased	1	8	0.125	Faecalitalea cylindroides T2-87
+pat1	717960	Removed	1	8	0.125	Faecalitalea cylindroides T2-87
+pat1	717962	Decreased	2	8	0.25	Pseudocoprococcus catus GD/7
+pat1	717962	Increased	3	8	0.375	Pseudocoprococcus catus GD/7
+pat1	742725	Decreased	1	8	0.125	Alistipes indistinctus YIT 12060
+pat1	742725	Increased	3	8	0.375	Alistipes indistinctus YIT 12060
+pat1	742726	Decreased	5	8	0.625	Barnesiella intestinihominis YIT 11860
+pat1	742726	Increased	1	8	0.125	Barnesiella intestinihominis YIT 11860
+pat1	742726	Removed	1	8	0.125	Barnesiella intestinihominis YIT 11860
+pat1	742733	Decreased	1	8	0.125	[Clostridium] citroniae WAL-17108
+pat1	742733	Increased	1	8	0.125	[Clostridium] citroniae WAL-17108
+pat1	742733	Removed	1	8	0.125	[Clostridium] citroniae WAL-17108
+pat1	742741	Decreased	1	8	0.125	[Clostridium] symbiosum WAL-14673
+pat1	742741	Removed	2	8	0.25	[Clostridium] symbiosum WAL-14673
+pat1	742818	Removed	1	8	0.125	Slackia piriformis YIT 12062
+pat1	742821	Decreased	3	8	0.375	Sutterella wadsworthensis 3 1 45B
+pat1	742821	Increased	1	8	0.125	Sutterella wadsworthensis 3 1 45B
+pat1	742821	Removed	1	8	0.125	Sutterella wadsworthensis 3 1 45B
+pat1	749518	Removed	1	8	0.125	Enterococcus faecalis TX2134
+pat1	751585	Decreased	2	8	0.25	Coprococcus sp. ART55/1
+pat1	754252	Decreased	1	8	0.125	Propionibacterium freudenreichii subsp. shermanii CIRM-BIA1
+pat1	754252	Increased	1	8	0.125	Propionibacterium freudenreichii subsp. shermanii CIRM-BIA1
+pat1	762966	Decreased	1	8	0.125	Parasutterella excrementihominis YIT 11859
+pat1	762966	Removed	3	8	0.375	Parasutterella excrementihominis YIT 11859
+pat1	762982	Removed	1	8	0.125	Paraprevotella xylaniphila YIT 11841
+pat1	762984	Removed	1	8	0.125	Bacteroides clarus YIT 12056
+pat1	766163	Increased	1	8	0.125	Shigella sonnei 3233-85
+pat1	858619	Removed	1	8	0.125	Corynebacterium variabile DSM 44702
+pat1	862965	Increased	4	8	0.5	Haemophilus parainfluenzae T3T1
+pat1	866776	Increased	3	8	0.375	Veillonella atypica ACS-049-V-Sch6
+pat1	883077	Removed	1	8	0.125	Schaalia turicensis ACS-279-V-Col4
+pat1	888048	Decreased	1	8	0.125	Streptococcus parasanguinis ATCC 903
+pat1	888048	Increased	4	8	0.5	Streptococcus parasanguinis ATCC 903
+pat1	888833	Increased	1	8	0.125	Streptococcus australis ATCC 700641
+pat1	888833	Removed	1	8	0.125	Streptococcus australis ATCC 700641
+pat1	889204	Removed	1	8	0.125	Streptococcus infantis ATCC 700779
+pat1	904306	Increased	2	8	0.25	Streptococcus vestibularis F0396
+pat1	904306	Removed	1	8	0.125	Streptococcus vestibularis F0396
+pat1	927666	Increased	2	8	0.25	Streptococcus oralis Uo5
+pat1	997884	Removed	1	8	0.125	Bacteroides nordii CL02T12C05
+pat1	999410	Increased	1	8	0.125	[Clostridium] clostridioforme CM201
+pat1	999410	Removed	2	8	0.25	[Clostridium] clostridioforme CM201
+pat1	999412	Decreased	2	8	0.25	Hungatella hathewayi 12489931
+pat1	999412	Increased	1	8	0.125	Hungatella hathewayi 12489931
+pat1	UP000008960	Increased	1	8	0.125	Anaerostipes hadrus
+pat1	UP000008960	Removed	5	8	0.625	Anaerostipes hadrus
+pat1	UP000307517	Extra	5	8	0.625	Lacticaseibacillus rhamnosus
+pat10	1002367	Decreased	1	5	0.2	Leyella stercorea DSM 18206
+pat10	1002367	Increased	1	5	0.2	Leyella stercorea DSM 18206
+pat10	1033732	Removed	4	5	0.8	Alistipes senegalensis JC50
+pat10	1035188	Increased	1	5	0.2	Haemophilus pittmaniae HK 85
+pat10	1077285	Removed	3	5	0.6	Bacteroides faecis MAJ27
+pat10	1121101	Increased	1	5	0.2	Bacteroides salyersiae WAL 10018
+pat10	1121101	Removed	2	5	0.4	Bacteroides salyersiae WAL 10018
+pat10	1121445	Increased	1	5	0.2	Desulfovibrio desulfuricans DSM 642
+pat10	1123263	Removed	2	5	0.4	Solobacterium moorei DSM 22971
+pat10	1127131	Removed	1	5	0.2	Weissella confusa LBAE C39-2
+pat10	1130804	Increased	1	5	0.2	Streptococcus pneumoniae ST556
+pat10	1203611	Increased	1	5	0.2	Alistipes onderdonkii WAL 8169
+pat10	1203611	Removed	3	5	0.6	Alistipes onderdonkii WAL 8169
+pat10	1211813	Removed	1	5	0.2	Alistipes ihumii AP11
+pat10	1256908	Increased	4	5	0.8	Eubacterium ramulus ATCC 29099
+pat10	1278306	Extra	3	5	0.6	Fusobacterium russii ATCC 25533
+pat10	1295826	Removed	3	5	0.6	Lactococcus cremoris subsp. cremoris KW2
+pat10	1300150	Removed	1	5	0.2	Enterococcus mundtii QU 25
+pat10	1384484	Increased	2	5	0.4	Adlercreutzia equolifaciens DSM 19450
+pat10	1408440	Removed	1	5	0.2	Gemella sanguinis ATCC 700632
+pat10	204516	Decreased	1	5	0.2	Phocaeicola massiliensis
+pat10	2100482	Extra	1	5	0.2	Escherichia coli O83:H31
+pat10	213810	Decreased	1	5	0.2	Ruminococcus champanellensis 18P13
+pat10	226186	Decreased	1	5	0.2	Bacteroides thetaiotaomicron VPI-5482
+pat10	226186	Increased	3	5	0.6	Bacteroides thetaiotaomicron VPI-5482
+pat10	242619	Extra	1	5	0.2	Porphyromonas gingivalis W83
+pat10	252598	Extra	1	5	0.2	Saccharomyces cerevisiae strain:ATCC MYA-797
+pat10	2585118	Decreased	4	5	0.8	Alistipes communis
+pat10	2585118	Increased	1	5	0.2	Alistipes communis
+pat10	264199	Decreased	2	5	0.4	Streptococcus thermophilus LMG 18311
+pat10	264199	Increased	3	5	0.6	Streptococcus thermophilus LMG 18311
+pat10	28118	Decreased	4	5	0.8	Odoribacter splanchnicus
+pat10	29466	Increased	3	5	0.6	Veillonella parvula
+pat10	310297	Decreased	1	5	0.2	Phocaeicola plebeius
+pat10	339860	Removed	1	5	0.2	Methanosphaera stadtmanae DSM 3091
+pat10	347253	Decreased	2	5	0.4	Streptococcus salivarius JIM8777
+pat10	347253	Increased	1	5	0.2	Streptococcus salivarius JIM8777
+pat10	347253	Removed	2	5	0.4	Streptococcus salivarius JIM8777
+pat10	349741	Decreased	1	5	0.2	Akkermansia muciniphila ATCC BAA-835
+pat10	349741	Removed	1	5	0.2	Akkermansia muciniphila ATCC BAA-835
+pat10	365659	Increased	1	5	0.2	Streptococcus mitis B6
+pat10	367928	Decreased	2	5	0.4	Bifidobacterium adolescentis ATCC 15703
+pat10	367928	Increased	3	5	0.6	Bifidobacterium adolescentis ATCC 15703
+pat10	388919	Removed	2	5	0.4	Streptococcus sanguinis SK36
+pat10	405566	Extra	4	5	0.8	Lactobacillus helveticus DPC 4571
+pat10	411460	Decreased	2	5	0.4	[Ruminococcus] torques ATCC 27756
+pat10	411460	Increased	3	5	0.6	[Ruminococcus] torques ATCC 27756
+pat10	411461	Decreased	1	5	0.2	Dorea formicigenerans ATCC 27755
+pat10	411461	Increased	4	5	0.8	Dorea formicigenerans ATCC 27755
+pat10	411462	Decreased	2	5	0.4	Dorea longicatena DSM 13814
+pat10	411462	Increased	3	5	0.6	Dorea longicatena DSM 13814
+pat10	411463	Decreased	1	5	0.2	Eubacterium ventriosum ATCC 27560
+pat10	411463	Increased	3	5	0.6	Eubacterium ventriosum ATCC 27560
+pat10	411465	Extra	1	5	0.2	Parvimonas micra ATCC 33270
+pat10	411466	Increased	1	5	0.2	Schaalia dentiphila ATCC 17982
+pat10	411467	Removed	1	5	0.2	Pseudoflavonifractor capillosus ATCC 29799
+pat10	411471	Removed	1	5	0.2	Subdoligranulum variabile DSM 15176
+pat10	411473	Decreased	1	5	0.2	Ruminococcus callidus ATCC 27760
+pat10	411473	Removed	2	5	0.4	Ruminococcus callidus ATCC 27760
+pat10	411474	Decreased	1	5	0.2	Coprococcus eutactus ATCC 27759
+pat10	411474	Removed	1	5	0.2	Coprococcus eutactus ATCC 27759
+pat10	411476	Increased	5	5	1	Bacteroides ovatus ATCC 8483
+pat10	411477	Decreased	3	5	0.6	Parabacteroides merdae ATCC 43184
+pat10	411477	Removed	2	5	0.4	Parabacteroides merdae ATCC 43184
+pat10	411479	Decreased	5	5	1	Bacteroides uniformis ATCC 8492
+pat10	411487	Decreased	3	5	0.6	Eubacterium sp. L2-7
+pat10	411487	Increased	2	5	0.4	Eubacterium sp. L2-7
+pat10	411489	Removed	1	5	0.2	Clostridium sp. L2-50
+pat10	411901	Decreased	2	5	0.4	Bacteroides caccae ATCC 43185
+pat10	411901	Increased	3	5	0.6	Bacteroides caccae ATCC 43185
+pat10	411903	Increased	5	5	1	Collinsella aerofaciens ATCC 25986
+pat10	420247	Decreased	2	5	0.4	Methanobrevibacter smithii ATCC 35061
+pat10	420247	Increased	1	5	0.2	Methanobrevibacter smithii ATCC 35061
+pat10	420247	Removed	1	5	0.2	Methanobrevibacter smithii ATCC 35061
+pat10	428125	Removed	3	5	0.6	[Clostridium] leptum DSM 753
+pat10	428128	Removed	5	5	1	[Eubacterium] siraeum DSM 15702
+pat10	435590	Increased	5	5	1	Phocaeicola vulgatus ATCC 8482
+pat10	435591	Removed	4	5	0.8	Parabacteroides distasonis ATCC 8503
+pat10	445970	Decreased	2	5	0.4	Alistipes putredinis DSM 17216
+pat10	445970	Increased	1	5	0.2	Alistipes putredinis DSM 17216
+pat10	445970	Removed	1	5	0.2	Alistipes putredinis DSM 17216
+pat10	445973	Increased	3	5	0.6	Intestinibacter bartlettii DSM 16795
+pat10	449673	Removed	1	5	0.2	Bacteroides stercoris ATCC 43183
+pat10	451640	Decreased	4	5	0.8	Catenibacterium mitsuokai DSM 15897
+pat10	451640	Increased	1	5	0.2	Catenibacterium mitsuokai DSM 15897
+pat10	457405	Extra	1	5	0.2	Fusobacterium animalis 7 1
+pat10	457412	Decreased	2	5	0.4	Ruminococcus sp. 5 1 39BFAA
+pat10	457424	Removed	3	5	0.6	Bacteroides fragilis 3 1 12
+pat10	467705	Removed	1	5	0.2	Streptococcus gordonii Challis CH1
+pat10	469588	Removed	1	5	0.2	Bacteroides sp. 2 1 22
+pat10	469591	Removed	1	5	0.2	Parabacteroides sp. 20 3
+pat10	469605	Extra	4	5	0.8	Fusobacterium gonidiaformans 3-1-5R
+pat10	469610	Increased	1	5	0.2	Burkholderiales bacterium 1 1 47
+pat10	469616	Extra	3	5	0.6	Fusobacterium mortiferum ATCC 9817
+pat10	469617	Extra	1	5	0.2	Fusobacterium ulcerans ATCC 49185
+pat10	469618	Extra	1	5	0.2	Fusobacterium varium ATCC 27725
+pat10	470146	Increased	5	5	1	Coprococcus comes ATCC 27758
+pat10	471870	Decreased	2	5	0.4	Bacteroides intestinalis DSM 17393
+pat10	471870	Removed	1	5	0.2	Bacteroides intestinalis DSM 17393
+pat10	471875	Decreased	2	5	0.4	[Ruminococcus] lactaris ATCC 29176
+pat10	471875	Increased	2	5	0.4	[Ruminococcus] lactaris ATCC 29176
+pat10	473819	Removed	1	5	0.2	Bifidobacterium dentium ATCC 27678
+pat10	479437	Removed	1	5	0.2	Eggerthella lenta DSM 2243
+pat10	483215	Removed	1	5	0.2	Bacteroides finegoldii DSM 17565
+pat10	483216	Removed	1	5	0.2	Bacteroides eggerthii DSM 20697
+pat10	483217	Decreased	2	5	0.4	Phocaeicola dorei DSM 17855
+pat10	483217	Increased	1	5	0.2	Phocaeicola dorei DSM 17855
+pat10	483217	Removed	1	5	0.2	Phocaeicola dorei DSM 17855
+pat10	500635	Decreased	1	5	0.2	Mitsuokella multacida DSM 20544
+pat10	511145	Decreased	1	5	0.2	Escherichia coli K-12 MG1655
+pat10	511145	Removed	3	5	0.6	Escherichia coli K-12 MG1655
+pat10	511680	Decreased	2	5	0.4	Eshraghiella crossota DSM 2876
+pat10	515620	Decreased	4	5	0.8	Lachnospira eligens ATCC 27750
+pat10	515620	Increased	1	5	0.2	Lachnospira eligens ATCC 27750
+pat10	518635	Decreased	1	5	0.2	Bifidobacterium angulatum DSM 20098
+pat10	518637	Decreased	3	5	0.6	Holdemanella biformis DSM 3989
+pat10	518637	Increased	1	5	0.2	Holdemanella biformis DSM 3989
+pat10	521095	Increased	1	5	0.2	Lancefieldella parvula DSM 20469
+pat10	525328	Increased	1	5	0.2	Lactobacillus iners DSM 13335
+pat10	525362	Removed	1	5	0.2	Ligilactobacillus ruminis ATCC 25644
+pat10	536231	Increased	5	5	1	Roseburia intestinalis L1-82
+pat10	537006	Removed	1	5	0.2	Parabacteroides johnsonii DSM 18315
+pat10	537011	Decreased	3	5	0.6	Segatella copri DSM 18205
+pat10	537012	Decreased	1	5	0.2	Bacteroides cellulosilyticus DSM 14838
+pat10	537012	Increased	1	5	0.2	Bacteroides cellulosilyticus DSM 14838
+pat10	537012	Removed	1	5	0.2	Bacteroides cellulosilyticus DSM 14838
+pat10	537937	Decreased	2	5	0.4	Bifidobacterium longum subsp. infantis CCUG 52486
+pat10	537937	Increased	3	5	0.6	Bifidobacterium longum subsp. infantis CCUG 52486
+pat10	547042	Removed	1	5	0.2	Phocaeicola coprophilus DSM 18228
+pat10	547043	Increased	1	5	0.2	Bifidobacterium pseudocatenulatum DSM 20438
+pat10	552398	Increased	1	5	0.2	Ruminococcaceae bacterium D16
+pat10	552531	Increased	1	5	0.2	Bifidobacterium animalis subsp. lactis BB-12
+pat10	552531	Removed	1	5	0.2	Bifidobacterium animalis subsp. lactis BB-12
+pat10	556263	Extra	3	5	0.6	Fusobacterium necrophorum D12
+pat10	556269	Decreased	1	5	0.2	Oxalobacter formigenes OXCC13
+pat10	556269	Increased	1	5	0.2	Oxalobacter formigenes OXCC13
+pat10	562982	Extra	3	5	0.6	Gemella morbillorum M424
+pat10	563192	Removed	3	5	0.6	Bilophila wadsworthia 3 1 6
+pat10	566552	Decreased	1	5	0.2	Bifidobacterium catenulatum DSM 16992
+pat10	566552	Increased	1	5	0.2	Bifidobacterium catenulatum DSM 16992
+pat10	568816	Decreased	1	5	0.2	Acidaminococcus intestini RyC-MR95
+pat10	575595	Increased	1	5	0.2	Lactobacillus crispatus 125-2-CHN
+pat10	585394	Decreased	1	5	0.2	Roseburia hominis A2-183
+pat10	585394	Removed	3	5	0.6	Roseburia hominis A2-183
+pat10	586220	Removed	1	5	0.2	Leuconostoc mesenteroides subsp. cremoris ATCC 19254
+pat10	591001	Removed	2	5	0.4	Acidaminococcus fermentans DSM 20731
+pat10	592028	Increased	1	5	0.2	Dialister invisus DSM 15470
+pat10	596315	Extra	3	5	0.6	Peptostreptococcus stomatis DSM 17678
+pat10	61171	Increased	2	5	0.4	Holdemania filiformis
+pat10	622312	Increased	5	5	1	Roseburia inulinivorans DSM 16841
+pat10	626939	Decreased	1	5	0.2	Phascolarctobacterium succinatutens YIT 12067
+pat10	626939	Increased	1	5	0.2	Phascolarctobacterium succinatutens YIT 12067
+pat10	638301	Increased	1	5	0.2	Granulicatella adiacens ATCC 49175
+pat10	644042	Extra	2	5	0.4	Lactiplantibacillus plantarum JDM1
+pat10	649757	Decreased	1	5	0.2	Anaerostipes hadrus ATCC 29173
+pat10	649757	Increased	1	5	0.2	Anaerostipes hadrus ATCC 29173
+pat10	649757	Removed	1	5	0.2	Anaerostipes hadrus ATCC 29173
+pat10	657314	Decreased	4	5	0.8	Blautia obeum A2-162
+pat10	657314	Increased	1	5	0.2	Blautia obeum A2-162
+pat10	657317	Increased	5	5	1	Agathobacter rectalis M104/1
+pat10	657321	Decreased	1	5	0.2	Ruminococcus bromii L2-63
+pat10	657321	Increased	4	5	0.8	Ruminococcus bromii L2-63
+pat10	657322	Decreased	3	5	0.6	Faecalibacterium prausnitzii SL3/3
+pat10	657322	Increased	2	5	0.4	Faecalibacterium prausnitzii SL3/3
+pat10	658081	Decreased	1	5	0.2	Lachnospiraceae bacterium 1 1 57FAA
+pat10	658081	Increased	1	5	0.2	Lachnospiraceae bacterium 1 1 57FAA
+pat10	658081	Removed	1	5	0.2	Lachnospiraceae bacterium 1 1 57FAA
+pat10	658082	Removed	1	5	0.2	Lachnospiraceae bacterium 2 1 58FAA
+pat10	658087	Increased	1	5	0.2	Lachnospiraceae bacterium 7 1 58FAA
+pat10	658087	Removed	3	5	0.6	Lachnospiraceae bacterium 7 1 58FAA
+pat10	658089	Decreased	2	5	0.4	Lachnospiraceae bacterium 5 1 63FAA
+pat10	658089	Increased	1	5	0.2	Lachnospiraceae bacterium 5 1 63FAA
+pat10	665950	Increased	3	5	0.6	Lachnospiraceae bacterium 3 1 46FAA
+pat10	679935	Removed	3	5	0.6	Alistipes finegoldii DSM 17242
+pat10	680646	Increased	2	5	0.4	Rothia mucilaginosa DY-18
+pat10	680646	Removed	1	5	0.2	Rothia mucilaginosa DY-18
+pat10	702447	Removed	5	5	1	Bacteroides xylanisolvens SD CC 1b
+pat10	702459	Increased	2	5	0.4	Bifidobacterium bifidum PRL2010
+pat10	706433	Extra	5	5	1	Solobacterium moorei F0204
+pat10	717959	Removed	5	5	1	Alistipes shahii WAL 8301
+pat10	717960	Removed	1	5	0.2	Faecalitalea cylindroides T2-87
+pat10	717962	Decreased	4	5	0.8	Pseudocoprococcus catus GD/7
+pat10	717962	Removed	1	5	0.2	Pseudocoprococcus catus GD/7
+pat10	742725	Removed	2	5	0.4	Alistipes indistinctus YIT 12060
+pat10	742726	Decreased	2	5	0.4	Barnesiella intestinihominis YIT 11860
+pat10	742726	Increased	2	5	0.4	Barnesiella intestinihominis YIT 11860
+pat10	742733	Removed	2	5	0.4	[Clostridium] citroniae WAL-17108
+pat10	742821	Decreased	2	5	0.4	Sutterella wadsworthensis 3 1 45B
+pat10	751585	Removed	3	5	0.6	Coprococcus sp. ART55/1
+pat10	762966	Decreased	1	5	0.2	Parasutterella excrementihominis YIT 11859
+pat10	762968	Decreased	2	5	0.4	Paraprevotella clara YIT 11840
+pat10	762982	Removed	2	5	0.4	Paraprevotella xylaniphila YIT 11841
+pat10	762983	Increased	1	5	0.2	Succinatimonas hippei YIT 12066
+pat10	857290	Increased	1	5	0.2	Scardovia wiggsiae F0424
+pat10	862965	Increased	3	5	0.6	Haemophilus parainfluenzae T3T1
+pat10	862965	Removed	1	5	0.2	Haemophilus parainfluenzae T3T1
+pat10	866776	Increased	1	5	0.2	Veillonella atypica ACS-049-V-Sch6
+pat10	866776	Removed	1	5	0.2	Veillonella atypica ACS-049-V-Sch6
+pat10	888048	Increased	4	5	0.8	Streptococcus parasanguinis ATCC 903
+pat10	888833	Removed	2	5	0.4	Streptococcus australis ATCC 700641
+pat10	889204	Increased	1	5	0.2	Streptococcus infantis ATCC 700779
+pat10	904306	Removed	1	5	0.2	Streptococcus vestibularis F0396
+pat10	927666	Removed	1	5	0.2	Streptococcus oralis Uo5
+pat10	997884	Increased	2	5	0.4	Bacteroides nordii CL02T12C05
+pat10	999410	Removed	1	5	0.2	[Clostridium] clostridioforme CM201
+pat10	UP000008960	Decreased	2	5	0.4	Anaerostipes hadrus
+pat10	UP000008960	Increased	2	5	0.4	Anaerostipes hadrus
+pat11	1033732	Increased	1	2	0.5	Alistipes senegalensis JC50
+pat11	1033732	Removed	1	2	0.5	Alistipes senegalensis JC50
+pat11	1121101	Decreased	1	2	0.5	Bacteroides salyersiae WAL 10018
+pat11	1122975	Increased	1	2	0.5	Porphyromonas somerae DSM 23386
+pat11	1130804	Removed	1	2	0.5	Streptococcus pneumoniae ST556
+pat11	1203611	Decreased	1	2	0.5	Alistipes onderdonkii WAL 8169
+pat11	1203611	Increased	1	2	0.5	Alistipes onderdonkii WAL 8169
+pat11	1215915	Increased	1	2	0.5	Pseudolactococcus raffinolactis 4877
+pat11	1235789	Removed	1	2	0.5	Parabacteroides goldsteinii dnLKV18
+pat11	1256908	Decreased	1	2	0.5	Eubacterium ramulus ATCC 29099
+pat11	1256908	Increased	1	2	0.5	Eubacterium ramulus ATCC 29099
+pat11	1278306	Extra	1	2	0.5	Fusobacterium russii ATCC 25533
+pat11	1295826	Removed	2	2	1	Lactococcus cremoris subsp. cremoris KW2
+pat11	1349822	Increased	1	2	0.5	Coprobacter fastidiosus NSB1
+pat11	1384484	Increased	1	2	0.5	Adlercreutzia equolifaciens DSM 19450
+pat11	1408260	Extra	1	2	0.5	Lactococcus lactis subsp. lactis bv. diacetylactis LD61
+pat11	204516	Decreased	2	2	1	Phocaeicola massiliensis
+pat11	226186	Decreased	2	2	1	Bacteroides thetaiotaomicron VPI-5482
+pat11	242619	Extra	2	2	1	Porphyromonas gingivalis W83
+pat11	2585118	Decreased	1	2	0.5	Alistipes communis
+pat11	2585118	Increased	1	2	0.5	Alistipes communis
+pat11	264199	Removed	2	2	1	Streptococcus thermophilus LMG 18311
+pat11	28118	Removed	2	2	1	Odoribacter splanchnicus
+pat11	347253	Removed	2	2	1	Streptococcus salivarius JIM8777
+pat11	349741	Increased	2	2	1	Akkermansia muciniphila ATCC BAA-835
+pat11	365659	Removed	1	2	0.5	Streptococcus mitis B6
+pat11	367928	Increased	2	2	1	Bifidobacterium adolescentis ATCC 15703
+pat11	388919	Removed	1	2	0.5	Streptococcus sanguinis SK36
+pat11	405566	Extra	1	2	0.5	Lactobacillus helveticus DPC 4571
+pat11	411460	Decreased	1	2	0.5	[Ruminococcus] torques ATCC 27756
+pat11	411460	Increased	1	2	0.5	[Ruminococcus] torques ATCC 27756
+pat11	411461	Decreased	1	2	0.5	Dorea formicigenerans ATCC 27755
+pat11	411461	Increased	1	2	0.5	Dorea formicigenerans ATCC 27755
+pat11	411462	Decreased	1	2	0.5	Dorea longicatena DSM 13814
+pat11	411462	Increased	1	2	0.5	Dorea longicatena DSM 13814
+pat11	411463	Removed	1	2	0.5	Eubacterium ventriosum ATCC 27560
+pat11	411464	Increased	1	2	0.5	Desulfovibrio piger ATCC 29098
+pat11	411475	Removed	1	2	0.5	Flavonifractor plautii ATCC 29863
+pat11	411476	Decreased	2	2	1	Bacteroides ovatus ATCC 8483
+pat11	411477	Decreased	2	2	1	Parabacteroides merdae ATCC 43184
+pat11	411479	Decreased	2	2	1	Bacteroides uniformis ATCC 8492
+pat11	411487	Decreased	1	2	0.5	Eubacterium sp. L2-7
+pat11	411487	Removed	1	2	0.5	Eubacterium sp. L2-7
+pat11	411901	Increased	2	2	1	Bacteroides caccae ATCC 43185
+pat11	411903	Increased	2	2	1	Collinsella aerofaciens ATCC 25986
+pat11	420247	Removed	1	2	0.5	Methanobrevibacter smithii ATCC 35061
+pat11	428125	Increased	2	2	1	[Clostridium] leptum DSM 753
+pat11	428128	Decreased	1	2	0.5	[Eubacterium] siraeum DSM 15702
+pat11	428128	Increased	1	2	0.5	[Eubacterium] siraeum DSM 15702
+pat11	435590	Decreased	1	2	0.5	Phocaeicola vulgatus ATCC 8482
+pat11	435590	Removed	1	2	0.5	Phocaeicola vulgatus ATCC 8482
+pat11	435591	Decreased	2	2	1	Parabacteroides distasonis ATCC 8503
+pat11	445970	Increased	2	2	1	Alistipes putredinis DSM 17216
+pat11	445973	Removed	1	2	0.5	Intestinibacter bartlettii DSM 16795
+pat11	457412	Decreased	1	2	0.5	Ruminococcus sp. 5 1 39BFAA
+pat11	457412	Removed	1	2	0.5	Ruminococcus sp. 5 1 39BFAA
+pat11	470146	Decreased	2	2	1	Coprococcus comes ATCC 27758
+pat11	471189	Increased	1	2	0.5	Gordonibacter pamelaeae
+pat11	471870	Removed	2	2	1	Bacteroides intestinalis DSM 17393
+pat11	471875	Decreased	1	2	0.5	[Ruminococcus] lactaris ATCC 29176
+pat11	476272	Removed	1	2	0.5	Blautia hydrogenotrophica DSM 10507
+pat11	483215	Increased	1	2	0.5	Bacteroides finegoldii DSM 17565
+pat11	483217	Decreased	2	2	1	Phocaeicola dorei DSM 17855
+pat11	511145	Removed	1	2	0.5	Escherichia coli K-12 MG1655
+pat11	515620	Decreased	1	2	0.5	Lachnospira eligens ATCC 27750
+pat11	515620	Increased	1	2	0.5	Lachnospira eligens ATCC 27750
+pat11	518637	Removed	1	2	0.5	Holdemanella biformis DSM 3989
+pat11	536231	Removed	1	2	0.5	Roseburia intestinalis L1-82
+pat11	537011	Decreased	1	2	0.5	Segatella copri DSM 18205
+pat11	537011	Increased	1	2	0.5	Segatella copri DSM 18205
+pat11	537012	Decreased	1	2	0.5	Bacteroides cellulosilyticus DSM 14838
+pat11	537012	Removed	1	2	0.5	Bacteroides cellulosilyticus DSM 14838
+pat11	537937	Decreased	1	2	0.5	Bifidobacterium longum subsp. infantis CCUG 52486
+pat11	537937	Increased	1	2	0.5	Bifidobacterium longum subsp. infantis CCUG 52486
+pat11	543734	Decreased	1	2	0.5	Lacticaseibacillus casei BL23
+pat11	552398	Increased	1	2	0.5	Ruminococcaceae bacterium D16
+pat11	562982	Extra	1	2	0.5	Gemella morbillorum M424
+pat11	563192	Increased	1	2	0.5	Bilophila wadsworthia 3 1 6
+pat11	563192	Removed	1	2	0.5	Bilophila wadsworthia 3 1 6
+pat11	566552	Removed	1	2	0.5	Bifidobacterium catenulatum DSM 16992
+pat11	585394	Increased	2	2	1	Roseburia hominis A2-183
+pat11	61171	Increased	1	2	0.5	Holdemania filiformis
+pat11	61171	Removed	1	2	0.5	Holdemania filiformis
+pat11	622312	Decreased	2	2	1	Roseburia inulinivorans DSM 16841
+pat11	649757	Increased	2	2	1	Anaerostipes hadrus ATCC 29173
+pat11	657314	Increased	2	2	1	Blautia obeum A2-162
+pat11	657317	Decreased	2	2	1	Agathobacter rectalis M104/1
+pat11	657321	Decreased	1	2	0.5	Ruminococcus bromii L2-63
+pat11	657322	Decreased	1	2	0.5	Faecalibacterium prausnitzii SL3/3
+pat11	657322	Increased	1	2	0.5	Faecalibacterium prausnitzii SL3/3
+pat11	658087	Increased	1	2	0.5	Lachnospiraceae bacterium 7 1 58FAA
+pat11	658087	Removed	1	2	0.5	Lachnospiraceae bacterium 7 1 58FAA
+pat11	658089	Removed	1	2	0.5	Lachnospiraceae bacterium 5 1 63FAA
+pat11	658655	Increased	1	2	0.5	Lachnospiraceae bacterium 1 4 56FAA
+pat11	658657	Removed	1	2	0.5	Erysipelotrichaceae bacterium 21 3
+pat11	665950	Increased	1	2	0.5	Lachnospiraceae bacterium 3 1 46FAA
+pat11	665950	Removed	1	2	0.5	Lachnospiraceae bacterium 3 1 46FAA
+pat11	679935	Increased	2	2	1	Alistipes finegoldii DSM 17242
+pat11	702447	Increased	1	2	0.5	Bacteroides xylanisolvens SD CC 1b
+pat11	706433	Extra	1	2	0.5	Solobacterium moorei F0204
+pat11	716541	Removed	1	2	0.5	Enterobacter cloacae subsp. cloacae ATCC 13047
+pat11	717959	Increased	2	2	1	Alistipes shahii WAL 8301
+pat11	717962	Decreased	1	2	0.5	Pseudocoprococcus catus GD/7
+pat11	717962	Removed	1	2	0.5	Pseudocoprococcus catus GD/7
+pat11	742725	Decreased	1	2	0.5	Alistipes indistinctus YIT 12060
+pat11	742725	Increased	1	2	0.5	Alistipes indistinctus YIT 12060
+pat11	742726	Increased	2	2	1	Barnesiella intestinihominis YIT 11860
+pat11	742821	Decreased	1	2	0.5	Sutterella wadsworthensis 3 1 45B
+pat11	742821	Increased	1	2	0.5	Sutterella wadsworthensis 3 1 45B
+pat11	751585	Increased	1	2	0.5	Coprococcus sp. ART55/1
+pat11	762966	Increased	1	2	0.5	Parasutterella excrementihominis YIT 11859
+pat11	762984	Removed	1	2	0.5	Bacteroides clarus YIT 12056
+pat11	888048	Removed	2	2	1	Streptococcus parasanguinis ATCC 903
+pat11	888833	Removed	1	2	0.5	Streptococcus australis ATCC 700641
+pat11	927666	Increased	1	2	0.5	Streptococcus oralis Uo5
+pat11	UP000008960	Increased	1	2	0.5	Anaerostipes hadrus
+pat11	UP000008960	Removed	1	2	0.5	Anaerostipes hadrus
+pat13	1006003	Removed	1	1	1	Citrobacter freundii ATCC 8090
+pat13	1121101	Increased	1	1	1	Bacteroides salyersiae WAL 10018
+pat13	1203611	Increased	1	1	1	Alistipes onderdonkii WAL 8169
+pat13	1211813	Decreased	1	1	1	Alistipes ihumii AP11
+pat13	1235789	Decreased	1	1	1	Parabacteroides goldsteinii dnLKV18
+pat13	1256908	Increased	1	1	1	Eubacterium ramulus ATCC 29099
+pat13	1278306	Extra	1	1	1	Fusobacterium russii ATCC 25533
+pat13	1384484	Removed	1	1	1	Adlercreutzia equolifaciens DSM 19450
+pat13	1408260	Extra	1	1	1	Lactococcus lactis subsp. lactis bv. diacetylactis LD61
+pat13	204516	Increased	1	1	1	Phocaeicola massiliensis
+pat13	226186	Increased	1	1	1	Bacteroides thetaiotaomicron VPI-5482
+pat13	2585118	Decreased	1	1	1	Alistipes communis
+pat13	264199	Increased	1	1	1	Streptococcus thermophilus LMG 18311
+pat13	28118	Decreased	1	1	1	Odoribacter splanchnicus
+pat13	349741	Increased	1	1	1	Akkermansia muciniphila ATCC BAA-835
+pat13	367928	Increased	1	1	1	Bifidobacterium adolescentis ATCC 15703
+pat13	411460	Decreased	1	1	1	[Ruminococcus] torques ATCC 27756
+pat13	411461	Decreased	1	1	1	Dorea formicigenerans ATCC 27755
+pat13	411462	Decreased	1	1	1	Dorea longicatena DSM 13814
+pat13	411463	Increased	1	1	1	Eubacterium ventriosum ATCC 27560
+pat13	411465	Extra	1	1	1	Parvimonas micra ATCC 33270
+pat13	411470	Increased	1	1	1	Mediterraneibacter gnavus ATCC 29149
+pat13	411475	Removed	1	1	1	Flavonifractor plautii ATCC 29863
+pat13	411476	Increased	1	1	1	Bacteroides ovatus ATCC 8483
+pat13	411477	Decreased	1	1	1	Parabacteroides merdae ATCC 43184
+pat13	411479	Decreased	1	1	1	Bacteroides uniformis ATCC 8492
+pat13	411487	Removed	1	1	1	Eubacterium sp. L2-7
+pat13	411902	Removed	1	1	1	Enterocloster bolteae ATCC BAA-613
+pat13	428125	Removed	1	1	1	[Clostridium] leptum DSM 753
+pat13	428128	Increased	1	1	1	[Eubacterium] siraeum DSM 15702
+pat13	435590	Decreased	1	1	1	Phocaeicola vulgatus ATCC 8482
+pat13	435591	Decreased	1	1	1	Parabacteroides distasonis ATCC 8503
+pat13	445970	Decreased	1	1	1	Alistipes putredinis DSM 17216
+pat13	445972	Increased	1	1	1	Anaerotruncus colihominis DSM 17241
+pat13	445973	Removed	1	1	1	Intestinibacter bartlettii DSM 16795
+pat13	457402	Removed	1	1	1	Eubacterium sp. 3 1 31
+pat13	457412	Removed	1	1	1	Ruminococcus sp. 5 1 39BFAA
+pat13	469610	Decreased	1	1	1	Burkholderiales bacterium 1 1 47
+pat13	469614	Removed	1	1	1	Erysipelotrichaceae bacterium 6 1 45
+pat13	470146	Decreased	1	1	1	Coprococcus comes ATCC 27758
+pat13	471189	Removed	1	1	1	Gordonibacter pamelaeae
+pat13	471875	Increased	1	1	1	[Ruminococcus] lactaris ATCC 29176
+pat13	476272	Removed	1	1	1	Blautia hydrogenotrophica DSM 10507
+pat13	483217	Decreased	1	1	1	Phocaeicola dorei DSM 17855
+pat13	500632	Removed	1	1	1	[Clostridium] nexile DSM 1787
+pat13	511145	Removed	1	1	1	Escherichia coli K-12 MG1655
+pat13	515620	Decreased	1	1	1	Lachnospira eligens ATCC 27750
+pat13	536231	Decreased	1	1	1	Roseburia intestinalis L1-82
+pat13	537937	Increased	1	1	1	Bifidobacterium longum subsp. infantis CCUG 52486
+pat13	552398	Removed	1	1	1	Ruminococcaceae bacterium D16
+pat13	562982	Extra	1	1	1	Gemella morbillorum M424
+pat13	585394	Removed	1	1	1	Roseburia hominis A2-183
+pat13	592028	Decreased	1	1	1	Dialister invisus DSM 15470
+pat13	596315	Extra	1	1	1	Peptostreptococcus stomatis DSM 17678
+pat13	622312	Increased	1	1	1	Roseburia inulinivorans DSM 16841
+pat13	649757	Decreased	1	1	1	Anaerostipes hadrus ATCC 29173
+pat13	657314	Decreased	1	1	1	Blautia obeum A2-162
+pat13	657317	Increased	1	1	1	Agathobacter rectalis M104/1
+pat13	657321	Increased	1	1	1	Ruminococcus bromii L2-63
+pat13	657322	Increased	1	1	1	Faecalibacterium prausnitzii SL3/3
+pat13	658081	Decreased	1	1	1	Lachnospiraceae bacterium 1 1 57FAA
+pat13	658082	Increased	1	1	1	Lachnospiraceae bacterium 2 1 58FAA
+pat13	658086	Increased	1	1	1	Lachnospiraceae bacterium 3 1 57FAA CT1
+pat13	658087	Decreased	1	1	1	Lachnospiraceae bacterium 7 1 58FAA
+pat13	658089	Decreased	1	1	1	Lachnospiraceae bacterium 5 1 63FAA
+pat13	658657	Removed	1	1	1	Erysipelotrichaceae bacterium 21 3
+pat13	665950	Decreased	1	1	1	Lachnospiraceae bacterium 3 1 46FAA
+pat13	679935	Decreased	1	1	1	Alistipes finegoldii DSM 17242
+pat13	702447	Increased	1	1	1	Bacteroides xylanisolvens SD CC 1b
+pat13	706433	Extra	1	1	1	Solobacterium moorei F0204
+pat13	717959	Decreased	1	1	1	Alistipes shahii WAL 8301
+pat13	717960	Removed	1	1	1	Faecalitalea cylindroides T2-87
+pat13	742726	Decreased	1	1	1	Barnesiella intestinihominis YIT 11860
+pat13	749518	Increased	1	1	1	Enterococcus faecalis TX2134
+pat13	751585	Removed	1	1	1	Coprococcus sp. ART55/1
+pat13	762966	Removed	1	1	1	Parasutterella excrementihominis YIT 11859
+pat13	866771	Decreased	1	1	1	Prevotella disiens FB035-09AN
+pat13	999413	Removed	1	1	1	[Clostridium] innocuum 2959
+pat13	UP000008960	Removed	1	1	1	Anaerostipes hadrus
+pat17	1033732	Increased	1	1	1	Alistipes senegalensis JC50
+pat17	1042402	Extra	1	1	1	Lactococcus lactis subsp. lactis CNCM I-1631
+pat17	1121101	Increased	1	1	1	Bacteroides salyersiae WAL 10018
+pat17	1122984	Extra	1	1	1	Prevotella intermedia ATCC 25611
+pat17	1125630	Removed	1	1	1	Klebsiella pneumoniae subsp. pneumoniae HS11286
+pat17	1130798	Removed	1	1	1	Limosilactobacillus mucosae LM1
+pat17	1203611	Increased	1	1	1	Alistipes onderdonkii WAL 8169
+pat17	1256225	Extra	1	1	1	Lacticaseibacillus paracasei subsp. paracasei Lpp225
+pat17	1256908	Increased	1	1	1	Eubacterium ramulus ATCC 29099
+pat17	1349822	Decreased	1	1	1	Coprobacter fastidiosus NSB1
+pat17	1408260	Extra	1	1	1	Lactococcus lactis subsp. lactis bv. diacetylactis LD61
+pat17	204516	Removed	1	1	1	Phocaeicola massiliensis
+pat17	226186	Increased	1	1	1	Bacteroides thetaiotaomicron VPI-5482
+pat17	2585118	Decreased	1	1	1	Alistipes communis
+pat17	264199	Increased	1	1	1	Streptococcus thermophilus LMG 18311
+pat17	28118	Decreased	1	1	1	Odoribacter splanchnicus
+pat17	29466	Increased	1	1	1	Veillonella parvula
+pat17	310297	Removed	1	1	1	Phocaeicola plebeius
+pat17	310298	Removed	1	1	1	Phocaeicola coprocola
+pat17	326426	Decreased	1	1	1	Bifidobacterium breve UCC2003
+pat17	347253	Decreased	1	1	1	Streptococcus salivarius JIM8777
+pat17	367928	Decreased	1	1	1	Bifidobacterium adolescentis ATCC 15703
+pat17	388919	Increased	1	1	1	Streptococcus sanguinis SK36
+pat17	411460	Decreased	1	1	1	[Ruminococcus] torques ATCC 27756
+pat17	411461	Increased	1	1	1	Dorea formicigenerans ATCC 27755
+pat17	411462	Decreased	1	1	1	Dorea longicatena DSM 13814
+pat17	411463	Removed	1	1	1	Eubacterium ventriosum ATCC 27560
+pat17	411464	Decreased	1	1	1	Desulfovibrio piger ATCC 29098
+pat17	411465	Extra	1	1	1	Parvimonas micra ATCC 33270
+pat17	411473	Decreased	1	1	1	Ruminococcus callidus ATCC 27760
+pat17	411476	Decreased	1	1	1	Bacteroides ovatus ATCC 8483
+pat17	411477	Increased	1	1	1	Parabacteroides merdae ATCC 43184
+pat17	411479	Increased	1	1	1	Bacteroides uniformis ATCC 8492
+pat17	411487	Increased	1	1	1	Eubacterium sp. L2-7
+pat17	411901	Increased	1	1	1	Bacteroides caccae ATCC 43185
+pat17	411903	Increased	1	1	1	Collinsella aerofaciens ATCC 25986
+pat17	428128	Increased	1	1	1	[Eubacterium] siraeum DSM 15702
+pat17	435590	Removed	1	1	1	Phocaeicola vulgatus ATCC 8482
+pat17	435591	Increased	1	1	1	Parabacteroides distasonis ATCC 8503
+pat17	445970	Decreased	1	1	1	Alistipes putredinis DSM 17216
+pat17	449673	Increased	1	1	1	Bacteroides stercoris ATCC 43183
+pat17	451640	Decreased	1	1	1	Catenibacterium mitsuokai DSM 15897
+pat17	469616	Extra	1	1	1	Fusobacterium mortiferum ATCC 9817
+pat17	470146	Increased	1	1	1	Coprococcus comes ATCC 27758
+pat17	473819	Increased	1	1	1	Bifidobacterium dentium ATCC 27678
+pat17	483216	Increased	1	1	1	Bacteroides eggerthii DSM 20697
+pat17	483217	Increased	1	1	1	Phocaeicola dorei DSM 17855
+pat17	511145	Removed	1	1	1	Escherichia coli K-12 MG1655
+pat17	515620	Increased	1	1	1	Lachnospira eligens ATCC 27750
+pat17	518637	Removed	1	1	1	Holdemanella biformis DSM 3989
+pat17	536231	Decreased	1	1	1	Roseburia intestinalis L1-82
+pat17	537011	Increased	1	1	1	Segatella copri DSM 18205
+pat17	537012	Increased	1	1	1	Bacteroides cellulosilyticus DSM 14838
+pat17	537937	Increased	1	1	1	Bifidobacterium longum subsp. infantis CCUG 52486
+pat17	546273	Removed	1	1	1	Veillonella dispar ATCC 17748
+pat17	556263	Extra	1	1	1	Fusobacterium necrophorum D12
+pat17	562982	Extra	1	1	1	Gemella morbillorum M424
+pat17	585394	Removed	1	1	1	Roseburia hominis A2-183
+pat17	596315	Extra	1	1	1	Peptostreptococcus stomatis DSM 17678
+pat17	622312	Decreased	1	1	1	Roseburia inulinivorans DSM 16841
+pat17	626939	Decreased	1	1	1	Phascolarctobacterium succinatutens YIT 12067
+pat17	657314	Increased	1	1	1	Blautia obeum A2-162
+pat17	657317	Decreased	1	1	1	Agathobacter rectalis M104/1
+pat17	657322	Decreased	1	1	1	Faecalibacterium prausnitzii SL3/3
+pat17	658081	Decreased	1	1	1	Lachnospiraceae bacterium 1 1 57FAA
+pat17	658087	Increased	1	1	1	Lachnospiraceae bacterium 7 1 58FAA
+pat17	665950	Increased	1	1	1	Lachnospiraceae bacterium 3 1 46FAA
+pat17	679935	Increased	1	1	1	Alistipes finegoldii DSM 17242
+pat17	680646	Decreased	1	1	1	Rothia mucilaginosa DY-18
+pat17	702447	Increased	1	1	1	Bacteroides xylanisolvens SD CC 1b
+pat17	717959	Decreased	1	1	1	Alistipes shahii WAL 8301
+pat17	717962	Increased	1	1	1	Pseudocoprococcus catus GD/7
+pat17	742726	Increased	1	1	1	Barnesiella intestinihominis YIT 11860
+pat17	742821	Increased	1	1	1	Sutterella wadsworthensis 3 1 45B
+pat17	751585	Increased	1	1	1	Coprococcus sp. ART55/1
+pat17	762968	Increased	1	1	1	Paraprevotella clara YIT 11840
+pat17	763034	Removed	1	1	1	Bacteroides fluxus YIT 12057
+pat17	862965	Decreased	1	1	1	Haemophilus parainfluenzae T3T1
+pat17	888048	Increased	1	1	1	Streptococcus parasanguinis ATCC 903
+pat17	888833	Increased	1	1	1	Streptococcus australis ATCC 700641
+pat17	889204	Removed	1	1	1	Streptococcus infantis ATCC 700779
+pat17	999412	Increased	1	1	1	Hungatella hathewayi 12489931
+pat18	1002367	Increased	1	1	1	Leyella stercorea DSM 18206
+pat18	1122984	Extra	1	1	1	Prevotella intermedia ATCC 25611
+pat18	1125630	Removed	1	1	1	Klebsiella pneumoniae subsp. pneumoniae HS11286
+pat18	1256908	Increased	1	1	1	Eubacterium ramulus ATCC 29099
+pat18	1278306	Extra	1	1	1	Fusobacterium russii ATCC 25533
+pat18	1295826	Removed	1	1	1	Lactococcus cremoris subsp. cremoris KW2
+pat18	29466	Increased	1	1	1	Veillonella parvula
+pat18	316435	Extra	1	1	1	Escherichia coli Nissle 1917
+pat18	339860	Removed	1	1	1	Methanosphaera stadtmanae DSM 3091
+pat18	347253	Decreased	1	1	1	Streptococcus salivarius JIM8777
+pat18	367928	Increased	1	1	1	Bifidobacterium adolescentis ATCC 15703
+pat18	388919	Removed	1	1	1	Streptococcus sanguinis SK36
+pat18	411460	Removed	1	1	1	[Ruminococcus] torques ATCC 27756
+pat18	411461	Decreased	1	1	1	Dorea formicigenerans ATCC 27755
+pat18	411462	Decreased	1	1	1	Dorea longicatena DSM 13814
+pat18	411463	Removed	1	1	1	Eubacterium ventriosum ATCC 27560
+pat18	411473	Increased	1	1	1	Ruminococcus callidus ATCC 27760
+pat18	411479	Increased	1	1	1	Bacteroides uniformis ATCC 8492
+pat18	411487	Removed	1	1	1	Eubacterium sp. L2-7
+pat18	411489	Removed	1	1	1	Clostridium sp. L2-50
+pat18	411903	Increased	1	1	1	Collinsella aerofaciens ATCC 25986
+pat18	420247	Decreased	1	1	1	Methanobrevibacter smithii ATCC 35061
+pat18	428125	Increased	1	1	1	[Clostridium] leptum DSM 753
+pat18	428128	Increased	1	1	1	[Eubacterium] siraeum DSM 15702
+pat18	435590	Increased	1	1	1	Phocaeicola vulgatus ATCC 8482
+pat18	445973	Decreased	1	1	1	Intestinibacter bartlettii DSM 16795
+pat18	449673	Increased	1	1	1	Bacteroides stercoris ATCC 43183
+pat18	451640	Removed	1	1	1	Catenibacterium mitsuokai DSM 15897
+pat18	457412	Decreased	1	1	1	Ruminococcus sp. 5 1 39BFAA
+pat18	469617	Extra	1	1	1	Fusobacterium ulcerans ATCC 49185
+pat18	470146	Removed	1	1	1	Coprococcus comes ATCC 27758
+pat18	483216	Increased	1	1	1	Bacteroides eggerthii DSM 20697
+pat18	500635	Increased	1	1	1	Mitsuokella multacida DSM 20544
+pat18	511680	Decreased	1	1	1	Eshraghiella crossota DSM 2876
+pat18	515620	Increased	1	1	1	Lachnospira eligens ATCC 27750
+pat18	518637	Decreased	1	1	1	Holdemanella biformis DSM 3989
+pat18	525338	Removed	1	1	1	Lactiplantibacillus plantarum subsp. plantarum ATCC 14917
+pat18	536231	Increased	1	1	1	Roseburia intestinalis L1-82
+pat18	537011	Decreased	1	1	1	Segatella copri DSM 18205
+pat18	537937	Increased	1	1	1	Bifidobacterium longum subsp. infantis CCUG 52486
+pat18	562982	Extra	1	1	1	Gemella morbillorum M424
+pat18	566552	Increased	1	1	1	Bifidobacterium catenulatum DSM 16992
+pat18	568816	Increased	1	1	1	Acidaminococcus intestini RyC-MR95
+pat18	596315	Extra	1	1	1	Peptostreptococcus stomatis DSM 17678
+pat18	622312	Increased	1	1	1	Roseburia inulinivorans DSM 16841
+pat18	626939	Increased	1	1	1	Phascolarctobacterium succinatutens YIT 12067
+pat18	649757	Removed	1	1	1	Anaerostipes hadrus ATCC 29173
+pat18	657314	Removed	1	1	1	Blautia obeum A2-162
+pat18	657317	Increased	1	1	1	Agathobacter rectalis M104/1
+pat18	657321	Decreased	1	1	1	Ruminococcus bromii L2-63
+pat18	657322	Increased	1	1	1	Faecalibacterium prausnitzii SL3/3
+pat18	658081	Increased	1	1	1	Lachnospiraceae bacterium 1 1 57FAA
+pat18	658089	Increased	1	1	1	Lachnospiraceae bacterium 5 1 63FAA
+pat18	680646	Increased	1	1	1	Rothia mucilaginosa DY-18
+pat18	717962	Removed	1	1	1	Pseudocoprococcus catus GD/7
+pat18	751585	Increased	1	1	1	Coprococcus sp. ART55/1
+pat18	862965	Decreased	1	1	1	Haemophilus parainfluenzae T3T1
+pat18	888048	Removed	1	1	1	Streptococcus parasanguinis ATCC 903
+pat18	888833	Removed	1	1	1	Streptococcus australis ATCC 700641
+pat18	889204	Removed	1	1	1	Streptococcus infantis ATCC 700779
+pat18	UP000008960	Removed	1	1	1	Anaerostipes hadrus
+pat18	UP000307517	Extra	1	1	1	Lacticaseibacillus rhamnosus
+pat6	1033732	Removed	1	3	0.333333333333333	Alistipes senegalensis JC50
+pat6	1034346	Increased	1	3	0.333333333333333	Dielma fastidiosa
+pat6	1130804	Removed	1	3	0.333333333333333	Streptococcus pneumoniae ST556
+pat6	1203611	Decreased	1	3	0.333333333333333	Alistipes onderdonkii WAL 8169
+pat6	1256908	Removed	2	3	0.666666666666667	Eubacterium ramulus ATCC 29099
+pat6	1295826	Increased	3	3	1	Lactococcus cremoris subsp. cremoris KW2
+pat6	1384484	Removed	2	3	0.666666666666667	Adlercreutzia equolifaciens DSM 19450
+pat6	1408260	Extra	3	3	1	Lactococcus lactis subsp. lactis bv. diacetylactis LD61
+pat6	1547	Decreased	1	3	0.333333333333333	Thomasclavelia ramosa
+pat6	2100482	Extra	2	3	0.666666666666667	Escherichia coli O83:H31
+pat6	226186	Decreased	1	3	0.333333333333333	Bacteroides thetaiotaomicron VPI-5482
+pat6	252598	Extra	2	3	0.666666666666667	Saccharomyces cerevisiae strain:ATCC MYA-797
+pat6	2585118	Decreased	1	3	0.333333333333333	Alistipes communis
+pat6	2585118	Removed	1	3	0.333333333333333	Alistipes communis
+pat6	264199	Increased	1	3	0.333333333333333	Streptococcus thermophilus LMG 18311
+pat6	28118	Removed	1	3	0.333333333333333	Odoribacter splanchnicus
+pat6	29466	Increased	1	3	0.333333333333333	Veillonella parvula
+pat6	316435	Extra	2	3	0.666666666666667	Escherichia coli Nissle 1917
+pat6	326425	Extra	2	3	0.666666666666667	Lactobacillus helveticus CNRZ32
+pat6	326426	Removed	1	3	0.333333333333333	Bifidobacterium breve UCC2003
+pat6	347253	Increased	3	3	1	Streptococcus salivarius JIM8777
+pat6	365659	Removed	1	3	0.333333333333333	Streptococcus mitis B6
+pat6	367928	Removed	2	3	0.666666666666667	Bifidobacterium adolescentis ATCC 15703
+pat6	405566	Extra	1	3	0.333333333333333	Lactobacillus helveticus DPC 4571
+pat6	411460	Decreased	1	3	0.333333333333333	[Ruminococcus] torques ATCC 27756
+pat6	411460	Increased	2	3	0.666666666666667	[Ruminococcus] torques ATCC 27756
+pat6	411461	Decreased	1	3	0.333333333333333	Dorea formicigenerans ATCC 27755
+pat6	411461	Increased	1	3	0.333333333333333	Dorea formicigenerans ATCC 27755
+pat6	411462	Decreased	1	3	0.333333333333333	Dorea longicatena DSM 13814
+pat6	411462	Increased	1	3	0.333333333333333	Dorea longicatena DSM 13814
+pat6	411463	Removed	2	3	0.666666666666667	Eubacterium ventriosum ATCC 27560
+pat6	411470	Increased	3	3	1	Mediterraneibacter gnavus ATCC 29149
+pat6	411473	Removed	1	3	0.333333333333333	Ruminococcus callidus ATCC 27760
+pat6	411475	Removed	3	3	1	Flavonifractor plautii ATCC 29863
+pat6	411476	Decreased	2	3	0.666666666666667	Bacteroides ovatus ATCC 8483
+pat6	411476	Increased	1	3	0.333333333333333	Bacteroides ovatus ATCC 8483
+pat6	411477	Decreased	1	3	0.333333333333333	Parabacteroides merdae ATCC 43184
+pat6	411479	Decreased	1	3	0.333333333333333	Bacteroides uniformis ATCC 8492
+pat6	411479	Increased	2	3	0.666666666666667	Bacteroides uniformis ATCC 8492
+pat6	411487	Decreased	1	3	0.333333333333333	Eubacterium sp. L2-7
+pat6	411487	Removed	1	3	0.333333333333333	Eubacterium sp. L2-7
+pat6	411901	Increased	1	3	0.333333333333333	Bacteroides caccae ATCC 43185
+pat6	411902	Removed	2	3	0.666666666666667	Enterocloster bolteae ATCC BAA-613
+pat6	411903	Decreased	2	3	0.666666666666667	Collinsella aerofaciens ATCC 25986
+pat6	428125	Decreased	1	3	0.333333333333333	[Clostridium] leptum DSM 753
+pat6	428127	Removed	1	3	0.333333333333333	Amedibacillus dolichus DSM 3991
+pat6	435590	Decreased	2	3	0.666666666666667	Phocaeicola vulgatus ATCC 8482
+pat6	435591	Decreased	1	3	0.333333333333333	Parabacteroides distasonis ATCC 8503
+pat6	445972	Removed	1	3	0.333333333333333	Anaerotruncus colihominis DSM 17241
+pat6	445973	Increased	1	3	0.333333333333333	Intestinibacter bartlettii DSM 16795
+pat6	449673	Decreased	1	3	0.333333333333333	Bacteroides stercoris ATCC 43183
+pat6	457405	Extra	2	3	0.666666666666667	Fusobacterium animalis 7 1
+pat6	457412	Removed	1	3	0.333333333333333	Ruminococcus sp. 5 1 39BFAA
+pat6	457421	Removed	1	3	0.333333333333333	Clostridiales bacterium 1 7 47FAA
+pat6	457424	Increased	2	3	0.666666666666667	Bacteroides fragilis 3 1 12
+pat6	467705	Decreased	1	3	0.333333333333333	Streptococcus gordonii Challis CH1
+pat6	469605	Extra	2	3	0.666666666666667	Fusobacterium gonidiaformans 3-1-5R
+pat6	469606	Extra	2	3	0.666666666666667	Fusobacterium vincentii 4 1 13
+pat6	469607	Extra	2	3	0.666666666666667	Fusobacterium animalis 4 8
+pat6	469610	Decreased	2	3	0.666666666666667	Burkholderiales bacterium 1 1 47
+pat6	469614	Increased	1	3	0.333333333333333	Erysipelotrichaceae bacterium 6 1 45
+pat6	470146	Decreased	1	3	0.333333333333333	Coprococcus comes ATCC 27758
+pat6	470146	Removed	1	3	0.333333333333333	Coprococcus comes ATCC 27758
+pat6	471189	Removed	1	3	0.333333333333333	Gordonibacter pamelaeae
+pat6	471875	Removed	1	3	0.333333333333333	[Ruminococcus] lactaris ATCC 29176
+pat6	476272	Removed	1	3	0.333333333333333	Blautia hydrogenotrophica DSM 10507
+pat6	479437	Increased	1	3	0.333333333333333	Eggerthella lenta DSM 2243
+pat6	483217	Decreased	1	3	0.333333333333333	Phocaeicola dorei DSM 17855
+pat6	515620	Decreased	1	3	0.333333333333333	Lachnospira eligens ATCC 27750
+pat6	536231	Decreased	1	3	0.333333333333333	Roseburia intestinalis L1-82
+pat6	536231	Removed	2	3	0.666666666666667	Roseburia intestinalis L1-82
+pat6	537006	Decreased	1	3	0.333333333333333	Parabacteroides johnsonii DSM 18315
+pat6	537011	Increased	1	3	0.333333333333333	Segatella copri DSM 18205
+pat6	537011	Removed	1	3	0.333333333333333	Segatella copri DSM 18205
+pat6	537937	Decreased	1	3	0.333333333333333	Bifidobacterium longum subsp. infantis CCUG 52486
+pat6	537937	Increased	2	3	0.666666666666667	Bifidobacterium longum subsp. infantis CCUG 52486
+pat6	543734	Removed	1	3	0.333333333333333	Lacticaseibacillus casei BL23
+pat6	547043	Decreased	1	3	0.333333333333333	Bifidobacterium pseudocatenulatum DSM 20438
+pat6	552398	Decreased	1	3	0.333333333333333	Ruminococcaceae bacterium D16
+pat6	556263	Extra	2	3	0.666666666666667	Fusobacterium necrophorum D12
+pat6	562982	Extra	3	3	1	Gemella morbillorum M424
+pat6	563192	Increased	2	3	0.666666666666667	Bilophila wadsworthia 3 1 6
+pat6	585394	Removed	1	3	0.333333333333333	Roseburia hominis A2-183
+pat6	592028	Decreased	1	3	0.333333333333333	Dialister invisus DSM 15470
+pat6	592028	Removed	1	3	0.333333333333333	Dialister invisus DSM 15470
+pat6	596315	Extra	2	3	0.666666666666667	Peptostreptococcus stomatis DSM 17678
+pat6	61171	Increased	1	3	0.333333333333333	Holdemania filiformis
+pat6	622312	Decreased	2	3	0.666666666666667	Roseburia inulinivorans DSM 16841
+pat6	644042	Extra	3	3	1	Lactiplantibacillus plantarum JDM1
+pat6	649724	Removed	1	3	0.333333333333333	Clostridium sp. ATCC BAA-442
+pat6	649757	Removed	3	3	1	Anaerostipes hadrus ATCC 29173
+pat6	657314	Decreased	1	3	0.333333333333333	Blautia obeum A2-162
+pat6	657314	Increased	1	3	0.333333333333333	Blautia obeum A2-162
+pat6	657314	Removed	1	3	0.333333333333333	Blautia obeum A2-162
+pat6	657317	Increased	2	3	0.666666666666667	Agathobacter rectalis M104/1
+pat6	657317	Removed	1	3	0.333333333333333	Agathobacter rectalis M104/1
+pat6	657321	Increased	1	3	0.333333333333333	Ruminococcus bromii L2-63
+pat6	657322	Decreased	1	3	0.333333333333333	Faecalibacterium prausnitzii SL3/3
+pat6	657322	Increased	2	3	0.666666666666667	Faecalibacterium prausnitzii SL3/3
+pat6	658081	Removed	1	3	0.333333333333333	Lachnospiraceae bacterium 1 1 57FAA
+pat6	658082	Removed	2	3	0.666666666666667	Lachnospiraceae bacterium 2 1 58FAA
+pat6	658083	Removed	1	3	0.333333333333333	Lachnospiraceae bacterium 6 1 63FAA
+pat6	658086	Increased	1	3	0.333333333333333	Lachnospiraceae bacterium 3 1 57FAA CT1
+pat6	658087	Removed	2	3	0.666666666666667	Lachnospiraceae bacterium 7 1 58FAA
+pat6	658088	Increased	1	3	0.333333333333333	Lachnospiraceae bacterium 9 1 43BFAA
+pat6	658089	Removed	2	3	0.666666666666667	Lachnospiraceae bacterium 5 1 63FAA
+pat6	658655	Increased	1	3	0.333333333333333	Lachnospiraceae bacterium 1 4 56FAA
+pat6	665950	Removed	2	3	0.666666666666667	Lachnospiraceae bacterium 3 1 46FAA
+pat6	665956	Removed	1	3	0.333333333333333	Subdoligranulum sp. 4 3 54A2FAA
+pat6	679935	Increased	1	3	0.333333333333333	Alistipes finegoldii DSM 17242
+pat6	680646	Removed	1	3	0.333333333333333	Rothia mucilaginosa DY-18
+pat6	702447	Increased	1	3	0.333333333333333	Bacteroides xylanisolvens SD CC 1b
+pat6	702459	Decreased	1	3	0.333333333333333	Bifidobacterium bifidum PRL2010
+pat6	717959	Removed	1	3	0.333333333333333	Alistipes shahii WAL 8301
+pat6	717962	Decreased	1	3	0.333333333333333	Pseudocoprococcus catus GD/7
+pat6	717962	Removed	1	3	0.333333333333333	Pseudocoprococcus catus GD/7
+pat6	742726	Decreased	1	3	0.333333333333333	Barnesiella intestinihominis YIT 11860
+pat6	742733	Decreased	1	3	0.333333333333333	[Clostridium] citroniae WAL-17108
+pat6	742741	Decreased	2	3	0.666666666666667	[Clostridium] symbiosum WAL-14673
+pat6	742821	Decreased	1	3	0.333333333333333	Sutterella wadsworthensis 3 1 45B
+pat6	762966	Removed	1	3	0.333333333333333	Parasutterella excrementihominis YIT 11859
+pat6	762968	Removed	1	3	0.333333333333333	Paraprevotella clara YIT 11840
+pat6	762982	Increased	1	3	0.333333333333333	Paraprevotella xylaniphila YIT 11841
+pat6	862965	Increased	1	3	0.333333333333333	Haemophilus parainfluenzae T3T1
+pat6	866776	Increased	1	3	0.333333333333333	Veillonella atypica ACS-049-V-Sch6
+pat6	888048	Increased	3	3	1	Streptococcus parasanguinis ATCC 903
+pat6	888066	Removed	1	3	0.333333333333333	Enterococcus casseliflavus ATCC 12755
+pat6	888833	Increased	1	3	0.333333333333333	Streptococcus australis ATCC 700641
+pat6	889204	Removed	1	3	0.333333333333333	Streptococcus infantis ATCC 700779
+pat6	904306	Increased	1	3	0.333333333333333	Streptococcus vestibularis F0396
+pat6	927666	Removed	1	3	0.333333333333333	Streptococcus oralis Uo5
+pat6	999410	Increased	2	3	0.666666666666667	[Clostridium] clostridioforme CM201
+pat6	999412	Increased	2	3	0.666666666666667	Hungatella hathewayi 12489931
+pat6	UP000008960	Removed	2	3	0.666666666666667	Anaerostipes hadrus
+pat8	1006003	Increased	1	6	0.166666666666667	Citrobacter freundii ATCC 8090
+pat8	1033732	Decreased	1	6	0.166666666666667	Alistipes senegalensis JC50
+pat8	1033732	Increased	1	6	0.166666666666667	Alistipes senegalensis JC50
+pat8	1033732	Removed	2	6	0.333333333333333	Alistipes senegalensis JC50
+pat8	1034346	Removed	1	6	0.166666666666667	Dielma fastidiosa
+pat8	1035839	Removed	1	6	0.166666666666667	Haemophilus sputorum CCUG 13788
+pat8	1042402	Extra	1	6	0.166666666666667	Lactococcus lactis subsp. lactis CNCM I-1631
+pat8	1077285	Removed	1	6	0.166666666666667	Bacteroides faecis MAJ27
+pat8	1110505	Removed	1	6	0.166666666666667	Corynebacterium casei UCMA 3821
+pat8	1118060	Increased	1	6	0.166666666666667	Enorma massiliensis phI
+pat8	1118060	Removed	1	6	0.166666666666667	Enorma massiliensis phI
+pat8	1120979	Removed	1	6	0.166666666666667	Alloscardovia omnicolens DSM 21503
+pat8	1121445	Decreased	1	6	0.166666666666667	Desulfovibrio desulfuricans DSM 642
+pat8	1122984	Extra	1	6	0.166666666666667	Prevotella intermedia ATCC 25611
+pat8	1125630	Decreased	1	6	0.166666666666667	Klebsiella pneumoniae subsp. pneumoniae HS11286
+pat8	1130804	Removed	1	6	0.166666666666667	Streptococcus pneumoniae ST556
+pat8	1140001	Removed	1	6	0.166666666666667	Enterococcus durans ATCC 6056
+pat8	1203611	Decreased	1	6	0.166666666666667	Alistipes onderdonkii WAL 8169
+pat8	1203611	Increased	5	6	0.833333333333333	Alistipes onderdonkii WAL 8169
+pat8	1211813	Decreased	1	6	0.166666666666667	Alistipes ihumii AP11
+pat8	1256225	Extra	2	6	0.333333333333333	Lacticaseibacillus paracasei subsp. paracasei Lpp225
+pat8	1256908	Decreased	1	6	0.166666666666667	Eubacterium ramulus ATCC 29099
+pat8	1256908	Removed	4	6	0.666666666666667	Eubacterium ramulus ATCC 29099
+pat8	1278306	Extra	1	6	0.166666666666667	Fusobacterium russii ATCC 25533
+pat8	1282664	Removed	1	6	0.166666666666667	Streptococcus oralis subsp. tigurinus AZ 3a
+pat8	1295826	Increased	1	6	0.166666666666667	Lactococcus cremoris subsp. cremoris KW2
+pat8	1349822	Decreased	1	6	0.166666666666667	Coprobacter fastidiosus NSB1
+pat8	1349822	Removed	3	6	0.5	Coprobacter fastidiosus NSB1
+pat8	1384484	Decreased	3	6	0.5	Adlercreutzia equolifaciens DSM 19450
+pat8	1384484	Removed	3	6	0.5	Adlercreutzia equolifaciens DSM 19450
+pat8	1408260	Extra	1	6	0.166666666666667	Lactococcus lactis subsp. lactis bv. diacetylactis LD61
+pat8	204516	Decreased	2	6	0.333333333333333	Phocaeicola massiliensis
+pat8	204516	Increased	1	6	0.166666666666667	Phocaeicola massiliensis
+pat8	213810	Decreased	1	6	0.166666666666667	Ruminococcus champanellensis 18P13
+pat8	226186	Decreased	1	6	0.166666666666667	Bacteroides thetaiotaomicron VPI-5482
+pat8	226186	Increased	4	6	0.666666666666667	Bacteroides thetaiotaomicron VPI-5482
+pat8	242619	Extra	1	6	0.166666666666667	Porphyromonas gingivalis W83
+pat8	252598	Extra	2	6	0.333333333333333	Saccharomyces cerevisiae strain:ATCC MYA-797
+pat8	2585118	Decreased	2	6	0.333333333333333	Alistipes communis
+pat8	2585118	Increased	3	6	0.5	Alistipes communis
+pat8	264199	Increased	2	6	0.333333333333333	Streptococcus thermophilus LMG 18311
+pat8	264199	Removed	2	6	0.333333333333333	Streptococcus thermophilus LMG 18311
+pat8	28118	Increased	4	6	0.666666666666667	Odoribacter splanchnicus
+pat8	29466	Increased	3	6	0.5	Veillonella parvula
+pat8	310297	Increased	1	6	0.166666666666667	Phocaeicola plebeius
+pat8	310297	Removed	2	6	0.333333333333333	Phocaeicola plebeius
+pat8	316435	Extra	3	6	0.5	Escherichia coli Nissle 1917
+pat8	321955	Removed	1	6	0.166666666666667	Brevibacterium linens BL2
+pat8	326426	Removed	1	6	0.166666666666667	Bifidobacterium breve UCC2003
+pat8	347253	Decreased	1	6	0.166666666666667	Streptococcus salivarius JIM8777
+pat8	347253	Increased	1	6	0.166666666666667	Streptococcus salivarius JIM8777
+pat8	347253	Removed	2	6	0.333333333333333	Streptococcus salivarius JIM8777
+pat8	349741	Decreased	3	6	0.5	Akkermansia muciniphila ATCC BAA-835
+pat8	349741	Removed	1	6	0.166666666666667	Akkermansia muciniphila ATCC BAA-835
+pat8	365659	Removed	1	6	0.166666666666667	Streptococcus mitis B6
+pat8	367928	Decreased	1	6	0.166666666666667	Bifidobacterium adolescentis ATCC 15703
+pat8	367928	Increased	1	6	0.166666666666667	Bifidobacterium adolescentis ATCC 15703
+pat8	367928	Removed	3	6	0.5	Bifidobacterium adolescentis ATCC 15703
+pat8	388919	Removed	1	6	0.166666666666667	Streptococcus sanguinis SK36
+pat8	411460	Increased	6	6	1	[Ruminococcus] torques ATCC 27756
+pat8	411461	Decreased	2	6	0.333333333333333	Dorea formicigenerans ATCC 27755
+pat8	411461	Removed	4	6	0.666666666666667	Dorea formicigenerans ATCC 27755
+pat8	411462	Decreased	2	6	0.333333333333333	Dorea longicatena DSM 13814
+pat8	411462	Increased	1	6	0.166666666666667	Dorea longicatena DSM 13814
+pat8	411462	Removed	3	6	0.5	Dorea longicatena DSM 13814
+pat8	411463	Decreased	5	6	0.833333333333333	Eubacterium ventriosum ATCC 27560
+pat8	411464	Removed	1	6	0.166666666666667	Desulfovibrio piger ATCC 29098
+pat8	411466	Increased	2	6	0.333333333333333	Schaalia dentiphila ATCC 17982
+pat8	411467	Decreased	1	6	0.166666666666667	Pseudoflavonifractor capillosus ATCC 29799
+pat8	411467	Increased	1	6	0.166666666666667	Pseudoflavonifractor capillosus ATCC 29799
+pat8	411467	Removed	1	6	0.166666666666667	Pseudoflavonifractor capillosus ATCC 29799
+pat8	411470	Decreased	1	6	0.166666666666667	Mediterraneibacter gnavus ATCC 29149
+pat8	411470	Increased	2	6	0.333333333333333	Mediterraneibacter gnavus ATCC 29149
+pat8	411470	Removed	1	6	0.166666666666667	Mediterraneibacter gnavus ATCC 29149
+pat8	411473	Removed	1	6	0.166666666666667	Ruminococcus callidus ATCC 27760
+pat8	411474	Increased	1	6	0.166666666666667	Coprococcus eutactus ATCC 27759
+pat8	411475	Increased	2	6	0.333333333333333	Flavonifractor plautii ATCC 29863
+pat8	411476	Decreased	2	6	0.333333333333333	Bacteroides ovatus ATCC 8483
+pat8	411476	Increased	4	6	0.666666666666667	Bacteroides ovatus ATCC 8483
+pat8	411477	Decreased	3	6	0.5	Parabacteroides merdae ATCC 43184
+pat8	411477	Increased	1	6	0.166666666666667	Parabacteroides merdae ATCC 43184
+pat8	411479	Increased	6	6	1	Bacteroides uniformis ATCC 8492
+pat8	411487	Decreased	2	6	0.333333333333333	Eubacterium sp. L2-7
+pat8	411487	Increased	4	6	0.666666666666667	Eubacterium sp. L2-7
+pat8	411489	Decreased	1	6	0.166666666666667	Clostridium sp. L2-50
+pat8	411901	Decreased	2	6	0.333333333333333	Bacteroides caccae ATCC 43185
+pat8	411902	Removed	1	6	0.166666666666667	Enterocloster bolteae ATCC BAA-613
+pat8	411903	Removed	4	6	0.666666666666667	Collinsella aerofaciens ATCC 25986
+pat8	420247	Increased	1	6	0.166666666666667	Methanobrevibacter smithii ATCC 35061
+pat8	420247	Removed	1	6	0.166666666666667	Methanobrevibacter smithii ATCC 35061
+pat8	428125	Decreased	1	6	0.166666666666667	[Clostridium] leptum DSM 753
+pat8	428125	Increased	3	6	0.5	[Clostridium] leptum DSM 753
+pat8	428125	Removed	2	6	0.333333333333333	[Clostridium] leptum DSM 753
+pat8	428128	Increased	6	6	1	[Eubacterium] siraeum DSM 15702
+pat8	435590	Increased	6	6	1	Phocaeicola vulgatus ATCC 8482
+pat8	435591	Decreased	1	6	0.166666666666667	Parabacteroides distasonis ATCC 8503
+pat8	435591	Increased	4	6	0.666666666666667	Parabacteroides distasonis ATCC 8503
+pat8	445970	Decreased	2	6	0.333333333333333	Alistipes putredinis DSM 17216
+pat8	445970	Increased	4	6	0.666666666666667	Alistipes putredinis DSM 17216
+pat8	445972	Increased	3	6	0.5	Anaerotruncus colihominis DSM 17241
+pat8	445973	Increased	3	6	0.5	Intestinibacter bartlettii DSM 16795
+pat8	445973	Removed	1	6	0.166666666666667	Intestinibacter bartlettii DSM 16795
+pat8	449673	Increased	1	6	0.166666666666667	Bacteroides stercoris ATCC 43183
+pat8	449673	Removed	3	6	0.5	Bacteroides stercoris ATCC 43183
+pat8	457392	Increased	1	6	0.166666666666667	Bacteroides sp. 3 2 5
+pat8	457412	Decreased	2	6	0.333333333333333	Ruminococcus sp. 5 1 39BFAA
+pat8	457424	Increased	5	6	0.833333333333333	Bacteroides fragilis 3 1 12
+pat8	469605	Extra	1	6	0.166666666666667	Fusobacterium gonidiaformans 3-1-5R
+pat8	469607	Extra	1	6	0.166666666666667	Fusobacterium animalis 4 8
+pat8	469610	Increased	2	6	0.333333333333333	Burkholderiales bacterium 1 1 47
+pat8	469610	Removed	1	6	0.166666666666667	Burkholderiales bacterium 1 1 47
+pat8	469614	Increased	2	6	0.333333333333333	Erysipelotrichaceae bacterium 6 1 45
+pat8	469615	Extra	1	6	0.166666666666667	Fusobacterium gonidiaformans ATCC 25563
+pat8	469616	Extra	1	6	0.166666666666667	Fusobacterium mortiferum ATCC 9817
+pat8	469617	Extra	1	6	0.166666666666667	Fusobacterium ulcerans ATCC 49185
+pat8	470146	Decreased	1	6	0.166666666666667	Coprococcus comes ATCC 27758
+pat8	470146	Increased	5	6	0.833333333333333	Coprococcus comes ATCC 27758
+pat8	471189	Decreased	2	6	0.333333333333333	Gordonibacter pamelaeae
+pat8	471189	Increased	2	6	0.333333333333333	Gordonibacter pamelaeae
+pat8	471870	Removed	1	6	0.166666666666667	Bacteroides intestinalis DSM 17393
+pat8	471875	Increased	6	6	1	[Ruminococcus] lactaris ATCC 29176
+pat8	473819	Decreased	1	6	0.166666666666667	Bifidobacterium dentium ATCC 27678
+pat8	473819	Removed	1	6	0.166666666666667	Bifidobacterium dentium ATCC 27678
+pat8	479437	Removed	3	6	0.5	Eggerthella lenta DSM 2243
+pat8	483215	Decreased	2	6	0.333333333333333	Bacteroides finegoldii DSM 17565
+pat8	483215	Removed	1	6	0.166666666666667	Bacteroides finegoldii DSM 17565
+pat8	483216	Decreased	2	6	0.333333333333333	Bacteroides eggerthii DSM 20697
+pat8	483216	Increased	1	6	0.166666666666667	Bacteroides eggerthii DSM 20697
+pat8	483216	Removed	1	6	0.166666666666667	Bacteroides eggerthii DSM 20697
+pat8	483217	Decreased	1	6	0.166666666666667	Phocaeicola dorei DSM 17855
+pat8	483217	Increased	3	6	0.5	Phocaeicola dorei DSM 17855
+pat8	483218	Removed	1	6	0.166666666666667	[Bacteroides] pectinophilus ATCC 43243
+pat8	511145	Increased	5	6	0.833333333333333	Escherichia coli K-12 MG1655
+pat8	511680	Removed	1	6	0.166666666666667	Eshraghiella crossota DSM 2876
+pat8	515620	Decreased	3	6	0.5	Lachnospira eligens ATCC 27750
+pat8	515620	Removed	2	6	0.333333333333333	Lachnospira eligens ATCC 27750
+pat8	518636	Increased	1	6	0.166666666666667	[Clostridium] asparagiforme DSM 15981
+pat8	518636	Removed	1	6	0.166666666666667	[Clostridium] asparagiforme DSM 15981
+pat8	525279	Removed	1	6	0.166666666666667	Enterococcus faecium TX1330
+pat8	536231	Decreased	5	6	0.833333333333333	Roseburia intestinalis L1-82
+pat8	536231	Increased	1	6	0.166666666666667	Roseburia intestinalis L1-82
+pat8	537011	Removed	3	6	0.5	Segatella copri DSM 18205
+pat8	537012	Decreased	3	6	0.5	Bacteroides cellulosilyticus DSM 14838
+pat8	537012	Increased	2	6	0.333333333333333	Bacteroides cellulosilyticus DSM 14838
+pat8	537937	Decreased	1	6	0.166666666666667	Bifidobacterium longum subsp. infantis CCUG 52486
+pat8	537937	Removed	5	6	0.833333333333333	Bifidobacterium longum subsp. infantis CCUG 52486
+pat8	545697	Increased	1	6	0.166666666666667	Clostridium celatum DSM 1785
+pat8	547042	Increased	1	6	0.166666666666667	Phocaeicola coprophilus DSM 18228
+pat8	547043	Removed	2	6	0.333333333333333	Bifidobacterium pseudocatenulatum DSM 20438
+pat8	552398	Increased	2	6	0.333333333333333	Ruminococcaceae bacterium D16
+pat8	556269	Removed	1	6	0.166666666666667	Oxalobacter formigenes OXCC13
+pat8	559292	Increased	1	6	0.166666666666667	Saccharomyces cerevisiae S288C
+pat8	559292	Removed	1	6	0.166666666666667	Saccharomyces cerevisiae S288C
+pat8	563192	Decreased	2	6	0.333333333333333	Bilophila wadsworthia 3 1 6
+pat8	563192	Increased	1	6	0.166666666666667	Bilophila wadsworthia 3 1 6
+pat8	585394	Decreased	2	6	0.333333333333333	Roseburia hominis A2-183
+pat8	585394	Increased	1	6	0.166666666666667	Roseburia hominis A2-183
+pat8	585394	Removed	2	6	0.333333333333333	Roseburia hominis A2-183
+pat8	585517	Removed	1	6	0.166666666666667	Limosilactobacillus reuteri MM2-3
+pat8	592028	Decreased	2	6	0.333333333333333	Dialister invisus DSM 15470
+pat8	592028	Increased	4	6	0.666666666666667	Dialister invisus DSM 15470
+pat8	61171	Decreased	1	6	0.166666666666667	Holdemania filiformis
+pat8	61171	Removed	3	6	0.5	Holdemania filiformis
+pat8	622312	Decreased	2	6	0.333333333333333	Roseburia inulinivorans DSM 16841
+pat8	622312	Increased	4	6	0.666666666666667	Roseburia inulinivorans DSM 16841
+pat8	644042	Extra	4	6	0.666666666666667	Lactiplantibacillus plantarum JDM1
+pat8	649757	Increased	2	6	0.333333333333333	Anaerostipes hadrus ATCC 29173
+pat8	649757	Removed	1	6	0.166666666666667	Anaerostipes hadrus ATCC 29173
+pat8	657314	Decreased	5	6	0.833333333333333	Blautia obeum A2-162
+pat8	657314	Increased	1	6	0.166666666666667	Blautia obeum A2-162
+pat8	657317	Decreased	4	6	0.666666666666667	Agathobacter rectalis M104/1
+pat8	657317	Increased	2	6	0.333333333333333	Agathobacter rectalis M104/1
+pat8	657321	Decreased	3	6	0.5	Ruminococcus bromii L2-63
+pat8	657321	Increased	2	6	0.333333333333333	Ruminococcus bromii L2-63
+pat8	657322	Decreased	6	6	1	Faecalibacterium prausnitzii SL3/3
+pat8	658081	Decreased	3	6	0.5	Lachnospiraceae bacterium 1 1 57FAA
+pat8	658081	Removed	3	6	0.5	Lachnospiraceae bacterium 1 1 57FAA
+pat8	658082	Removed	1	6	0.166666666666667	Lachnospiraceae bacterium 2 1 58FAA
+pat8	658085	Removed	1	6	0.166666666666667	Lachnospiraceae bacterium 5 1 57FAA
+pat8	658086	Removed	1	6	0.166666666666667	Lachnospiraceae bacterium 3 1 57FAA CT1
+pat8	658087	Increased	5	6	0.833333333333333	Lachnospiraceae bacterium 7 1 58FAA
+pat8	658087	Removed	1	6	0.166666666666667	Lachnospiraceae bacterium 7 1 58FAA
+pat8	658088	Removed	1	6	0.166666666666667	Lachnospiraceae bacterium 9 1 43BFAA
+pat8	658089	Increased	4	6	0.666666666666667	Lachnospiraceae bacterium 5 1 63FAA
+pat8	658089	Removed	2	6	0.333333333333333	Lachnospiraceae bacterium 5 1 63FAA
+pat8	658655	Decreased	1	6	0.166666666666667	Lachnospiraceae bacterium 1 4 56FAA
+pat8	658655	Removed	2	6	0.333333333333333	Lachnospiraceae bacterium 1 4 56FAA
+pat8	658657	Increased	1	6	0.166666666666667	Erysipelotrichaceae bacterium 21 3
+pat8	658657	Removed	1	6	0.166666666666667	Erysipelotrichaceae bacterium 21 3
+pat8	665950	Decreased	1	6	0.166666666666667	Lachnospiraceae bacterium 3 1 46FAA
+pat8	665950	Increased	2	6	0.333333333333333	Lachnospiraceae bacterium 3 1 46FAA
+pat8	665950	Removed	1	6	0.166666666666667	Lachnospiraceae bacterium 3 1 46FAA
+pat8	679935	Decreased	3	6	0.5	Alistipes finegoldii DSM 17242
+pat8	679935	Increased	2	6	0.333333333333333	Alistipes finegoldii DSM 17242
+pat8	680646	Increased	2	6	0.333333333333333	Rothia mucilaginosa DY-18
+pat8	680646	Removed	1	6	0.166666666666667	Rothia mucilaginosa DY-18
+pat8	702447	Decreased	1	6	0.166666666666667	Bacteroides xylanisolvens SD CC 1b
+pat8	702447	Increased	3	6	0.5	Bacteroides xylanisolvens SD CC 1b
+pat8	702450	Removed	1	6	0.166666666666667	Turicibacter sanguinis PC909
+pat8	702459	Decreased	1	6	0.166666666666667	Bifidobacterium bifidum PRL2010
+pat8	702459	Removed	2	6	0.333333333333333	Bifidobacterium bifidum PRL2010
+pat8	717959	Decreased	2	6	0.333333333333333	Alistipes shahii WAL 8301
+pat8	717959	Increased	2	6	0.333333333333333	Alistipes shahii WAL 8301
+pat8	717962	Decreased	3	6	0.5	Pseudocoprococcus catus GD/7
+pat8	717962	Removed	2	6	0.333333333333333	Pseudocoprococcus catus GD/7
+pat8	742725	Decreased	1	6	0.166666666666667	Alistipes indistinctus YIT 12060
+pat8	742725	Increased	3	6	0.5	Alistipes indistinctus YIT 12060
+pat8	742726	Removed	2	6	0.333333333333333	Barnesiella intestinihominis YIT 11860
+pat8	742733	Increased	2	6	0.333333333333333	[Clostridium] citroniae WAL-17108
+pat8	742741	Increased	1	6	0.166666666666667	[Clostridium] symbiosum WAL-14673
+pat8	742820	Removed	1	6	0.166666666666667	Streptococcus anginosus 1 2 62CV
+pat8	742821	Decreased	2	6	0.333333333333333	Sutterella wadsworthensis 3 1 45B
+pat8	742821	Removed	2	6	0.333333333333333	Sutterella wadsworthensis 3 1 45B
+pat8	749518	Removed	1	6	0.166666666666667	Enterococcus faecalis TX2134
+pat8	751585	Decreased	1	6	0.166666666666667	Coprococcus sp. ART55/1
+pat8	751585	Removed	1	6	0.166666666666667	Coprococcus sp. ART55/1
+pat8	754252	Increased	1	6	0.166666666666667	Propionibacterium freudenreichii subsp. shermanii CIRM-BIA1
+pat8	762966	Increased	2	6	0.333333333333333	Parasutterella excrementihominis YIT 11859
+pat8	762966	Removed	3	6	0.5	Parasutterella excrementihominis YIT 11859
+pat8	762968	Removed	1	6	0.166666666666667	Paraprevotella clara YIT 11840
+pat8	762982	Removed	1	6	0.166666666666667	Paraprevotella xylaniphila YIT 11841
+pat8	762984	Removed	2	6	0.333333333333333	Bacteroides clarus YIT 12056
+pat8	766163	Decreased	1	6	0.166666666666667	Shigella sonnei 3233-85
+pat8	857290	Removed	1	6	0.166666666666667	Scardovia wiggsiae F0424
+pat8	858619	Decreased	1	6	0.166666666666667	Corynebacterium variabile DSM 44702
+pat8	862965	Decreased	1	6	0.166666666666667	Haemophilus parainfluenzae T3T1
+pat8	862965	Increased	1	6	0.166666666666667	Haemophilus parainfluenzae T3T1
+pat8	862965	Removed	3	6	0.5	Haemophilus parainfluenzae T3T1
+pat8	866776	Removed	1	6	0.166666666666667	Veillonella atypica ACS-049-V-Sch6
+pat8	888048	Decreased	1	6	0.166666666666667	Streptococcus parasanguinis ATCC 903
+pat8	888048	Increased	2	6	0.333333333333333	Streptococcus parasanguinis ATCC 903
+pat8	888048	Removed	1	6	0.166666666666667	Streptococcus parasanguinis ATCC 903
+pat8	888833	Increased	1	6	0.166666666666667	Streptococcus australis ATCC 700641
+pat8	888833	Removed	2	6	0.333333333333333	Streptococcus australis ATCC 700641
+pat8	927666	Removed	1	6	0.166666666666667	Streptococcus oralis Uo5
+pat8	999412	Removed	1	6	0.166666666666667	Hungatella hathewayi 12489931
+pat8	UP000008960	Increased	5	6	0.833333333333333	Anaerostipes hadrus
+pat8	UP000008960	Removed	1	6	0.166666666666667	Anaerostipes hadrus
+pat8	UP000307517	Extra	1	6	0.166666666666667	Lacticaseibacillus rhamnosus
+pat8	UP000500941	Removed	1	6	0.166666666666667	Candidatus Saccharibacteria bacterium oral taxon 488
+pat9	1033732	Decreased	1	5	0.2	Alistipes senegalensis JC50
+pat9	1033732	Increased	1	5	0.2	Alistipes senegalensis JC50
+pat9	1033732	Removed	2	5	0.4	Alistipes senegalensis JC50
+pat9	1077285	Decreased	1	5	0.2	Bacteroides faecis MAJ27
+pat9	1077285	Removed	3	5	0.6	Bacteroides faecis MAJ27
+pat9	1110505	Removed	1	5	0.2	Corynebacterium casei UCMA 3821
+pat9	1118060	Removed	1	5	0.2	Enorma massiliensis phI
+pat9	1121445	Increased	2	5	0.4	Desulfovibrio desulfuricans DSM 642
+pat9	1123263	Extra	1	5	0.2	Solobacterium moorei DSM 22971
+pat9	1123263	Removed	1	5	0.2	Solobacterium moorei DSM 22971
+pat9	1130804	Removed	2	5	0.4	Streptococcus pneumoniae ST556
+pat9	1203611	Increased	3	5	0.6	Alistipes onderdonkii WAL 8169
+pat9	1211813	Removed	1	5	0.2	Alistipes ihumii AP11
+pat9	1235789	Increased	1	5	0.2	Parabacteroides goldsteinii dnLKV18
+pat9	1256225	Extra	3	5	0.6	Lacticaseibacillus paracasei subsp. paracasei Lpp225
+pat9	1256908	Decreased	4	5	0.8	Eubacterium ramulus ATCC 29099
+pat9	1278306	Extra	3	5	0.6	Fusobacterium russii ATCC 25533
+pat9	1295826	Removed	3	5	0.6	Lactococcus cremoris subsp. cremoris KW2
+pat9	1349822	Increased	4	5	0.8	Coprobacter fastidiosus NSB1
+pat9	1384484	Decreased	1	5	0.2	Adlercreutzia equolifaciens DSM 19450
+pat9	1384484	Increased	3	5	0.6	Adlercreutzia equolifaciens DSM 19450
+pat9	1408260	Extra	1	5	0.2	Lactococcus lactis subsp. lactis bv. diacetylactis LD61
+pat9	204516	Decreased	2	5	0.4	Phocaeicola massiliensis
+pat9	204516	Removed	2	5	0.4	Phocaeicola massiliensis
+pat9	226186	Increased	4	5	0.8	Bacteroides thetaiotaomicron VPI-5482
+pat9	252598	Extra	2	5	0.4	Saccharomyces cerevisiae strain:ATCC MYA-797
+pat9	2585118	Decreased	5	5	1	Alistipes communis
+pat9	264199	Increased	2	5	0.4	Streptococcus thermophilus LMG 18311
+pat9	264199	Removed	1	5	0.2	Streptococcus thermophilus LMG 18311
+pat9	28118	Increased	4	5	0.8	Odoribacter splanchnicus
+pat9	29466	Increased	1	5	0.2	Veillonella parvula
+pat9	310297	Decreased	1	5	0.2	Phocaeicola plebeius
+pat9	310297	Increased	1	5	0.2	Phocaeicola plebeius
+pat9	316435	Extra	1	5	0.2	Escherichia coli Nissle 1917
+pat9	326425	Extra	1	5	0.2	Lactobacillus helveticus CNRZ32
+pat9	347253	Decreased	1	5	0.2	Streptococcus salivarius JIM8777
+pat9	347253	Increased	3	5	0.6	Streptococcus salivarius JIM8777
+pat9	349741	Decreased	2	5	0.4	Akkermansia muciniphila ATCC BAA-835
+pat9	349741	Increased	2	5	0.4	Akkermansia muciniphila ATCC BAA-835
+pat9	365659	Increased	1	5	0.2	Streptococcus mitis B6
+pat9	365659	Removed	1	5	0.2	Streptococcus mitis B6
+pat9	367928	Increased	1	5	0.2	Bifidobacterium adolescentis ATCC 15703
+pat9	367928	Removed	1	5	0.2	Bifidobacterium adolescentis ATCC 15703
+pat9	411460	Increased	5	5	1	[Ruminococcus] torques ATCC 27756
+pat9	411461	Decreased	4	5	0.8	Dorea formicigenerans ATCC 27755
+pat9	411461	Increased	1	5	0.2	Dorea formicigenerans ATCC 27755
+pat9	411462	Decreased	2	5	0.4	Dorea longicatena DSM 13814
+pat9	411462	Increased	2	5	0.4	Dorea longicatena DSM 13814
+pat9	411463	Decreased	4	5	0.8	Eubacterium ventriosum ATCC 27560
+pat9	411464	Decreased	1	5	0.2	Desulfovibrio piger ATCC 29098
+pat9	411464	Removed	1	5	0.2	Desulfovibrio piger ATCC 29098
+pat9	411465	Extra	1	5	0.2	Parvimonas micra ATCC 33270
+pat9	411466	Increased	2	5	0.4	Schaalia dentiphila ATCC 17982
+pat9	411467	Increased	2	5	0.4	Pseudoflavonifractor capillosus ATCC 29799
+pat9	411467	Removed	2	5	0.4	Pseudoflavonifractor capillosus ATCC 29799
+pat9	411470	Increased	2	5	0.4	Mediterraneibacter gnavus ATCC 29149
+pat9	411470	Removed	2	5	0.4	Mediterraneibacter gnavus ATCC 29149
+pat9	411471	Removed	1	5	0.2	Subdoligranulum variabile DSM 15176
+pat9	411473	Increased	1	5	0.2	Ruminococcus callidus ATCC 27760
+pat9	411473	Removed	1	5	0.2	Ruminococcus callidus ATCC 27760
+pat9	411475	Increased	1	5	0.2	Flavonifractor plautii ATCC 29863
+pat9	411475	Removed	3	5	0.6	Flavonifractor plautii ATCC 29863
+pat9	411476	Decreased	1	5	0.2	Bacteroides ovatus ATCC 8483
+pat9	411476	Increased	2	5	0.4	Bacteroides ovatus ATCC 8483
+pat9	411476	Removed	1	5	0.2	Bacteroides ovatus ATCC 8483
+pat9	411477	Decreased	4	5	0.8	Parabacteroides merdae ATCC 43184
+pat9	411477	Increased	1	5	0.2	Parabacteroides merdae ATCC 43184
+pat9	411479	Increased	5	5	1	Bacteroides uniformis ATCC 8492
+pat9	411487	Decreased	4	5	0.8	Eubacterium sp. L2-7
+pat9	411487	Increased	1	5	0.2	Eubacterium sp. L2-7
+pat9	411489	Decreased	1	5	0.2	Clostridium sp. L2-50
+pat9	411901	Increased	5	5	1	Bacteroides caccae ATCC 43185
+pat9	411902	Increased	1	5	0.2	Enterocloster bolteae ATCC BAA-613
+pat9	411902	Removed	2	5	0.4	Enterocloster bolteae ATCC BAA-613
+pat9	411903	Decreased	3	5	0.6	Collinsella aerofaciens ATCC 25986
+pat9	411903	Increased	1	5	0.2	Collinsella aerofaciens ATCC 25986
+pat9	420247	Decreased	1	5	0.2	Methanobrevibacter smithii ATCC 35061
+pat9	428125	Increased	5	5	1	[Clostridium] leptum DSM 753
+pat9	428128	Decreased	3	5	0.6	[Eubacterium] siraeum DSM 15702
+pat9	428128	Increased	2	5	0.4	[Eubacterium] siraeum DSM 15702
+pat9	435590	Increased	5	5	1	Phocaeicola vulgatus ATCC 8482
+pat9	435591	Decreased	1	5	0.2	Parabacteroides distasonis ATCC 8503
+pat9	435591	Increased	3	5	0.6	Parabacteroides distasonis ATCC 8503
+pat9	445970	Decreased	1	5	0.2	Alistipes putredinis DSM 17216
+pat9	445970	Removed	4	5	0.8	Alistipes putredinis DSM 17216
+pat9	445972	Decreased	1	5	0.2	Anaerotruncus colihominis DSM 17241
+pat9	445972	Increased	2	5	0.4	Anaerotruncus colihominis DSM 17241
+pat9	445973	Decreased	1	5	0.2	Intestinibacter bartlettii DSM 16795
+pat9	445973	Removed	1	5	0.2	Intestinibacter bartlettii DSM 16795
+pat9	449673	Decreased	2	5	0.4	Bacteroides stercoris ATCC 43183
+pat9	449673	Increased	1	5	0.2	Bacteroides stercoris ATCC 43183
+pat9	457412	Decreased	2	5	0.4	Ruminococcus sp. 5 1 39BFAA
+pat9	457412	Increased	1	5	0.2	Ruminococcus sp. 5 1 39BFAA
+pat9	457422	Removed	1	5	0.2	Erysipelotrichaceae bacterium 2 2 44A
+pat9	457424	Increased	2	5	0.4	Bacteroides fragilis 3 1 12
+pat9	469596	Decreased	1	5	0.2	Coprobacillus sp. 29 1
+pat9	469602	Extra	1	5	0.2	Fusobacterium vincentii 3 1 27
+pat9	469603	Extra	1	5	0.2	Fusobacterium animalis 3 1 33
+pat9	469607	Extra	1	5	0.2	Fusobacterium animalis 4 8
+pat9	469610	Decreased	1	5	0.2	Burkholderiales bacterium 1 1 47
+pat9	469610	Increased	1	5	0.2	Burkholderiales bacterium 1 1 47
+pat9	469614	Increased	1	5	0.2	Erysipelotrichaceae bacterium 6 1 45
+pat9	469616	Extra	1	5	0.2	Fusobacterium mortiferum ATCC 9817
+pat9	470146	Decreased	3	5	0.6	Coprococcus comes ATCC 27758
+pat9	470146	Increased	2	5	0.4	Coprococcus comes ATCC 27758
+pat9	471189	Removed	1	5	0.2	Gordonibacter pamelaeae
+pat9	471870	Increased	1	5	0.2	Bacteroides intestinalis DSM 17393
+pat9	471875	Increased	5	5	1	[Ruminococcus] lactaris ATCC 29176
+pat9	473819	Increased	1	5	0.2	Bifidobacterium dentium ATCC 27678
+pat9	476272	Removed	2	5	0.4	Blautia hydrogenotrophica DSM 10507
+pat9	479437	Increased	2	5	0.4	Eggerthella lenta DSM 2243
+pat9	483215	Increased	1	5	0.2	Bacteroides finegoldii DSM 17565
+pat9	483216	Decreased	1	5	0.2	Bacteroides eggerthii DSM 20697
+pat9	483216	Increased	1	5	0.2	Bacteroides eggerthii DSM 20697
+pat9	483217	Decreased	1	5	0.2	Phocaeicola dorei DSM 17855
+pat9	483217	Increased	4	5	0.8	Phocaeicola dorei DSM 17855
+pat9	511145	Decreased	2	5	0.4	Escherichia coli K-12 MG1655
+pat9	511145	Increased	1	5	0.2	Escherichia coli K-12 MG1655
+pat9	511145	Removed	1	5	0.2	Escherichia coli K-12 MG1655
+pat9	515620	Decreased	1	5	0.2	Lachnospira eligens ATCC 27750
+pat9	515620	Increased	4	5	0.8	Lachnospira eligens ATCC 27750
+pat9	518636	Removed	1	5	0.2	[Clostridium] asparagiforme DSM 15981
+pat9	518637	Removed	1	5	0.2	Holdemanella biformis DSM 3989
+pat9	521003	Decreased	1	5	0.2	Collinsella intestinalis DSM 13280
+pat9	521095	Removed	1	5	0.2	Lancefieldella parvula DSM 20469
+pat9	525256	Removed	1	5	0.2	Fannyhessea vaginae DSM 15829
+pat9	536231	Increased	2	5	0.4	Roseburia intestinalis L1-82
+pat9	536231	Removed	2	5	0.4	Roseburia intestinalis L1-82
+pat9	537006	Increased	1	5	0.2	Parabacteroides johnsonii DSM 18315
+pat9	537006	Removed	1	5	0.2	Parabacteroides johnsonii DSM 18315
+pat9	537011	Decreased	1	5	0.2	Segatella copri DSM 18205
+pat9	537011	Increased	2	5	0.4	Segatella copri DSM 18205
+pat9	537012	Increased	4	5	0.8	Bacteroides cellulosilyticus DSM 14838
+pat9	537937	Decreased	4	5	0.8	Bifidobacterium longum subsp. infantis CCUG 52486
+pat9	547042	Decreased	1	5	0.2	Phocaeicola coprophilus DSM 18228
+pat9	547043	Decreased	1	5	0.2	Bifidobacterium pseudocatenulatum DSM 20438
+pat9	547043	Removed	1	5	0.2	Bifidobacterium pseudocatenulatum DSM 20438
+pat9	552398	Increased	2	5	0.4	Ruminococcaceae bacterium D16
+pat9	556263	Extra	2	5	0.4	Fusobacterium necrophorum D12
+pat9	562982	Extra	4	5	0.8	Gemella morbillorum M424
+pat9	563192	Decreased	1	5	0.2	Bilophila wadsworthia 3 1 6
+pat9	563192	Increased	1	5	0.2	Bilophila wadsworthia 3 1 6
+pat9	563192	Removed	1	5	0.2	Bilophila wadsworthia 3 1 6
+pat9	566552	Decreased	1	5	0.2	Bifidobacterium catenulatum DSM 16992
+pat9	585394	Removed	4	5	0.8	Roseburia hominis A2-183
+pat9	585528	Removed	1	5	0.2	Gardnerella vaginalis ATCC 14018
+pat9	592028	Decreased	1	5	0.2	Dialister invisus DSM 15470
+pat9	596315	Extra	1	5	0.2	Peptostreptococcus stomatis DSM 17678
+pat9	61171	Removed	4	5	0.8	Holdemania filiformis
+pat9	622312	Decreased	4	5	0.8	Roseburia inulinivorans DSM 16841
+pat9	622312	Increased	1	5	0.2	Roseburia inulinivorans DSM 16841
+pat9	626939	Increased	1	5	0.2	Phascolarctobacterium succinatutens YIT 12067
+pat9	644042	Extra	1	5	0.2	Lactiplantibacillus plantarum JDM1
+pat9	649757	Decreased	2	5	0.4	Anaerostipes hadrus ATCC 29173
+pat9	649757	Increased	1	5	0.2	Anaerostipes hadrus ATCC 29173
+pat9	657314	Increased	5	5	1	Blautia obeum A2-162
+pat9	657317	Decreased	3	5	0.6	Agathobacter rectalis M104/1
+pat9	657317	Increased	2	5	0.4	Agathobacter rectalis M104/1
+pat9	657321	Increased	5	5	1	Ruminococcus bromii L2-63
+pat9	657322	Decreased	2	5	0.4	Faecalibacterium prausnitzii SL3/3
+pat9	657322	Increased	3	5	0.6	Faecalibacterium prausnitzii SL3/3
+pat9	658081	Removed	3	5	0.6	Lachnospiraceae bacterium 1 1 57FAA
+pat9	658082	Removed	3	5	0.6	Lachnospiraceae bacterium 2 1 58FAA
+pat9	658086	Increased	1	5	0.2	Lachnospiraceae bacterium 3 1 57FAA CT1
+pat9	658087	Increased	5	5	1	Lachnospiraceae bacterium 7 1 58FAA
+pat9	658089	Removed	5	5	1	Lachnospiraceae bacterium 5 1 63FAA
+pat9	658655	Increased	1	5	0.2	Lachnospiraceae bacterium 1 4 56FAA
+pat9	658657	Increased	1	5	0.2	Erysipelotrichaceae bacterium 21 3
+pat9	658657	Removed	1	5	0.2	Erysipelotrichaceae bacterium 21 3
+pat9	665950	Increased	1	5	0.2	Lachnospiraceae bacterium 3 1 46FAA
+pat9	665950	Removed	4	5	0.8	Lachnospiraceae bacterium 3 1 46FAA
+pat9	679935	Decreased	2	5	0.4	Alistipes finegoldii DSM 17242
+pat9	679935	Increased	1	5	0.2	Alistipes finegoldii DSM 17242
+pat9	679935	Removed	1	5	0.2	Alistipes finegoldii DSM 17242
+pat9	680646	Increased	1	5	0.2	Rothia mucilaginosa DY-18
+pat9	702447	Increased	2	5	0.4	Bacteroides xylanisolvens SD CC 1b
+pat9	702459	Decreased	1	5	0.2	Bifidobacterium bifidum PRL2010
+pat9	706433	Extra	1	5	0.2	Solobacterium moorei F0204
+pat9	717959	Increased	5	5	1	Alistipes shahii WAL 8301
+pat9	717960	Decreased	2	5	0.4	Faecalitalea cylindroides T2-87
+pat9	717962	Decreased	2	5	0.4	Pseudocoprococcus catus GD/7
+pat9	717962	Increased	3	5	0.6	Pseudocoprococcus catus GD/7
+pat9	742725	Decreased	1	5	0.2	Alistipes indistinctus YIT 12060
+pat9	742725	Increased	1	5	0.2	Alistipes indistinctus YIT 12060
+pat9	742726	Increased	5	5	1	Barnesiella intestinihominis YIT 11860
+pat9	742733	Increased	2	5	0.4	[Clostridium] citroniae WAL-17108
+pat9	742741	Removed	1	5	0.2	[Clostridium] symbiosum WAL-14673
+pat9	742742	Increased	1	5	0.2	Collinsella tanakaei YIT 12063
+pat9	742820	Increased	1	5	0.2	Streptococcus anginosus 1 2 62CV
+pat9	742821	Decreased	1	5	0.2	Sutterella wadsworthensis 3 1 45B
+pat9	742821	Increased	1	5	0.2	Sutterella wadsworthensis 3 1 45B
+pat9	742821	Removed	1	5	0.2	Sutterella wadsworthensis 3 1 45B
+pat9	751585	Decreased	1	5	0.2	Coprococcus sp. ART55/1
+pat9	762966	Decreased	1	5	0.2	Parasutterella excrementihominis YIT 11859
+pat9	762966	Removed	2	5	0.4	Parasutterella excrementihominis YIT 11859
+pat9	762968	Decreased	1	5	0.2	Paraprevotella clara YIT 11840
+pat9	762968	Increased	1	5	0.2	Paraprevotella clara YIT 11840
+pat9	762982	Increased	1	5	0.2	Paraprevotella xylaniphila YIT 11841
+pat9	762984	Increased	1	5	0.2	Bacteroides clarus YIT 12056
+pat9	762984	Removed	1	5	0.2	Bacteroides clarus YIT 12056
+pat9	858619	Increased	1	5	0.2	Corynebacterium variabile DSM 44702
+pat9	862965	Increased	2	5	0.4	Haemophilus parainfluenzae T3T1
+pat9	866771	Increased	1	5	0.2	Prevotella disiens FB035-09AN
+pat9	868129	Increased	1	5	0.2	Prevotella bivia DSM 20514
+pat9	888048	Increased	1	5	0.2	Streptococcus parasanguinis ATCC 903
+pat9	888048	Removed	1	5	0.2	Streptococcus parasanguinis ATCC 903
+pat9	888833	Increased	1	5	0.2	Streptococcus australis ATCC 700641
+pat9	888833	Removed	1	5	0.2	Streptococcus australis ATCC 700641
+pat9	904306	Increased	1	5	0.2	Streptococcus vestibularis F0396
+pat9	909954	Decreased	1	5	0.2	Lactobacillus johnsonii DPC 6026
+pat9	927666	Increased	1	5	0.2	Streptococcus oralis Uo5
+pat9	927666	Removed	1	5	0.2	Streptococcus oralis Uo5
+pat9	999412	Increased	2	5	0.4	Hungatella hathewayi 12489931
+pat9	999413	Removed	1	5	0.2	[Clostridium] innocuum 2959
+pat9	UP000008960	Decreased	1	5	0.2	Anaerostipes hadrus
+pat9	UP000008960	Increased	1	5	0.2	Anaerostipes hadrus
+pat9	UP000008960	Removed	2	5	0.4	Anaerostipes hadrus
+pat9	UP000307517	Extra	1	5	0.2	Lacticaseibacillus rhamnosus

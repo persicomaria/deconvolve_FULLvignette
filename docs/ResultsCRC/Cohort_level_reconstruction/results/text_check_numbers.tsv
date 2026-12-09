@@ -1,0 +1,18 @@
+section	claim	manuscript	computed	match
+Attractors	CRC profiles selected as optimal reference	9/22 (40.9%)	9/22 (40.9%)	TRUE
+Attractors	pat1 optimal	8/32 (25.0%)	8/32 (25.0%)	TRUE
+Attractors	pat8 optimal	6/32 (18.8%)	6/32 (18.8%)	TRUE
+Attractors	pat9 optimal	5/32 (15.6%)	5/32 (15.6%)	TRUE
+Attractors	pat10 optimal	5/32 (15.6%)	5/32 (15.6%)	TRUE
+Attractors	Trajectories toward the four main attractors	24/32 (75.0%)	24/32 (75.0%)	TRUE
+Attractors	References occurring as most distant	5	5	TRUE
+Attractors	pat6 most distant	14/32 (43.8%)	14/32 (43.8%)	TRUE
+Attractors	pat14 most distant	7/32 (21.9%)	3/32 (9.4%)	FALSE
+Attractors	pat19 most distant	6/32 (18.8%)	6/32 (18.8%)	TRUE
+Figure 8	Taxa shown	47	49	FALSE
+Figure 9	Taxa shown	29	31	FALSE
+Metabolic	Metabolites in metabolic-potential profiles	4195	4195	TRUE
+Metabolic	Changed in at least one trajectory	4126/4195 (98.4%)	4128/4195 (98.4%)	FALSE
+Metabolic	Sign reversal in at least one trajectory (of changed)	522/4126 (12.7%)	522/4128 (12.6%)	FALSE
+Metabolic	Attractors with specific transitions from zero	pat10	pat10	TRUE
+Figure 10	Metabolites shown	69	70	FALSE

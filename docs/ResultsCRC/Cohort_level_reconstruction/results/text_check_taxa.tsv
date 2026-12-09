@@ -1,0 +1,12 @@
+claim	label_plain	n_match	observed	supported
+P. vulgatus ATCC 8482 increased toward all main attractors	Phocaeicola vulgatus ATCC 8482	1	pat1 7/8; pat10 5/5; pat8 6/6; pat9 5/5	TRUE
+R. torques ATCC 27756 increased toward all main attractors	[Ruminococcus] torques ATCC 27756	1	pat1 7/8; pat10 3/5; pat8 6/6; pat9 5/5	FALSE
+B. uniformis ATCC 8492 decreased toward pat10	Bacteroides uniformis ATCC 8492	1	pat10 5/5	TRUE
+B. uniformis ATCC 8492 increased toward the other main attractors	Bacteroides uniformis ATCC 8492	1	pat1 8/8; pat8 6/6; pat9 5/5	TRUE
+A. shahii WAL 8301 removed toward pat10	Alistipes shahii WAL 8301	1	pat10 5/5	TRUE
+A. shahii WAL 8301 increased toward the other main attractors	Alistipes shahii WAL 8301	1	pat1 4/8; pat8 2/6; pat9 5/5	FALSE
+B. xylanisolvens SD CC 1b removed toward pat10	Bacteroides xylanisolvens SD CC 1b	1	pat10 5/5	TRUE
+B. xylanisolvens SD CC 1b increased toward the other main attractors	Bacteroides xylanisolvens SD CC 1b	1	pat1 5/8; pat8 3/6; pat9 2/5	FALSE
+G. morbillorum M424 extra in 17/32	Gemella morbillorum M424	1	18/32 (56.2%)	FALSE
+F. russii ATCC 25533 extra in 13/32	Fusobacterium russii ATCC 25533	1	13/32 (40.6%)	TRUE
+L. lactis subsp. lactis (bv. diacetylactis LD61) extra in 13/32	Lactococcus lactis subsp. lactis bv. diacetylactis LD61	1	13/32 (40.6%)	TRUE

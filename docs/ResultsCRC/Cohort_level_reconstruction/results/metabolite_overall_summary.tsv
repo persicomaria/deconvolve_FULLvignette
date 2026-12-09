@@ -1,0 +1,10 @@
+measure	n	percent_all	percent_changed
+All metabolites	4195	100	101.623062015504
+Changed in at least one trajectory	4128	98.4028605482717	100
+Magnitude change in at least one trajectory	3965	94.5172824791418	96.0513565891473
+Zero transition in at least one trajectory	1522	36.2812872467223	36.8701550387597
+Sign reversal in at least one trajectory	522	12.4433849821216	12.6453488372093
+Unchanged in all trajectories	67	1.59713945172825	1.62306201550388
+Magnitude change in all trajectories	2134	50.8700834326579	51.6957364341085
+Zero transition in all trajectories	0	0	0
+Sign reversal in all trajectories	0	0	0
