@@ -13,3 +13,6 @@
 
 # DO NOT ignore *_files (allows generated PNG figures to be tracked)
 !*_files/
+
+*.tar.gz
+*.tgz
