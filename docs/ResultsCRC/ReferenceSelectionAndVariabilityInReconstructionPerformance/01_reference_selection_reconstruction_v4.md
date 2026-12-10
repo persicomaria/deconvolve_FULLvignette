@@ -908,7 +908,7 @@ cat("hea27: minimum error =", hea27_best$approximation_error, "for", hea27_best$
 cat("Figures saved in:", normalizePath(figure_dir), "\n")
 ```
 
-    Figures saved in: /home/eva/Documents/microbiomeDeconvolve/docs/ResultsCRC/ReferenceSelectionAndVariabilityInReconstructionPerformance/figures 
+    Figures saved in: /home/eva/Downloads/deconvolve_FULLvignette/docs/ResultsCRC/ReferenceSelectionAndVariabilityInReconstructionPerformance/figures 
 
 ``` r
 writeLines(capture.output(sessionInfo()), file.path(output_dir, "sessionInfo.txt"))
