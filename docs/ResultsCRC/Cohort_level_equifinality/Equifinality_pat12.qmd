@@ -19,7 +19,7 @@ params:
   error_threshold: 0.045
   n_taxa: 15
   n_top_reference_taxa: 8
-  metabolite_mode: "curated"
+  metabolite_mode: "auto"
   n_metabolites: 10
   min_producer_fraction: 0.5
   gap_max: 0.25
@@ -78,7 +78,7 @@ Tables are written to `results/`, figures to `figures/`.
 | `equifinality_<reference>_text_values.tsv` | TSV | Numbers quoted in the Results text. |
 | `Table_equifinality_<reference>_individuals.tex` | LaTeX | Table of the shown individuals (error, difference, Extra share). |
 | `Table_equifinality_<reference>_taxa.tex` | LaTeX | Table of the coloured taxa (reference and reconstructed abundances). |
-| `equifinality_<reference>_three_top10_v3.png`, `.pdf` | PNG, PDF | Final figure (PNG at `png_dpi`; PDF is vector). |
+| `equifinality_<reference>_three_top10.png`, `.pdf` | PNG, PDF | Final figure (PNG at `png_dpi`; PDF is vector). |
 | `sessionInfo.txt` | Text | R version, platform and package information. |
 
 # Assumptions
@@ -158,7 +158,7 @@ error_threshold <- params$error_threshold
 n_metabolites <- params$n_metabolites
 presence_threshold <- params$presence_threshold
 png_dpi <- params$png_dpi
-fig_name <- paste0("equifinality_", reference, "_three_top10_v3", if (params$metabolite_mode == "auto") "_auto" else "")
+fig_name <- paste0("equifinality_", reference, "_three_top10", if (params$metabolite_mode == "auto") "_auto" else "")
 ```
 
 ## Settings that are not computed

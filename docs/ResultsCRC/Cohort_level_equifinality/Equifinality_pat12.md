@@ -489,7 +489,7 @@ if (is.null(metabolites_manual) && metabolite_mode == "auto") {
 cat(sum(eligible_m), "of", length(candidate_ids), "metabolites pass the filters\n")
 ```
 
-    19 of 19 metabolites pass the filters
+    500 of 4195 metabolites pass the filters
 
 ``` r
 order_m <- order(-score); order_m <- order_m[eligible_m[order_m]]
@@ -511,21 +511,21 @@ kable(head(ranking, 15), digits = 3, caption = "Metabolites ranked by score = vi
 
 |  | compound_id | metabolite | reference_value | vis | gap | extra_involvement | n_producers | eligible | score | rank | shown |
 |:---|:---|:---|---:|---:|---:|---:|---:|:---|---:|---:|:---|
-| 2 | C00092 | D-Glucose 6-phosphate | 0.220 | 0.633 | 0.070 | 0.050 | 267 | TRUE | 0.563 | 1 | TRUE |
-| 18 | C00789 | CDP-ribitol | 0.496 | 0.470 | 0.062 | 0.144 | 220 | TRUE | 0.408 | 2 | TRUE |
-| 4 | C00169 | Carbamoyl phosphate | 0.023 | 0.581 | 0.175 | 0.064 | 289 | TRUE | 0.406 | 3 | TRUE |
-| 12 | C01528 | Hydrogen selenide | -0.751 | 0.387 | 0.039 | 0.005 | 170 | TRUE | 0.347 | 4 | TRUE |
-| 13 | C00041 | L-Alanine | 0.510 | 0.431 | 0.106 | 0.078 | 249 | TRUE | 0.325 | 5 | TRUE |
-| 17 | C00155 | L-Homocysteine | 0.776 | 0.410 | 0.104 | 0.055 | 243 | TRUE | 0.306 | 6 | TRUE |
-| 11 | C06506 | Adenosyl cobyrinate a,c diamide | 0.799 | 0.324 | 0.024 | 0.027 | 156 | TRUE | 0.299 | 7 | TRUE |
-| 19 | C00145 | Thiol | 0.737 | 0.330 | 0.058 | 0.048 | 234 | TRUE | 0.272 | 8 | TRUE |
-| 14 | C01185 | Nicotinate D-ribonucleotide | -0.498 | 0.334 | 0.070 | 0.027 | 215 | TRUE | 0.264 | 9 | TRUE |
-| 1 | C00283 | Hydrogen sulfide | 0.061 | 0.465 | 0.249 | 0.105 | 290 | TRUE | 0.216 | 10 | TRUE |
-| 10 | C01179 | 3-(4-Hydroxyphenyl)pyruvate | 0.721 | 0.294 | 0.113 | 0.099 | 250 | TRUE | 0.181 | 11 | FALSE |
-| 6 | C00024 | Acetyl-CoA | -0.936 | 0.206 | 0.036 | 0.096 | 306 | TRUE | 0.169 | 12 | FALSE |
-| 7 | C00387 | Guanosine | -0.790 | 0.403 | 0.234 | 0.012 | 257 | TRUE | 0.169 | 13 | FALSE |
-| 3 | C14818 | Fe2+ | 0.747 | 0.309 | 0.176 | 0.170 | 208 | TRUE | 0.134 | 14 | FALSE |
-| 8 | C00199 | D-Ribulose 5-phosphate | 0.890 | 0.311 | 0.188 | 0.091 | 250 | TRUE | 0.123 | 15 | FALSE |
+| 65 | C00092 | D-Glucose 6-phosphate | 0.220 | 0.633 | 0.070 | 0.050 | 267 | TRUE | 0.563 | 1 | TRUE |
+| 610 | C00921 | Dihydropteroate | 0.073 | 0.611 | 0.057 | 0.039 | 170 | TRUE | 0.555 | 2 | TRUE |
+| 105 | C00136 | Butanoyl-CoA | 0.440 | 0.598 | 0.064 | 0.119 | 179 | TRUE | 0.535 | 3 | TRUE |
+| 1507 | C04419 | Carboxybiotin-carboxyl-carrier protein | -0.056 | 0.574 | 0.056 | 0.128 | 199 | TRUE | 0.518 | 4 | TRUE |
+| 64 | C00091 | Succinyl-CoA | 0.376 | 0.520 | 0.028 | 0.032 | 249 | TRUE | 0.492 | 5 | TRUE |
+| 2716 | C16240 | \[Lipoyl-carrier protein\]-L-lysine | -0.153 | 0.512 | 0.025 | 0.043 | 244 | TRUE | 0.487 | 6 | TRUE |
+| 187 | C00233 | 4-Methyl-2-oxopentanoate | 0.453 | 0.505 | 0.039 | 0.114 | 196 | TRUE | 0.465 | 7 | TRUE |
+| 548 | C00789 | CDP-ribitol | 0.496 | 0.470 | 0.062 | 0.144 | 220 | TRUE | 0.408 | 8 | TRUE |
+| 45 | C00071 | Aldehyde | 0.579 | 0.430 | 0.023 | 0.070 | 246 | TRUE | 0.407 | 9 | TRUE |
+| 136 | C00169 | Carbamoyl phosphate | 0.023 | 0.581 | 0.175 | 0.064 | 289 | TRUE | 0.406 | 10 | TRUE |
+| 266 | C00344 | Phosphatidylglycerol | -0.891 | 0.450 | 0.056 | 0.079 | 222 | TRUE | 0.393 | 11 | FALSE |
+| 1912 | C05947 | L-erythro-4-Hydroxyglutamate | -0.327 | 0.477 | 0.088 | 0.120 | 189 | TRUE | 0.389 | 12 | FALSE |
+| 2672 | C15972 | Enzyme N6-(lipoyl)lysine | -0.970 | 0.460 | 0.084 | 0.173 | 234 | TRUE | 0.376 | 13 | FALSE |
+| 19 | C00040 | Acyl-CoA | -0.738 | 0.438 | 0.064 | 0.074 | 222 | TRUE | 0.374 | 14 | FALSE |
+| 423 | C00576 | Betaine aldehyde | 0.988 | 0.392 | 0.019 | 0.061 | 247 | TRUE | 0.373 | 15 | FALSE |
 
 Metabolites ranked by score = vis - gap (best 15)
 
@@ -817,7 +817,7 @@ ggsave(pdf_file, final, width = LAY$W, height = fig_height, units = "in",
 include_graphics(png_file)
 ```
 
-![](figures/equifinality_pat12_three_top10_v3.png)
+![](figures/equifinality_pat12_three_top10_v3_auto.png)
 
 **Figure.** Different healthy starting communities reach the metabolic
 potential of the CRC reference pat12 with low approximation error, but
@@ -877,7 +877,7 @@ cat("Mean pairwise composition difference among the three reconstructions (%):",
 cat("Shown metabolites:", paste(metab_labels, collapse = "; "), "\n")
 ```
 
-    Shown metabolites: D-Glucose 6-phosphate; CDP-ribitol; Carbamoyl phosphate; Hydrogen selenide; L-Alanine; L-Homocysteine; Adenosyl cobyrinate a,c diamide; Thiol; Nicotinate D-ribonucleotide; Hydrogen sulfide 
+    Shown metabolites: D-Glucose 6-phosphate; Dihydropteroate; Butanoyl-CoA; Carboxybiotin-carboxyl-carrier protein; Succinyl-CoA; [Lipoyl-carrier protein]-L-lysine; 4-Methyl-2-oxopentanoate; CDP-ribitol; Aldehyde; Carbamoyl phosphate 
 
 ``` r
 kable(tv, digits = 2)
@@ -886,9 +886,9 @@ kable(tv, digits = 2)
 |  | individual | err_pct | diff_pct | coloured_pct | other_pct | extra_pct | n_taxa_hat | n_extra | max_abs_gap_shown |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | pat12 | NA | NA | 72.06 | 27.94 | 0.00 | 78 | 0 | NA |
-| hea14 | hea14 | 1.00 | 11.53 | 70.72 | 28.56 | 0.72 | 63 | 5 | 0.10 |
+| hea14 | hea14 | 1.00 | 11.53 | 70.72 | 28.56 | 0.72 | 63 | 5 | 0.06 |
 | hea9 | hea9 | 3.38 | 34.85 | 69.19 | 29.90 | 0.90 | 46 | 2 | 0.18 |
-| hea32 | hea32 | 3.78 | 45.97 | 57.31 | 39.04 | 3.64 | 54 | 4 | 0.25 |
+| hea32 | hea32 | 3.78 | 45.97 | 57.31 | 39.04 | 3.64 | 54 | 4 | 0.07 |
 
 ``` r
 if (!is.null(extra_tab)) kable(extra_tab, digits = 2, caption = "Extra taxa of the shown individuals")
