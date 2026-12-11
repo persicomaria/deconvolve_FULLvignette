@@ -24,15 +24,16 @@ params:
   magnitude_seed: 123
   max_label_length: 65
   png_dpi: 300
+  figure_width_in: 7.4   # eLife fullwidth in LaTeX (about 18.8 cm)
 ---
 
-This workflow reproduces the manuscript chapter *Cohort-level properties of reconstruction trajectories*, including its subsections *Integrated patterns of taxonomic and metabolic reconstruction* and *Recurrent metabolic changes across reconstructed communities*, and the three figures that belong to it:
+This workflow reproduces the manuscript chapter *Cohort-level properties of reconstruction trajectories*, including its subsections *Integrated patterns of taxonomic and metabolic reconstruction* and *Recurrent metabolic changes across reconstructed communities*, and the three plots that belong to it:
 
-| Manuscript figure | File in `figures/` | Content |
-| ----------------- | ------------------ | ------- |
-| Figure 8 | `Figure_attractor_specific_bacterial_changes.png` / `.pdf` | Increased, removed and decreased taxa for the four main reconstruction attractors. |
-| Figure 9 | `Figure_attractor_specific_extras.png` / `.pdf` | Taxa introduced as extras, per attractor, with the total count across the cohort. |
-| Figure 10 | `Figure_metabolic_transition_heatmap.png` / `.pdf` | Metabolite-level transition categories for all 32 optimal trajectories, grouped by attractor. |
+| Plot | File in `figures/` | Content |
+| ---- | ------------------ | ------- |
+| Attractor-specific bacterial changes | `Figure_attractor_specific_bacterial_changes.png` / `.pdf` | Increased, removed and decreased taxa for the four main reconstruction attractors. |
+| Recruitment of extra taxa | `Figure_attractor_specific_extras.png` / `.pdf` | Taxa introduced as extras, per attractor, with the total count across the cohort. |
+| Metabolic transition heatmap | `Figure_metabolic_transition_heatmap.png` / `.pdf` | Metabolite-level transition categories for all 32 optimal trajectories, grouped by attractor. |
 
 The analysis moves from single reconstructions to the cohort of 32 optimal reconstruction trajectories, one per healthy starting community (the CRC reference with the minimal approximation error). It asks whether optimal references are used uniformly or whether *reconstruction attractors* emerge; which bacterial rearrangements recur across trajectories and which are attractor-specific; and how metabolic-potential scores change along the trajectories.
 
@@ -62,9 +63,9 @@ W_start, W_hat`"] --> E["`Classify taxon changes in the
     N1["`Taxon names
 newNAMS`"] --> E
     B --> E
-    E --> F8["`Figure 8: increased, removed
-and decreased taxa`"]
-    E --> F9["`Figure 9: extras`"]
+    E --> PB["`Bacterial changes: increased,
+removed and decreased taxa`"]
+    E --> PE["`Recruitment of extra taxa`"]
     M["`pairwise_reconstruction_metabolic_profiles.rdata
 D_start, D_hat`"] --> G["`classify_transition()
 metabolite × trajectory`"]
@@ -76,8 +77,8 @@ attractor-specific transitions`"]
 CHEMnamsKEGGCMPD`"] --> I
     H --> I["`Selection for display, Hamming
 distance + average linkage`"]
-    I --> F10["`Figure 10: metabolic
-transition heatmap`"]
+    I --> PH["`Metabolic transition
+heatmap`"]
     C --> T["`TSV tables in results/
 and consistency checks against the text`"]
     E --> T
@@ -109,8 +110,8 @@ Tables are saved in `results/`; figures in `figures/`.
 | `taxon_changes_per_trajectory.tsv` | TSV | Every taxon change event (increased, decreased, removed, extra) in the 32 optimal trajectories. |
 | `taxon_changes_cohort.tsv` | TSV | Cohort-level frequency of each change type per taxon. |
 | `taxon_changes_by_attractor.tsv` | TSV | Count and proportion of each change type per taxon and attractor. |
-| `figure8_selected_taxa.tsv` | TSV | Taxa shown in Figure 8 and the attractor/change type that selected them. |
-| `figure9_extras_by_attractor.tsv` | TSV | Data behind Figure 9. |
+| `bacterial_changes_selected_taxa.tsv` | TSV | Taxa shown in the bacterial-changes plot and the attractor/change type that selected them. |
+| `extras_by_attractor.tsv` | TSV | Data behind the extras plot. |
 | `metabolite_transition_matrix.tsv` | TSV | Metabolite × trajectory matrix of transition categories. |
 | `metabolite_transition_distribution.tsv` | TSV | Frequency of each category across all metabolite–trajectory combinations. |
 | `metabolite_summary.tsv` | TSV | Per metabolite: no change, sign reversals, zero transitions, magnitude changes. |
@@ -118,13 +119,13 @@ Tables are saved in `results/`; figures in `figures/`.
 | `metabolite_transitions_by_attractor.tsv` | TSV | Count and proportion of each category per metabolite and attractor. |
 | `metabolite_magnitude_attractor_specific.tsv` | TSV | Metabolites with fully consistent but direction-switching magnitude changes across the main attractors. |
 | `metabolite_zero_attractor_specific.tsv` | TSV | Metabolites with attractor-specific transitions from zero. |
-| `figure10_metabolite_selection.tsv` | TSV | Every candidate metabolite, the criteria that selected it and whether it was displayed. |
+| `metabolic_heatmap_metabolite_selection.tsv` | TSV | Every candidate metabolite, the criteria that selected it and whether it was displayed. |
 | `smat_consistency_check.tsv` | TSV | Agreement of `D_start` with `S W_start` (only if `smat_file` exists). |
 | `text_check_numbers.tsv` | TSV | Numbers in the manuscript text compared with recomputed values. |
 | `text_check_taxa.tsv` | TSV | Taxon statements in the manuscript compared with the data. |
-| `Figure_attractor_specific_bacterial_changes.png` / `.pdf` | Figure | Figure 8. |
-| `Figure_attractor_specific_extras.png` / `.pdf` | Figure | Figure 9. |
-| `Figure_metabolic_transition_heatmap.png` / `.pdf` | Figure | Figure 10. |
+| `Figure_attractor_specific_bacterial_changes.png` / `.pdf` | Figure | Attractor-specific bacterial changes. |
+| `Figure_attractor_specific_extras.png` / `.pdf` | Figure | Recruitment of extra taxa. |
+| `Figure_metabolic_transition_heatmap.png` / `.pdf` | Figure | Metabolic transition heatmap. |
 | `sessionInfo.txt` | Text | R version, platform and package information. |
 
 # Assumptions
@@ -141,11 +142,11 @@ Tables are saved in `results/`; figures in `figures/`.
 | Decision | Rationale / interpretation |
 | -------- | -------------------------- |
 | Minimum-error reference | One optimal trajectory per healthy community, `which.min(pred_err_matrix)` row-wise, as in Methods (*Selection of reference profiles*). Ties use the first reference in column order and are reported. “Attractor” denotes this selected reference; no dynamical attraction is inferred. The most distant reference is the row-wise maximum error. |
-| Main attractors | pat1, pat8, pat9 and pat10, the four most frequently selected references (24/32 trajectories). They are used for the Figure 8 selection and for the attractor-specific metabolic criteria. |
-| Attractor order | pat1, pat8, pat9, pat10, pat6, pat11, pat13, pat17, pat18 in all figures (the order of the KEGG-module chapter); any other selected reference is appended. |
+| Main attractors | pat1, pat8, pat9 and pat10, the four most frequently selected references (24/32 trajectories). They are used for the taxon selection of the bacterial-changes plot and for the attractor-specific metabolic criteria. |
+| Attractor order | pat1, pat8, pat9, pat10, pat6, pat11, pat13, pat17, pat18 in all plots (the order of the KEGG-module chapter); any other selected reference is appended. |
 | Taxon change classes | With tolerance `taxon_tol` (1e-6) for both zero and equality: *Increased* (present, higher), *Decreased* (present, lower, still > 0), *Removed* (present → 0), *Extra* (absent → present), otherwise unchanged. |
-| Figure 8 selection | A taxon is shown when *Increased*, *Removed* or *Decreased* occurs in ≥ `min_attractor_prop` (80%) of the trajectories toward at least one main attractor (for pat10, n = 5: ≥ 4/5). Rows are ordered by Ward clustering (`ward.D2`, Euclidean distance) of the attractor × change-type proportion profiles; the clustered order is applied to the plotted labels. |
-| Figure 9 selection | All taxa introduced as an extra in at least one optimal trajectory, for all attractors. Row order as in Figure 8, applied to the attractor proportion profiles. |
+| Selection for the bacterial-changes plot | A taxon is shown when *Increased*, *Removed* or *Decreased* occurs in ≥ `min_attractor_prop` (80%) of the trajectories toward at least one main attractor (for pat10, n = 5: ≥ 4/5). Rows are ordered by Ward clustering (`ward.D2`, Euclidean distance) of the attractor × change-type proportion profiles; the clustered order is applied to the plotted labels. |
+| Selection for the extras plot | All taxa introduced as an extra in at least one optimal trajectory, for all attractors. Row order as in the bacterial-changes plot, applied to the attractor proportion profiles. |
 | Stored metabolic potential | `D_start` and `D_hat` are used as stored by the reference-selection workflow (metabolic potential `d = S w`, with `S` from `Smat2026.rda`); they are not recomputed. An optional check confirms `D_start = S W_start`. |
 | Transition categories | The original scalar `classify_transition(a, b)` with exact comparisons, so any non-zero difference counts as a change and only exact zeros count as zero. |
 | Fully consistent transition | Within an attractor, a metabolite is consistent when one category occurs in 100% of its trajectories (`max_proportion == 1`). |
@@ -154,9 +155,10 @@ Tables are saved in `results/`; figures in `figures/`.
 | Representative subset of 15 | `n_magnitude_subset` metabolites drawn at random from the magnitude-change set with `set.seed(magnitude_seed)` (123), exactly as in the source script. The draw depends on the row order of that set, so the pipeline is kept unchanged. |
 | Attractor-specific transitions from zero | Among main attractors, 0Neg or 0Pos with proportion > 0.8 in one or two attractors, and at most one such trajectory in every main attractor where the proportion is below 1. |
 | hea27–pat6 triplet metabolites | The 13 KEGG IDs highlighted in the individual triplet analysis are always added. |
-| Display-only label filter | Metabolites whose display label `name (ID)` is longer than `max_label_length` (65) characters are omitted from Figure 10 only; all tables keep them. Labels use `CHEMnamsKEGGCMPD`. |
-| Hamming distance and average linkage | Metabolites are compared by the fraction of trajectories with different categories, using all 32 trajectories (all attractors shown in the figure). One row order is shared by all panels; columns are not clustered. |
+| Display-only label filter | Metabolites whose display label `name (ID)` is longer than `max_label_length` (65) characters are omitted from the metabolic heatmap only; all tables keep them. Labels use `CHEMnamsKEGGCMPD`. |
+| Hamming distance and average linkage | Metabolites are compared by the fraction of trajectories with different categories, using all 32 trajectories (all attractors shown in the heatmap). One row order is shared by all panels; columns are not clustered. |
 | Categorical colours | The original transition colours; colour encodes category, not an ordered numerical scale. |
+| Layout of the taxonomic plots | Drawn at the eLife full width (`figure_width_in`, 7.4 in), so fonts keep their size on the page; the height follows the number of rows (about 7.5 in for 47 rows, 5.5 in for 29). Taxon labels show the name in italics and the taxon ID in parentheses. Both plots use the same attractor order. |
 | Figure export | PNG at `png_dpi` (300 dpi) for the rendered Markdown and PDF for the manuscript. |
 
 # Main functions
@@ -168,8 +170,8 @@ Tables are saved in `results/`; figures in `figures/`.
 | `ward_order()` | Row order from Ward clustering of proportion profiles. |
 | `hamming_dist()` | Fraction of trajectories in which two metabolites differ in category. |
 | `read_metabolite_names()` | Reads metabolite names from a data frame (`ID`, `name`) or a named vector. |
-| `ggplot2`, `ggtext`, `patchwork` | Figures 8 and 9. |
-| `ComplexHeatmap::Heatmap()`, `Legend()`, `draw()` | Figure 10 attractor panels. |
+| `ggplot2`, `ggtext`, `patchwork` | Bacterial-changes and extras plots. |
+| `ComplexHeatmap::Heatmap()`, `Legend()`, `draw()` | Attractor panels of the metabolic heatmap. |
 | `write_tsv_result()`, `sessionInfo()` | Export tables and the execution environment. |
 
 # Analysis
@@ -229,7 +231,7 @@ triplet_hea27_pat6_metabolites <- c(
 )
 
 taxon_change_levels <- c("Increased", "Decreased", "Removed", "Extra")
-figure8_categories <- c("Increased", "Removed", "Decreased")
+bacterial_categories <- c("Increased", "Removed", "Decreased")
 
 transition_levels <- c("NegmoreNeg", "NeglessNeg", "NegPos", "Neg0", "0Neg",
                        "0Pos", "Pos0", "PosNeg", "PoslessPos", "PosmorePos",
@@ -517,44 +519,56 @@ write_tsv_result(taxon_by_attractor %>% filter(count > 0) %>% select(-label_md),
 taxon_events %>% count(category) %>% knitr::kable()
 ```
 
-### Figure 8: attractor-specific bacterial changes
+### Attractor-specific bacterial changes
 
 ```{r}
-#| label: figure-8
-figure8_base <- taxon_by_attractor %>%
-  filter(attractor %in% main_attractors, category %in% figure8_categories)
+#| label: plot-bacterial-changes
+bacterial_base <- taxon_by_attractor %>%
+  filter(attractor %in% main_attractors, category %in% bacterial_categories)
 
-figure8_taxa <- figure8_base %>%
+bacterial_taxa <- bacterial_base %>%
   group_by(taxon) %>%
   summarise(max_proportion = max(proportion), .groups = "drop") %>%
   filter(max_proportion >= min_attractor_prop) %>%
   pull(taxon)
-cat("Taxa in Figure 8:", length(figure8_taxa), "\n")
+cat("Taxa in the bacterial-changes plot:", length(bacterial_taxa), "\n")
 
 write_tsv_result(
-  figure8_base %>%
-    filter(taxon %in% figure8_taxa, proportion >= min_attractor_prop) %>%
+  bacterial_base %>%
+    filter(taxon %in% bacterial_taxa, proportion >= min_attractor_prop) %>%
     select(taxon, label_plain, attractor, category, count, n_trajectories, proportion) %>%
     arrange(taxon, desc(proportion)),
-  "figure8_selected_taxa.tsv"
+  "bacterial_changes_selected_taxa.tsv"
 )
 
-figure8_matrix <- figure8_base %>%
-  filter(taxon %in% figure8_taxa) %>%
+bacterial_matrix <- bacterial_base %>%
+  filter(taxon %in% bacterial_taxa) %>%
   transmute(taxon, feature = paste(attractor, category, sep = "__"), proportion) %>%
   pivot_wider(names_from = feature, values_from = proportion, values_fill = 0) %>%
   column_to_rownames("taxon") %>%
   as.matrix()
-figure8_order <- ward_order(figure8_matrix)
+bacterial_order <- ward_order(bacterial_matrix)
 
-figure8_data <- figure8_base %>%
-  filter(taxon %in% figure8_taxa) %>%
+bacterial_data <- bacterial_base %>%
+  filter(taxon %in% bacterial_taxa) %>%
   mutate(
     attractor = factor(attractor, levels = main_attractors),
-    category = factor(category, levels = figure8_categories),
-    taxon = factor(taxon, levels = rev(figure8_order))
+    category = factor(category, levels = bacterial_categories),
+    taxon = factor(taxon, levels = rev(bacterial_order))
   )
-figure8_labels <- setNames(taxon_lookup$label_md, taxon_lookup$taxon)
+
+# Row labels: italic taxon name, upright taxon ID in parentheses.
+id_tag <- paste0("(", taxon_lookup$taxon, ")")
+plain_name <- trimws(if_else(
+  endsWith(taxon_lookup$label_plain, id_tag),   # do not print the ID twice
+  substr(taxon_lookup$label_plain, 1, nchar(taxon_lookup$label_plain) - nchar(id_tag)),
+  taxon_lookup$label_plain
+))
+taxon_axis_labels <- setNames(
+  if_else(taxon_lookup$has_name,
+          paste0("<i>", plain_name, "</i> ", id_tag), taxon_lookup$taxon),
+  taxon_lookup$taxon
+)
 
 proportion_fill <- scale_fill_gradientn(
   colours = c("white", "#D9EEF7", "#79BDD8", "#0072A8"),
@@ -562,28 +576,37 @@ proportion_fill <- scale_fill_gradientn(
   labels = c("0", "25", "50", "75", "100"), name = "% trajectories"
 )
 
-figure8 <- ggplot(figure8_data, aes(x = attractor, y = taxon, fill = proportion)) +
+# Shared look of both taxonomic plots.
+tile_theme <- theme_bw() +
+  theme(panel.grid = element_blank(),
+        axis.text.x = element_text(angle = 45, hjust = 1),
+        axis.text.y = element_markdown(size = 7),
+        legend.title = element_text(size = 9))
+
+bacterial_plot <- ggplot(bacterial_data, aes(x = attractor, y = taxon, fill = proportion)) +
   geom_tile(colour = "white", linewidth = 0.25) +
   geom_text(aes(label = ifelse(count > 0, count, "")), size = 2.8) +
   facet_wrap(~ category, nrow = 1) +
   scale_x_discrete(labels = attractor_labels) +
-  scale_y_discrete(labels = figure8_labels) +
+  scale_y_discrete(labels = taxon_axis_labels) +
   proportion_fill +
   labs(x = "Reconstruction attractor", y = NULL) +
-  theme_bw() +
-  theme(panel.grid = element_blank(),
-        axis.text.y = element_markdown(size = 7),
-        strip.background = element_blank(),
-        strip.text = element_text(face = "bold", size = 11))
+  tile_theme +
+  theme(strip.background = element_blank(),
+        strip.text = element_text(face = "bold", size = 11),
+        axis.text.x = element_text(size = 7, angle = 45, hjust = 1, lineheight = 0.85))
 
-save_figure(figure8, "Figure_attractor_specific_bacterial_changes",
-            width = 11, height = max(4, 0.17 * length(figure8_taxa) + 1.8))
+# Drawn at the LaTeX text width, so fonts keep their size on the page.
+# About 7.5 in high for 47 rows, which leaves room for the legend text below.
+save_figure(bacterial_plot, "Figure_attractor_specific_bacterial_changes",
+            width = params$figure_width_in,
+            height = max(4, 1.15 + 0.135 * length(bacterial_taxa)))
 ```
 
 ```{r}
-#| label: fig-bacterial-changes
+#| label: show-bacterial-changes
 #| echo: false
-#| fig-cap: "Figure 8. Attractor-specific bacterial compositional changes across reconstruction trajectories toward the four main attractors."
+#| fig-cap: "Attractor-specific bacterial compositional changes across reconstruction trajectories toward the four main attractors."
 #| out-width: "100%"
 knitr::include_graphics(
   file.path("figures", "Figure_attractor_specific_bacterial_changes.png"),
@@ -591,67 +614,70 @@ knitr::include_graphics(
 )
 ```
 
-### Figure 9: recruitment of extra taxa
+### Recruitment of extra taxa
 
 ```{r}
-#| label: figure-9
+#| label: plot-extras
 extra_total <- taxon_cohort %>%
   filter(category == "Extra") %>%
   select(taxon, total = n_trajectories)
-figure9_taxa <- extra_total$taxon
-cat("Taxa introduced as an extra in at least one trajectory:", length(figure9_taxa), "\n")
+extras_taxa <- extra_total$taxon
+cat("Taxa introduced as an extra in at least one trajectory:", length(extras_taxa), "\n")
 
-figure9_base <- taxon_by_attractor %>%
-  filter(category == "Extra", taxon %in% figure9_taxa)
+extras_base <- taxon_by_attractor %>%
+  filter(category == "Extra", taxon %in% extras_taxa)
 
 write_tsv_result(
-  figure9_base %>% select(-label_md) %>% left_join(extra_total, by = "taxon"),
-  "figure9_extras_by_attractor.tsv"
+  extras_base %>% select(-label_md) %>% left_join(extra_total, by = "taxon"),
+  "extras_by_attractor.tsv"
 )
 
-figure9_matrix <- figure9_base %>%
+extras_matrix <- extras_base %>%
   select(taxon, attractor, proportion) %>%
   pivot_wider(names_from = attractor, values_from = proportion, values_fill = 0) %>%
   column_to_rownames("taxon") %>%
   as.matrix()
-figure9_order <- ward_order(figure9_matrix)
+extras_order <- ward_order(extras_matrix)
 
-figure9_heat <- figure9_base %>%
+extras_heat <- extras_base %>%
   mutate(attractor = factor(attractor, levels = attractor_order),
-         taxon = factor(taxon, levels = rev(figure9_order))) %>%
+         taxon = factor(taxon, levels = rev(extras_order))) %>%
   ggplot(aes(x = attractor, y = taxon, fill = proportion)) +
   geom_tile(colour = "white", linewidth = 0.25) +
   geom_text(aes(label = ifelse(count > 0, count, "")), size = 2.8) +
   scale_x_discrete(labels = attractor_labels) +
-  scale_y_discrete(labels = figure8_labels) +
+  scale_y_discrete(labels = taxon_axis_labels) +
   proportion_fill +
   labs(x = "Reconstruction attractor", y = NULL) +
-  theme_bw() +
-  theme(panel.grid = element_blank(),
-        axis.text.x = element_text(size = 7),
-        axis.text.y = element_markdown(size = 7))
+  tile_theme +
+  theme(axis.text.x = element_text(size = 6.5, angle = 45, hjust = 1, lineheight = 0.85),
+        axis.title = element_text(size = 10),
+        plot.margin = margin(5.5, 0, 5.5, 5.5))
 
-figure9_bar <- extra_total %>%
-  mutate(taxon = factor(taxon, levels = rev(figure9_order))) %>%
+extras_bar <- extra_total %>%
+  mutate(taxon = factor(taxon, levels = rev(extras_order))) %>%
   ggplot(aes(x = total, y = taxon)) +
   geom_col(fill = "grey35", width = 0.8) +
   geom_text(aes(label = total), hjust = -0.2, size = 2.8) +
   scale_x_continuous(expand = expansion(mult = c(0, 0.15))) +
-  labs(x = "Total extra count", y = NULL) +
+  labs(x = "Total Extra count", y = NULL) +
   theme_void() +
-  theme(axis.title.x = element_text(size = 10, margin = margin(t = 30)))
+  theme(axis.title.x = element_text(size = 10, margin = margin(t = 0)),
+        plot.margin = margin(0, 5.5, 0, 0))
 
-figure9 <- figure9_heat + figure9_bar +
-  plot_layout(widths = c(length(attractor_order), 3), guides = "collect")
+extras_plot <- extras_heat + extras_bar +
+  plot_layout(widths = c(length(attractor_order), 4.5), guides = "collect")
 
-save_figure(figure9, "Figure_attractor_specific_extras",
-            width = 11, height = max(4, 0.2 * length(figure9_taxa) + 2))
+# About 5.5 in high for 29 rows; the height follows the number of rows.
+save_figure(extras_plot, "Figure_attractor_specific_extras",
+            width = params$figure_width_in,
+            height = max(4, 0.95 + 0.157 * length(extras_taxa)))
 ```
 
 ```{r}
-#| label: fig-extras
+#| label: show-extras
 #| echo: false
-#| fig-cap: "Figure 9. Recruitment of extra bacterial taxa across reconstruction attractors."
+#| fig-cap: "Recruitment of extra bacterial taxa across reconstruction attractors."
 #| out-width: "100%"
 knitr::include_graphics(
   file.path("figures", "Figure_attractor_specific_extras.png"),
@@ -830,10 +856,10 @@ cat("Fully consistent in all four main attractors:",
     "in", paste(zero_specific_attractors, collapse = ", "), "\n")
 ```
 
-### Figure 10: metabolite selection for display
+### Metabolic heatmap: metabolite selection for display
 
 ```{r}
-#| label: figure-10-selection
+#| label: heatmap-selection
 sign_reversal_to_show <- metabolite_summary %>%
   filter(n_sign_reversal >= min_recurrent_traj) %>% pull(metabolite)
 zero_transition_to_show <- metabolite_summary %>%
@@ -863,7 +889,7 @@ metabolite_label <- function(id) {
   ifelse(is.na(nm) | nm == "", id, paste0(nm, " (", id, ")"))
 }
 
-figure10_selection <- tibble(metabolite = candidate_metabolites) %>%
+heatmap_selection <- tibble(metabolite = candidate_metabolites) %>%
   mutate(
     recurrent_sign_reversal = metabolite %in% sign_reversal_to_show,
     recurrent_zero_transition = metabolite %in% zero_transition_to_show,
@@ -876,10 +902,10 @@ figure10_selection <- tibble(metabolite = candidate_metabolites) %>%
   ) %>%
   left_join(metabolite_summary, by = "metabolite")
 
-metabolites_to_show <- figure10_selection$metabolite[figure10_selection$displayed]
-write_tsv_result(figure10_selection, "figure10_metabolite_selection.tsv")
+metabolites_to_show <- heatmap_selection$metabolite[heatmap_selection$displayed]
+write_tsv_result(heatmap_selection, "metabolic_heatmap_metabolite_selection.tsv")
 
-figure10_selection %>%
+heatmap_selection %>%
   summarise(across(c(recurrent_sign_reversal, recurrent_zero_transition,
                      attractor_specific_from_zero, magnitude_subset,
                      hea27_pat6_triplet, displayed), sum),
@@ -887,10 +913,10 @@ figure10_selection %>%
   knitr::kable()
 ```
 
-### Figure 10: metabolic transition heatmap
+### Metabolic transition heatmap
 
 ```{r}
-#| label: figure-10
+#| label: plot-metabolic-heatmap
 transition_matrix_plot <- transition_matrix[metabolites_to_show, , drop = FALSE]
 
 trajectory_plot_info <- trajectory_info %>%
@@ -939,30 +965,30 @@ transition_legend <- Legend(
   legend_gp = gpar(fill = transition_colors[transition_legend_order])
 )
 
-figure10_height <- max(8, 0.11 * length(metabolite_order) + 2)
-draw_figure10 <- function() {
+heatmap_height <- max(8, 0.11 * length(metabolite_order) + 2)
+draw_heatmap <- function() {
   draw(ht_list, heatmap_legend_side = "right",
        heatmap_legend_list = list(transition_legend),
        padding = unit(c(2, 10, 2, 10), "mm"))
 }
 
 png(file.path(figure_dir, "Figure_metabolic_transition_heatmap.png"),
-    width = 11, height = figure10_height, units = "in", res = png_dpi, bg = "white")
-draw_figure10()
+    width = 11, height = heatmap_height, units = "in", res = png_dpi, bg = "white")
+draw_heatmap()
 invisible(dev.off())
 
 pdf(file.path(figure_dir, "Figure_metabolic_transition_heatmap.pdf"),
-    width = 11, height = figure10_height, bg = "white")
-draw_figure10()
+    width = 11, height = heatmap_height, bg = "white")
+draw_heatmap()
 invisible(dev.off())
 
-cat("Metabolites in Figure 10:", length(metabolite_order), "\n")
+cat("Metabolites in the metabolic heatmap:", length(metabolite_order), "\n")
 ```
 
 ```{r}
-#| label: fig-metabolic-transitions
+#| label: show-metabolic-heatmap
 #| echo: false
-#| fig-cap: "Figure 10. Metabolite-level transition patterns across optimal reconstruction trajectories, grouped by reconstruction attractor. Panels share one metabolite order obtained using Hamming distance and average linkage."
+#| fig-cap: "Metabolite-level transition patterns across optimal reconstruction trajectories, grouped by reconstruction attractor. Panels share one metabolite order obtained using Hamming distance and average linkage."
 #| out-width: "100%"
 knitr::include_graphics(
   file.path("figures", "Figure_metabolic_transition_heatmap.png"),
@@ -996,9 +1022,9 @@ n_extra <- function(pattern) {
 
 **Reconstruction attractors.** Only `r n_selected` of `r n_ref` CRC profiles were selected as optimal references. Usage was uneven: pat1 `r frac(n_of("pat1"), n_traj)`, pat8 `r frac(n_of("pat8"), n_traj)`, pat9 `r frac(n_of("pat9"), n_traj)` and pat10 `r frac(n_of("pat10"), n_traj)`; together, the four main attractors account for `r frac(n_main_traj, n_traj)` of the trajectories. Only `r n_most_distant_refs` references occurred as the most distant reference: pat6 `r frac(n_of("pat6", "n_most_distant"), n_traj)`, pat14 `r frac(n_of("pat14", "n_most_distant"), n_traj)` and pat19 `r frac(n_of("pat19", "n_most_distant"), n_traj)`. pat6 is at the same time the optimal reference for `r n_of("pat6")` trajectories.
 
-**Taxonomic patterns (Figures 8 and 9).** Increased toward the main attractors: *Phocaeicola vulgatus* ATCC 8482 `r observed_in("Phocaeicola vulgatus.*8482", "Increased")`; *\[Ruminococcus\] torques* ATCC 27756 `r observed_in("torques.*27756", "Increased")`. Toward pat10, *Bacteroides uniformis* ATCC 8492 decreased (`r observed_in("Bacteroides uniformis.*8492", "Decreased", "pat10")`) and increased toward the other three (`r observed_in("Bacteroides uniformis.*8492", "Increased", main_attractors[1:3])`); *Alistipes shahii* WAL 8301 was removed (`r observed_in("Alistipes shahii.*8301", "Removed", "pat10")`; increased toward the others: `r observed_in("Alistipes shahii.*8301", "Increased", main_attractors[1:3])`); *Bacteroides xylanisolvens* SD CC 1b was removed (`r observed_in("xylanisolvens.*CC.*1b", "Removed", "pat10")`; increased toward the others: `r observed_in("xylanisolvens.*CC.*1b", "Increased", main_attractors[1:3])`). The most frequently recruited extras were *Gemella morbillorum* M424 (`r n_extra("Gemella morbillorum.*M424")`/`r n_traj`), *Fusobacterium russii* ATCC 25533 (`r n_extra("Fusobacterium russii.*25533")`/`r n_traj`) and *Lactococcus lactis* subsp. *lactis* bv. *diacetylactis* LD61 (`r n_extra("Lactococcus lactis.*LD61")`/`r n_traj`).
+**Taxonomic patterns.** Increased toward the main attractors: *Phocaeicola vulgatus* ATCC 8482 `r observed_in("Phocaeicola vulgatus.*8482", "Increased")`; *\[Ruminococcus\] torques* ATCC 27756 `r observed_in("torques.*27756", "Increased")`. Toward pat10, *Bacteroides uniformis* ATCC 8492 decreased (`r observed_in("Bacteroides uniformis.*8492", "Decreased", "pat10")`) and increased toward the other three (`r observed_in("Bacteroides uniformis.*8492", "Increased", main_attractors[1:3])`); *Alistipes shahii* WAL 8301 was removed (`r observed_in("Alistipes shahii.*8301", "Removed", "pat10")`; increased toward the others: `r observed_in("Alistipes shahii.*8301", "Increased", main_attractors[1:3])`); *Bacteroides xylanisolvens* SD CC 1b was removed (`r observed_in("xylanisolvens.*CC.*1b", "Removed", "pat10")`; increased toward the others: `r observed_in("xylanisolvens.*CC.*1b", "Increased", main_attractors[1:3])`). The most frequently recruited extras were *Gemella morbillorum* M424 (`r n_extra("Gemella morbillorum.*M424")`/`r n_traj`), *Fusobacterium russii* ATCC 25533 (`r n_extra("Fusobacterium russii.*25533")`/`r n_traj`) and *Lactococcus lactis* subsp. *lactis* bv. *diacetylactis* LD61 (`r n_extra("Lactococcus lactis.*LD61")`/`r n_traj`).
 
-**Metabolic transitions (Figure 10).** Of `r n_all_metabolites` metabolites, `r frac(n_changed, n_all_metabolites)` changed in at least one optimal trajectory. Among the changed metabolites, `r frac(n_magnitude, n_changed)` showed a magnitude change, `r frac(n_zero, n_changed)` a transition to or from zero and `r frac(n_reversal, n_changed)` at least one sign reversal. `r sprintf("%.1f%%", 100 * share_magnitude_events)` of all change events preserved the sign. Attractor-specific transitions from zero occurred for `r paste(zero_specific_attractors, collapse = ", ")`. Figure 10 shows `r length(metabolite_order)` metabolites.
+**Metabolic transitions.** Of `r n_all_metabolites` metabolites, `r frac(n_changed, n_all_metabolites)` changed in at least one optimal trajectory. Among the changed metabolites, `r frac(n_magnitude, n_changed)` showed a magnitude change, `r frac(n_zero, n_changed)` a transition to or from zero and `r frac(n_reversal, n_changed)` at least one sign reversal. `r sprintf("%.1f%%", 100 * share_magnitude_events)` of all change events preserved the sign. Attractor-specific transitions from zero occurred for `r paste(zero_specific_attractors, collapse = ", ")`. The metabolic heatmap shows `r length(metabolite_order)` metabolites.
 
 ## Consistency with the manuscript text
 
@@ -1016,13 +1042,13 @@ text_check <- tribble(
   "Attractors", "pat6 most distant", "14/32 (43.8%)", frac(n_of("pat6", "n_most_distant"), n_traj),
   "Attractors", "pat14 most distant", "7/32 (21.9%)", frac(n_of("pat14", "n_most_distant"), n_traj),
   "Attractors", "pat19 most distant", "6/32 (18.8%)", frac(n_of("pat19", "n_most_distant"), n_traj),
-  "Figure 8", "Taxa shown", "47", as.character(length(figure8_taxa)),
-  "Figure 9", "Taxa shown", "29", as.character(length(figure9_taxa)),
+  "Bacterial changes", "Taxa shown", "47", as.character(length(bacterial_taxa)),
+  "Extras", "Taxa shown", "29", as.character(length(extras_taxa)),
   "Metabolic", "Metabolites in metabolic-potential profiles", "4195", as.character(n_all_metabolites),
   "Metabolic", "Changed in at least one trajectory", "4126/4195 (98.4%)", frac(n_changed, n_all_metabolites),
   "Metabolic", "Sign reversal in at least one trajectory (of changed)", "522/4126 (12.7%)", frac(n_reversal, n_changed),
   "Metabolic", "Attractors with specific transitions from zero", "pat10", paste(zero_specific_attractors, collapse = ", "),
-  "Figure 10", "Metabolites shown", "69", as.character(length(metabolite_order))
+  "Metabolic heatmap", "Metabolites shown", "69", as.character(length(metabolite_order))
 ) %>%
   mutate(match = manuscript == computed)
 
@@ -1084,15 +1110,15 @@ write_tsv_result(text_check_taxa, "text_check_taxa.tsv")
 knitr::kable(text_check_taxa)
 ```
 
-## Figure legends (manuscript v4, with suggested additions)
+## Plot legends (manuscript v4, with suggested additions)
 
 Suggested additions are in *\[brackets\]*; they state what this workflow does and is not yet said in the legend.
 
-**Figure 8. Attractor-specific bacterial compositional changes across reconstruction trajectories.** Taxa are shown for the four most frequently selected reconstruction attractors (pat1, pat8, pat9 and pat10), together accounting for 75% of the optimal reconstruction trajectories. Changes are classified as increased, removed and decreased. Cell colour represents the proportion of trajectories assigned to the respective attractor in which the corresponding change occurred, while numbers indicate the absolute number of trajectories. *\[Shown are taxa for which at least one type of change occurred in ≥ 80% of the trajectories toward at least one of these attractors; rows are ordered by hierarchical clustering (Euclidean distance, Ward’s method) of the attractor × change-type profiles.\]*
+**Attractor-specific bacterial compositional changes across reconstruction trajectories.** Taxa are shown for the four most frequently selected reconstruction attractors (pat1, pat8, pat9 and pat10), together accounting for 75% of the optimal reconstruction trajectories. Changes are classified as increased, removed and decreased. Cell colour represents the proportion of trajectories assigned to the respective attractor in which the corresponding change occurred, while numbers indicate the absolute number of trajectories. *\[Shown are taxa for which at least one type of change occurred in ≥ 80% of the trajectories toward at least one of these attractors; rows are ordered by hierarchical clustering (Euclidean distance, Ward’s method) of the attractor × change-type profiles.\]*
 
-**Figure 9. Recruitment of extra bacterial taxa across reconstruction attractors.** Cell colour indicates the proportion of trajectories assigned to each attractor in which the corresponding taxon was introduced as an extra, while numbers within cells indicate the absolute number of trajectories. The number of trajectories assigned to each attractor (*n*) is shown below the attractor label. Bars on the right show the total number of trajectories in which each taxon was recruited as an extra across all attractors. *\[A taxon counts as an extra in a trajectory when it is absent from the starting community and present in the reconstructed community.\]*
+**Recruitment of extra bacterial taxa across reconstruction attractors.** Cell colour indicates the proportion of trajectories assigned to each attractor in which the corresponding taxon was introduced as an extra, while numbers within cells indicate the absolute number of trajectories. The number of trajectories assigned to each attractor (*n*) is shown below the attractor label. Bars on the right show the total number of trajectories in which each taxon was recruited as an extra across all attractors. *\[A taxon counts as an extra in a trajectory when it is absent from the starting community and present in the reconstructed community.\]*
 
-**Figure 10. Metabolite-level transition patterns across optimal reconstruction trajectories, grouped by reconstruction attractor.** Each cell represents the transition of a metabolite-specific metabolic-potential score from the starting to the reconstructed community. The number of trajectories assigned to each attractor is shown in parentheses. Metabolites were selected for visualization using ~~three~~ *\[five\]* complementary criteria: recurrent sign reversals in at least 20 of 32 optimal trajectories, recurrent transitions to or from zero in at least 20 trajectories, ~~a representative subset~~ *\[a random subset (fixed seed)\]* of 15 metabolites showing attractor-specific magnitude-change patterns, metabolites highlighted in the individual hea27–pat6 triplet analysis, and ~~and~~ metabolites showing attractor-specific transitions from zero. Metabolites with excessively long display names *\[> 65 characters\]* were excluded from the figure for readability. *\[Rows are ordered by hierarchical clustering (Hamming distance, average linkage) of the transition categories across all 32 trajectories; colours as defined in Methods.\]*
+**Metabolite-level transition patterns across optimal reconstruction trajectories, grouped by reconstruction attractor.** Each cell represents the transition of a metabolite-specific metabolic-potential score from the starting to the reconstructed community. The number of trajectories assigned to each attractor is shown in parentheses. Metabolites were selected for visualization using ~~three~~ *\[five\]* complementary criteria: recurrent sign reversals in at least 20 of 32 optimal trajectories, recurrent transitions to or from zero in at least 20 trajectories, ~~a representative subset~~ *\[a random subset (fixed seed)\]* of 15 metabolites showing attractor-specific magnitude-change patterns, metabolites highlighted in the individual hea27–pat6 triplet analysis, and ~~and~~ metabolites showing attractor-specific transitions from zero. Metabolites with excessively long display names *\[> 65 characters\]* were excluded from the figure for readability. *\[Rows are ordered by hierarchical clustering (Hamming distance, average linkage) of the transition categories across all 32 trajectories; colours as defined in Methods.\]*
 
 > [!IMPORTANT]
 >
