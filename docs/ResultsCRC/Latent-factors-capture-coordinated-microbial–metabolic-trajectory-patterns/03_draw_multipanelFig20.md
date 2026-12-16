@@ -7,19 +7,19 @@
   - [Setup](#setup)
   - [Figure functions](#figure-functions)
   - [Build the two figures](#build-the-two-figures)
-  - [Trajectory view](#trajectory-view)
-  - [Convergence view](#convergence-view)
+  - [Reconstruction contrast view](#reconstruction-contrast-view)
+  - [Residual contrast view](#residual-contrast-view)
   - [Save the figures (PDF and SVG)](#save-the-figures-pdf-and-svg)
 - [References](#references)
 
 # Purpose
 
 > **Objective.** Interpret the MOFA model locked by `01_mofa_model.qmd`:
-> how much variation each factor explains in the trajectory and
-> convergence views, which metabolite–bacterium combinations drive each
-> factor, how the trajectories group into routes, and how factors relate
-> to the characteristics of the attractor patients and of the healthy
-> individuals.
+> how much variation each factor explains in the reconstruction contrast
+> and residual contrast views, which metabolite–bacterium combinations
+> drive each factor, how the trajectories group into routes, and how
+> factors relate to the characteristics of the attractor patients and of
+> the healthy individuals.
 >
 > This document trains nothing: it only reads the locked bundle, so it
 > renders in seconds and does not need the Python MOFA backend.
@@ -33,7 +33,7 @@ flowchart TD
     C["Variance explained<br>factor classes"]
     D["Drivers: weights of<br>metabolite–bacterium features"]
     E["Routes: clustering of<br>trajectories on factor scores"]
-    F["Driver figures<br>trajectory and convergence view"]
+    F["Driver figures<br>reconstruction contrast and residual contrast views"]
     G["Factor–metadata associations"]
     H["Discriminant features per grouping<br>DIABLO + plotLoadings"]
 
@@ -47,18 +47,18 @@ flowchart TD
 
 # Analysis
 
-We want to derive here one figure per view, trajectory view (wHat −
-wStart) and convergence view (wHat − wRef). with the following logic: A
-top, left factor scores (trajectories as columns, dendrogram above, CRC
-stage as text, approximation error as grey bars, factor rows ordered by
-clustering) below Δw of the selected bacteria, same columns; on its left
-the role bars and the black factor strips (F1–F5 in numerical order);
-route band just above the trajectory names top, right metabolite ×
-bacterium pairs (ex panel C), transposed: same bacterium rows,
-metabolite names above, legend below legends row Route · Δw · Role
-across trajectories (horizontal) B bottom left UMAP of the factor space
-C bottom right DIABLO strip: the block of this view on top, clinical
-below
+We want to derive here one figure per view, reconstruction contrast view
+(wHat − wStart) and residual contrast view (wHat − wRef). with the
+following logic: A top, left factor scores (trajectories as columns,
+dendrogram above, CRC stage as text, approximation error as grey bars,
+factor rows ordered by clustering) below Δw of the selected bacteria,
+same columns; on its left the role bars and the black factor strips
+(F1–F5 in numerical order); route band just above the trajectory names
+top, right metabolite × bacterium pairs (ex panel C), transposed: same
+bacterium rows, metabolite names above, legend below legends row Route ·
+Δw · Role across trajectories (horizontal) B bottom left UMAP of the
+factor space C bottom right DIABLO strip: the block of this view on top,
+clinical below
 
 the second chuck of r code reads only the objects exported by the
 results document 1 (chunk `export-figure-inputs`). Render the document
@@ -68,8 +68,44 @@ appendix.
 ## Setup
 
 ``` r
-# ── Paths ────────────────────────────────────────────────────────────────────
-PROJECT_ROOT <- path.expand("~/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project")
+# ── Paths: found from the location of this document, no path to edit ─────────
+# Same method as document 02: the project root is the first folder, from this
+# document upwards, that contains both data/ and src/. It therefore works in any
+# clone of the repository (e.g. ~/fresh_clone). Set the environment variable
+# MOFA_PROJECT_ROOT to override.
+get_script_dir <- function() {
+  inp <- tryCatch(knitr::current_input(dir = TRUE), error = function(e) NULL)   # 1. render
+  if (!is.null(inp) && nzchar(inp) && file.exists(inp))
+    return(dirname(normalizePath(inp, winslash = "/", mustWork = FALSE)))
+  for (i in rev(seq_len(sys.nframe()))) {                                       # 2. source("file.R")
+    f <- sys.frame(i)$ofile
+    if (!is.null(f) && nzchar(f)) return(dirname(normalizePath(f, winslash = "/", mustWork = FALSE)))
+  }
+  if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) {   # 3. RStudio
+    path <- rstudioapi::getActiveDocumentContext()$path
+    if (!is.null(path) && nzchar(path))
+      return(dirname(normalizePath(path, winslash = "/", mustWork = FALSE)))
+  }
+  normalizePath(getwd(), winslash = "/", mustWork = FALSE)                       # 4. fallback
+}
+find_project_root <- function(start, max_up = 6) {
+  env <- Sys.getenv("MOFA_PROJECT_ROOT")
+  if (nzchar(env)) return(normalizePath(env, winslash = "/", mustWork = TRUE))
+  d <- normalizePath(start, winslash = "/", mustWork = FALSE)
+  for (i in 0:max_up) {
+    if (dir.exists(file.path(d, "data")) && dir.exists(file.path(d, "src"))) return(d)
+    up <- dirname(d); if (identical(up, d)) break; d <- up
+  }
+  stop("No folder with data/ and src/ found above ", start,
+       ". Set MOFA_PROJECT_ROOT to the project folder.")
+}
+PROJECT_ROOT <- find_project_root(get_script_dir())
+cat("Project root:", PROJECT_ROOT, "\n")
+```
+
+    Project root: /home/maria/fresh_clone 
+
+``` r
 SRC_DIR      <- file.path(PROJECT_ROOT, "src")
 DATA_DIR     <- file.path(PROJECT_ROOT, "data")
 FIG_DIR      <- file.path(PROJECT_ROOT, "figures")
@@ -77,15 +113,15 @@ METADATA     <- file.path(DATA_DIR, "wirbel_meta.csv")
 dir.create(FIG_DIR, showWarnings = FALSE, recursive = TRUE)
 
 # Name dictionaries (id -> name). Adjust the file names to yours.
-DICT_TAXA_FILE <- file.path(DATA_DIR, "newNAMS_updated_inv.rda")        # contains newNAMS_updated
-DICT_CHEM_FILE <- file.path(DATA_DIR, "CHEMnamsKEGGCMPD_inv_new.rda")   # contains CHEMnamsKEGGCMPD_new
+DICT_TAXA_FILE <- file.path(DATA_DIR, "newNAMS.rda")        # contains newNAMS
+DICT_CHEM_FILE <- file.path(DATA_DIR, "CHEMnamsKEGGCMPD.rda")   # contains CHEMnamsKEGGCMPD
 
 # ── Run to load ──────────────────────────────────────────────────────────────
 RUN_TAG_lockMod <- "5Oct2026"
 RUN_TAG_current <- "22Oct2026"
 # ── Parameters ───────────────────────────────────────────────────────────────
-VIEW_TRAJ    <- "hat_minus_start"   # trajectory: start -> estimate
-VIEW_CNVRGNZ <- "hat_minus_ref"     # convergence: estimate vs reference
+VIEW_TRAJ    <- "hat_minus_start"   # reconstruction contrast view: start -> estimate
+VIEW_CNVRGNZ <- "hat_minus_ref"     # residual contrast view: estimate vs reference
 HC_K         <- 7                   # routes: 7 for the manuscript; 6 (highest silhouette) for the appendix
 N_TOP        <- 55                  # drivers kept per factor and view
 N_SHOW       <- 10                  # drivers shown in the printed tables
@@ -116,8 +152,7 @@ OUT_PREFIX <- file.path(FIG_DIR, paste0("mofa_dgrnlr_", RUN_TAG_current, "_k", H
 # ── 1. Input and output ──────────────────────────────────────────────────────
 RUN_TAG <- "22Oct2026"
 HC_K    <- 7#6#7            # 7 routes: manuscript; 6 routes: quarto doc or appendix
-DATA_DIR <- Sys.getenv("MOFA_FIG_DIR", unset = path.expand(
-  "~/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data"))
+DATA_DIR <- Sys.getenv("MOFA_FIG_DIR", unset = DATA_DIR)   # default: data/ of the project root
 
 INPUT_RDS  <- file.path(DATA_DIR, sprintf("mofa_dgrnlr_%s_figure_inputs_k%d.rds", RUN_TAG, HC_K))
 OUT_PREFIX <- file.path(DATA_DIR, sprintf("mofa_dgrnlr_%s_k%d", RUN_TAG, HC_K))
@@ -227,7 +262,10 @@ n_traj       <- length(samples)
 meta_aligned <- metadata[match(samples, metadata$sample), ]
 stopifnot(identical(meta_aligned$sample, samples))
 
-class_short <- c(trajectory_driven = "traj.driven", convergence_driven = "conv.driven",
+# New class names, plus the old ones so that figure inputs exported before the renaming still
+# get the new labels (otherwise the strip tags would read "F1 NA")
+class_short <- c(reconstruction_driven = "rec.driven", residual_driven = "res.driven",
+                 trajectory_driven = "rec.driven", convergence_driven = "res.driven",
                  mixed = "mixed", weak = "weak")
 factor_cols <- setNames(brewer.pal(max(3, N_FACT), "Set2")[seq_len(N_FACT)], FACTOR_NAMES)
 
@@ -521,7 +559,9 @@ p_umap <- ggplot(umap_df, aes(UMAP1, UMAP2)) +
         plot.margin = margin(4, 2, 2, 2, "mm"))
 
 # ── 8. Panel C: DIABLO strip, this view's block on top, clinical below ───────
-block_short <- c(trajectory = "Trajectory", convergence = "Convergence", clinical = "Clinical")
+# Display labels only: the block names (trajectory, convergence) are internal
+block_short <- c(trajectory = "Reconstruction\ncontrast", convergence = "Residual\ncontrast",
+                 clinical = "Clinical")
 
 strip_label <- function(x, n_chars) {
   f <- sub("^.*___", "", x)
@@ -628,39 +668,39 @@ view. The printed line gives the cell sizes and panel heights.
 
 ``` r
 fig_traj <- make_figure(VIEW_TRAJ, delta_w_traj,
-                        view_label   = "Trajectory view (estimate \u2212 start)",
+                        view_label   = "Reconstruction contrast view (estimate \u2212 start)",
                         delta_label  = "\u0394w = wHat \u2212 wStart",
                         diablo_block = "trajectory")
 ```
 
-    Trajectory view (estimate − start): 15 bacteria × 24 metabolites | columns 2.12 mm, bacterium rows 3.20 mm | A 178 × 103 mm, B/C 126 mm high
+    Reconstruction contrast view (estimate − start): 15 bacteria × 24 metabolites | columns 2.12 mm, bacterium rows 3.20 mm | A 178 × 103 mm, B/C 126 mm high
 
 ``` r
 fig_conv <- make_figure(VIEW_CNVRGNZ, delta_w_conv,
-                        view_label   = "Convergence view (estimate \u2212 reference)",
+                        view_label   = "Residual contrast view (estimate \u2212 reference)",
                         delta_label  = "\u0394w = wHat \u2212 wRef",
                         diablo_block = "convergence")
 ```
 
-    Convergence view (estimate − reference): 19 bacteria × 26 metabolites | columns 2.06 mm, bacterium rows 3.20 mm | A 178 × 116 mm, B/C 113 mm high
+    Residual contrast view (estimate − reference): 19 bacteria × 26 metabolites | columns 2.06 mm, bacterium rows 3.20 mm | A 178 × 116 mm, B/C 113 mm high
 
-## Trajectory view
+## Reconstruction contrast view
 
 ``` r
 draw_figure(fig_traj)
 ```
 
-![Driver figure, trajectory view (wHat −
-wStart).](03_draw_multipanelFig20_files/figure-commonmark/multi-panel-fig-trajectory-1.png)
+![Driver figure, reconstruction contrast view (wHat −
+wStart).](03_draw_multipanelFig20_editedv2_files/figure-commonmark/multi-panel-fig-trajectory-1.png)
 
-## Convergence view
+## Residual contrast view
 
 ``` r
 draw_figure(fig_conv)
 ```
 
-![Driver figure, convergence view (wHat −
-wRef).](03_draw_multipanelFig20_files/figure-commonmark/multi-panel-fig-convergence-1.png)
+![Driver figure, residual contrast view (wHat −
+wRef).](03_draw_multipanelFig20_editedv2_files/figure-commonmark/multi-panel-fig-convergence-1.png)
 
 ## Save the figures (PDF and SVG)
 
@@ -687,16 +727,16 @@ save_figure(fig_traj, paste0(FIG_PREFIX, "_drivers_trajectory_newLayout"))
 ```
 
     Saved
-      /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/figures/mofa_dgrnlr_22Oct2026_k7_drivers_trajectory_newLayout.pdf
-      /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/figures/mofa_dgrnlr_22Oct2026_k7_drivers_trajectory_newLayout.svg
+      /home/maria/fresh_clone/figures/mofa_dgrnlr_22Oct2026_k7_drivers_trajectory_newLayout.pdf
+      /home/maria/fresh_clone/figures/mofa_dgrnlr_22Oct2026_k7_drivers_trajectory_newLayout.svg
 
 ``` r
 save_figure(fig_conv, paste0(FIG_PREFIX, "_drivers_convergence_newLayout"))
 ```
 
     Saved
-      /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/figures/mofa_dgrnlr_22Oct2026_k7_drivers_convergence_newLayout.pdf
-      /home/maria/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/figures/mofa_dgrnlr_22Oct2026_k7_drivers_convergence_newLayout.svg
+      /home/maria/fresh_clone/figures/mofa_dgrnlr_22Oct2026_k7_drivers_convergence_newLayout.pdf
+      /home/maria/fresh_clone/figures/mofa_dgrnlr_22Oct2026_k7_drivers_convergence_newLayout.svg
 
 ``` r
 sessionInfo()

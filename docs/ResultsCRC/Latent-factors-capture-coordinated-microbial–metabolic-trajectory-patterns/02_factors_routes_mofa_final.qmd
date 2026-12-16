@@ -148,8 +148,8 @@ DICT_CHEM_FILE <- file.path(DATA_DIR, "CHEMnamsKEGGCMPD.rda")   # contains CHEMn
 RUN_TAG_lockMod <- "5Oct2026"
 RUN_TAG_current <- "22Oct2026"
 # ── Parameters ───────────────────────────────────────────────────────────────
-VIEW_TRAJ    <- "hat_minus_start"   # trajectory: start -> estimate
-VIEW_CNVRGNZ <- "hat_minus_ref"     # convergence: estimate vs reference
+VIEW_TRAJ    <- "hat_minus_start"   # reconstruction contrast view: start -> estimate
+VIEW_CNVRGNZ <- "hat_minus_ref"     # residual contrast view: estimate vs reference
 HC_K         <- 7                   # routes: 7 for the manuscript; 6 (highest silhouette) for the appendix
 N_TOP        <- 55                  # drivers kept per factor and view
 N_PLOT       <- 15                  # drivers shown in the loading plots
@@ -316,9 +316,9 @@ kable(head(metadata[, c("sample", "attractor_id", "pred_err", "CRC_stage",
 
 ## Variance explained
 
-Per factor and per view, in percent. A factor is trajectory-driven or
-convergence-driven according to the ratio of the two view-specific R²
-values (trajectory share > 0.65 or < 0.35, respectively); mixed otherwise.
+Per factor and per view, in percent. A factor is reconstruction-driven or
+residual-driven according to the ratio of the two view-specific R²
+values (reconstruction contrast share > 0.65 or < 0.35, respectively); mixed otherwise.
 Factors with less than 1 % variance explained in both views are weak.
 
 ```{r variance-explained, echo=TRUE, eval=TRUE, fig.width=7, fig.height=5}
@@ -330,8 +330,8 @@ classify_factor <- function(r2_row) {
   traj <- r2_row[[VIEW_TRAJ]]; conv <- r2_row[[VIEW_CNVRGNZ]]
   if (max(traj, conv) < WEAK_R2) return("weak")
   ratio <- traj / (traj + conv)
-  if (ratio > 0.65) return("trajectory_driven")
-  if (ratio < 0.35) return("convergence_driven")
+  if (ratio > 0.65) return("reconstruction_driven")
+  if (ratio < 0.35) return("residual_driven")
   "mixed"
 }
 factor_classes      <- apply(var_exp, 1, classify_factor)
@@ -389,7 +389,7 @@ drivers_bact <- drivers %>%
 
 write.csv(drivers_bact, paste0(CSV_PREFIX, "_drivers_bacteria.csv"), row.names = FALSE)
 
-# Share of each factor's absolute weight (trajectory view) carried by its ten strongest bacteria
+# Share of each factor's absolute weight (reconstruction contrast view) carried by its ten strongest bacteria
 top10_share <- weights_df %>%
   filter(view == VIEW_TRAJ) %>%
   group_by(factor, taxon_id) %>%
@@ -399,7 +399,7 @@ top10_share <- weights_df %>%
             top10_share = 100 * sum(sort(w, decreasing = TRUE)[1:10]) / sum(w),
             .groups = "drop")
 kable(top10_share, digits = 1, row.names = FALSE,
-      caption = "Share (%) of each factor's absolute weight (trajectory view) carried by its ten strongest bacteria")
+      caption = "Share (%) of each factor's absolute weight (reconstruction contrast view) carried by its ten strongest bacteria")
 ```
 
 ### Bacterial representation among the strongest factor loadings
@@ -451,18 +451,18 @@ driver_table <- driver_table %>%
 # One row per factor; each cell lists taxon (n; maximum absolute loading).
 driver_summary <- driver_table %>%
   mutate(entry = sprintf("%s (%d; %.3f)", display, n_features, max_abs_weight),
-         View = ifelse(view == VIEW_TRAJ, "Trajectory view", "Convergence view")) %>%
+         View = ifelse(view == VIEW_TRAJ, "Reconstruction contrast view", "Residual contrast view")) %>%
   group_by(factor, View) %>%
   summarise(entries = paste(entry, collapse = ", "), .groups = "drop") %>%
   tidyr::pivot_wider(names_from = View, values_from = entries) %>%
   arrange(match(factor, FACTOR_NAMES)) %>%
   mutate(Factor = fshort(factor)) %>%
-  select(Factor, `Trajectory view`, `Convergence view`) %>%
+  select(Factor, `Reconstruction contrast view`, `Residual contrast view`) %>%
   mutate(Class = gsub("_", "-", unname(factor_classes[FACTOR_NAMES])),
-         `Trajectory R2 (%)` = round(var_exp[FACTOR_NAMES, VIEW_TRAJ], 1),
-         `Convergence R2 (%)` = round(var_exp[FACTOR_NAMES, VIEW_CNVRGNZ], 1)) %>%
-  select(Factor, Class, `Trajectory R2 (%)`, `Trajectory view`,
-         `Convergence R2 (%)`, `Convergence view`)
+         `Reconstruction contrast R2 (%)` = round(var_exp[FACTOR_NAMES, VIEW_TRAJ], 1),
+         `Residual contrast R2 (%)` = round(var_exp[FACTOR_NAMES, VIEW_CNVRGNZ], 1)) %>%
+  select(Factor, Class, `Reconstruction contrast R2 (%)`, `Reconstruction contrast view`,
+         `Residual contrast R2 (%)`, `Residual contrast view`)
 write.csv(driver_summary, paste0(CSV_PREFIX, "_mofa_factor_summary.csv"), row.names = FALSE)
 knitr::kable(driver_summary, row.names = FALSE,
   caption = sprintf("Variance explained and bacterial representation among the %d strongest absolute loadings per factor and view. Values in parentheses: number of selected pairs; maximum absolute loading.", N_TOP))
@@ -491,13 +491,13 @@ tex_driver_table <- c(
   "\\centering",
   "\\small",
   "\\setlength{\\tabcolsep}{3pt}",
-  sub("N_TOP_PLACEHOLDER", as.character(N_TOP), "\\caption{\\textbf{Variance explained and bacterial representation among the strongest MOFA loadings.} For each factor and view, $R^2$ is the percentage of variance explained and the listed taxa represent the N_TOP_PLACEHOLDER taxon--metabolite pairs with the largest absolute loadings. Values in parentheses indicate the number of selected pairs and their maximum absolute loading ($n; |\\lambda|_{\\max}$), respectively. Taxa are ordered by decreasing $n$, with ties resolved by decreasing maximum absolute loading. Factors are classified using $s_k=R^2_{k,\\mathrm{traj}}/(R^2_{k,\\mathrm{traj}}+R^2_{k,\\mathrm{conv}})$: trajectory-driven if $s_k>0.65$, convergence-driven if $s_k<0.35$, and mixed otherwise; factors with less than 1\\% variance explained in both views are classified as weak.}", fixed = TRUE),
+  sub("N_TOP_PLACEHOLDER", as.character(N_TOP), "\\caption{\\textbf{Variance explained and bacterial representation among the strongest MOFA loadings.} For each factor and view, $R^2$ is the percentage of variance explained and the listed taxa represent the N_TOP_PLACEHOLDER taxon--metabolite pairs with the largest absolute loadings. Values in parentheses indicate the number of selected pairs and their maximum absolute loading ($n; |\\lambda|_{\\max}$), respectively. Taxa are ordered by decreasing $n$, with ties resolved by decreasing maximum absolute loading. Factors are classified (Methods) using $s_k=R^2_{k,\\mathrm{rec}}/(R^2_{k,\\mathrm{rec}}+R^2_{k,\\mathrm{res}})$: reconstruction-driven if $s_k>0.65$, residual-driven if $s_k<0.35$, and mixed otherwise; factors with less than 1\\% variance explained in both views are classified as weak.}", fixed = TRUE),
   "\\label{tab:mofa-factor-summary}",
-  "\\begin{tabular}{@{}l p{0.12\\linewidth} r p{0.24\\linewidth} r p{0.35\\linewidth}@{}}",
+  "\\begin{tabular}{@{}l p{0.13\\linewidth} r p{0.25\\linewidth} r p{0.37\\linewidth}@{}}",
   "\\toprule",
-  " & & \\multicolumn{2}{c}{Trajectory view} & \\multicolumn{2}{c}{Convergence view} \\\\",
+  " & & \\multicolumn{2}{c}{Reconstruction contrast view} & \\multicolumn{2}{c}{Residual contrast view} \\\\",
   "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}",
-  "Factor & Class & $R^2$ (\\%) & Taxa & $R^2$ (\\%) & Taxa \\\\",
+  "Factor & Class & $R^2$ (\\%) & Taxa ($n; |\\lambda|_{\\max}$) & $R^2$ (\\%) & Taxa ($n; |\\lambda|_{\\max}$) \\\\",
   "\\midrule",
   driver_rows,
   "\\bottomrule", "\\end{tabular}", "\\end{table}"
@@ -514,7 +514,7 @@ cat(tex_driver_table, sep = "\n")
 ### Loading plots
 
 ```{r loadings-plot, echo=TRUE, eval=TRUE, fig.width=16, fig.height=12}
-view_labels <- setNames(c("Trajectory (hat − start)", "Convergence (hat − ref)"),
+view_labels <- setNames(c("Reconstruction contrast (hat − start)", "Residual contrast (hat − ref)"),
                         c(VIEW_TRAJ, VIEW_CNVRGNZ))
 
 plot_loadings_factor <- function(fc, n = N_PLOT) {
@@ -530,7 +530,7 @@ plot_loadings_factor <- function(fc, n = N_PLOT) {
 
   # Row order, from bottom to top:
   #   1. top trajectory features with a negative trajectory weight (blue, left panel)
-  #   2. features top only in the convergence view, ordered by their convergence
+  #   2. features top only in the residual contrast view, ordered by their residual contrast
   #      weight, so the middle of the right panel reads blue then red
   #   3. top trajectory features with a positive trajectory weight (red, left panel)
   w_wide <- d %>%

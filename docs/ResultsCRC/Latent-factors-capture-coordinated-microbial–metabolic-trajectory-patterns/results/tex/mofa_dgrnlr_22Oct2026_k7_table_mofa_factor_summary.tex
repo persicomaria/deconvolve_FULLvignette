@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Variance explained and bacterial representation among the strongest MOFA loadings.} For each factor and view, $R^2$ is the percentage of variance explained and the listed taxa represent the 55 taxon--metabolite pairs with the largest absolute loadings. Values in parentheses indicate the number of selected pairs and their maximum absolute loading ($n; |\lambda|_{\max}$), respectively. Taxa are ordered by decreasing $n$, with ties resolved by decreasing maximum absolute loading. Factors are classified (Methods) using $s_k=R^2_{k,\mathrm{rec}}/(R^2_{k,\mathrm{rec}}+R^2_{k,\mathrm{res}})$: reconstruction-driven if $s_k>0.65$, residual-driven if $s_k<0.35$, and mixed otherwise; factors with less than 1\% variance explained in both views are classified as weak.}
+\label{tab:mofa-factor-summary}
+\begin{tabular}{@{}l p{0.13\linewidth} r p{0.25\linewidth} r p{0.37\linewidth}@{}}
+\toprule
+ & & \multicolumn{2}{c}{Reconstruction contrast view} & \multicolumn{2}{c}{Residual contrast view} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Factor & Class & $R^2$ (\%) & Taxa ($n; |\lambda|_{\max}$) & $R^2$ (\%) & Taxa ($n; |\lambda|_{\max}$) \\
+\midrule
+F1 & mixed & 10.2 & \textit{M. gnavus} (55; 1.440) & 14.3 & \textit{S. salivarius} (22; 0.872), \textit{[C.] nexile} (21; 1.661), \textit{B. cellulosilyticus} (8; 0.770), \textit{[C.] clostridioforme} (3; 0.734), \textit{L. helveticus} (1; 0.669) \\
+\addlinespace
+F2 & reconstruction-driven & 6.5 & \textit{B. eggerthii} (55; 1.834) & 1.2 & \textit{S. gordonii} (23; 0.413), \textit{Oscillibacter} sp. (16; 0.288), \textit{P. dorei} (14; 0.300), \textit{F. sanfranciscensis} (1; 0.298), \textit{[C.] nexile} (1; 0.266) \\
+\addlinespace
+F3 & mixed & 2.0 & \textit{B. eggerthii} (37; 1.055), \textit{A. rectalis} (18; 0.788) & 3.7 & \textit{P. dorei} (55; 1.581) \\
+\addlinespace
+F4 & mixed & 1.6 & \textit{A. rectalis} (55; 1.335) & 2.6 & \textit{P. dorei} (55; 1.410) \\
+\addlinespace
+F5 & mixed & 2.1 & \textit{P. merdae} (28; 2.161), \textit{M. gnavus} (23; 1.312), \textit{B. ovatus} (4; 1.195) & 1.8 & \textit{[C.] nexile} (14; 1.498), \textit{F. vincentii} (13; 1.924), \textit{[C.] clostridioforme} (9; 0.938), \textit{P. merdae} (6; 0.751), \textit{G. morbillorum} (4; 0.877), \textit{H. hathewayi} (4; 0.757), \textit{T. ramosa} (3; 0.952), \textit{F. necrophorum} (2; 1.017) \\
+\bottomrule
+\end{tabular}
+\end{table}

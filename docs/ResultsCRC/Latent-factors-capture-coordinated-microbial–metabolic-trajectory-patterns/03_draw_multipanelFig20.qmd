@@ -32,7 +32,7 @@ nocite: '@*'
 
 > **Objective.** Interpret the MOFA model locked by
 > `01_mofa_model.qmd`: how much variation each factor explains in the
-> trajectory and convergence views, which metabolite–bacterium
+> reconstruction contrast and residual contrast views, which metabolite–bacterium
 > combinations drive each factor, how the trajectories group into
 > routes, and how factors relate to the characteristics of the attractor
 > patients and of the healthy individuals.
@@ -49,7 +49,7 @@ flowchart TD
     C["Variance explained<br>factor classes"]
     D["Drivers: weights of<br>metabolite–bacterium features"]
     E["Routes: clustering of<br>trajectories on factor scores"]
-    F["Driver figures<br>trajectory and convergence view"]
+    F["Driver figures<br>reconstruction contrast and residual contrast views"]
     G["Factor–metadata associations"]
     H["Discriminant features per grouping<br>DIABLO + plotLoadings"]
 
@@ -64,7 +64,7 @@ flowchart TD
 
 # Analysis
 We want to derive here one figure per view, 
-trajectory view  (wHat − wStart)   and   convergence view (wHat − wRef).
+reconstruction contrast view (wHat − wStart) and residual contrast view (wHat − wRef).
 with the following logic:
 A  top, left   factor scores (trajectories as columns, dendrogram above,
                   CRC stage as text, approximation error as grey bars,
@@ -85,8 +85,39 @@ first: 7 routes for the manuscript, 6 for the appendix.
 ## Setup
 
 ```{r setup, echo=TRUE, eval=TRUE}
-# ── Paths ────────────────────────────────────────────────────────────────────
-PROJECT_ROOT <- path.expand("~/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project")
+# ── Paths: found from the location of this document, no path to edit ─────────
+# Same method as document 02: the project root is the first folder, from this
+# document upwards, that contains both data/ and src/. It therefore works in any
+# clone of the repository (e.g. ~/fresh_clone). Set the environment variable
+# MOFA_PROJECT_ROOT to override.
+get_script_dir <- function() {
+  inp <- tryCatch(knitr::current_input(dir = TRUE), error = function(e) NULL)   # 1. render
+  if (!is.null(inp) && nzchar(inp) && file.exists(inp))
+    return(dirname(normalizePath(inp, winslash = "/", mustWork = FALSE)))
+  for (i in rev(seq_len(sys.nframe()))) {                                       # 2. source("file.R")
+    f <- sys.frame(i)$ofile
+    if (!is.null(f) && nzchar(f)) return(dirname(normalizePath(f, winslash = "/", mustWork = FALSE)))
+  }
+  if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) {   # 3. RStudio
+    path <- rstudioapi::getActiveDocumentContext()$path
+    if (!is.null(path) && nzchar(path))
+      return(dirname(normalizePath(path, winslash = "/", mustWork = FALSE)))
+  }
+  normalizePath(getwd(), winslash = "/", mustWork = FALSE)                       # 4. fallback
+}
+find_project_root <- function(start, max_up = 6) {
+  env <- Sys.getenv("MOFA_PROJECT_ROOT")
+  if (nzchar(env)) return(normalizePath(env, winslash = "/", mustWork = TRUE))
+  d <- normalizePath(start, winslash = "/", mustWork = FALSE)
+  for (i in 0:max_up) {
+    if (dir.exists(file.path(d, "data")) && dir.exists(file.path(d, "src"))) return(d)
+    up <- dirname(d); if (identical(up, d)) break; d <- up
+  }
+  stop("No folder with data/ and src/ found above ", start,
+       ". Set MOFA_PROJECT_ROOT to the project folder.")
+}
+PROJECT_ROOT <- find_project_root(get_script_dir())
+cat("Project root:", PROJECT_ROOT, "\n")
 SRC_DIR      <- file.path(PROJECT_ROOT, "src")
 DATA_DIR     <- file.path(PROJECT_ROOT, "data")
 FIG_DIR      <- file.path(PROJECT_ROOT, "figures")
@@ -101,8 +132,8 @@ DICT_CHEM_FILE <- file.path(DATA_DIR, "CHEMnamsKEGGCMPD.rda")   # contains CHEMn
 RUN_TAG_lockMod <- "5Oct2026"
 RUN_TAG_current <- "22Oct2026"
 # ── Parameters ───────────────────────────────────────────────────────────────
-VIEW_TRAJ    <- "hat_minus_start"   # trajectory: start -> estimate
-VIEW_CNVRGNZ <- "hat_minus_ref"     # convergence: estimate vs reference
+VIEW_TRAJ    <- "hat_minus_start"   # reconstruction contrast view: start -> estimate
+VIEW_CNVRGNZ <- "hat_minus_ref"     # residual contrast view: estimate vs reference
 HC_K         <- 7                   # routes: 7 for the manuscript; 6 (highest silhouette) for the appendix
 N_TOP        <- 55                  # drivers kept per factor and view
 N_SHOW       <- 10                  # drivers shown in the printed tables
@@ -135,8 +166,7 @@ OUT_PREFIX <- file.path(FIG_DIR, paste0("mofa_dgrnlr_", RUN_TAG_current, "_k", H
 # ── 1. Input and output ──────────────────────────────────────────────────────
 RUN_TAG <- "22Oct2026"
 HC_K    <- 7#6#7            # 7 routes: manuscript; 6 routes: quarto doc or appendix
-DATA_DIR <- Sys.getenv("MOFA_FIG_DIR", unset = path.expand(
-  "~/deconvolve_github_persicomaria/testing_fullVignette_dcvltn_project/data"))
+DATA_DIR <- Sys.getenv("MOFA_FIG_DIR", unset = DATA_DIR)   # default: data/ of the project root
 
 INPUT_RDS  <- file.path(DATA_DIR, sprintf("mofa_dgrnlr_%s_figure_inputs_k%d.rds", RUN_TAG, HC_K))
 OUT_PREFIX <- file.path(DATA_DIR, sprintf("mofa_dgrnlr_%s_k%d", RUN_TAG, HC_K))
@@ -249,7 +279,10 @@ n_traj       <- length(samples)
 meta_aligned <- metadata[match(samples, metadata$sample), ]
 stopifnot(identical(meta_aligned$sample, samples))
 
-class_short <- c(trajectory_driven = "traj.driven", convergence_driven = "conv.driven",
+# New class names, plus the old ones so that figure inputs exported before the renaming still
+# get the new labels (otherwise the strip tags would read "F1 NA")
+class_short <- c(reconstruction_driven = "rec.driven", residual_driven = "res.driven",
+                 trajectory_driven = "rec.driven", convergence_driven = "res.driven",
                  mixed = "mixed", weak = "weak")
 factor_cols <- setNames(brewer.pal(max(3, N_FACT), "Set2")[seq_len(N_FACT)], FACTOR_NAMES)
 
@@ -547,7 +580,9 @@ p_umap <- ggplot(umap_df, aes(UMAP1, UMAP2)) +
         plot.margin = margin(4, 2, 2, 2, "mm"))
 
 # ── 8. Panel C: DIABLO strip, this view's block on top, clinical below ───────
-block_short <- c(trajectory = "Trajectory", convergence = "Convergence", clinical = "Clinical")
+# Display labels only: the block names (trajectory, convergence) are internal
+block_short <- c(trajectory = "Reconstruction\ncontrast", convergence = "Residual\ncontrast",
+                 clinical = "Clinical")
 
 strip_label <- function(x, n_chars) {
   f <- sub("^.*___", "", x)
@@ -654,24 +689,24 @@ view. The printed line gives the cell sizes and panel heights.
 
 ```{r multi-panel-build, echo=TRUE, eval=TRUE}
 fig_traj <- make_figure(VIEW_TRAJ, delta_w_traj,
-                        view_label   = "Trajectory view (estimate \u2212 start)",
+                        view_label   = "Reconstruction contrast view (estimate \u2212 start)",
                         delta_label  = "\u0394w = wHat \u2212 wStart",
                         diablo_block = "trajectory")
 fig_conv <- make_figure(VIEW_CNVRGNZ, delta_w_conv,
-                        view_label   = "Convergence view (estimate \u2212 reference)",
+                        view_label   = "Residual contrast view (estimate \u2212 reference)",
                         delta_label  = "\u0394w = wHat \u2212 wRef",
                         diablo_block = "convergence")
 ```
 
-## Trajectory view
+## Reconstruction contrast view
 
-```{r multi-panel-fig-trajectory, echo=TRUE, eval=TRUE, fig.width=7.09, fig.height=9.84, dpi=200, fig.cap="Driver figure, trajectory view (wHat \u2212 wStart)."}
+```{r multi-panel-fig-trajectory, echo=TRUE, eval=TRUE, fig.width=7.09, fig.height=9.84, dpi=200, fig.cap="Driver figure, reconstruction contrast view (wHat \u2212 wStart)."}
 draw_figure(fig_traj)
 ```
 
-## Convergence view
+## Residual contrast view
 
-```{r multi-panel-fig-convergence, echo=TRUE, eval=TRUE, fig.width=7.09, fig.height=9.84, dpi=200, fig.cap="Driver figure, convergence view (wHat \u2212 wRef)."}
+```{r multi-panel-fig-convergence, echo=TRUE, eval=TRUE, fig.width=7.09, fig.height=9.84, dpi=200, fig.cap="Driver figure, residual contrast view (wHat \u2212 wRef)."}
 draw_figure(fig_conv)
 ```
 

@@ -1,0 +1,598 @@
+---
+title: "Cohort level: multi-omics factor analysis (1/2) — deriving the model"
+format:
+  gfm:
+    toc: true
+    toc-depth: 2
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    number-sections: true
+    code-fold: true
+    code-tools: true
+    fig-width: 12
+    fig-height: 9
+    fig-responsive: true
+    self-contained: true
+execute:
+  echo: true
+  warning: false
+  message: false
+  cache: false
+editor:
+  markdown:
+    wrap: 72
+bibliography: mofa_references.bib
+nocite: '@*'
+---
+
+# Purpose
+
+> **Objective.** Each healthy individual of the cohort is deconvolved
+> towards every CRC patient, producing a trajectory from a starting
+> state (*start*) through an estimate (*hat*) towards a reference
+> (*ref*). For each healthy individual, we keep the trajectory to its
+> best-matching patient (the *attractor*) and ask: **which
+> metabolite–bacterium combinations vary together across these
+> trajectories?** MOFA [@mofa2] is used to find a small number of
+> latent factors that summarise this variation.
+>
+> This document derives and **locks** the MOFA model. The companion
+> document `02_mofa_results.qmd` loads the locked model and produces
+> the figures.
+
+# Workflow overview
+
+```{mermaid}
+flowchart TD
+    A["Deconvolution results<br>dcvltn_reverseB_hea#42;_pat#42;.rda"]
+    B["Best attractor per healthy individual<br>(lowest prediction error)"]
+    C["Difference vectors per pair<br>hat − start, ref − start, hat − ref"]
+    D["View matrices<br>filtering + scaling"]
+    E["Configuration screen<br>(which two views)"]
+    F["Number of factors × seeds grid"]
+    G["Locked model bundle<br>mofa_lock_RUN_TAG.rds"]
+    H["02_mofa_results.qmd<br>figures and interpretation"]
+
+    A --> B --> C --> D --> E --> F --> G --> H
+```
+
+# Inputs
+
+| Input | File / object | Description |
+|-------|---------------|-------------|
+| Deconvolution results | `data/dcvltn_results_2Oct2026/dcvltn_reverseB_hea*_pat*.rda` | One object `res` per healthy–patient pair, with `predErr`, `C_Hat`, `C_Start`, `C_Ref` (compounds × bacteria) and `wRef`, `wStart` |
+| Vectorisation | `src/vectorise_smat.R` | Turns a compounds × bacteria matrix into named features `dGRNLR_<KEGG>_<taxon>` |
+| View construction and MOFA training | `src/mofa_dGRNLR_view_selection_v14.R` | Filtering, training and evaluation of view configurations |
+
+# Outputs
+
+| Output | Type | Description |
+|--------|------|-------------|
+| `mofa_runs_<RUN_TAG>/*.rds` | cache | Results of every expensive step (reloaded on later renders) |
+| `mofa_runs_<RUN_TAG>/*.hdf5` | MOFA models | One file per trained model |
+| `mofa_config_screen_<RUN_TAG>.csv` | table | Comparison of the view configurations |
+| `mofa_nf_seed_grid_<RUN_TAG>.csv` | table | Number-of-factors × seeds summary |
+| `mofa_lock_<RUN_TAG>.rds` | bundle | Final model + training data + pairs + weight differences (reconstruction contrast, residual contrast, baseline) + bacterium roles + manifest, read by document 2 |
+
+# Assumptions
+
+::: callout-note
+- The results of the 32 best pairs are in `data/optimal_traj_dcvltn_res/`
+  (part of the repository). The results of all 704 healthy–CRC pairs
+  (`data/dcvltn_results_2Oct2026/`, from Zenodo) are needed only if the
+  pair selection of Step 1 is not cached; they are then downloaded
+  automatically by `src/download_dcvltn_results.R`.
+- A Python environment with `mofapy2` is available (path set in the
+  setup chunk) — needed only when models are (re)trained.
+- Expensive steps are cached in `run_dir`. Deleting a cache file, or
+  changing `RUN_TAG`, makes the corresponding step run again.
+:::
+
+# Methodological decisions
+
+- **One trajectory per healthy individual.** Each healthy individual is
+  paired with the patient giving the lowest prediction error (`predErr`).
+- **Views.** Each pair yields three difference vectors: hat − start (the
+  *reconstruction contrast*), ref − start (the *shift* to the reference)
+  and hat − ref (the *residual contrast*). Since hat − ref = (hat − start) − (ref −
+  start), any two of them determine the third; MOFA is trained on two.
+- **Filtering.** In each view, features non-zero in at least 3 pairs are
+  kept, then the 10,000 most variable.
+- **Scaling.** The views differ by about 20-fold in scale. With Gaussian
+  likelihoods the larger view would dominate the factors, so each view
+  is scaled to unit overall standard deviation.
+- **Configuration.** hat − ref + hat − start, chosen for its direct
+  reading (reconstruction contrast + residual contrast); it gives the same factors as
+  hat − ref + ref − start (see the configuration screen).
+- **Number of factors.** Chosen from the gain in variance explained per
+  added factor, keeping factors close to independent, and checked for
+  stability across five random seeds.
+
+# Main functions
+
+| Function / source | Role |
+|-------------------|------|
+| `run_or_load()` (setup chunk) | Runs a step once and caches its result on disk |
+| `vectorise_smat()` (`src/vectorise_smat.R`) | Matrix → named feature vector |
+| `select_best_mofa_views()` (`src/mofa_dGRNLR_view_selection_v14.R`) | Builds/filters the views (`prepare_only = TRUE`) or trains and evaluates MOFA models |
+| `best_factor_match()` (setup chunk) | Matches factors between two models by absolute correlation |
+
+# Analysis
+
+## Setup
+
+All paths, run parameters and helper functions are defined here, so
+every later chunk can rely on them.
+
+```{r setup, echo=TRUE, eval=TRUE}
+# ── Paths: found from the location of this document, no path to edit ─────────
+# Same method as document 02: the project root is the first folder, from this
+# document upwards, that contains both data/ and src/. It therefore works in any
+# clone of the repository (e.g. ~/fresh_clone). Set the environment variable
+# MOFA_PROJECT_ROOT to override.
+get_script_dir <- function() {
+  inp <- tryCatch(knitr::current_input(dir = TRUE), error = function(e) NULL)   # 1. render
+  if (!is.null(inp) && nzchar(inp) && file.exists(inp))
+    return(dirname(normalizePath(inp, winslash = "/", mustWork = FALSE)))
+  for (i in rev(seq_len(sys.nframe()))) {                                       # 2. source("file.R")
+    f <- sys.frame(i)$ofile
+    if (!is.null(f) && nzchar(f)) return(dirname(normalizePath(f, winslash = "/", mustWork = FALSE)))
+  }
+  if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) {   # 3. RStudio
+    path <- rstudioapi::getActiveDocumentContext()$path
+    if (!is.null(path) && nzchar(path))
+      return(dirname(normalizePath(path, winslash = "/", mustWork = FALSE)))
+  }
+  normalizePath(getwd(), winslash = "/", mustWork = FALSE)                       # 4. fallback
+}
+find_project_root <- function(start, max_up = 6) {
+  env <- Sys.getenv("MOFA_PROJECT_ROOT")
+  if (nzchar(env)) return(normalizePath(env, winslash = "/", mustWork = TRUE))
+  d <- normalizePath(start, winslash = "/", mustWork = FALSE)
+  for (i in 0:max_up) {
+    if (dir.exists(file.path(d, "data")) && dir.exists(file.path(d, "src"))) return(d)
+    up <- dirname(d); if (identical(up, d)) break; d <- up
+  }
+  stop("No folder with data/ and src/ found above ", start,
+       ". Set MOFA_PROJECT_ROOT to the project folder.")
+}
+PROJECT_ROOT <- find_project_root(get_script_dir())
+cat("Project root:", PROJECT_ROOT, "\n")
+SRC_DIR      <- file.path(PROJECT_ROOT, "src")
+DATA_DIR     <- file.path(PROJECT_ROOT, "data")
+# Deconvolution results. All 704 pairs (Zenodo) are needed only to select the best
+# pair per healthy individual (Step 1, cached); every later step reads only the 32
+# best pairs, which are in the repository.
+RES_DIR_ALL  <- file.path(DATA_DIR, "dcvltn_results_2Oct2026")   # all pairs (Zenodo)
+RES_DIR_OPT  <- file.path(DATA_DIR, "optimal_traj_dcvltn_res")   # 32 best pairs (repository)
+RES_DIR      <- if (dir.exists(RES_DIR_ALL)) RES_DIR_ALL else RES_DIR_OPT
+FIG_DIR      <- file.path(PROJECT_ROOT, "figures")
+
+# ── Run identity ─────────────────────────────────────────────────────────────
+# Every cache and output file carries RUN_TAG; change it to start a fresh run
+#RUN_TAG <- "3Oct2026"
+RUN_TAG <- "5Oct2026"   # must match the run whose caches exist (and document 2)
+run_dir <- file.path(DATA_DIR, paste0("mofa_runs_", RUN_TAG))
+dir.create(run_dir, showWarnings = FALSE, recursive = TRUE)
+
+# ── Analysis parameters ──────────────────────────────────────────────────────
+HC_K       <- 7                                   # clusters for the silhouette metric
+CFG_CHOSEN <- list("hat-ref + hat-start" = c("hat_minus_ref", "hat_minus_start"))
+NF_GRID    <- 3:6                                 # numbers of factors tested
+SEEDS      <- c(1, 7, 42, 123, 2024)              # random seeds tested
+
+# ── Python environment for MOFA training (must be set before MOFA2 loads) ───
+# Needed only when models are (re)trained, i.e. when the caches are absent.
+# An existing RETICULATE_PYTHON (e.g. set in ~/.Renviron) is respected; otherwise
+# a conda environment called mofa_env is used if it exists.
+if (!nzchar(Sys.getenv("RETICULATE_PYTHON"))) {
+  py_default <- Sys.glob(path.expand("~/*conda*/envs/mofa_env/bin/python"))
+  if (length(py_default)) Sys.setenv(RETICULATE_PYTHON = py_default[1])
+}
+
+library(MOFA2)
+library(dplyr)
+
+source(file.path(SRC_DIR, "vectorise_smat.R"))
+source(file.path(SRC_DIR, "mofa_dGRNLR_view_selection_v14.R"))
+
+# ── Helpers ──────────────────────────────────────────────────────────────────
+
+# Run a step once, then reload its result from disk on every later render
+run_or_load <- function(name, compute, force = FALSE) {
+  f <- file.path(run_dir, paste0(name, "_", RUN_TAG, ".rds"))
+  if (!force && file.exists(f)) {
+    message(sprintf("[%s] loading cached result from %s", name, f))
+    return(readRDS(f))
+  }
+  message(sprintf("[%s] no cache found, computing now", name))
+  out <- compute()
+  saveRDS(out, f)
+  out
+}
+
+# Is a step already cached? (used to skip loading raw files when not needed)
+is_cached <- function(name) file.exists(file.path(run_dir, paste0(name, "_", RUN_TAG, ".rds")))
+
+# Load the result object of one pair, whatever name it was saved under
+load_pair_result <- function(pair, dir = RES_DIR) {
+  e  <- new.env(parent = emptyenv())
+  nm <- load(file.path(dir, paste0("dcvltn_reverseB_", pair, ".rda")), envir = e)
+  e[[if ("res" %in% nm) "res" else nm[1]]]
+}
+
+# For each factor of Z_ref, the best |correlation| with any factor of Z_other.
+# Factor order and sign are arbitrary in MOFA, hence abs() and max().
+best_factor_match <- function(Z_ref, Z_other) {
+  stopifnot(identical(rownames(Z_ref), rownames(Z_other)))
+  apply(abs(cor(Z_ref, Z_other)), 1, max)
+}
+```
+
+## Step 1 — Best attractor for each healthy individual
+
+The prediction error of every healthy–patient deconvolution is read from
+the result files (once; then cached), and each healthy individual is
+paired with the patient that reproduces it best.
+
+```{r pairs, echo=TRUE, eval=TRUE}
+pairs <- run_or_load("predErr_pairs", function() {
+  # Selecting the best pair needs the results of ALL pairs: download them if absent
+  if (!dir.exists(RES_DIR_ALL)) {
+    source(file.path(SRC_DIR, "download_dcvltn_results.R"))
+    download_dcvltn_results(DATA_DIR)
+  }
+  files <- list.files(RES_DIR_ALL, pattern = "^dcvltn_reverseB_hea\\d+_pat\\d+\\.rda$")
+  ids   <- sub("^dcvltn_reverseB_(hea\\d+_pat\\d+)\\.rda$", "\\1", files)
+  data.frame(
+    hea     = sub("_pat\\d+$", "", ids),
+    pat     = sub("^hea\\d+_", "", ids),
+    predErr = vapply(ids, function(p) {
+      v <- load_pair_result(p, dir = RES_DIR_ALL)$predErr
+      if (is.null(v)) NA_real_ else v
+    }, numeric(1)),
+    row.names = NULL
+  )
+})
+
+# One attractor per healthy individual (lowest predErr; ties broken by order)
+best_per_hea <- pairs %>%
+  group_by(hea) %>%
+  slice_min(predErr, n = 1, with_ties = FALSE) %>%
+  ungroup() %>%
+  arrange(predErr)
+
+indiStringPairs <- paste0(best_per_hea$hea, "_", best_per_hea$pat)
+
+cat(sprintf("%d deconvolutions read; %d trajectories kept, landing on %d attractors\n",
+            nrow(pairs), length(indiStringPairs), length(unique(best_per_hea$pat))))
+head(best_per_hea)
+```
+
+## Step 2 — Difference vectors per pair
+
+For each kept pair, the three contribution matrices `C_Hat`, `C_Start`
+and `C_Ref` (compounds × bacteria) are combined into three difference
+vectors. This is the most memory-intensive step, so it only runs when
+the view matrices of Step 3 are not cached yet.
+
+```{r diff-all, echo=TRUE, eval=TRUE}
+if (!is_cached("view_matrices")) {
+
+  diff_all <- setNames(lapply(indiStringPairs, function(p) {
+    r <- load_pair_result(p)
+    stopifnot(identical(dimnames(r$C_Hat), dimnames(r$C_Start)),
+              identical(dimnames(r$C_Hat), dimnames(r$C_Ref)))
+
+    # Vectorise and remove the label vectorise_smat() inserts in the names,
+    # so all three views share the same feature names dGRNLR_<KEGG>_<taxon>
+    vec <- function(M, lab) {
+      v <- vectorise_smat(M, lab, p)
+      names(v) <- sub(paste0("^dGRNLR_", lab, "_"), "dGRNLR_", names(v))
+      v
+    }
+    out <- list(
+      hat_minus_start = vec(r$C_Hat - r$C_Start, "hat"),
+      ref_minus_start = vec(r$C_Ref - r$C_Start, "ref"),
+      hat_minus_ref   = vec(r$C_Hat - r$C_Ref,   "hat")
+    )
+    rm(r); gc(verbose = FALSE)
+    out
+  }), indiStringPairs)
+
+  cat(sprintf("Difference vectors built for %d pairs (%d features each)\n",
+              length(diff_all), length(diff_all[[1]]$hat_minus_start)))
+} else {
+  message("View matrices already cached: difference vectors not needed, skipping.")
+}
+```
+
+## Step 3 — View matrices: filtering and scaling
+
+Each view becomes a features × pairs matrix, filtered to features
+non-zero in at least 3 pairs and to the 10,000 most variable. No model
+is trained here (`prepare_only = TRUE`).
+
+```{r mofa-views, echo=TRUE, eval=TRUE}
+views <- run_or_load("view_matrices", function() {
+  stopifnot(exists("diff_all"))
+  select_best_mofa_views(vec_store = NULL, diff_all = diff_all,
+                         prepare_only = TRUE)$mat_lookup
+})
+if (exists("diff_all")) { rm(diff_all); invisible(gc()) }   # no longer needed
+
+# Scale of each view
+round(sapply(views, function(m) c(sd = sd(m), median_abs = median(abs(m)))), 3)
+
+# Each view scaled to unit overall standard deviation (= MOFA scale_views)
+views_scaled <- lapply(views, function(m) m / sd(m))
+```
+
+The views differ by about an order of magnitude in scale: hat − ref is a
+small residual (the deconvolution fits well, so hat ≈ ref), while the
+two shifts from *start* are large. Without scaling, the larger views
+would dominate the factors, and the residual view would barely
+contribute.
+
+## Step 4 — Choice of the two views
+
+All three two-view configurations are trained once (5 factors, one
+seed) on the scaled views.
+
+```{r mofa-config-screen-train, echo=TRUE, eval=TRUE, results="hide"}
+# Training only: results = "hide" keeps the per-iteration ELBO log of mofapy2
+# out of the rendered document (nothing is printed when the cache is used)
+screen <- run_or_load("screen_configs_scaled_nf5", function() {
+  select_best_mofa_views(vec_store = NULL, mat_lookup = views_scaled,
+                         N_FACTORS = 5, HC_K = HC_K, SEED = 42,
+                         outfile_dir = run_dir, run_label = "screen_nf5_seed42")
+})
+```
+
+```{r mofa-config-screen, echo=TRUE, eval=TRUE}
+screen$comparison[, c("option", "total_r2", "view_redundancy_cor", "max_factor_cor")]
+RUN_TAG_current<-"22Oct2026"
+write.csv(screen$comparison,
+          file.path(DATA_DIR, paste0("mofa_config_screen_", RUN_TAG_current, ".csv")),
+          row.names = FALSE)
+
+# Factor agreement between the two configurations containing hat - ref
+round(abs(cor(get_factors(screen$models[["hat-start + hat-ref"]])[[1]],
+              get_factors(screen$models[["hat-ref + ref-start"]])[[1]])), 3)
+```
+
+**Reading the results.**
+
+- *hat − start + ref − start* is excluded: its view redundancy is close
+  to 1, so its two views carry essentially the same signal and its total
+  variance explained counts the same variation twice.
+- The two configurations containing *hat − ref* give the same factors
+  (correlations close to 1 on the diagonal). This follows from the small
+  deconvolution error: hat − start = (hat − ref) + (ref − start) ≈
+  ref − start.
+- Between these equivalent configurations, **hat − ref + hat − start**
+  is retained because its views read directly as the **residual contrast**
+  (estimate vs reference) and the **reconstruction contrast** (start to
+  estimate).
+
+## Step 5 — Number of factors and robustness to the seed
+
+The chosen configuration is trained for 3 to 6 factors with five seeds
+each (20 models).
+
+```{r mofa-nf-seed-grid-train, echo=TRUE, eval=TRUE, results="hide"}
+# Training only (20 models): output hidden, see Step 4
+grid <- run_or_load("grid_nf_seeds_chosen", function() {
+  out <- list()
+  for (nf in NF_GRID) for (s in SEEDS) {
+    key <- sprintf("nf%d_seed%d", nf, s)
+    r <- select_best_mofa_views(vec_store = NULL, mat_lookup = views_scaled,
+                                view_configs = CFG_CHOSEN, N_FACTORS = nf,
+                                HC_K = HC_K, SEED = s,
+                                outfile_dir = run_dir, run_label = key)
+    out[[key]] <- list(comparison = r$comparison, model = r$models[[1]])
+  }
+  out
+})
+```
+
+```{r mofa-nf-seed-grid, echo=TRUE, eval=TRUE}
+# Seed stability: worst factor match against the seed-42 model (1 = identical)
+seed_stability <- sapply(NF_GRID, function(nf) {
+  runs <- grid[grep(sprintf("^nf%d_", nf), names(grid))]
+  Z    <- lapply(runs, function(g) get_factors(g$model)[[1]])
+  ref  <- Z[[sprintf("nf%d_seed42", nf)]]
+  min(sapply(Z, function(z) min(best_factor_match(ref, z))))
+})
+
+nf_summary <- do.call(rbind, lapply(grid, `[[`, "comparison")) %>%
+  group_by(nf = n_factors_requested) %>%
+  # summarise() evaluates its arguments in order, and a new column replaces the
+  # original one of the same name: the SD is therefore computed first, and the
+  # mean gets its own name, so that sd() sees the five per-seed values.
+  summarise(total_r2_sd    = sd(total_r2),
+            total_r2_mean  = mean(total_r2),
+            max_factor_cor = mean(max_factor_cor),
+            dropped        = max(n_factors_dropped), .groups = "drop") %>%
+  mutate(r2_gain = c(NA, diff(total_r2_mean)),
+         seed_stability = seed_stability)
+nf_summary
+
+write.csv(nf_summary, file.path(DATA_DIR, paste0("mofa_nf_seed_grid_", RUN_TAG_current, ".csv")),
+          row.names = FALSE)
+```
+
+**Reading the table.** `total_r2_mean` and `total_r2_sd` are the mean
+and standard deviation, over the five seeds, of the total variance
+explained. `r2_gain` is the variance explained added by each
+extra factor: the number of factors is chosen at the point where it
+drops (the elbow). `max_factor_cor` should stay low (factors close to
+independent). A `seed_stability` close to 1 and a `total_r2_sd` close
+to 0 mean every seed converges to the same solution.
+
+## Step 6 — Bacterial weights and roles per pair
+
+The figures of document 2 show, for each trajectory, how the bacterial
+weights change. Each MOFA feature is a bacterium's stoichiometric
+profile multiplied by a weight difference, so each view has a matching
+weight difference:
+
+| Quantity | Formula | Matches |
+|----------|---------|---------|
+| Move made by the algorithm | wHat − wStart | reconstruction contrast view |
+| Gap to the attractor | wHat − wRef | residual contrast view |
+| Distance to cover (baseline) | wRef − wStart | — (supplementary) |
+
+They are related by wRef − wStart = (wHat − wStart) − (wHat − wRef).
+
+Each bacterium also has a **role** in each pair, defined from the three
+weight vectors and from the effective extras (`xtrs_effective`: extras
+proposed by the algorithm that are absent from the healthy start):
+
+| Role | Start | Patient | Estimate |
+|------|:-----:|:-------:|:--------:|
+| `extra_used` | 0 | 0 | > 0 (effective extra) |
+| `extra_used_in_patient` | 0 | > 0 | > 0 (effective extra) |
+| `shared_kept` | > 0 | > 0 | > 0 |
+| `shared_dropped` | > 0 | > 0 | 0 |
+| `start_only_kept` | > 0 | 0 | > 0 |
+| `start_only_dropped` | > 0 | 0 | 0 |
+| `patient_only_missed` | 0 | > 0 | 0 |
+| `absent` | 0 | 0 | 0 |
+
+The weights are read from the result files once and cached.
+
+```{r pair-weights, echo=TRUE, eval=TRUE}
+pair_weights <- run_or_load("pair_weights", function() {
+  lapply(setNames(indiStringPairs, indiStringPairs), function(p) {
+    r <- load_pair_result(p)
+    list(wStart = r$wStart, wRef = r$wRef, wHat = r$wHat,
+         xtrs_effective = r$xtrs_effective)
+  })
+})
+
+taxa <- names(pair_weights[[1]]$wHat)
+stopifnot(all(vapply(pair_weights, function(x)
+  identical(names(x$wStart), taxa) && identical(names(x$wRef), taxa) &&
+  identical(names(x$wHat), taxa), logical(1))))
+
+# Pairs × taxa matrices of the three weight vectors
+weight_matrix <- function(slot) {
+  m <- do.call(rbind, lapply(pair_weights, `[[`, slot))
+  dimnames(m) <- list(names(pair_weights), taxa)
+  m
+}
+W_start <- weight_matrix("wStart")
+W_ref   <- weight_matrix("wRef")
+W_hat   <- weight_matrix("wHat")
+
+delta_w_traj <- W_hat - W_start      # move made        (reconstruction contrast view)
+delta_w_conv <- W_hat - W_ref        # gap to attractor (residual contrast view)
+delta_w_base <- W_ref - W_start      # distance to cover (baseline)
+
+# Role of each bacterium in each pair
+ROLES <- c("extra_used", "extra_used_in_patient", "shared_kept", "shared_dropped",
+           "start_only_kept", "start_only_dropped", "patient_only_missed", "absent")
+
+classify_roles <- function(pw) {
+  S <- pw$wStart > 0; R <- pw$wRef > 0; H <- pw$wHat > 0
+  X <- taxa %in% pw$xtrs_effective
+  role <- rep("absent", length(taxa))
+  role[ S &  R &  H] <- "shared_kept"
+  role[ S &  R & !H] <- "shared_dropped"
+  role[ S & !R &  H] <- "start_only_kept"
+  role[ S & !R & !H] <- "start_only_dropped"
+  role[!S &  R & !H] <- "patient_only_missed"
+  role[ X & !R &  H] <- "extra_used"
+  role[ X &  R &  H] <- "extra_used_in_patient"
+  role[!S & !X &  H] <- "unexpected"          # used by the estimate without being an extra
+  role
+}
+taxon_role <- do.call(rbind, lapply(pair_weights, classify_roles))
+dimnames(taxon_role) <- list(names(pair_weights), taxa)
+
+# Checks: no unexpected role, effective extras always absent from the start
+stopifnot(!any(taxon_role == "unexpected"),
+          all(W_start[taxon_role %in% c("extra_used", "extra_used_in_patient")] == 0))
+
+# Roles per pair, summed over bacteria (one row per pair)
+role_counts <- t(apply(taxon_role, 1, function(r) table(factor(r, levels = ROLES))))
+summary(role_counts[, c("extra_used", "extra_used_in_patient", "patient_only_missed")])
+dim(delta_w_traj)
+```
+
+## Step 7 — Final model and lock
+
+The final number of factors is set from the table of Step 5. Among the
+seeds, the model with the best ELBO is kept. Everything document 2
+needs is saved in one bundle, together with a manifest describing how
+it was produced.
+
+```{r mofa-final-model, echo=TRUE, eval=TRUE}
+FINAL_NF <- 5   # elbow of r2_gain in nf_summary
+
+final_model <- select_model(
+  lapply(grid[grep(sprintf("^nf%d_", FINAL_NF), names(grid))], `[[`, "model"),
+  plot = FALSE
+)
+final_model
+
+model_samples <- rownames(get_factors(final_model)[[1]])
+stopifnot(all(model_samples %in% indiStringPairs))
+
+lock <- list(
+  final_model  = final_model,
+  views_scaled = views_scaled,
+  best_per_hea = best_per_hea,
+  delta_w_traj = delta_w_traj[model_samples, , drop = FALSE],   # wHat - wStart, model order
+  delta_w_conv = delta_w_conv[model_samples, , drop = FALSE],   # wHat - wRef
+  delta_w_base = delta_w_base[model_samples, , drop = FALSE],   # wRef - wStart
+  taxon_role   = taxon_role[model_samples, , drop = FALSE],     # role of each bacterium per pair
+  manifest     = list(
+    run_tag        = RUN_TAG,
+    configuration  = CFG_CHOSEN,
+    views          = views_names(final_model),
+    n_factors      = FINAL_NF,
+    nf_grid        = NF_GRID,
+    seeds          = SEEDS,
+    scaling        = "each view divided by its overall standard deviation",
+    roles          = ROLES,
+    samples        = model_samples,
+    results_dir    = RES_DIR,
+    created        = Sys.time(),
+    session        = sessionInfo()
+  )
+)
+lock_file <- file.path(DATA_DIR, sprintf("mofa_lock_%s.rds", RUN_TAG))
+saveRDS(lock, lock_file)
+cat("Locked model bundle written to", lock_file, "\n")
+```
+
+# Interpretation
+
+- **Computationally.** The locked model summarises the variation of the
+  trajectories in `r FINAL_NF` factors. Each factor has a score per pair
+  (where the trajectory sits on that axis) and a weight per
+  metabolite–bacterium feature in each view (how strongly that feature
+  follows the axis). Variance explained is reported per view: a factor
+  can describe the reconstruction contrast, the residual contrast, or both.
+- **Biologically.** Features with large weights in the reconstruction contrast view
+  are candidate metabolite–bacterium combinations associated with the
+  move from the healthy starting state towards the attractor patient.
+  These are associations across trajectories, not causal effects; their
+  interpretation, and their relation to the attractors' clinical
+  characteristics, is the subject of `02_mofa_results.qmd`.
+
+# Session information
+
+```{r session-info, echo=TRUE, eval=TRUE}
+sessionInfo()
+```
+
+# References
+
+::: {#refs}
+:::

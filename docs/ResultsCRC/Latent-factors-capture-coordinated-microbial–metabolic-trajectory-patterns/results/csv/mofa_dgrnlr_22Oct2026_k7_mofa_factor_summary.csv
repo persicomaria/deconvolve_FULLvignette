@@ -1,0 +1,6 @@
+"Factor","Class","Reconstruction contrast R2 (%)","Reconstruction contrast view","Residual contrast R2 (%)","Residual contrast view"
+"F1","mixed",10.2,"M. gnavus (55; 1.440)",14.3,"S. salivarius (22; 0.872), [C.] nexile (21; 1.661), B. cellulosilyticus (8; 0.770), [C.] clostridioforme (3; 0.734), L. helveticus (1; 0.669)"
+"F2","reconstruction-driven",6.5,"B. eggerthii (55; 1.834)",1.2,"S. gordonii (23; 0.413), Oscillibacter sp. (16; 0.288), P. dorei (14; 0.300), F. sanfranciscensis (1; 0.298), [C.] nexile (1; 0.266)"
+"F3","mixed",2,"B. eggerthii (37; 1.055), A. rectalis (18; 0.788)",3.7,"P. dorei (55; 1.581)"
+"F4","mixed",1.6,"A. rectalis (55; 1.335)",2.6,"P. dorei (55; 1.410)"
+"F5","mixed",2.1,"P. merdae (28; 2.161), M. gnavus (23; 1.312), B. ovatus (4; 1.195)",1.8,"[C.] nexile (14; 1.498), F. vincentii (13; 1.924), [C.] clostridioforme (9; 0.938), P. merdae (6; 0.751), G. morbillorum (4; 0.877), H. hathewayi (4; 0.757), T. ramosa (3; 0.952), F. necrophorum (2; 1.017)"
