@@ -691,7 +691,7 @@ draw_figure(fig_traj)
 ```
 
 ![Driver figure, reconstruction contrast view (wHat −
-wStart).](03_draw_multipanelFig20_editedv2_files/figure-commonmark/multi-panel-fig-trajectory-1.png)
+wStart).](03_draw_multipanelFig20_files/figure-commonmark/multi-panel-fig-trajectory-1.png)
 
 ## Residual contrast view
 
@@ -700,7 +700,7 @@ draw_figure(fig_conv)
 ```
 
 ![Driver figure, residual contrast view (wHat −
-wRef).](03_draw_multipanelFig20_editedv2_files/figure-commonmark/multi-panel-fig-convergence-1.png)
+wRef).](03_draw_multipanelFig20_files/figure-commonmark/multi-panel-fig-convergence-1.png)
 
 ## Save the figures (PDF and SVG)
 
