@@ -2,15 +2,24 @@
 title: "Analysis of microbiome deconvolution simulations"
 format:
   html:
+    theme: cosmo
+    embed-resources: true
+    toc: true
+    toc-location: left
+    toc-depth: 3
+    code-fold: true
+    math: mathjax
+  gfm:
     toc: true
     toc-depth: 3
     number-sections: true
-    code-fold: false
+
 execute:
   echo: true
+  eval: true
   warning: false
   message: false
-  error: false
+  cache: true
 ---
 
 # Overview
@@ -43,6 +52,9 @@ The analysis was performed using R and the following R packages. The software ve
 | gridExtra          | 2.3.1   |
 
 ```{r setup}
+#| warning: false
+#| message: false
+
 # Required packages
 required_packages <- c(
   "dplyr",
@@ -127,7 +139,7 @@ The distribution label is retained in both datasets, allowing results from the t
 The resulting datasets are subsequently saved and used in the visualization and abundance analysis sections.
 
 ```{r load-and-flatten}
-#| include: false
+#| results: hide
 
 summary_rows <- list()
 mins_rows <- list()
@@ -467,7 +479,7 @@ if (nrow(k_mismatch) > 0) {
 The combined simulation results are saved in both RDS and CSV formats to facilitate further analysis and data sharing. Both output tables (simulation_summary and simulation_MINS_long) are saved in the designated output directory.
 
 ```{r save-outputs}
-#| include: false
+#| results: hide
 
 summary_rds <- file.path(
   output_dir,
@@ -522,7 +534,7 @@ Mean performance metrics are summarized separately for selected reference scenar
 This preliminary comparison helps identify general differences in simulation performance between the two abundance-distribution settings before proceeding to more detailed visualizations and analyses.
 
 ```{r quick-checks}
-#| include: false
+#| results: hide
 
 cat("\n============================================================\n")
 cat("QUICK CHECK: REFERENCE SCENARIOS\n")
@@ -594,7 +606,7 @@ This section visualizes the simulation results using the combined summary table 
 All figures are generated from the same data object, with distribution retained as an explicit grouping variable. The resulting figures are saved in a dedicated output directory.
 
 ```{r plotting-configuration}
-#| include: false
+#| results: hide
 
 # Read the combined summary generated in the first part of this document.
 summary_rds <- file.path(
@@ -965,6 +977,8 @@ For each combination of abundance distribution, number of true taxa (k_true), an
 The resulting summary table is saved as a CSV file. The previously calculated summary of all simulation scenarios is also exported for reference.
 
 ```{r dictionary-removal-summary}
+#| results: hide
+
 deletion_dat <- dat %>%
   filter(
     scenario == "zero" |
@@ -1050,13 +1064,11 @@ The availability of the fitdistrplus package is checked using requireNamespace()
 
 ```{r abundance-configuration}
 results_dirs <- file.path(
-  project_dir,
   results_base_dir,
   distributions
 )
 
 abundance_output_dir <- file.path(
-  project_dir,
   results_base_dir,
   "AbundanceAnalysis_combined"
 )
@@ -1086,6 +1098,8 @@ The full file paths are collected in a single vector (result_files), while a cor
 The code checks whether any result files were found and verifies that the number of file paths matches the number of distribution labels. Finally, it reports the total number of files and their distribution-specific counts.
 
 ```{r find-abundance-files}
+#| results: hide
+
 file_pattern <- "^deconvoluteOUTPUT_flag_.*\\.rda$"
 
 result_files <- unlist(
@@ -1144,78 +1158,88 @@ Two datasets are generated:
 
 The extracted datasets are checked for representation of both abundance distributions and the presence of different scenario classes. Finally, both datasets are saved in RDS format for subsequent analyses.
 
-```{r extract-abundances}
+```{r}
+#| results: hide
+
 abundance_rows <- list()
 solution_rows <- list()
 
 abundance_counter <- 0L
 solution_counter <- 0L
 
-get_n_for_fraction <- function(x, fraction) {
-  if (length(x) == 0 || sum(x) <= 0) return(NA_integer_)
-  which(cumsum(x) / sum(x) >= fraction)[1]
-}
-
 for (file_index in seq_along(result_files)) {
-
+  
   result_file <- result_files[file_index]
-  file_distribution <- file_distributions[file_index]
-
+  
+  # Determine distribution directly from the parent directory.
+  file_distribution <- basename(dirname(result_file))
+  
   cat(sprintf(
-    "[%d/%d] %s\\n",
+    "[%d/%d] %s\n",
     file_index,
     length(result_files),
     basename(result_file)
   ))
-
+  
+  if (!file_distribution %in% distributions) {
+    warning(
+      "Could not determine a valid distribution for: ",
+      basename(result_file),
+      " (parent directory: ",
+      file_distribution,
+      ")"
+    )
+    next
+  }
+  
   env <- new.env(parent = emptyenv())
   load(result_file, envir = env)
-
+  
   if (!exists("deconvoluteOUTPUT", envir = env, inherits = FALSE)) {
     warning("Skipping file without deconvoluteOUTPUT: ", basename(result_file))
     rm(env)
     next
   }
-
+  
   obj <- get("deconvoluteOUTPUT", envir = env)
-
+  
   for (expflag in names(obj)) {
-
+    
     exp_obj <- obj[[expflag]]
     if (is.null(exp_obj)) next
-
+    
     k_true <- suppressWarnings(as.integer(sub("_$", "", expflag)))
-
+    
     for (distribution in names(exp_obj)) {
-
+      
       if (distribution != file_distribution) next
-
+      
       distr_obj <- exp_obj[[distribution]]
       if (is.null(distr_obj)) next
-
+      
       for (iteration_name in names(distr_obj)) {
-
+        
         iter_obj <- distr_obj[[iteration_name]]
         if (is.null(iter_obj)) next
-
+        
         iteration <- suppressWarnings(
           as.integer(sub("_$", "", iteration_name))
         )
-
+        
         for (scenario in names(iter_obj)) {
-
+          
           res <- iter_obj[[scenario]]
           if (is.null(res)) next
-
+          
           status <- if (!is.null(res$status)) {
             as.character(res$status[1])
           } else {
             "ok"
           }
-
+          
           if (status != "ok") next
           if (is.null(res$wHat) || is.null(res$wRef)) next
-
+          
           scenario_class <- if (scenario == "potentialIsEqActive") {
             "true_taxa_only"
           } else if (scenario == "zero") {
@@ -1227,35 +1251,35 @@ for (file_index in seq_along(result_files)) {
           } else {
             "other"
           }
-
+          
           distance_threshold <- if (!is.null(res$distanceThreshold) &&
                                     length(res$distanceThreshold) > 0) {
             as.numeric(res$distanceThreshold[1])
           } else {
             NA_real_
           }
-
+          
           solution_id <- paste(
             distribution, k_true, iteration, scenario, sep = "__"
           )
-
+          
           wHat <- res$wHat
           wRef <- res$wRef
-
+          
           all_taxa <- union(names(wHat), names(wRef))
-
+          
           wHat_full <- setNames(numeric(length(all_taxa)), all_taxa)
           wRef_full <- setNames(numeric(length(all_taxa)), all_taxa)
-
+          
           wHat_full[names(wHat)] <- as.numeric(wHat)
           wRef_full[names(wRef)] <- as.numeric(wRef)
-
+          
           wHat_full[
             wHat_full < 0 & abs(wHat_full) < 1e-10
           ] <- 0
-
+          
           abundance_counter <- abundance_counter + 1L
-
+          
           abundance_rows[[abundance_counter]] <- bind_rows(
             data.frame(
               source_file = basename(result_file),
@@ -1286,15 +1310,15 @@ for (file_index in seq_along(result_files)) {
               stringsAsFactors = FALSE
             )
           )
-
+          
           positive_wHat <- sort(wHat_full[wHat_full > 0], decreasing = TRUE)
           positive_wRef <- sort(wRef_full[wRef_full > 0], decreasing = TRUE)
-
+          
           total_hat <- sum(positive_wHat)
           total_ref <- sum(positive_wRef)
-
+          
           solution_counter <- solution_counter + 1L
-
+          
           solution_rows[[solution_counter]] <- data.frame(
             source_file = basename(result_file),
             solution_id = solution_id,
@@ -1337,7 +1361,7 @@ for (file_index in seq_along(result_files)) {
       }
     }
   }
-
+  
   rm(env, obj)
   gc(verbose = FALSE)
 }
@@ -1345,34 +1369,43 @@ for (file_index in seq_along(result_files)) {
 abundance_long <- bind_rows(abundance_rows)
 solution_summary <- bind_rows(solution_rows)
 
-cat("\\nSolutions extracted:", nrow(solution_summary), "\\n")
-cat("Abundance rows extracted:", nrow(abundance_long), "\\n")
-cat("\\nSolutions by distribution:\\n")
-print(table(solution_summary$distribution))
+cat("\nSolutions extracted:", nrow(solution_summary), "\n")
+cat("Abundance rows extracted:", nrow(abundance_long), "\n")
 
-missing_distributions <- setdiff(
-  distributions,
-  unique(solution_summary$distribution)
-)
-
-if (length(missing_distributions) > 0) {
-  warning(
-    "No solutions extracted for: ",
-    paste(missing_distributions, collapse = ", ")
+if (nrow(solution_summary) > 0) {
+  
+  cat("\nSolutions by distribution:\n")
+  print(table(solution_summary$distribution))
+  
+  missing_distributions <- setdiff(
+    distributions,
+    unique(solution_summary$distribution)
   )
+  
+  if (length(missing_distributions) > 0) {
+    warning(
+      "No solutions extracted for: ",
+      paste(missing_distributions, collapse = ", ")
+    )
+  }
+  
+  cat("\nScenario classes present:\n")
+  print(table(solution_summary$scenario_class))
+  
+} else {
+  warning("No solutions were extracted. Check result files and result structures.")
 }
-
-cat("\\nScenario classes present:\\n")
-print(table(solution_summary$scenario_class))
 
 saveRDS(
   abundance_long,
   file.path(abundance_output_dir, "abundance_long_all_distributions.rds")
 )
+
 saveRDS(
   solution_summary,
   file.path(abundance_output_dir, "solution_summary_all_distributions.rds")
 )
+
 ```
 
 ## Abundance-threshold analysis
@@ -1585,7 +1618,7 @@ The workflow generates several types of output files, including combined simulat
 The outputs are organized into three directories: the simulation summary directory, the scenario figures directory, and the abundance analysis directory. Results from both abundance distributions are processed within the same workflow.
 
 ```{r output-overview}
-#| include: false
+#| results: hide
 
 cat("Simulation summaries:\\n", output_dir, "\\n")
 cat("Scenario figures:\\n", fig_dir, "\\n")
