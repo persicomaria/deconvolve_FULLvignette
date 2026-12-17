@@ -61,10 +61,6 @@ The analysis was performed using R and the following R packages. The software ve
 | gridExtra          | 2.3.1   |
 
 ```r
-# Code chunk: setup
-#| warning: false
-#| message: false
-
 # Required packages
 required_packages <- c(
   "dplyr",
@@ -99,7 +95,6 @@ Before running this workflow, set the working directory to the root directory of
 The analysis processes simulation results generated for both abundance distributions (`gammamix` and `uniform`).
 
 ```r
-# Code chunk: configuration
 # Project configuration
 project_dir <- getwd()
 
@@ -150,9 +145,6 @@ The distribution label is retained in both datasets, allowing results from the t
 The resulting datasets are subsequently saved and used in the visualization and abundance analysis sections.
 
 ```r
-# Code chunk: load-and-flatten
-#| results: hide
-
 summary_rows <- list()
 mins_rows <- list()
 
@@ -412,7 +404,6 @@ for (distribution_to_use in distributions) {
 The extracted records are combined into two data frames: simulation_summary and simulation_MINS_long. The resulting tables contain the simulation results from both abundance distributions and serve as the basis for the subsequent analyses.
 
 ```r
-# Code chunk: combine-tables
 if (length(summary_rows) == 0) {
   stop("No valid simulation result rows were extracted.")
 }
@@ -436,7 +427,6 @@ This section performs basic consistency checks on the combined simulation result
 It also identifies potential inconsistencies, including successful simulation results with non-finite prediction errors and discrepancies between the expected number of true taxa (k_true_flag) and the number derived from the reference abundance vector (k_true).
 
 ```r
-# Code chunk: consistency-checks
 cat("\n============================================================\n")
 cat("SIMULATION SUMMARY\n")
 cat("============================================================\n")
@@ -493,9 +483,6 @@ if (nrow(k_mismatch) > 0) {
 The combined simulation results are saved in both RDS and CSV formats to facilitate further analysis and data sharing. Both output tables (simulation_summary and simulation_MINS_long) are saved in the designated output directory.
 
 ```r
-# Code chunk: save-outputs
-#| results: hide
-
 summary_rds <- file.path(
   output_dir,
   "simulation_summary_EUCLIDEAN_all_distributions.rds"
@@ -549,9 +536,6 @@ Mean performance metrics are summarized separately for selected reference scenar
 This preliminary comparison helps identify general differences in simulation performance between the two abundance-distribution settings before proceeding to more detailed visualizations and analyses.
 
 ```r
-# Code chunk: quick-checks
-#| results: hide
-
 cat("\n============================================================\n")
 cat("QUICK CHECK: REFERENCE SCENARIOS\n")
 cat("============================================================\n")
@@ -622,9 +606,6 @@ This section visualizes the simulation results using the combined summary table 
 All figures are generated from the same data object, with distribution retained as an explicit grouping variable. The resulting figures are saved in a dedicated output directory.
 
 ```r
-# Code chunk: plotting-configuration
-#| results: hide
-
 # Read the combined summary generated in the first part of this document.
 summary_rds <- file.path(
   output_dir,
@@ -660,7 +641,6 @@ The number of true taxa (k_true) and abundance distribution are converted into o
 For each combination of abundance distribution, number of true taxa, and simulation scenario, the median and interquartile range (IQR) are calculated for the main performance metrics. The resulting summary table (scenario_summary) is used in the subsequent visualizations.
 
 ```r
-# Code chunk: prepare-plotting-data
 dat <- simulation_summary %>%
   filter(
     status == "ok",
@@ -756,8 +736,6 @@ The two abundance distributions are distinguished by color and line type. The ac
 The figure is saved in PDF format.
 
 ```r
-# Code chunk: figure-1
-
 distribution_colors <- c(
   "uniform" = "#91A77A",
   "gammamix" = "#80618F"
@@ -881,7 +859,6 @@ The two abundance distributions are distinguished by color and line type. The ac
 The figure is saved in PDF format.
 
 ```r
-# Code chunk: figure-2
 k_values <- levels(droplevels(scenario_summary$k_true))
 
 plot_pairs <- lapply(k_values, function(k) {
@@ -1003,9 +980,6 @@ For each combination of abundance distribution, number of true taxa (k_true), an
 The resulting summary table is saved as a CSV file. The previously calculated summary of all simulation scenarios is also exported for reference.
 
 ```r
-# Code chunk: dictionary-removal-summary
-#| results: hide
-
 deletion_dat <- dat %>%
   filter(
     scenario == "zero" |
@@ -1090,7 +1064,6 @@ The input directory paths for both abundance distributions are constructed, and 
 The availability of the fitdistrplus package is checked using requireNamespace(). If the package is unavailable, a message is displayed indicating that parametric distribution fitting will be skipped.
 
 ```r
-# Code chunk: abundance-configuration
 results_dirs <- file.path(
   results_base_dir,
   distributions
@@ -1126,9 +1099,6 @@ The full file paths are collected in a single vector (result_files), while a cor
 The code checks whether any result files were found and verifies that the number of file paths matches the number of distribution labels. Finally, it reports the total number of files and their distribution-specific counts.
 
 ```r
-# Code chunk: find-abundance-files
-#| results: hide
-
 file_pattern <- "^deconvoluteOUTPUT_flag_.*\\.rda$"
 
 result_files <- unlist(
@@ -1188,8 +1158,6 @@ Two datasets are generated:
 The extracted datasets are checked for representation of both abundance distributions and the presence of different scenario classes. Finally, both datasets are saved in RDS format for subsequent analyses.
 
 ```r
-#| results: hide
-
 abundance_rows <- list()
 solution_rows <- list()
 
@@ -1446,7 +1414,6 @@ The counts are transformed into long format, with each solution represented by s
 The resulting table (threshold_counts) is exported as a CSV file.
 
 ```r
-# Code chunk: abundance-threshold-analysis
 threshold_counts <- solution_summary %>%
   select(
     solution_id, distribution, k_true, iteration, scenario,
@@ -1496,7 +1463,6 @@ The results are visualized in a multi-panel figure, with separate panels for dif
 The figure is saved in PDF format.
 
 ```r
-# Code chunk: abundance-concentration
 concentration_long <- solution_summary %>%
   select(
     solution_id, distribution, k_true, iteration, scenario,
@@ -1652,9 +1618,6 @@ The workflow generates several types of output files, including combined simulat
 The outputs are organized into three directories: the simulation summary directory, the scenario figures directory, and the abundance analysis directory. Results from both abundance distributions are processed within the same workflow.
 
 ```r
-# Code chunk: output-overview
-#| results: hide
-
 cat("Simulation summaries:\\n", output_dir, "\\n")
 cat("Scenario figures:\\n", fig_dir, "\\n")
 cat("Abundance analysis:\\n", abundance_output_dir, "\\n")
