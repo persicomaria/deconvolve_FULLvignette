@@ -1,0 +1,15 @@
+quantity	value
+n_modules	494
+n_active_start	64
+n_active_reconstructed	78
+n_active_reference	80
+n_failed_activation	14
+n_failed_deactivation	3
+n_lost_activity	3
+n_lost_inactivity	12
+n_retained_activity	58
+n_retained_inactivity	399
+n_successful_activation	5
+n_compounds_reconstruction	4195
+n_compounds_in_kegg_modules	1293
+percent_compounds_in_kegg_modules	30.8
