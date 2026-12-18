@@ -1,5 +1,6 @@
 # microbiomeDeconvolution: vignettes and analysis documentation
 
+
 - [Overview](#overview)
 - [How to reproduce](#how-to-reproduce)
   - [Get the code](#get-the-code)
@@ -7,9 +8,10 @@
   - [Install the software](#install-the-software)
   - [Render the documents](#render-the-documents)
 - [Documents](#documents)
-  - [Data preparation (`Preamble/`)](#data-preparation-preamble)
-  - [Simulations (`ResultsSimulation/`)](#simulations-resultssimulation)
-  - [CRC application (`ResultsCRC/`)](#crc-application-resultscrc)
+  - [0 · Simulations
+    (`0_ResultsSimulation/`)](#0--simulations-0_resultssimulation)
+  - [1 · CRC application
+    (`1_ResultsCRC/`)](#1--crc-application-1_resultscrc)
   - [Schematics](#schematics)
 
 # Overview
@@ -20,13 +22,31 @@ that reproduce the figures and tables of the Results section of the
 publication *microbiomeDeconvolution: reference-guided reconstruction of
 microbial communities towards target metabolic potential*.
 
-Readers interested in the core method and its general use can start
-here: <https://github.com/persicomaria/testing_dcvltn_project/>.
+Readers interested in the derivation of microbial programs dictionaries
+from their own list of taxa can go through here:
+<https://github.com/persicomaria/deconvolve_msmp/> and here
+<https://github.com/sumberovak/SmatGenerating/>.
 
-Readers interested in the application example (colorectal cancer, CRC,
-cohort of Wirbel et al.) can follow the links below. They are grouped as
-in the manuscript: data preparation, simulations, and the CRC
-application at the individual and cohort level.
+Readers interested in the simulation design and application example
+(colorectal cancer, CRC, cohort of Wirbel et al.) can follow the links
+below. They are grouped as in the manuscript: simulations, then the CRC
+application, from data preparation to the individual and the cohort
+level.
+
+``` mermaid
+flowchart LR
+    SIM["0 · Simulations"]
+    PRE["1.0 · Preamble<br>data preparation"]
+    REF["1.1 · Reference selection"]
+    IND["1.2 · Individual level"]
+    COH["1.3 · Cohort level"]
+    PRE --> REF --> IND --> COH
+```
+
+Every notebook follows the same structure (purpose, workflow overview,
+inputs and outputs, assumptions, methodological decisions, analysis,
+interpretation). Tables and R objects it produces are in the `results/`
+folder next to it, figures in `figures/`.
 
 ------------------------------------------------------------------------
 
@@ -34,7 +54,13 @@ application at the individual and cohort level.
 
 ## Get the code
 
+The data files are stored with [Git LFS](https://git-lfs.com): install
+it and run `git lfs install` **before** cloning, otherwise the `.rda`
+files are small text placeholders and R reports *“bad restore file magic
+number”* (in an existing clone, run `git lfs pull`).
+
 ``` bash
+git lfs install
 git clone https://github.com/persicomaria/deconvolve_FULLvignette.git
 cd deconvolve_FULLvignette
 ```
@@ -52,16 +78,21 @@ cd deconvolve_FULLvignette
   ```
 
 - The deconvolution results of all 704 healthy–CRC pairs (32 healthy ×
-  22 CRC individuals) are archived on Zenodo:
-  [doi:10.5281/zenodo.XXXXXXX](https://doi.org/10.5281/zenodo.XXXXXXX).
+  22 CRC individuals) are archived on Figshare:
+  [doi:10.6084/m9.figshare.35243200](https://doi.org/10.6084/m9.figshare.35243200).
   They are needed only to repeat the selection of the best pair for each
-  healthy individual. The documents that need them download them
-  automatically; to download them by hand (into
-  `data/dcvltn_results_2Oct2026/`), run from anywhere inside the
+  healthy individual. To download them into
+  `data/dcvltn_results_2Oct2026/`, run from anywhere inside the
   repository:
 
   ``` bash
-  Rscript src/download_dcvltn_results.R
+  bash scripts/download_dcvltn_results.sh
+  ```
+
+- To check that every notebook finds its inputs:
+
+  ``` bash
+  bash scripts/check_repo_files.sh
   ```
 
 ## Install the software
@@ -75,7 +106,7 @@ the rendered document.
 install.packages(c("dplyr", "tidyr", "tibble", "readr", "ggplot2", "ggrepel",
                    "RColorBrewer", "circlize", "umap", "cluster", "knitr", "rmarkdown"))
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
-BiocManager::install(c("MOFA2", "mixOmics", "ComplexHeatmap"))
+BiocManager::install(c("MOFA2", "mixOmics", "ComplexHeatmap", "KEGGREST"))
 ```
 
 Python is needed only to retrain the MOFA model (see below), with
@@ -96,79 +127,90 @@ Each document is a Quarto notebook. Render it from its own folder, for
 example:
 
 ``` bash
-cd "docs/ResultsCRC/Latent-factors-capture-coordinated-microbial–metabolic-trajectory-patterns"
-quarto render 01_mofa_model_22Oct2026.qmd
+cd docs/1_ResultsCRC/3_Cohort_level_analysis/3_3_Latent_factors_capture_coordinated_microbial_metabolic_trajectory_patterns
+quarto render 6_1_mofa_model.qmd --to gfm
 ```
 
 Within a section, render the documents in the order of their number
-prefix (01, 02, 03, …). The documents find the project folder by
-themselves (the first folder above them that contains `data/` and
-`src/`); set the environment variable `MOFA_PROJECT_ROOT` to override.
+prefix. The documents find the project folder by themselves (the first
+folder above them that contains `data/` and `src/`); set the environment
+variable `PROJECT_ROOT_OVERRIDE` to override.
 
 **Latent factors.** The fitted MOFA model is provided
-(`data/mofa_lock_5Oct2026.rds`), so documents 02 and 03 can be rendered
-directly, without Python. Document 01 derives that model: it reuses the
-cached results in `data/mofa_runs_5Oct2026/` and retrains the models
-(Python required) only where a cache is missing. Retraining with the
-fixed seeds reproduces the same factors.
+(`data/mofa_lock_5Oct2026.rds`), so the second and third MOFA documents
+can be rendered directly, without Python. The first one derives that
+model: it reuses the cached results in `data/mofa_runs_5Oct2026/` and
+retrains the models (Python required) only where a cache is missing.
+Retraining with the fixed seeds reproduces the same factors.
+
+**KEGG module definitions.** The module definitions used in the results
+are frozen in `data/keggModules_detailed_flat.rda` (557 modules,
+downloaded from KEGG on 6 January 2026). Document 0.6 checks them and
+can build an updated version from the current KEGG release
+(`quarto render 0_6_kegg_module_definitions.qmd -P rebuild:true`)
+without overwriting the frozen one.
 
 ------------------------------------------------------------------------
 
 # Documents
 
-## Data preparation (`Preamble/`)
+## 0 · Simulations (`0_ResultsSimulation/`)
+
+- [Simulations](0_ResultsSimulation/01_Simulations.md)
+- [Summary and
+  visualisation](0_ResultsSimulation/02_Summary_and_visualisation.md)
+
+## 1 · CRC application (`1_ResultsCRC/`)
+
+### 1.0 · Data preparation (`0_Preamble/`)
 
 From the raw cohort data to the deconvolution results.
 
-- [Processing of the Gupta and Wirbel CRC
-  data](Preamble/1_1_gupta_wirbel_crc_processing_v2.md)
-- [Generation of the S matrix](Preamble/1_2_generation_of_s_matrix.md)
-- [Preparation of the annotation
-  vectors](Preamble/1_3_prepare_annotation_vectorsv2.md)
-- [Generation of the deconvolution
-  results](Preamble/1_5_generate_deconvolution_resultsv2.md)
-- [Taxon metabolic potential
-  (PCA)](Preamble/0_4_taxon_metabolic_potential_pca.md)
+- 0.1 [Processing and taxonomic curation of the Gupta–Wirbel CRC
+  dataset](1_ResultsCRC/0_Preamble/0_1_gupta_wirbel_crc_processing.md)
+- 0.2 [Generation of the S
+  matrix](1_ResultsCRC/0_Preamble/0_2_generation_of_s_matrix.md)
+- 0.3 [Preparation of the annotation
+  vectors](1_ResultsCRC/0_Preamble/0_3_prepare_annotation_vectors.md)
+- 0.4 [Taxon metabolic potential
+  (PCA)](1_ResultsCRC/0_Preamble/0_4_taxon_metabolic_potential_pca.md)
+- 0.5 [Generation of the deconvolution
+  results](1_ResultsCRC/0_Preamble/0_5_generate_deconvolution_results.md)
+- 0.6 [KEGG module
+  definitions](1_ResultsCRC/0_Preamble/0_6_kegg_module_definitions.md)
 
-## Simulations (`ResultsSimulation/`)
-
-- [Simulations](ResultsSimulation/01_Simulations.md)
-- [Summary and
-  visualisation](ResultsSimulation/02_Summary_and_visualisation.md)
-
-## CRC application (`ResultsCRC/`)
-
-### Reference selection
+### 1.1 · Reference selection
 
 - [Reference selection and variability in reconstruction
-  performance](ResultsCRC/ReferenceSelectionAndVariabilityInReconstructionPerformance/01_reference_selection_reconstruction_v4.md)
+  performance](1_ResultsCRC/1_ReferenceSelectionAndVariabilityInReconstructionPerformance/1_reference_selection_reconstruction.md)
 
-### Individual level
+### 1.2 · Individual level
 
 *Dissecting reference-guided reconstruction at the individual level.*
 
-- [KEGG module activity provides a functional interpretation of
+- 2.1 [Metabolite-level contributions reveal how individual taxa shape
+  the reconstructed metabolic
+  profile](1_ResultsCRC/2_Dissecting_reference-guided_reconstruction_at_the_individual_level/2_1_Metabolite_level_contributions/Metabolite_level_contributions.md)
+- 2.2
+  [Equifinality](1_ResultsCRC/2_Dissecting_reference-guided_reconstruction_at_the_individual_level/2_2_Equifinality/Equifinality_pat12.md)
+- 2.3 [KEGG module activity provides a functional interpretation of
   individual
-  reconstruction](ResultsCRC/Dissecting%20reference-guided%20reconstruction%20at%20the%20individual%20level/KEGG%20module%20activity%20provides%20a%20functional%20interpretation%20of%20individual%20reconstruction/KEGG_module_activity_individual_reconstruction.md)
-- Metabolite-level contributions reveal how individual taxa shape the
-  reconstructed metabolic profile *(in preparation)*
+  reconstruction](1_ResultsCRC/2_Dissecting_reference-guided_reconstruction_at_the_individual_level/2_3_KEGG_module_activity/KEGG_module_activity_individual_reconstruction.md)
 
-### Cohort level
+### 1.3 · Cohort level
 
-- [Cohort-level
-  reconstruction](ResultsCRC/Cohort_level_reconstruction/Cohort_level_reconstruction.md)
-- [Cohort-level patterns of KEGG module
-  activity](ResultsCRC/Cohort-level%20patterns%20of%20KEGG%20module%20activity/Cohort_level_patterns_of_KEGG_module_activity.md)
-- [Cohort-level
-  equifinality](ResultsCRC/Cohort_level_equifinality/Equifinality_pat12.md)
-- **Latent factors capture coordinated microbial–metabolic patterns
+- 3.1 [Cohort-level
+  reconstruction](1_ResultsCRC/3_Cohort_level_analysis/3_1_Cohort_level_reconstruction/Cohort_level_reconstruction.md)
+- 3.2 [Cohort-level patterns of KEGG module
+  activity](1_ResultsCRC/3_Cohort_level_analysis/3_2_Cohort-level_patterns_of_KEGG_module_activity/Cohort_level_patterns_of_KEGG_module_activity.md)
+- 3.3 **Latent factors capture coordinated microbial–metabolic patterns
   across trajectories**
   1.  [Deriving the MOFA
-      model](ResultsCRC/Latent-factors-capture-coordinated-microbial–metabolic-trajectory-patterns/01_mofa_model_22Oct2026.md)
+      model](1_ResultsCRC/3_Cohort_level_analysis/3_3_Latent_factors_capture_coordinated_microbial_metabolic_trajectory_patterns/6_1_mofa_model.md)
   2.  [Factors and reconstruction
-      routes](ResultsCRC/Latent-factors-capture-coordinated-microbial–metabolic-trajectory-patterns/02_factors_routes_mofa_final.md)
+      routes](1_ResultsCRC/3_Cohort_level_analysis/3_3_Latent_factors_capture_coordinated_microbial_metabolic_trajectory_patterns/6_2_factors_routes_mofa.md)
   3.  [Multipanel
-      figures](ResultsCRC/Latent-factors-capture-coordinated-microbial–metabolic-trajectory-patterns/03_draw_multipanelFig20.md)
+      figures](1_ResultsCRC/3_Cohort_level_analysis/3_3_Latent_factors_capture_coordinated_microbial_metabolic_trajectory_patterns/6_3_draw_multipanel_figure.md)
 
 ## Schematics
 
