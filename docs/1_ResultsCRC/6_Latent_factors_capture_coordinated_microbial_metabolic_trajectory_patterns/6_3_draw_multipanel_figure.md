@@ -1,48 +1,32 @@
----
-title: "Cohort level: multi-omics factor analysis (2/2) — results and figures"
-format:
-  gfm:
-    toc: true
-    toc-depth: 2
-  html:
-    theme: cosmo
-    toc: true
-    toc-depth: 3
-    toc-location: left
-    number-sections: true
-    code-fold: true
-    code-tools: true
-    fig-width: 12
-    fig-height: 9
-    fig-responsive: true
-    embed-resources: true
-execute:
-  echo: true
-  warning: false
-  message: false
-  cache: false
-editor:
-  markdown:
-    wrap: 72
-bibliography: mofa_references.bib
-nocite: '@*'
----
+# Cohort level: multi-omics factor analysis (3/4) — multipanel driver figures
+
+
+- [Purpose](#purpose)
+- [Workflow overview](#workflow-overview)
+- [Analysis](#analysis)
+  - [Setup](#setup)
+  - [Figure functions](#figure-functions)
+  - [Build the two figures](#build-the-two-figures)
+  - [Reconstruction contrast view](#reconstruction-contrast-view)
+  - [Residual contrast view](#residual-contrast-view)
+  - [Save the figures (PDF and SVG)](#save-the-figures-pdf-and-svg)
+- [References](#references)
 
 # Purpose
 
-> **Objective.** Interpret the MOFA model locked by
-> `01_mofa_model.qmd`: how much variation each factor explains in the
-> reconstruction contrast and residual contrast views, which metabolite–bacterium
-> combinations drive each factor, how the trajectories group into
-> routes, and how factors relate to the characteristics of the attractor
-> patients and of the healthy individuals.
+> **Objective.** Interpret the MOFA model locked by `01_mofa_model.qmd`:
+> how much variation each factor explains in the reconstruction contrast
+> and residual contrast views, which metabolite–bacterium combinations
+> drive each factor, how the trajectories group into routes, and how
+> factors relate to the characteristics of the attractor patients and of
+> the healthy individuals.
 >
 > This document trains nothing: it only reads the locked bundle, so it
 > renders in seconds and does not need the Python MOFA backend.
 
 # Workflow overview
 
-```{mermaid}
+``` mermaid
 flowchart TD
     A["Locked bundle<br>mofa_lock_RUN_TAG_lockMod.rds"]
     B["Metadata of attractors<br>and healthy origins"]
@@ -61,30 +45,48 @@ flowchart TD
     E --> H
 ```
 
-
 # Analysis
-We want to derive here one figure per view, 
-reconstruction contrast view (wHat − wStart) and residual contrast view (wHat − wRef).
-with the following logic:
-A  top, left   factor scores (trajectories as columns, dendrogram above,
-                  CRC stage as text, approximation error as grey bars,
-                  factor rows ordered by clustering)
-      below       Δw of the selected bacteria, same columns; on its left the
-                  role bars and the black factor strips (F1–F5 in numerical
-                  order); route band just above the trajectory names
-      top, right  metabolite × bacterium pairs (ex panel C), transposed:
-                  same bacterium rows, metabolite names above, legend below
-   legends row    Route · Δw · Role across trajectories (horizontal)
-   B  bottom left UMAP of the factor space
-   C  bottom right DIABLO strip: the block of this view on top, clinical below
 
-the second chuck of r code reads only the objects exported by the results document 1
-(chunk `export-figure-inputs`). Render the document with the same HC_K
-first: 7 routes for the manuscript, 6 for the appendix.
+We want to derive here one figure per view, reconstruction contrast view
+(wHat − wStart) and residual contrast view (wHat − wRef). with the
+following logic: A top, left factor scores (trajectories as columns,
+dendrogram above, CRC stage as text, approximation error as grey bars,
+factor rows ordered by clustering) below Δw of the selected bacteria,
+same columns; on its left the role bars and the black factor strips
+(F1–F5 in numerical order); route band just above the trajectory names
+top, right metabolite × bacterium pairs (ex panel C), transposed: same
+bacterium rows, metabolite names above, legend below legends row Route ·
+Δw · Role across trajectories (horizontal) B bottom left UMAP of the
+factor space C bottom right DIABLO strip: the block of this view on top,
+clinical below
+
+The second chunk of R code reads only the objects exported by document
+02, `02_factors_routes_mofa_final.qmd` (chunk `export-figure-inputs`),
+so render document 02 with the same `HC_K` first: 7 routes for the
+manuscript, 6 for the appendix.
+
+Outputs, next to this document (folders created if missing):
+
+- `figures/overleaf/mofa_drivers_reconstruction_contrast.pdf` and
+  `figures/overleaf/mofa_drivers_residual_contrast.pdf`: the two figures
+  for Overleaf (main figure and its figure supplement), 180 × 250 mm,
+  written only for the 7-route manuscript version;
+- `figures/mofa_dgrnlr_<RUN_TAG>_k<HC_K>_drivers_{reconstruction,residual}_contrast.{pdf,svg}`:
+  run-tagged copies (SVG for Inkscape), also for the 6-route appendix;
+- the figures embedded in the `.md` for GitHub, written by Quarto to
+  `figures/github/` when rendering with
+  `quarto render 03_draw_multipanel_figure.qmd --to gfm` (commit that
+  folder with the `.md`).
 
 ## Setup
 
-```{r setup, echo=TRUE, eval=TRUE}
+``` r
+# ── Figures embedded in the .md / HTML: figures/github/, not <doc>_files/figure-commonmark/ ──
+# File names start with the name of this document, so renaming the .qmd renames them
+# and documents in the same folder never overwrite each other's figures.
+FIG_DOC_STEM <- tools::file_path_sans_ext(basename(knitr::current_input()))
+knitr::opts_chunk$set(fig.path = file.path("figures", "github", paste0(FIG_DOC_STEM, "-")))
+
 # ── Paths: found from the location of this document, no path to edit ─────────
 # Same method as document 02: the project root is the first folder, from this
 # document upwards, that contains both data/ and src/. It therefore works in any
@@ -116,14 +118,25 @@ find_project_root <- function(start, max_up = 6) {
   stop("No folder with data/ and src/ found above ", start,
        ". Set MOFA_PROJECT_ROOT to the project folder.")
 }
-PROJECT_ROOT <- find_project_root(get_script_dir())
-cat("Project root:", PROJECT_ROOT, "\n")
+SCRIPT_DIR   <- get_script_dir()
+PROJECT_ROOT <- find_project_root(SCRIPT_DIR)
 SRC_DIR      <- file.path(PROJECT_ROOT, "src")
 DATA_DIR     <- file.path(PROJECT_ROOT, "data")
-FIG_DIR      <- file.path(PROJECT_ROOT, "figures")
 METADATA     <- file.path(DATA_DIR, "wirbel_meta.csv")
-dir.create(FIG_DIR, showWarnings = FALSE, recursive = TRUE)
+# Figures next to this document, as in document 02:
+#   figures/           run-tagged PDF + SVG (Inkscape)
+#   figures/overleaf/  the files to upload to Overleaf
+FIG_DIR          <- file.path(SCRIPT_DIR, "figures")
+FIG_OVERLEAF_DIR <- file.path(FIG_DIR, "overleaf")
+for (d in c(FIG_DIR, FIG_OVERLEAF_DIR)) dir.create(d, showWarnings = FALSE, recursive = TRUE)
+cat("Document:", SCRIPT_DIR, "\nProject root:", PROJECT_ROOT, "\nFigures:", FIG_DIR, "\n")
+```
 
+    Document: /home/maria/fresh_clone/l1_docs 
+    Project root: /home/maria/fresh_clone 
+    Figures: /home/maria/fresh_clone/l1_docs/figures 
+
+``` r
 # Name dictionaries (id -> name). Adjust the file names to yours.
 DICT_TAXA_FILE <- file.path(DATA_DIR, "newNAMS.rda")        # contains newNAMS
 DICT_CHEM_FILE <- file.path(DATA_DIR, "CHEMnamsKEGGCMPD.rda")   # contains CHEMnamsKEGGCMPD
@@ -155,35 +168,28 @@ library(umap)
 library(knitr)
 
 source(file.path(SRC_DIR, "mofa_dGRNLR_build_metadata_optimal.v2.R"))
-
-# Outputs carry the number of routes, so the 7- and 6-route renders do not overwrite each other
-OUT_PREFIX <- file.path(FIG_DIR, paste0("mofa_dgrnlr_", RUN_TAG_current, "_k", HC_K))
 ```
 
-
-```{r multi-panel-fig-loadInput, echo=TRUE, eval=TRUE}
-
+``` r
 # ── 1. Input and output ──────────────────────────────────────────────────────
-RUN_TAG <- "22Oct2026"
-HC_K    <- 7#6#7            # 7 routes: manuscript; 6 routes: quarto doc or appendix
-DATA_DIR <- Sys.getenv("MOFA_FIG_DIR", unset = DATA_DIR)   # default: data/ of the project root
+# Run tag and number of routes come from the setup chunk (RUN_TAG_current, HC_K)
+RUN_TAG   <- RUN_TAG_current
+INPUT_DIR <- Sys.getenv("MOFA_FIG_DIR", unset = DATA_DIR)   # default: data/ of the project root
 
-INPUT_RDS  <- file.path(DATA_DIR, sprintf("mofa_dgrnlr_%s_figure_inputs_k%d.rds", RUN_TAG, HC_K))
-OUT_PREFIX <- file.path(DATA_DIR, sprintf("mofa_dgrnlr_%s_k%d", RUN_TAG, HC_K))
+INPUT_RDS <- file.path(INPUT_DIR, sprintf("mofa_dgrnlr_%s_figure_inputs_k%d.rds", RUN_TAG, HC_K))
+if (!file.exists(INPUT_RDS))
+  stop(INPUT_RDS, " not found: render 02_factors_routes_mofa_final.qmd with HC_K <- ", HC_K, " first.")
 
 inp <- readRDS(INPUT_RDS)
 if (inp$HC_K != HC_K)
   stop(sprintf("%s was exported with HC_K = %d, not %d: render the document with HC_K <- %d first.",
                basename(INPUT_RDS), inp$HC_K, HC_K, HC_K))
 list2env(inp, envir = globalenv())
-
-
 ```
 
+    <environment: R_GlobalEnv>
 
-```{r multi-panel-fig-setting-helpers, echo=TRUE, eval=TRUE}
-
-
+``` r
 suppressPackageStartupMessages({
   library(dplyr)
   library(ggplot2)
@@ -246,6 +252,64 @@ name_or_id <- function(ids, dict) {
   ifelse(is.na(nm) | nm == "", ids, nm)
 }
 fshort  <- function(f) sub("^Factor", "F", f)
+
+# ── Taxon names: italics by the nomenclature convention (as in document 02) ──
+# Genus, species and subspecies in italics; "sp.", "subsp.", "bacterium",
+# brackets of reclassified genera ([Clostridium]) and strain designations upright.
+taxon_segments <- function(x, abbreviate_genus = FALSE) {
+  tok <- strsplit(trimws(gsub("_", " ", x)), " +")[[1]]
+  txt <- character(0); it <- logical(0)
+  add <- function(t, i) { txt <<- c(txt, t); it <<- c(it, i) }
+  if (length(tok) == 0) return(list(text = x, italic = FALSE))
+  if (tok[1] %in% c("Candidatus", "Ca.")) {             # Candidatus italic, name upright
+    add(paste0(tok[1], " "), TRUE); add(paste(tok[-1], collapse = " "), FALSE)
+    return(list(text = txt, italic = it))
+  }
+  genus   <- tok[1]; rest <- tok[-1]
+  has_epi <- length(rest) > 0 && grepl("^[a-z][a-z-]+\u2026?$", rest[1]) &&
+             !rest[1] %in% c("sp", "spp", "bacterium", "str", "strain")
+  bracket <- grepl("^\\[.+\\]$", genus)
+  g       <- gsub("^\\[|\\]$", "", genus)
+  if (abbreviate_genus && has_epi && !grepl("\\.$", g)) g <- paste0(substr(g, 1, 1), ".")
+  if (bracket) { add("[", FALSE); add(g, TRUE); add("]", FALSE) } else add(g, TRUE)
+  if (has_epi) {
+    add(" ", FALSE); add(rest[1], TRUE); rest <- rest[-1]
+    if (length(rest) >= 2 && rest[1] %in% c("subsp.", "subsp")) {
+      add(" subsp. ", FALSE); add(rest[2], TRUE); rest <- rest[-(1:2)]
+    }
+  }
+  if (length(rest)) add(paste0(" ", paste(rest, collapse = " ")), FALSE)
+  list(text = txt, italic = it)
+}
+
+# Cut a label made of segments to n characters, ending with "…" (as trunc_lab)
+trunc_segments <- function(s, n) {
+  chars <- unlist(strsplit(s$text, ""))
+  flags <- rep(s$italic, nchar(s$text))
+  if (length(chars) > n) {
+    chars <- c(chars[seq_len(n - 1)], "\u2026"); flags <- c(flags[seq_len(n - 1)], flags[n - 1])
+  }
+  r <- rle(flags); ends <- cumsum(r$lengths); starts <- ends - r$lengths + 1
+  list(text = mapply(function(a, b) paste(chars[a:b], collapse = ""), starts, ends),
+       italic = r$values)
+}
+
+# Segments -> one plotmath call (italic/plain, or bolditalic/bold)
+segments_call <- function(s, bold = FALSE) {
+  f <- function(i) if (i) (if (bold) "bolditalic" else "italic") else (if (bold) "bold" else "plain")
+  parts <- Map(function(t, i) call(f(i), t), s$text, s$italic)
+  Reduce(function(a, b) call("*", a, b), unname(parts))
+}
+
+# Bacterium labels of panel A: full name from the dictionary, genus abbreviated
+taxon_label_expr <- function(taxa, n_chars, bold = FALSE) {
+  as.expression(lapply(taxa, function(tx) {
+    nm <- unname(newNAMS[tx])
+    s <- if (is.na(nm) || nm == "") list(text = tx, italic = FALSE)   # no name: id, upright
+         else taxon_segments(nm, abbreviate_genus = TRUE)
+    segments_call(trunc_segments(s, n_chars), bold)
+  }))
+}
 # Invisible device for measuring (cairo, so "…", "Δ", "−" are measured like the final PDF)
 open_measure_device <- function() {
   if (capabilities("cairo")) grDevices::cairo_pdf(tempfile(fileext = ".pdf"),
@@ -299,18 +363,14 @@ rename_clin <- function(x) sub("Prediction error", "Approximation error", x, fix
 strip_df <- strip_df %>%
   mutate(feature = rename_clin(feature),
          key     = factor(rename_clin(as.character(key)), levels = rename_clin(levels(key))))
-
 ```
-
-
 
 ## Figure functions
 
 Functions that select the drivers and build the panels. Nothing is drawn
 here.
 
-```{r multi-panel-functions, echo=TRUE, eval=TRUE}
-
+``` r
 # ── 4. Selection of drivers in one view ──────────────────────────────────────
 select_drivers <- function(view) {
   w <- weights_df %>% filter(view == !!view)
@@ -373,7 +433,7 @@ prep_rows <- function(sel, delta) {
        score_labels = sel$score_tag,
        pair_cols = c(factor_cols, combo_cols),
        pair_labels = c(sel$factor_tag[FACTOR_NAMES], setNames(gsub("Factor", "F", combos), combos)),
-       taxa_labels  = trunc_lab(short_name(name_or_id(taxa, newNAMS)), 24),
+       taxa_labels  = taxon_label_expr(taxa, 24),             # italic names (plotmath)
        metab_labels = trunc_lab(name_or_id(colnames(m), CHEMnamsKEGGCMPD), 28))
 }
 
@@ -584,13 +644,17 @@ p_umap <- ggplot(umap_df, aes(UMAP1, UMAP2)) +
 block_short <- c(trajectory = "Reconstruction\ncontrast", convergence = "Residual\ncontrast",
                  clinical = "Clinical")
 
-strip_label <- function(x, n_chars) {
+# Labels of panel C: "taxon | metabolite" with the taxon in italics (plotmath);
+# clinical variables upright
+strip_label <- function(x, n_chars, bold = STRIP_LABEL_BOLD) {
   f <- sub("^.*___", "", x)
-  vapply(strsplit(f, " | ", fixed = TRUE), function(p) {
-    if (length(p) < 2) return(trunc_lab(p[1], n_chars))
+  as.expression(lapply(strsplit(f, " | ", fixed = TRUE), function(p) {
+    if (length(p) < 2) return(segments_call(list(text = trunc_lab(p[1], n_chars), italic = FALSE), bold))
     sp <- if (STRIP_DROP_STRAIN) sub("^(\\S+ \\S+).*$", "\\1", p[1]) else p[1]
-    trunc_lab(paste0(sp, " | ", p[2]), n_chars)
-  }, character(1))
+    s  <- taxon_segments(sp)
+    s  <- list(text = c(s$text, paste0(" | ", paste(p[-1], collapse = " | "))), italic = c(s$italic, FALSE))
+    segments_call(trunc_segments(s, n_chars), bold)
+  }))
 }
 
 make_strip <- function(view_block) {
@@ -687,35 +751,52 @@ draw_figure <- function(fig) {
 Selection of the drivers and fitting of panel A to the page, for each
 view. The printed line gives the cell sizes and panel heights.
 
-```{r multi-panel-build, echo=TRUE, eval=TRUE}
-fig_traj <- make_figure(VIEW_TRAJ, delta_w_traj,
-                        view_label   = "Reconstruction contrast view (estimate \u2212 start)",
-                        delta_label  = "\u0394w = wHat \u2212 wStart",
-                        diablo_block = "trajectory")
-fig_conv <- make_figure(VIEW_CNVRGNZ, delta_w_conv,
-                        view_label   = "Residual contrast view (estimate \u2212 reference)",
-                        delta_label  = "\u0394w = wHat \u2212 wRef",
-                        diablo_block = "convergence")
+``` r
+# diablo_block: internal block keys of strip_df, set by document 02 (chunk diablo3-fit,
+# list X3). They are never shown: block_short (section 8) turns them into
+# "Reconstruction contrast" and "Residual contrast" in panel C.
+fig_rec <- make_figure(VIEW_TRAJ, delta_w_traj,
+                       view_label   = "Reconstruction contrast view (estimate \u2212 start)",
+                       delta_label  = "\u0394w = wHat \u2212 wStart",
+                       diablo_block = "trajectory")
 ```
+
+    Reconstruction contrast view (estimate − start): 15 bacteria × 24 metabolites | columns 2.12 mm, bacterium rows 3.20 mm | A 178 × 103 mm, B/C 126 mm high
+
+``` r
+fig_res <- make_figure(VIEW_CNVRGNZ, delta_w_conv,
+                       view_label   = "Residual contrast view (estimate \u2212 reference)",
+                       delta_label  = "\u0394w = wHat \u2212 wRef",
+                       diablo_block = "convergence")
+```
+
+    Residual contrast view (estimate − reference): 19 bacteria × 26 metabolites | columns 2.06 mm, bacterium rows 3.20 mm | A 178 × 116 mm, B/C 113 mm high
 
 ## Reconstruction contrast view
 
-```{r multi-panel-fig-trajectory, echo=TRUE, eval=TRUE, fig.width=7.09, fig.height=9.84, dpi=200, fig.cap="Driver figure, reconstruction contrast view (wHat \u2212 wStart)."}
-draw_figure(fig_traj)
+``` r
+draw_figure(fig_rec)
 ```
+
+![Driver figure, reconstruction contrast view (wHat −
+wStart).](figures/github/6_3_draw_multipanel_figure-multi-panel-fig-reconstruction-contrast-1.png)
 
 ## Residual contrast view
 
-```{r multi-panel-fig-convergence, echo=TRUE, eval=TRUE, fig.width=7.09, fig.height=9.84, dpi=200, fig.cap="Driver figure, residual contrast view (wHat \u2212 wRef)."}
-draw_figure(fig_conv)
+``` r
+draw_figure(fig_res)
 ```
+
+![Driver figure, residual contrast view (wHat −
+wRef).](figures/github/6_3_draw_multipanel_figure-multi-panel-fig-residual-contrast-1.png)
 
 ## Save the figures (PDF and SVG)
 
-The same figures, saved at 180 \u00d7 250 mm for Overleaf (PDF) and
-Inkscape (SVG), in the figures folder.
+The same figures, saved at 180 × 250 mm: run-tagged PDF and SVG
+(Inkscape) in `figures/`, and, for the 7-route manuscript version, the
+two PDFs to upload to Overleaf in `figures/overleaf/` under fixed names.
 
-```{r multi-panel-save, echo=TRUE, eval=TRUE}
+``` r
 # PDF through cairo (keeps \u0394, \u2212 and \u00b2 as text) and SVG (editable in Inkscape)
 save_figure <- function(fig, file_stem) {
   pdf_dev <- if (capabilities("cairo")) grDevices::cairo_pdf else grDevices::pdf
@@ -730,16 +811,114 @@ save_figure <- function(fig, file_stem) {
   cat("Saved", paste0(file_stem, c(".pdf", ".svg")), sep = "\n  ")
 }
 
+# Run-tagged copies (7 and 6 routes do not overwrite each other)
 FIG_PREFIX <- file.path(FIG_DIR, sprintf("mofa_dgrnlr_%s_k%d", RUN_TAG, HC_K))
-save_figure(fig_traj, paste0(FIG_PREFIX, "_drivers_trajectory_newLayout"))
-save_figure(fig_conv, paste0(FIG_PREFIX, "_drivers_convergence_newLayout"))
+save_figure(fig_rec, paste0(FIG_PREFIX, "_drivers_reconstruction_contrast"))
 ```
 
-```{r session-info, echo=TRUE, eval=TRUE}
+    Saved
+      /home/maria/fresh_clone/l1_docs/figures/mofa_dgrnlr_22Oct2026_k7_drivers_reconstruction_contrast.pdf
+      /home/maria/fresh_clone/l1_docs/figures/mofa_dgrnlr_22Oct2026_k7_drivers_reconstruction_contrast.svg
+
+``` r
+save_figure(fig_res, paste0(FIG_PREFIX, "_drivers_residual_contrast"))
+```
+
+    Saved
+      /home/maria/fresh_clone/l1_docs/figures/mofa_dgrnlr_22Oct2026_k7_drivers_residual_contrast.pdf
+      /home/maria/fresh_clone/l1_docs/figures/mofa_dgrnlr_22Oct2026_k7_drivers_residual_contrast.svg
+
+``` r
+# Overleaf: fixed names, manuscript version (7 routes) only
+if (HC_K == 7L) {
+  for (v in c("reconstruction_contrast", "residual_contrast")) {
+    from <- paste0(FIG_PREFIX, "_drivers_", v, ".pdf")
+    to   <- file.path(FIG_OVERLEAF_DIR, sprintf("mofa_drivers_%s.pdf", v))
+    stopifnot(file.copy(from, to, overwrite = TRUE))
+    cat("For Overleaf:", to, "\n")
+  }
+}
+```
+
+    For Overleaf: /home/maria/fresh_clone/l1_docs/figures/overleaf/mofa_drivers_reconstruction_contrast.pdf 
+    For Overleaf: /home/maria/fresh_clone/l1_docs/figures/overleaf/mofa_drivers_residual_contrast.pdf 
+
+``` r
 sessionInfo()
 ```
 
+    R version 4.6.2 (2026-10-29)
+    Platform: x86_64-pc-linux-gnu
+    Running under: Ubuntu 26.04.1 LTS
+
+    Matrix products: default
+    BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+    LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
+
+    locale:
+     [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
+     [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    
+     [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
+     [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
+     [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+    [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+
+    time zone: Europe/Prague
+    tzcode source: system (glibc)
+
+    attached base packages:
+    [1] grid      stats     graphics  grDevices utils     datasets  methods  
+    [8] base     
+
+    other attached packages:
+     [1] readr_2.2.0           knitr_1.51            umap_0.2.10.0        
+     [4] circlize_0.4.18       ComplexHeatmap_2.29.0 RColorBrewer_1.1-3   
+     [7] ggrepel_0.9.8         tibble_3.3.1          tidyr_1.3.2          
+    [10] dplyr_1.2.1           mixOmics_6.37.0       ggplot2_4.0.3        
+    [13] lattice_0.22-9        MASS_7.3-66           MOFA2_1.23.1         
+
+    loaded via a namespace (and not attached):
+     [1] tidyselect_1.2.1      farver_2.1.2          filelock_1.0.3       
+     [4] S7_0.2.2              fastmap_1.2.0         digest_0.6.39        
+     [7] lifecycle_1.0.5       cluster_2.1.8.3       Cairo_1.7-0          
+    [10] magrittr_2.0.5        compiler_4.6.2        rlang_1.3.0          
+    [13] tools_4.6.2           igraph_2.3.3          yaml_2.3.12          
+    [16] corrplot_0.95         labeling_0.4.3        askpass_1.2.1        
+    [19] S4Arrays_1.13.0       rARPACK_0.11-0        reticulate_1.46.0    
+    [22] DelayedArray_0.39.3   plyr_1.8.9            abind_1.4-8          
+    [25] BiocParallel_1.47.0   HDF5Array_1.41.0      Rtsne_0.17           
+    [28] withr_3.0.3           purrr_1.2.2           BiocGenerics_0.59.10 
+    [31] stats4_4.6.2          colorspace_2.1-3      Rhdf5lib_2.1.0       
+    [34] scales_1.4.0          iterators_1.0.14      cli_3.6.6            
+    [37] ellipse_0.5.0         rmarkdown_2.31        crayon_1.5.3         
+    [40] generics_0.1.4        otel_0.2.0            rstudioapi_0.19.0    
+    [43] RSpectra_0.16-2       tzdb_0.5.0            reshape2_1.4.5       
+    [46] rjson_0.2.23          rhdf5_2.57.3          stringr_1.6.0        
+    [49] parallel_4.6.2        XVector_0.53.0        matrixStats_1.5.0    
+    [52] basilisk_1.25.0       vctrs_0.7.3           Matrix_1.7-6         
+    [55] jsonlite_2.0.0        dir.expiry_1.21.0     hms_1.1.4            
+    [58] IRanges_2.47.2        GetoptLong_1.1.1      S4Vectors_0.51.6     
+    [61] clue_0.3-68           systemfonts_1.3.2     h5mread_1.5.0        
+    [64] foreach_1.5.2         glue_1.8.1            codetools_0.2-20     
+    [67] cowplot_1.2.0         uwot_0.2.4            shape_1.4.6.1        
+    [70] stringi_1.8.7         gtable_0.3.6          pillar_1.11.1        
+    [73] htmltools_0.5.9       rhdf5filters_1.25.3   openssl_2.4.2        
+    [76] R6_2.6.1              textshaping_1.0.5     doParallel_1.0.17    
+    [79] evaluate_1.0.5        png_0.1-9             pheatmap_1.0.13      
+    [82] corpcor_1.6.10        Rcpp_1.1.2            svglite_2.2.2        
+    [85] gridExtra_2.3.1       SparseArray_1.13.2    xfun_0.60            
+    [88] MatrixGenerics_1.25.0 forcats_1.0.1         pkgconfig_2.0.3      
+    [91] GlobalOptions_0.1.4  
+
 # References
 
-::: {#refs}
-:::
+<div id="refs" class="references csl-bib-body hanging-indent">
+
+<div id="ref-argelaguet2018" class="csl-entry">
+
+<span class="nocase">Argelaguet, Ricard et al.</span> 2018. “Multi-Omics
+Factor Analysis.” *Molecular Systems Biology* 14 (8): e8124.
+
+</div>
+
+</div>

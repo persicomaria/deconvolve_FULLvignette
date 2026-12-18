@@ -55,7 +55,8 @@ flowchart TD
 | Variance explained and bacterial representation among the strongest loadings (`tab:mofa-factor-summary`) | Main text | `drivers-table-latex` |
 | Share of absolute loadings associated with the ten highest-ranking bacteria | Main text | `drivers-bacteria` |
 | Selected taxon–metabolite loadings | CSV | `drivers` |
-| Loading plots per factor, both views | PDF | `loadings-plot` |
+| Loading plots per factor, both views (GitHub) | `.md` / HTML | `loadings-plot` |
+| Loading plots per factor, both views (5 supplementary figures, PDF + PNG, and `\figsupp` snippet) | Figure supplements | `loadings-overleaf` |
 | Reconstruction routes and UMAP | Main figure and figure supplement | `routes`, `umap` |
 | DIABLO features and multipanel figure inputs | Main figure and figure supplement | `diablo3-fit`, `diablo3-strip`, `export-figure-inputs` |
 
@@ -73,9 +74,21 @@ dictionaries of taxa and KEGG compounds.
   `results/tex/` the combined LaTeX manuscript table, ready to include
   in Overleaf without rendering again (file names carry the run tag and
   the number of routes: `mofa_dgrnlr_<RUN_TAG_current>_k<HC_K>_*`);
-- in `figures/`: the loading plots (PDF);
+- in `figures/overleaf/`: the five loading figures at eLife page size,
+  `mofa_loadings_F1.pdf` … `F5.pdf` and the same as PNG (300 dpi), and
+  in `results/tex/mofa_loadings_figsupp.tex` the five `\figsupp` entries
+  for them;
+- the figures shown in this document are written by Quarto to
+  `figures/github/` when rendering to GitHub Markdown (`gfm`);
 - the last section, *Checks for the Methods*, reports diagnostics for
   the retained analyses.
+
+**Rendering for GitHub.** From the folder of this document run
+`quarto render <this document>.qmd` (both formats) or `--to gfm` (GitHub
+Markdown only). Commit the `.md` together with `figures/github/`, which
+holds the PNGs the `.md` points to (file names start with the name of
+this document); check that `.gitignore` does not exclude `figures/`.
+Without that folder GitHub shows broken images.
 
 Assumptions and methodological decisions are described in
 `01_mofa_model.qmd`.
@@ -85,6 +98,12 @@ Assumptions and methodological decisions are described in
 ## Setup
 
 ``` r
+# ── Figures embedded in the .md / HTML: figures/github/, not <doc>_files/figure-commonmark/ ──
+# File names start with the name of this document, so renaming the .qmd renames them
+# and documents in the same folder never overwrite each other's figures.
+FIG_DOC_STEM <- tools::file_path_sans_ext(basename(knitr::current_input()))
+knitr::opts_chunk$set(fig.path = file.path("figures", "github", paste0(FIG_DOC_STEM, "-")))
+
 # ── Paths: found from the location of this document, no path to edit ─────────
 # The folder of this document, however it is run: Quarto/knitr render, RStudio,
 # source("...R"), Rscript, or the working directory as a last resort. knitr is
@@ -127,19 +146,27 @@ SCRIPT_DIR   <- get_script_dir()
 PROJECT_ROOT <- find_project_root(SCRIPT_DIR)
 SRC_DIR      <- file.path(PROJECT_ROOT, "src")
 DATA_DIR     <- file.path(PROJECT_ROOT, "data")
-FIG_DIR      <- file.path(PROJECT_ROOT, "figures")
 METADATA     <- file.path(DATA_DIR, "wirbel_meta.csv")
 
-# Results next to this document: results/csv and results/tex
-RESULTS_DIR <- file.path(SCRIPT_DIR, "results")
-CSV_DIR     <- file.path(RESULTS_DIR, "csv")
-TEX_DIR     <- file.path(RESULTS_DIR, "tex")
-for (d in c(FIG_DIR, CSV_DIR, TEX_DIR)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
-cat("Document:", SCRIPT_DIR, "\nProject root:", PROJECT_ROOT, "\nResults:", RESULTS_DIR, "\n")
+# Outputs next to this document (created if missing):
+#   figures/           figures for GitHub that are not embedded in the .md
+#   figures/overleaf/  journal-size figures (PDF + PNG) to upload to Overleaf
+#   results/csv, results/tex
+# The figures embedded in the .md for GitHub are written by Quarto itself
+# to figures/github/ (commit that folder too).
+FIG_DIR          <- file.path(SCRIPT_DIR, "figures")
+FIG_OVERLEAF_DIR <- file.path(FIG_DIR, "overleaf")
+RESULTS_DIR      <- file.path(SCRIPT_DIR, "results")
+CSV_DIR          <- file.path(RESULTS_DIR, "csv")
+TEX_DIR          <- file.path(RESULTS_DIR, "tex")
+for (d in c(FIG_DIR, FIG_OVERLEAF_DIR, CSV_DIR, TEX_DIR)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
+cat("Document:", SCRIPT_DIR, "\nProject root:", PROJECT_ROOT,
+    "\nFigures:", FIG_DIR, "\nResults:", RESULTS_DIR, "\n")
 ```
 
     Document: /home/maria/fresh_clone/l1_docs 
     Project root: /home/maria/fresh_clone 
+    Figures: /home/maria/fresh_clone/l1_docs/figures 
     Results: /home/maria/fresh_clone/l1_docs/results 
 
 ``` r
@@ -157,6 +184,10 @@ HC_K         <- 7                   # routes: 7 for the manuscript; 6 (highest s
 N_TOP        <- 55                  # drivers kept per factor and view
 N_PLOT       <- 15                  # drivers shown in the loading plots
 WEAK_R2      <- 1                   # % variance below which a factor is weak
+
+# Display names of the two views (internal names stay hat_minus_start / hat_minus_ref)
+VIEW_LABELS  <- setNames(c("Reconstruction contrast", "Residual contrast"),
+                         c(VIEW_TRAJ, VIEW_CNVRGNZ))
 
 # ── Check inputs and packages before starting ────────────────────────────────
 needed_files <- c(METADATA, DICT_TAXA_FILE, DICT_CHEM_FILE,
@@ -200,7 +231,12 @@ TEX_PREFIX <- file.path(TEX_DIR, RUN_STEM)   # LaTeX manuscript table, ready for
 FIG_W_MM <- 180          # \textwidth of the Overleaf template, in mm
 FIG_H_MM <- 250          # A4 page minus margins and room for the caption
 
-short_name <- function(x) sub("^([A-Z])[a-z]+ ", "\\1. ", gsub("_", " ", x))
+# Genus abbreviated only before a species epithet: "Oscillibacter sp." and
+# "Lachnospiraceae bacterium" keep their full first word (nomenclature convention)
+short_name <- function(x) {
+  x <- gsub("_", " ", x)
+  ifelse(grepl("^\\S+ (sp|spp|bacterium|str)\\.?( |$)", x), x, sub("^([A-Z])[a-z]+ ", "\\1. ", x))
+}
 trunc_lab  <- function(x, n = 28) ifelse(nchar(x) > n, paste0(substr(x, 1, n - 1), "\u2026"), x)
 name_or_id <- function(ids, dict) {
   nm <- unname(dict[ids])
@@ -380,17 +416,18 @@ classify_factor <- function(r2_row) {
 factor_classes      <- apply(var_exp, 1, classify_factor)
 total_r2_per_factor <- rowSums(var_exp)
 
-cat(sprintf("Total variance explained: trajectory %.1f %%, convergence %.1f %%\n",
+cat(sprintf("Total variance explained: reconstruction contrast %.1f %%, residual contrast %.1f %%\n",
             total_var[[VIEW_TRAJ]], total_var[[VIEW_CNVRGNZ]]))
 ```
 
-    Total variance explained: trajectory 22.2 %, convergence 23.6 %
+    Total variance explained: reconstruction contrast 22.2 %, residual contrast 23.6 %
 
 ``` r
-plot_variance_explained(mofa_model, x = "view", y = "factor")
+plot_variance_explained(mofa_model, x = "view", y = "factor") +
+  scale_x_discrete(labels = VIEW_LABELS)
 ```
 
-![](02_factors_routes_mofa_final_edited_files/figure-commonmark/variance-explained-1.png)
+![](figures/github/6_2_factors_routes_mofa-variance-explained-1.png)
 
 ## Drivers
 
@@ -611,79 +648,242 @@ cat(tex_driver_table, sep = "\n")
 
 ### Loading plots
 
-``` r
-view_labels <- setNames(c("Reconstruction contrast (hat − start)", "Residual contrast (hat − ref)"),
-                        c(VIEW_TRAJ, VIEW_CNVRGNZ))
+One figure per factor. Each figure shows, side by side for the two
+views, the taxon–metabolite pairs among the `N_PLOT` largest absolute
+loadings of that factor in either view; bars faded in one view are pairs
+selected in the other view. Taxon names follow the nomenclature
+convention: genus, species and subspecies in italics; “sp.”, “subsp.”,
+“bacterium”, brackets of reclassified genera (e.g. \[*Clostridium*\])
+and strain designations upright.
 
-plot_loadings_factor <- function(fc, n = N_PLOT) {
+The same plotting function is drawn with two graphical settings:
+
+- **GitHub** (chunk `loadings-plot`): screen size, full genus names,
+  with title; embedded in this document (and in the `.md` for GitHub,
+  under `figures/github/`).
+- **Overleaf** (chunk `loadings-overleaf`): eLife page width (180 mm),
+  fonts at their printed size (≈7 pt), abbreviated genus names, no title
+  (the caption is in LaTeX); written to `figures/overleaf/` as
+  `mofa_loadings_F<k>.pdf` and `.png`, with a LaTeX snippet of figure
+  supplements in `results/tex/`.
+
+``` r
+# ── Labels: italic taxon names, upright strain designations ─────────────────
+# Splits "Genus_species_STRAIN" into pieces in italics (genus, species,
+# subspecies) and upright pieces ("sp.", "subsp.", "bacterium", strain
+# designations, brackets of reclassified genera such as [Clostridium]).
+taxon_segments <- function(x, abbreviate_genus = FALSE) {
+  tok <- strsplit(trimws(gsub("_", " ", x)), " +")[[1]]
+  txt <- character(0); it <- logical(0)
+  add <- function(t, i) { txt <<- c(txt, t); it <<- c(it, i) }
+  if (length(tok) == 0) return(list(text = x, italic = FALSE))
+  if (tok[1] %in% c("Candidatus", "Ca.")) {            # Candidatus italic, name upright
+    add(paste0(tok[1], " "), TRUE)
+    add(paste(tok[-1], collapse = " "), FALSE)
+    return(list(text = txt, italic = it))
+  }
+  genus    <- tok[1]
+  rest     <- tok[-1]
+  has_epi  <- length(rest) > 0 && grepl("^[a-z][a-z-]+$", rest[1]) &&
+              !rest[1] %in% c("sp", "spp", "bacterium", "str", "strain")
+  bracket  <- grepl("^\\[.+\\]$", genus)
+  g        <- gsub("^\\[|\\]$", "", genus)
+  if (abbreviate_genus && has_epi) g <- paste0(substr(g, 1, 1), ".")
+  if (bracket) { add("[", FALSE); add(g, TRUE); add("]", FALSE) } else add(g, TRUE)
+  if (has_epi) {
+    add(" ", FALSE); add(rest[1], TRUE); rest <- rest[-1]
+    if (length(rest) >= 2 && rest[1] %in% c("subsp.", "subsp")) {
+      add(" subsp. ", FALSE); add(rest[2], TRUE); rest <- rest[-(1:2)]
+    }
+  }
+  if (length(rest)) add(paste0(" ", paste(rest, collapse = " ")), FALSE)   # sp., strain: upright
+  list(text = txt, italic = it)
+}
+
+# One plotmath call: taxon (mixed italic/upright) + " | " + compound (upright)
+feature_label_call <- function(species, compound, abbreviate_genus = FALSE, max_chars = 40) {
+  s <- taxon_segments(species, abbreviate_genus)
+  comp <- if (nchar(compound) > max_chars) paste0(substr(compound, 1, max_chars - 1), "\u2026") else compound
+  parts <- c(Map(function(t, i) if (i) call("italic", t) else t, s$text, s$italic),
+             list(paste0("  |  ", comp)))
+  Reduce(function(a, b) call("*", a, b), unname(parts))
+}
+
+# Plain-text version of the same label (CSV, checks)
+feature_label_text <- function(species, compound, abbreviate_genus = FALSE, max_chars = 40) {
+  s <- taxon_segments(species, abbreviate_genus)
+  comp <- if (nchar(compound) > max_chars) paste0(substr(compound, 1, max_chars - 1), "\u2026") else compound
+  paste0(paste(s$text, collapse = ""), "  |  ", comp)
+}
+
+# ── Two graphical settings: journal page (Overleaf) and screen (GitHub) ─────
+LOADING_STYLE <- list(
+  overleaf = list(base_size = 7, label_size = 6.8, abbreviate_genus = TRUE,  max_chars = 38,
+                  bar_width = 0.55, title = FALSE, subtitle = FALSE,
+                  width_mm = 180, row_mm = 4.2, extra_mm = 24),
+  github   = list(base_size = 11, label_size = 10, abbreviate_genus = FALSE, max_chars = 45,
+                  bar_width = 0.55, title = TRUE,  subtitle = TRUE,
+                  width_in = 13, row_in = 0.3, extra_in = 2.2, dpi = 110)
+)
+
+plot_loadings_factor <- function(fc, style, n = N_PLOT) {
   top <- drivers %>% filter(factor == fc, rank <= n)          # top n in each view
   top_feats <- unique(top$feature)
+
+  strip_lab <- setNames(c(
+    sprintf('atop(bold("Reconstruction contrast") ~ (hat(C) - C[start]), R^2 == "%.1f %%")', var_exp[fc, VIEW_TRAJ]),
+    sprintf('atop(bold("Residual contrast") ~ (hat(C) - C[ref]), R^2 == "%.1f %%")', var_exp[fc, VIEW_CNVRGNZ])),
+    c(VIEW_TRAJ, VIEW_CNVRGNZ))
 
   d <- tidyr::expand_grid(feature = top_feats, view = c(VIEW_TRAJ, VIEW_CNVRGNZ)) %>%
     left_join(weights_df %>% filter(factor == fc) %>% select(feature, view, weight),
               by = c("feature", "view")) %>%
-    left_join(weights_df %>% distinct(feature, label), by = "feature") %>%
-    mutate(is_top = paste(feature, view) %in% paste(top$feature, top$view),
-           view   = factor(view, levels = names(view_labels), labels = view_labels))
+    mutate(is_top = paste(feature, view) %in% paste(top$feature, top$view))
 
   # Row order, from bottom to top:
-  #   1. top trajectory features with a negative trajectory weight (blue, left panel)
-  #   2. features top only in the residual contrast view, ordered by their residual contrast
-  #      weight, so the middle of the right panel reads blue then red
-  #   3. top trajectory features with a positive trajectory weight (red, left panel)
+  #   1. top reconstruction-contrast features with a negative loading there
+  #   2. features top only in the residual contrast view, ordered by that loading
+  #   3. top reconstruction-contrast features with a positive loading there
   w_wide <- d %>%
-    select(feature, view, weight, is_top) %>%
-    mutate(view = ifelse(view == view_labels[[VIEW_TRAJ]], "traj", "conv")) %>%
+    mutate(view = ifelse(view == VIEW_TRAJ, "rec", "res")) %>%
     tidyr::pivot_wider(names_from = view, values_from = c(weight, is_top))
   ord <- w_wide %>%
-    mutate(block = case_when(is_top_traj & coalesce(weight_traj, 0) < 0 ~ 1L,
-                             !is_top_traj                               ~ 2L,
-                             TRUE                                       ~ 3L),
-           key   = ifelse(block == 2L, coalesce(weight_conv, 0), coalesce(weight_traj, 0))) %>%
+    mutate(block = case_when(is_top_rec & coalesce(weight_rec, 0) < 0 ~ 1L,
+                             !is_top_rec                              ~ 2L,
+                             TRUE                                     ~ 3L),
+           key   = ifelse(block == 2L, coalesce(weight_res, 0), coalesce(weight_rec, 0))) %>%
     arrange(block, key) %>%
     pull(feature)
-  d$feature <- factor(d$feature, levels = ord)
-  labs_y <- setNames(d$label, d$feature)
 
-  ggplot(d, aes(weight, feature)) +
-    geom_vline(xintercept = 0, colour = "grey60") +
-    geom_col(aes(fill = weight > 0, alpha = is_top), na.rm = TRUE) +
-    geom_point(data = filter(d, is.na(weight)), aes(x = 0), shape = 4, colour = "grey40") +
-    facet_grid(. ~ view) +
-    scale_y_discrete(labels = labs_y) +
+  lab_info <- weights_df %>% distinct(feature, taxon_id, kegg_id, species, compound) %>%
+    filter(feature %in% ord)
+  lab_info <- lab_info[match(ord, lab_info$feature), ]
+  labs_y <- as.expression(Map(feature_label_call,
+                              coalesce(lab_info$species, lab_info$taxon_id),
+                              coalesce(lab_info$compound, lab_info$kegg_id),
+                              style$abbreviate_genus, style$max_chars))
+  names(labs_y) <- ord
+
+  d <- d %>% mutate(feature = factor(feature, levels = ord),
+                    view    = factor(strip_lab[view], levels = strip_lab))
+
+  p <- ggplot(d, aes(weight, feature)) +
+    geom_vline(xintercept = 0, colour = "grey60", linewidth = 0.3) +
+    geom_col(aes(fill = weight > 0, alpha = is_top), width = style$bar_width, na.rm = TRUE) +
+    geom_point(data = filter(d, is.na(weight)), aes(x = 0), shape = 4,
+               size = style$base_size / 5, colour = "grey40") +
+    facet_grid(. ~ view, labeller = label_parsed) +
+    scale_y_discrete(labels = function(b) labs_y[b]) +
     scale_fill_manual(values = c(`TRUE` = "#B2182B", `FALSE` = "#2166AC"), guide = "none") +
-    scale_alpha_manual(values = c(`TRUE` = 1, `FALSE` = 0.35),
-                       labels = c(`TRUE` = sprintf("top %d in this view", n),
-                                  `FALSE` = "outside top in this view"),
+    scale_alpha_manual(values = c(`TRUE` = 1, `FALSE` = 0.35), breaks = c(TRUE, FALSE),
+                       labels = c(`TRUE` = sprintf("Among the %d largest |loadings| in this view", n),
+                                  `FALSE` = "Outside them in this view"),
                        name = NULL) +
-    labs(title = sprintf("%s (%s) — R² trajectory %.1f %%, convergence %.1f %%",
-                         fc, factor_classes[[fc]],
-                         var_exp[fc, VIEW_TRAJ], var_exp[fc, VIEW_CNVRGNZ]),
-         subtitle = "× = feature not among the 10,000 kept in that view",
-         x = "Weight (views scaled to unit SD)", y = NULL) +
-    theme_bw(base_size = 10) +
-    theme(legend.position = "bottom")
+    guides(alpha = guide_legend(override.aes = list(fill = "grey35"))) +
+    labs(x = "Loading (views scaled to unit variance)", y = NULL) +
+    theme_bw(base_size = style$base_size) +
+    theme(legend.position = "bottom",
+          legend.margin = margin(0, 0, 0, 0),
+          legend.key.size = unit(style$base_size * 0.45, "mm"),
+          axis.text.y = element_text(size = style$label_size, colour = "black"),
+          axis.text.x = element_text(size = style$base_size, colour = "black"),
+          strip.text = element_text(size = style$base_size + 0.5),
+          strip.background = element_rect(fill = "grey95", colour = "grey60"),
+          panel.grid.major.y = element_blank(),
+          panel.grid.minor = element_blank(),
+          plot.margin = margin(2, 4, 2, 2))
+  if (style$title)
+    p <- p + labs(title = sprintf("%s (%s)", sub("^Factor", "Factor ", fc), gsub("_", "-", factor_classes[[fc]])))
+  if (style$subtitle)
+    p <- p + labs(subtitle = "\u00d7 = pair not among the 10,000 retained in that view")
+  attr(p, "n_rows") <- length(ord)
+  p
 }
 
-loading_plots <- setNames(lapply(FACTOR_NAMES, plot_loadings_factor), FACTOR_NAMES)
-for (p in loading_plots) print(p)
+# One figure per factor, both settings
+loading_plots_github   <- setNames(lapply(FACTOR_NAMES, plot_loadings_factor,
+                                          style = LOADING_STYLE$github),   FACTOR_NAMES)
+loading_plots_overleaf <- setNames(lapply(FACTOR_NAMES, plot_loadings_factor,
+                                          style = LOADING_STYLE$overleaf), FACTOR_NAMES)
+
+# GitHub: one height for all figures (the tallest), so the chunk below can set it
+GH <- LOADING_STYLE$github
+GH_FIG_HEIGHT <- GH$extra_in + GH$row_in * max(sapply(loading_plots_github, attr, "n_rows"))
 ```
 
-![](02_factors_routes_mofa_final_edited_files/figure-commonmark/loadings-plot-1.png)
-
-![](02_factors_routes_mofa_final_edited_files/figure-commonmark/loadings-plot-2.png)
-
-![](02_factors_routes_mofa_final_edited_files/figure-commonmark/loadings-plot-3.png)
-
-![](02_factors_routes_mofa_final_edited_files/figure-commonmark/loadings-plot-4.png)
-
-![](02_factors_routes_mofa_final_edited_files/figure-commonmark/loadings-plot-5.png)
+#### For GitHub
 
 ``` r
-pdf(paste0(OUT_PREFIX, "_loadings_by_factor_both_views.pdf"), width = 13, height = 8)
-for (p in loading_plots) print(p)
-invisible(dev.off())
+for (p in loading_plots_github) print(p)
 ```
+
+![](figures/github/6_2_factors_routes_mofa-loadings-plot-1.png)
+
+![](figures/github/6_2_factors_routes_mofa-loadings-plot-2.png)
+
+![](figures/github/6_2_factors_routes_mofa-loadings-plot-3.png)
+
+![](figures/github/6_2_factors_routes_mofa-loadings-plot-4.png)
+
+![](figures/github/6_2_factors_routes_mofa-loadings-plot-5.png)
+
+#### For Overleaf (supplementary figures)
+
+``` r
+OL <- LOADING_STYLE$overleaf
+pdf_device <- if (capabilities("cairo")) cairo_pdf else "pdf"   # cairo embeds fonts and Greek letters
+
+overleaf_files <- bind_rows(lapply(FACTOR_NAMES, function(fc) {
+  p      <- loading_plots_overleaf[[fc]]
+  h_mm   <- min(OL$extra_mm + OL$row_mm * attr(p, "n_rows"), FIG_H_MM)
+  stem   <- file.path(FIG_OVERLEAF_DIR, sprintf("mofa_loadings_%s", fshort(fc)))
+  ggsave(paste0(stem, ".pdf"), p, width = OL$width_mm, height = h_mm, units = "mm",
+         device = pdf_device)
+  ggsave(paste0(stem, ".png"), p, width = OL$width_mm, height = h_mm, units = "mm",
+         dpi = 300, bg = "white")
+  data.frame(factor = fc, pairs_shown = attr(p, "n_rows"),
+             width_mm = OL$width_mm, height_mm = round(h_mm, 1),
+             pdf = basename(paste0(stem, ".pdf")), png = basename(paste0(stem, ".png")))
+}))
+kable(overleaf_files, row.names = FALSE,
+      caption = sprintf("Files written to %s (run %s)", FIG_OVERLEAF_DIR, RUN_TAG_current))
+```
+
+| factor | pairs_shown | width_mm | height_mm | pdf | png |
+|:---|---:|---:|---:|:---|:---|
+| Factor1 | 30 | 180 | 150 | mofa_loadings_F1.pdf | mofa_loadings_F1.png |
+| Factor2 | 30 | 180 | 150 | mofa_loadings_F2.pdf | mofa_loadings_F2.png |
+| Factor3 | 30 | 180 | 150 | mofa_loadings_F3.pdf | mofa_loadings_F3.png |
+| Factor4 | 30 | 180 | 150 | mofa_loadings_F4.pdf | mofa_loadings_F4.png |
+| Factor5 | 30 | 180 | 150 | mofa_loadings_F5.pdf | mofa_loadings_F5.png |
+
+Files written to /home/maria/fresh_clone/l1_docs/figures/overleaf (run
+22Oct2026)
+
+``` r
+# LaTeX: one figure supplement per factor, to \input inside the figure environment
+# of the main figure (eLife template, \figsupp as in fig:mofadiabloViewtrajRR).
+figsupp_tex <- unlist(lapply(FACTOR_NAMES, function(fc) {
+  k <- sub("^Factor", "", fc)
+  short <- sprintf("\\textbf{Loadings of factor~%s in the two views.}", k)
+  long  <- paste0(short,
+    sprintf(" Taxon--metabolite pairs among the %d largest absolute loadings of factor~%s ", N_PLOT, k),
+    "in either view, shown in both views (left: reconstruction contrast, $\\hat{C}-C_{\\mathrm{start}}$; ",
+    "right: residual contrast, $\\hat{C}-C_{\\mathrm{ref}}$). ",
+    "Faded bars: pairs selected in the other view only; $\\times$: pair not retained in that view. ",
+    "Red, positive loading; blue, negative loading. $R^2$: variance explained by the factor in each view.")
+  sprintf("\\figsupp[%s]{%s}{\\includegraphics[width=\\linewidth]{mofa_loadings_%s.pdf}}\\label{figsupp:mofa-loadings-%s}",
+          short, long, fshort(fc), fshort(fc))
+}))
+writeLines(figsupp_tex, file.path(TEX_DIR, "mofa_loadings_figsupp.tex"))
+cat(figsupp_tex, sep = "\n")
+```
+
+    \figsupp[\textbf{Loadings of factor~1 in the two views.}]{\textbf{Loadings of factor~1 in the two views.} Taxon--metabolite pairs among the 15 largest absolute loadings of factor~1 in either view, shown in both views (left: reconstruction contrast, $\hat{C}-C_{\mathrm{start}}$; right: residual contrast, $\hat{C}-C_{\mathrm{ref}}$). Faded bars: pairs selected in the other view only; $\times$: pair not retained in that view. Red, positive loading; blue, negative loading. $R^2$: variance explained by the factor in each view.}{\includegraphics[width=\linewidth]{mofa_loadings_F1.pdf}}\label{figsupp:mofa-loadings-F1}
+    \figsupp[\textbf{Loadings of factor~2 in the two views.}]{\textbf{Loadings of factor~2 in the two views.} Taxon--metabolite pairs among the 15 largest absolute loadings of factor~2 in either view, shown in both views (left: reconstruction contrast, $\hat{C}-C_{\mathrm{start}}$; right: residual contrast, $\hat{C}-C_{\mathrm{ref}}$). Faded bars: pairs selected in the other view only; $\times$: pair not retained in that view. Red, positive loading; blue, negative loading. $R^2$: variance explained by the factor in each view.}{\includegraphics[width=\linewidth]{mofa_loadings_F2.pdf}}\label{figsupp:mofa-loadings-F2}
+    \figsupp[\textbf{Loadings of factor~3 in the two views.}]{\textbf{Loadings of factor~3 in the two views.} Taxon--metabolite pairs among the 15 largest absolute loadings of factor~3 in either view, shown in both views (left: reconstruction contrast, $\hat{C}-C_{\mathrm{start}}$; right: residual contrast, $\hat{C}-C_{\mathrm{ref}}$). Faded bars: pairs selected in the other view only; $\times$: pair not retained in that view. Red, positive loading; blue, negative loading. $R^2$: variance explained by the factor in each view.}{\includegraphics[width=\linewidth]{mofa_loadings_F3.pdf}}\label{figsupp:mofa-loadings-F3}
+    \figsupp[\textbf{Loadings of factor~4 in the two views.}]{\textbf{Loadings of factor~4 in the two views.} Taxon--metabolite pairs among the 15 largest absolute loadings of factor~4 in either view, shown in both views (left: reconstruction contrast, $\hat{C}-C_{\mathrm{start}}$; right: residual contrast, $\hat{C}-C_{\mathrm{ref}}$). Faded bars: pairs selected in the other view only; $\times$: pair not retained in that view. Red, positive loading; blue, negative loading. $R^2$: variance explained by the factor in each view.}{\includegraphics[width=\linewidth]{mofa_loadings_F4.pdf}}\label{figsupp:mofa-loadings-F4}
+    \figsupp[\textbf{Loadings of factor~5 in the two views.}]{\textbf{Loadings of factor~5 in the two views.} Taxon--metabolite pairs among the 15 largest absolute loadings of factor~5 in either view, shown in both views (left: reconstruction contrast, $\hat{C}-C_{\mathrm{start}}$; right: residual contrast, $\hat{C}-C_{\mathrm{ref}}$). Faded bars: pairs selected in the other view only; $\times$: pair not retained in that view. Red, positive loading; blue, negative loading. $R^2$: variance explained by the factor in each view.}{\includegraphics[width=\linewidth]{mofa_loadings_F5.pdf}}\label{figsupp:mofa-loadings-F5}
 
 ## Routes
 
@@ -764,7 +964,7 @@ ggplot(umap_df, aes(UMAP1, UMAP2, colour = route, shape = CRC_stage)) +
   theme_classic(base_size = 9)
 ```
 
-![](02_factors_routes_mofa_final_edited_files/figure-commonmark/umap-1.png)
+![](figures/github/6_2_factors_routes_mofa-umap-1.png)
 
 ### Choice of the number of routes
 
@@ -802,9 +1002,9 @@ merge heights
 
 Three-block sparse multiblock discriminant analysis (DIABLO,
 `mixOmics::block.splsda()`) uses reconstruction routes as the outcome,
-with trajectory, convergence and clinical/individual metadata blocks.
-Routes containing only one reconstruction are excluded. The analysis is
-descriptive and provides panel C of the driver figures.
+with reconstruction contrast, residual contrast and clinical/individual
+metadata blocks. Routes containing only one reconstruction are excluded.
+The analysis is descriptive and provides panel C of the driver figures.
 
 ``` r
 LOAD_NCOMP  <- 2          # components per model
@@ -821,7 +1021,12 @@ readable <- function(f) {
          trunc_lab(coalesce(lab_map$compound[i], lab_map$kegg_id[i]), 30))
 }
 
-# Blocks: trajectories × features, one per view
+# Blocks: trajectories × features, one per view. The block keys stay
+# "trajectory" and "convergence" because document 03 reads them in strip_df;
+# BLOCK_LABELS gives their display names in tables and CSV files.
+BLOCK_LABELS <- c(trajectory  = "Reconstruction contrast",
+                  convergence = "Residual contrast",
+                  clinical    = "Clinical")
 X_all <- list(trajectory  = t(views_scaled[[VIEW_TRAJ]])[samples, ],
               convergence = t(views_scaled[[VIEW_CNVRGNZ]])[samples, ])
 X_all <- lapply(X_all, function(m) { colnames(m) <- make.unique(readable(colnames(m))); m })
@@ -875,7 +1080,8 @@ diablo3_tab <- bind_rows(lapply(names(X3), function(block) bind_rows(lapply(seq_
   data.frame(block = block, component = comp, feature = rownames(sv),
              loading = sv$value.var, top_group = rownames(smr)[apply(smr, 2, which.max)])
 }))))
-write.csv(diablo3_tab, paste0(CSV_PREFIX, "_diablo3_routes_selected.csv"), row.names = FALSE)
+write.csv(diablo3_tab %>% mutate(block = unname(BLOCK_LABELS[block])),
+          paste0(CSV_PREFIX, "_diablo3_routes_selected.csv"), row.names = FALSE)
 
 cat(sprintf("Routes used: %s (removed: %s); clinical variables: %d\n",
             paste(levels(y3), collapse = ", "),
@@ -951,24 +1157,25 @@ strip_df <- strip_df %>%
   mutate(key   = factor(paste(block, feature, sep = "___"), levels = ord$key),
          block = factor(block, levels = names(X3)))
 
-kable(strip_df %>% count(block, component, selected),
+kable(strip_df %>% count(block, component, selected) %>%
+        mutate(block = unname(BLOCK_LABELS[as.character(block)])),
       caption = "Variables in the DIABLO strips, per block and component")
 ```
 
-| block       | component | selected |   n |
-|:------------|----------:|:---------|----:|
-| trajectory  |         1 | FALSE    |  10 |
-| trajectory  |         1 | TRUE     |  10 |
-| trajectory  |         2 | FALSE    |  10 |
-| trajectory  |         2 | TRUE     |  10 |
-| convergence |         1 | FALSE    |  10 |
-| convergence |         1 | TRUE     |  10 |
-| convergence |         2 | FALSE    |  10 |
-| convergence |         2 | TRUE     |  10 |
-| clinical    |         1 | FALSE    |   3 |
-| clinical    |         1 | TRUE     |  10 |
-| clinical    |         2 | FALSE    |   3 |
-| clinical    |         2 | TRUE     |  10 |
+| block                   | component | selected |   n |
+|:------------------------|----------:|:---------|----:|
+| Reconstruction contrast |         1 | FALSE    |  10 |
+| Reconstruction contrast |         1 | TRUE     |  10 |
+| Reconstruction contrast |         2 | FALSE    |  10 |
+| Reconstruction contrast |         2 | TRUE     |  10 |
+| Residual contrast       |         1 | FALSE    |  10 |
+| Residual contrast       |         1 | TRUE     |  10 |
+| Residual contrast       |         2 | FALSE    |  10 |
+| Residual contrast       |         2 | TRUE     |  10 |
+| Clinical                |         1 | FALSE    |   3 |
+| Clinical                |         1 | TRUE     |  10 |
+| Clinical                |         2 | FALSE    |   3 |
+| Clinical                |         2 | TRUE     |  10 |
 
 Variables in the DIABLO strips, per block and component
 
@@ -1258,29 +1465,29 @@ cat(sprintf("mixOmics %s, block.splsda(); outcome: routes with >= %d trajectorie
     mixOmics 6.37.0, block.splsda(); outcome: routes with >= 2 trajectories (5 routes, 30 trajectories)
 
 ``` r
-cat(sprintf("Blocks: %s (variables: %s)\n", paste(names(X3), collapse = ", "),
+cat(sprintf("Blocks: %s (variables: %s)\n", paste(BLOCK_LABELS[names(X3)], collapse = ", "),
             paste(sapply(X3, ncol), collapse = ", ")))
 ```
 
-    Blocks: trajectory, convergence, clinical (variables: 10000, 10000, 17)
+    Blocks: Reconstruction contrast, Residual contrast, Clinical (variables: 10000, 10000, 17)
 
 ``` r
-cat("Design matrix:\n"); print(design3)
+cat("Design matrix:\n"); print(`dimnames<-`(design3, list(BLOCK_LABELS[rownames(design3)], BLOCK_LABELS[colnames(design3)])))
 ```
 
     Design matrix:
 
-                trajectory convergence clinical
-    trajectory         0.0         0.1      0.1
-    convergence        0.1         0.0      0.1
-    clinical           0.1         0.1      0.0
+                            Reconstruction contrast Residual contrast Clinical
+    Reconstruction contrast                     0.0               0.1      0.1
+    Residual contrast                           0.1               0.0      0.1
+    Clinical                                    0.1               0.1      0.0
 
 ``` r
-cat(sprintf("Components: %d; keepX per component: trajectory %d, convergence %d, clinical %d; max.iter 1000\n",
+cat(sprintf("Components: %d; keepX per component: reconstruction contrast %d, residual contrast %d, clinical %d; max.iter 1000\n",
             LOAD_NCOMP, LOAD_KEEPX, LOAD_KEEPX, min(KEEP_CLIN, ncol(X3$clinical))))
 ```
 
-    Components: 2; keepX per component: trajectory 20, convergence 20, clinical 10; max.iter 1000
+    Components: 2; keepX per component: reconstruction contrast 20, residual contrast 20, clinical 10; max.iter 1000
 
 ``` r
 cat("No tuning (keepX fixed) and no resampling (no tune()/perf()): the analysis is descriptive.\n")
@@ -1326,36 +1533,37 @@ sessionInfo()
     [16] MOFA2_1.23.1         
 
     loaded via a namespace (and not attached):
-     [1] tidyselect_1.2.1      farver_2.1.2          filelock_1.0.3       
-     [4] S7_0.2.2              fastmap_1.2.0         digest_0.6.39        
-     [7] lifecycle_1.0.5       magrittr_2.0.5        compiler_4.6.2       
-    [10] rlang_1.3.0           tools_4.6.2           igraph_2.3.3         
-    [13] yaml_2.3.12           corrplot_0.95         labeling_0.4.3       
-    [16] askpass_1.2.1         S4Arrays_1.13.0       rARPACK_0.11-0       
-    [19] bit_4.6.0             reticulate_1.46.0     DelayedArray_0.39.3  
-    [22] plyr_1.8.9            abind_1.4-8           BiocParallel_1.47.0  
-    [25] HDF5Array_1.41.0      Rtsne_0.17            withr_3.0.3          
-    [28] purrr_1.2.2           BiocGenerics_0.59.10  stats4_4.6.2         
-    [31] colorspace_2.1-3      Rhdf5lib_2.1.0        scales_1.4.0         
-    [34] iterators_1.0.14      cli_3.6.6             ellipse_0.5.0        
-    [37] rmarkdown_2.31        crayon_1.5.3          generics_0.1.4       
-    [40] otel_0.2.0            rstudioapi_0.19.0     RSpectra_0.16-2      
-    [43] tzdb_0.5.0            reshape2_1.4.5        rjson_0.2.23         
-    [46] rhdf5_2.57.3          stringr_1.6.0         parallel_4.6.2       
-    [49] XVector_0.53.0        matrixStats_1.5.0     basilisk_1.25.0      
-    [52] vctrs_0.7.3           Matrix_1.7-6          jsonlite_2.0.0       
-    [55] dir.expiry_1.21.0     hms_1.1.4             IRanges_2.47.2       
-    [58] GetoptLong_1.1.1      S4Vectors_0.51.6      bit64_4.8.2          
-    [61] clue_0.3-68           h5mread_1.5.0         foreach_1.5.2        
-    [64] glue_1.8.1            codetools_0.2-20      cowplot_1.2.0        
-    [67] uwot_0.2.4            shape_1.4.6.1         stringi_1.8.7        
-    [70] gtable_0.3.6          pillar_1.11.1         htmltools_0.5.9      
-    [73] rhdf5filters_1.25.3   openssl_2.4.2         R6_2.6.1             
-    [76] doParallel_1.0.17     vroom_1.7.1           evaluate_1.0.5       
-    [79] png_0.1-9             pheatmap_1.0.13       corpcor_1.6.10       
-    [82] Rcpp_1.1.2            gridExtra_2.3.1       SparseArray_1.13.2   
-    [85] xfun_0.60             MatrixGenerics_1.25.0 forcats_1.0.1        
-    [88] pkgconfig_2.0.3       GlobalOptions_0.1.4  
+     [1] gridExtra_2.3.1       rlang_1.3.0           magrittr_2.0.5       
+     [4] clue_0.3-68           GetoptLong_1.1.1      otel_0.2.0           
+     [7] matrixStats_1.5.0     compiler_4.6.2        dir.expiry_1.21.0    
+    [10] png_0.1-9             systemfonts_1.3.2     vctrs_0.7.3          
+    [13] reshape2_1.4.5        stringr_1.6.0         pkgconfig_2.0.3      
+    [16] shape_1.4.6.1         crayon_1.5.3          fastmap_1.2.0        
+    [19] XVector_0.53.0        labeling_0.4.3        rmarkdown_2.31       
+    [22] tzdb_0.5.0            ragg_1.5.2            purrr_1.2.2          
+    [25] bit_4.6.0             xfun_0.60             jsonlite_2.0.0       
+    [28] rhdf5filters_1.25.3   DelayedArray_0.39.3   Rhdf5lib_2.1.0       
+    [31] BiocParallel_1.47.0   parallel_4.6.2        R6_2.6.1             
+    [34] stringi_1.8.7         reticulate_1.46.0     Rcpp_1.1.2           
+    [37] iterators_1.0.14      IRanges_2.47.2        Matrix_1.7-6         
+    [40] igraph_2.3.3          tidyselect_1.2.1      rstudioapi_0.19.0    
+    [43] abind_1.4-8           yaml_2.3.12           doParallel_1.0.17    
+    [46] codetools_0.2-20      plyr_1.8.9            withr_3.0.3          
+    [49] rARPACK_0.11-0        S7_0.2.2              askpass_1.2.1        
+    [52] evaluate_1.0.5        Rtsne_0.17            pillar_1.11.1        
+    [55] filelock_1.0.3        MatrixGenerics_1.25.0 corrplot_0.95        
+    [58] foreach_1.5.2         stats4_4.6.2          ellipse_0.5.0        
+    [61] generics_0.1.4        vroom_1.7.1           S4Vectors_0.51.6     
+    [64] hms_1.1.4             scales_1.4.0          glue_1.8.1           
+    [67] pheatmap_1.0.13       tools_4.6.2           RSpectra_0.16-2      
+    [70] forcats_1.0.1         cowplot_1.2.0         rhdf5_2.57.3         
+    [73] colorspace_2.1-3      basilisk_1.25.0       HDF5Array_1.41.0     
+    [76] cli_3.6.6             textshaping_1.0.5     S4Arrays_1.13.0      
+    [79] corpcor_1.6.10        uwot_0.2.4            gtable_0.3.6         
+    [82] digest_0.6.39         BiocGenerics_0.59.10  SparseArray_1.13.2   
+    [85] rjson_0.2.23          farver_2.1.2          htmltools_0.5.9      
+    [88] lifecycle_1.0.5       h5mread_1.5.0         GlobalOptions_0.1.4  
+    [91] openssl_2.4.2         bit64_4.8.2          
 
 # References
 
