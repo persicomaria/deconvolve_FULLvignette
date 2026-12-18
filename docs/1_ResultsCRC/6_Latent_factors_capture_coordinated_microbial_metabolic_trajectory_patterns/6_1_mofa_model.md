@@ -1,4 +1,4 @@
-# Cohort level: multi-omics factor analysis (1/2) — deriving the model
+# Cohort level: multi-omics factor analysis (1/3) — deriving the model
 
 
 - [Purpose](#purpose)
@@ -34,8 +34,8 @@
 > (*ref*). For each healthy individual, we keep the trajectory to its
 > best-matching patient (the *attractor*) and ask: **which
 > metabolite–bacterium combinations vary together across these
-> trajectories?** MOFA (**mofa2?**) is used to find a small number of
-> latent factors that summarise this variation.
+> trajectories?** MOFA (Argelaguet et al. 2020) is used to find a small
+> number of latent factors that summarise this variation.
 >
 > This document derives and **locks** the MOFA model. The companion
 > document `02_mofa_results.qmd` loads the locked model and produces the
@@ -45,23 +45,27 @@
 
 ``` mermaid
 flowchart TD
-    A["Deconvolution results<br>dcvltn_reverseB_hea#42;_pat#42;.rda"]
+    A["Approximation errors, all pairs<br>pred_err_matrix (shared with<br>the other chapters)"]
+    A2["Deconvolution results of the<br>best pairs<br>dcvltn_reverseB_hea#42;_pat#42;.rda"]
     B["Best attractor per healthy individual<br>(lowest prediction error)"]
     C["Difference vectors per pair<br>hat − start, ref − start, hat − ref"]
     D["View matrices<br>filtering + scaling"]
     E["Configuration screen<br>(which two views)"]
     F["Number of factors × seeds grid"]
-    G["Locked model bundle<br>mofa_lock_RUN_TAG.rds"]
+    G["Locked model bundle<br>mofa_lock.rds"]
     H["02_mofa_results.qmd<br>figures and interpretation"]
 
     A --> B --> C --> D --> E --> F --> G --> H
+    A2 --> C
 ```
 
 # Inputs
 
 | Input | File / object | Description |
 |----|----|----|
-| Deconvolution results | `data/dcvltn_results_2Oct2026/dcvltn_reverseB_hea*_pat*.rda` | One object `res` per healthy–patient pair, with `predErr`, `C_Hat`, `C_Start`, `C_Ref` (compounds × bacteria) and `wRef`, `wStart` |
+| Approximation errors | `data/pairwise_reconstruction_errors_and_distances.rdata`: `pred_err_matrix` | 32 healthy × 22 CRC matrix of `predErr`, the same object that the other chapters read; the best pair of each healthy individual is selected from it |
+| Deconvolution results | `data/optimal_traj_dcvltn_res/dcvltn_reverseB_hea*_pat*.rda` (the 32 best pairs) | One object `res` per healthy–patient pair, with `C_Hat`, `C_Start`, `C_Ref` (compounds × bacteria) and `wRef`, `wStart` |
+| Check of the selection | `data/optimal_traj_dcvltn_res/optimal_pairs_manifest.csv` | `hea`, `pat`, `predErr` of each best pair; Step 1 stops if the selection differs from it |
 | Vectorisation | `src/vectorise_smat.R` | Turns a compounds × bacteria matrix into named features `dGRNLR_<KEGG>_<taxon>` |
 | View construction and MOFA training | `src/mofa_dGRNLR_view_selection_v14.R` | Filtering, training and evaluation of view configurations |
 
@@ -69,26 +73,27 @@ flowchart TD
 
 | Output | Type | Description |
 |----|----|----|
-| `mofa_runs_<RUN_TAG>/*.rds` | cache | Results of every expensive step (reloaded on later renders) |
-| `mofa_runs_<RUN_TAG>/*.hdf5` | MOFA models | One file per trained model |
-| `mofa_config_screen_<RUN_TAG>.csv` | table | Comparison of the view configurations |
-| `mofa_nf_seed_grid_<RUN_TAG>.csv` | table | Number-of-factors × seeds summary |
-| `mofa_lock_<RUN_TAG>.rds` | bundle | Final model + training data + pairs + weight differences (reconstruction contrast, residual contrast, baseline) + bacterium roles + manifest, read by document 2 |
+| `mofa_runs/*.rds` | cache | Results of every expensive step (reloaded on later renders) |
+| `mofa_runs/*.hdf5` | MOFA models | One file per trained model |
+| `mofa_config_screen.csv` | table | Comparison of the view configurations |
+| `mofa_nf_seed_grid.csv` | table | Number-of-factors × seeds summary |
+| `mofa_lock.rds` | bundle | Final model + training data + pairs + weight differences (reconstruction contrast, residual contrast, baseline) + bacterium roles + manifest, read by document 2 |
 
 # Assumptions
 
 > [!NOTE]
 >
-> - The results of the 32 best pairs are in
->   `data/optimal_traj_dcvltn_res/` (part of the repository). The
->   results of all 704 healthy–CRC pairs
->   (`data/dcvltn_results_2Oct2026/`, from Zenodo) are needed only if
->   the pair selection of Step 1 is not cached; they are then downloaded
->   automatically by `src/download_dcvltn_results.R`.
+> - `pairwise_reconstruction_errors_and_distances.rdata` is written by
+>   the first document of the series (reference selection and
+>   reconstruction performance) and must exist in `data/`. The results
+>   of the 32 best pairs are in `data/optimal_traj_dcvltn_res/`. Both
+>   are stored with Git LFS: after cloning, run `git lfs pull`. The
+>   results of all 704 healthy–CRC pairs are not read by this document.
 > - A Python environment with `mofapy2` is available (path set in the
 >   setup chunk) — needed only when models are (re)trained.
-> - Expensive steps are cached in `run_dir`. Deleting a cache file, or
->   changing `RUN_TAG`, makes the corresponding step run again.
+> - Expensive steps are cached in `run_dir`. Deleting a cache file (or
+>   the whole folder `data/mofa_runs/`) makes the corresponding step run
+>   again.
 
 # Methodological decisions
 
@@ -165,24 +170,21 @@ PROJECT_ROOT <- find_project_root(get_script_dir())
 cat("Project root:", PROJECT_ROOT, "\n")
 ```
 
-    Project root: /home/maria/fresh_clone 
+    Project root: C:/deconvolve_FULLvignette-main 
 
 ``` r
 SRC_DIR      <- file.path(PROJECT_ROOT, "src")
 DATA_DIR     <- file.path(PROJECT_ROOT, "data")
-# Deconvolution results. All 704 pairs (Zenodo) are needed only to select the best
-# pair per healthy individual (Step 1, cached); every later step reads only the 32
-# best pairs, which are in the repository.
-RES_DIR_ALL  <- file.path(DATA_DIR, "dcvltn_results_2Oct2026")   # all pairs (Zenodo)
-RES_DIR_OPT  <- file.path(DATA_DIR, "optimal_traj_dcvltn_res")   # 32 best pairs (repository)
-RES_DIR      <- if (dir.exists(RES_DIR_ALL)) RES_DIR_ALL else RES_DIR_OPT
+# Approximation errors of all pairs: the object read by every chapter of the series
+PRED_ERR_FILE <- file.path(DATA_DIR, "pairwise_reconstruction_errors_and_distances.rdata")
+# Deconvolution results of the 32 best pairs (the only ones read below)
+RES_DIR      <- file.path(DATA_DIR, "optimal_traj_dcvltn_res")
+MANIFEST     <- file.path(RES_DIR, "optimal_pairs_manifest.csv")
 FIG_DIR      <- file.path(PROJECT_ROOT, "figures")
 
 # ── Run identity ─────────────────────────────────────────────────────────────
-# Every cache and output file carries RUN_TAG; change it to start a fresh run
-#RUN_TAG <- "3Oct2026"
-RUN_TAG <- "5Oct2026"   # must match the run whose caches exist (and document 2)
-run_dir <- file.path(DATA_DIR, paste0("mofa_runs_", RUN_TAG))
+# Caches of the expensive steps; delete this folder (or one file in it) to start a fresh run
+run_dir <- file.path(DATA_DIR, "mofa_runs")
 dir.create(run_dir, showWarnings = FALSE, recursive = TRUE)
 
 # ── Analysis parameters ──────────────────────────────────────────────────────
@@ -210,7 +212,7 @@ source(file.path(SRC_DIR, "mofa_dGRNLR_view_selection_v14.R"))
 
 # Run a step once, then reload its result from disk on every later render
 run_or_load <- function(name, compute, force = FALSE) {
-  f <- file.path(run_dir, paste0(name, "_", RUN_TAG, ".rds"))
+  f <- file.path(run_dir, paste0(name, ".rds"))
   if (!force && file.exists(f)) {
     message(sprintf("[%s] loading cached result from %s", name, f))
     return(readRDS(f))
@@ -222,12 +224,19 @@ run_or_load <- function(name, compute, force = FALSE) {
 }
 
 # Is a step already cached? (used to skip loading raw files when not needed)
-is_cached <- function(name) file.exists(file.path(run_dir, paste0(name, "_", RUN_TAG, ".rds")))
+is_cached <- function(name) file.exists(file.path(run_dir, paste0(name, ".rds")))
 
 # Load the result object of one pair, whatever name it was saved under
 load_pair_result <- function(pair, dir = RES_DIR) {
+  f <- file.path(dir, paste0("dcvltn_reverseB_", pair, ".rda"))
+  if (!file.exists(f)) stop("Result file not found: ", f, call. = FALSE)
+  # A Git LFS pointer (a ~130-byte text file) is what a clone without
+  # `git lfs pull`, or a ZIP download from GitHub, contains instead of the data
+  if (file.size(f) < 1024 && any(grepl("git-lfs", readLines(f, n = 1, warn = FALSE))))
+    stop(f, " is a Git LFS pointer, not the data. Run `git lfs pull` in the repository.",
+         call. = FALSE)
   e  <- new.env(parent = emptyenv())
-  nm <- load(file.path(dir, paste0("dcvltn_reverseB_", pair, ".rda")), envir = e)
+  nm <- load(f, envir = e)
   e[[if ("res" %in% nm) "res" else nm[1]]]
 }
 
@@ -242,28 +251,32 @@ best_factor_match <- function(Z_ref, Z_other) {
 ## Step 1 — Best attractor for each healthy individual
 
 The prediction error of every healthy–patient deconvolution is read from
-the result files (once; then cached), and each healthy individual is
-paired with the patient that reproduces it best.
+`pred_err_matrix`, the same object used by the other chapters, and each
+healthy individual is paired with the patient that reproduces it best.
+The selection is then checked against the manifest of the best pairs.
 
 ``` r
-pairs <- run_or_load("predErr_pairs", function() {
-  # Selecting the best pair needs the results of ALL pairs: download them if absent
-  if (!dir.exists(RES_DIR_ALL)) {
-    source(file.path(SRC_DIR, "download_dcvltn_results.R"))
-    download_dcvltn_results(DATA_DIR)
-  }
-  files <- list.files(RES_DIR_ALL, pattern = "^dcvltn_reverseB_hea\\d+_pat\\d+\\.rda$")
-  ids   <- sub("^dcvltn_reverseB_(hea\\d+_pat\\d+)\\.rda$", "\\1", files)
-  data.frame(
-    hea     = sub("_pat\\d+$", "", ids),
-    pat     = sub("^hea\\d+_", "", ids),
-    predErr = vapply(ids, function(p) {
-      v <- load_pair_result(p, dir = RES_DIR_ALL)$predErr
-      if (is.null(v)) NA_real_ else v
-    }, numeric(1)),
-    row.names = NULL
-  )
-})
+# Healthy x CRC matrix of approximation errors, as saved by the first document of
+# the series. Quick to read, so it is not cached.
+stopifnot("pairwise_reconstruction_errors_and_distances.rdata not found in data/: render the first document of the series" =
+            file.exists(PRED_ERR_FILE))
+if (file.size(PRED_ERR_FILE) < 1024 && any(grepl("git-lfs", readLines(PRED_ERR_FILE, n = 1, warn = FALSE))))
+  stop(PRED_ERR_FILE, " is a Git LFS pointer, not the data. Run `git lfs pull` in the repository.",
+       call. = FALSE)
+e_err <- new.env(parent = emptyenv())
+load(PRED_ERR_FILE, envir = e_err)
+pred_err_matrix <- e_err$pred_err_matrix
+stopifnot(is.matrix(pred_err_matrix), !anyNA(pred_err_matrix), nrow(pred_err_matrix) > 0)
+
+# Long table, one row per healthy-patient pair (columns of the matrix run in
+# order pat1, pat2, ..., so a tie is resolved by the first patient, as in the
+# other chapters)
+pairs <- data.frame(
+  hea     = rep(rownames(pred_err_matrix), times = ncol(pred_err_matrix)),
+  pat     = rep(colnames(pred_err_matrix), each  = nrow(pred_err_matrix)),
+  predErr = as.vector(pred_err_matrix),
+  row.names = NULL
+)
 
 # One attractor per healthy individual (lowest predErr; ties broken by order)
 best_per_hea <- pairs %>%
@@ -281,6 +294,16 @@ cat(sprintf("%d deconvolutions read; %d trajectories kept, landing on %d attract
     704 deconvolutions read; 32 trajectories kept, landing on 9 attractors
 
 ``` r
+# Check against the manifest that accompanies the result files of the best pairs:
+# same pairs, same prediction errors
+manifest <- read.csv(MANIFEST)
+chk <- merge(best_per_hea, manifest, by = "hea", suffixes = c("", "_manifest"))
+stopifnot("selection differs from optimal_pairs_manifest.csv" =
+            nrow(chk) == nrow(manifest) && nrow(chk) == nrow(best_per_hea) &&
+            all(chk$pat == chk$pat_manifest) &&
+            isTRUE(all.equal(chk$predErr, chk$predErr_manifest, tolerance = 1e-10)))
+# Every kept pair must have its result file
+stopifnot(all(file.exists(file.path(RES_DIR, paste0("dcvltn_reverseB_", indiStringPairs, ".rda")))))
 head(best_per_hea)
 ```
 
@@ -385,14 +408,13 @@ screen$comparison[, c("option", "total_r2", "view_redundancy_cor", "max_factor_c
 ```
 
                      option total_r2 view_redundancy_cor max_factor_cor
-    1 hat-start + ref-start 51.77006           0.9999772     0.04553942
-    2   hat-start + hat-ref 45.84041           0.7699451     0.04542866
-    3   hat-ref + ref-start 45.96236           0.7662126     0.04529518
+    1 hat-start + ref-start 51.77008           0.9999771     0.04556335
+    2   hat-start + hat-ref 45.84063           0.7699475     0.04547704
+    3   hat-ref + ref-start 45.96238           0.7662098     0.04532238
 
 ``` r
-RUN_TAG_current<-"22Oct2026"
 write.csv(screen$comparison,
-          file.path(DATA_DIR, paste0("mofa_config_screen_", RUN_TAG_current, ".csv")),
+          file.path(DATA_DIR, "mofa_config_screen.csv"),
           row.names = FALSE)
 
 # Factor agreement between the two configurations containing hat - ref
@@ -468,13 +490,13 @@ nf_summary
     # A tibble: 4 × 7
          nf total_r2_sd total_r2_mean max_factor_cor dropped r2_gain seed_stability
       <int>       <dbl>         <dbl>          <dbl>   <int>   <dbl>          <dbl>
-    1     3   0.00702            35.2         0.0394       0   NA             1.000
-    2     4   0.0000184          38.2         0.0344       0    3.07          1.000
-    3     5   0.000456           45.8         0.0454       0    7.60          1.000
-    4     6   0.0000638          48.2         0.0418       0    2.38          1.000
+    1     3  0.00757             35.2         0.0385       0   NA             1.000
+    2     4  0.0000622           38.2         0.0346       0    3.07          1.000
+    3     5  0.00000942          45.8         0.0455       0    7.60          1.000
+    4     6  0.0000862           48.2         0.0417       0    2.38          1.000
 
 ``` r
-write.csv(nf_summary, file.path(DATA_DIR, paste0("mofa_nf_seed_grid_", RUN_TAG_current, ".csv")),
+write.csv(nf_summary, file.path(DATA_DIR, "mofa_nf_seed_grid.csv"),
           row.names = FALSE)
 ```
 
@@ -629,7 +651,6 @@ lock <- list(
   delta_w_base = delta_w_base[model_samples, , drop = FALSE],   # wRef - wStart
   taxon_role   = taxon_role[model_samples, , drop = FALSE],     # role of each bacterium per pair
   manifest     = list(
-    run_tag        = RUN_TAG,
     configuration  = CFG_CHOSEN,
     views          = views_names(final_model),
     n_factors      = FINAL_NF,
@@ -643,12 +664,12 @@ lock <- list(
     session        = sessionInfo()
   )
 )
-lock_file <- file.path(DATA_DIR, sprintf("mofa_lock_%s.rds", RUN_TAG))
+lock_file <- file.path(DATA_DIR, "mofa_lock.rds")
 saveRDS(lock, lock_file)
 cat("Locked model bundle written to", lock_file, "\n")
 ```
 
-    Locked model bundle written to /home/maria/fresh_clone/data/mofa_lock_5Oct2026.rds 
+    Locked model bundle written to C:/deconvolve_FULLvignette-main/data/mofa_lock.rds 
 
 # Interpretation
 
@@ -672,65 +693,63 @@ cat("Locked model bundle written to", lock_file, "\n")
 sessionInfo()
 ```
 
-    R version 4.6.2 (2026-10-29)
-    Platform: x86_64-pc-linux-gnu
-    Running under: Ubuntu 26.04.1 LTS
+    R version 4.6.1 (2026-06-24 ucrt)
+    Platform: x86_64-w64-mingw32/x64
+    Running under: Windows 11 x64 (build 26200)
 
     Matrix products: default
-    BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-    LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
+      LAPACK version 3.12.1
 
     locale:
-     [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
-     [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    
-     [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
-     [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
-     [9] LC_ADDRESS=C               LC_TELEPHONE=C            
-    [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+    [1] LC_COLLATE=Czech_Czechia.utf8  LC_CTYPE=Czech_Czechia.utf8   
+    [3] LC_MONETARY=Czech_Czechia.utf8 LC_NUMERIC=C                  
+    [5] LC_TIME=Czech_Czechia.utf8    
 
     time zone: Europe/Prague
-    tzcode source: system (glibc)
+    tzcode source: internal
 
     attached base packages:
     [1] stats     graphics  grDevices utils     datasets  methods   base     
 
     other attached packages:
-    [1] cluster_2.1.8.3 dplyr_1.2.1     MOFA2_1.23.1   
+    [1] cluster_2.1.8.2 dplyr_1.2.1     MOFA2_1.22.1   
 
     loaded via a namespace (and not attached):
-     [1] gtable_0.3.6          dir.expiry_1.21.0     xfun_0.60            
+     [1] gtable_0.3.6          dir.expiry_1.20.0     xfun_0.59            
      [4] ggplot2_4.0.3         corrplot_0.95         ggrepel_0.9.8        
-     [7] rhdf5_2.57.3          lattice_0.22-9        rhdf5filters_1.25.3  
-    [10] vctrs_0.7.3           tools_4.6.2           generics_0.1.4       
-    [13] stats4_4.6.2          parallel_4.6.2        tibble_3.3.1         
-    [16] pkgconfig_2.0.3       pheatmap_1.0.13       Matrix_1.7-6         
-    [19] RColorBrewer_1.1-3    S7_0.2.2              S4Vectors_0.51.6     
-    [22] lifecycle_1.0.5       compiler_4.6.2        farver_2.1.2         
+     [7] rhdf5_2.56.1          lattice_0.22-9        rhdf5filters_1.24.1  
+    [10] vctrs_0.7.3           tools_4.6.1           generics_0.1.4       
+    [13] stats4_4.6.1          parallel_4.6.1        tibble_3.3.1         
+    [16] pkgconfig_2.0.3       pheatmap_1.0.13       Matrix_1.7-5         
+    [19] RColorBrewer_1.1-3    S7_0.2.2              S4Vectors_0.50.2     
+    [22] lifecycle_1.0.5       compiler_4.6.1        farver_2.1.2         
     [25] stringr_1.6.0         htmltools_0.5.9       yaml_2.3.12          
-    [28] pillar_1.11.1         tidyr_1.3.2           uwot_0.2.4           
-    [31] DelayedArray_0.39.3   abind_1.4-8           basilisk_1.25.0      
+    [28] pillar_1.11.1         tidyr_1.3.2           uwot_0.2.5           
+    [31] DelayedArray_0.38.2   abind_1.4-8           basilisk_1.24.0      
     [34] tidyselect_1.2.1      digest_0.6.39         Rtsne_0.17           
     [37] stringi_1.8.7         reshape2_1.4.5        purrr_1.2.2          
     [40] forcats_1.0.1         cowplot_1.2.0         fastmap_1.2.0        
-    [43] grid_4.6.2            cli_3.6.6             SparseArray_1.13.2   
-    [46] magrittr_2.0.5        S4Arrays_1.13.0       utf8_1.2.6           
-    [49] h5mread_1.5.0         filelock_1.0.3        scales_1.4.0         
-    [52] rmarkdown_2.31        XVector_0.53.0        matrixStats_1.5.0    
+    [43] grid_4.6.1            cli_3.6.6             SparseArray_1.12.3   
+    [46] magrittr_2.0.5        S4Arrays_1.12.1       utf8_1.2.6           
+    [49] h5mread_1.4.1         filelock_1.0.3        scales_1.4.0         
+    [52] rmarkdown_2.31        XVector_0.52.0        matrixStats_1.5.0    
     [55] otel_0.2.0            reticulate_1.46.0     png_0.1-9            
-    [58] HDF5Array_1.41.0      evaluate_1.0.5        knitr_1.51           
-    [61] IRanges_2.47.2        rlang_1.3.0           Rcpp_1.1.2           
-    [64] glue_1.8.1            BiocGenerics_0.59.10  rstudioapi_0.19.0    
-    [67] jsonlite_2.0.0        R6_2.6.1              Rhdf5lib_2.1.0       
-    [70] plyr_1.8.9            MatrixGenerics_1.25.0
+    [58] HDF5Array_1.40.0      evaluate_1.0.5        knitr_1.51           
+    [61] IRanges_2.46.0        rlang_1.3.0           Rcpp_1.1.1-1.1       
+    [64] glue_1.8.1            BiocGenerics_0.58.1   rstudioapi_0.19.0    
+    [67] jsonlite_2.0.0        R6_2.6.1              Rhdf5lib_2.0.0       
+    [70] plyr_1.8.9            MatrixGenerics_1.24.0
 
 # References
 
 <div id="refs" class="references csl-bib-body hanging-indent">
 
-<div id="ref-argelaguet2018" class="csl-entry">
+<div id="ref-mofa2" class="csl-entry">
 
-<span class="nocase">Argelaguet, Ricard et al.</span> 2018. “Multi-Omics
-Factor Analysis.” *Molecular Systems Biology* 14 (8): e8124.
+Argelaguet, Ricard, Damien Arnol, Danila Bredikhin, et al. 2020. “MOFA+:
+A Statistical Framework for Comprehensive Integration of Multi-Modal
+Single-Cell Data.” *Genome Biology* 21 (1): 111.
+<https://doi.org/10.1186/s13059-020-02015-1>.
 
 </div>
 

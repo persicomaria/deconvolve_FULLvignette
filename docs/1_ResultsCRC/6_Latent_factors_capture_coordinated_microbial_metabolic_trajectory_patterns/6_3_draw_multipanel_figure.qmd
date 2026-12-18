@@ -1,5 +1,5 @@
 ---
-title: "Cohort level: multi-omics factor analysis (3/4) — multipanel driver figures"
+title: "Cohort level: multi-omics factor analysis (3/3) — multipanel driver figures"
 format:
   gfm:
     toc: true
@@ -44,7 +44,7 @@ nocite: '@*'
 
 ```{mermaid}
 flowchart TD
-    A["Locked bundle<br>mofa_lock_RUN_TAG_lockMod.rds"]
+    A["Locked bundle<br>mofa_lock.rds"]
     B["Metadata of attractors<br>and healthy origins"]
     C["Variance explained<br>factor classes"]
     D["Drivers: weights of<br>metabolite–bacterium features"]
@@ -89,8 +89,8 @@ Outputs, next to this document (folders created if missing):
   `figures/overleaf/mofa_drivers_residual_contrast.pdf`: the two figures
   for Overleaf (main figure and its figure supplement), 180 × 250 mm,
   written only for the 7-route manuscript version;
-- `figures/mofa_dgrnlr_<RUN_TAG>_k<HC_K>_drivers_{reconstruction,residual}_contrast.{pdf,svg}`:
-  run-tagged copies (SVG for Inkscape), also for the 6-route appendix;
+- `figures/mofa_dgrnlr_k<HC_K>_drivers_{reconstruction,residual}_contrast.{pdf,svg}`:
+  copies named by the number of routes (SVG for Inkscape), also for the 6-route appendix;
 - the figures embedded in the `.md` for GitHub, written by Quarto to
   `figures/github/` when rendering with
   `quarto render 03_draw_multipanel_figure.qmd --to gfm` (commit that
@@ -142,7 +142,7 @@ SRC_DIR      <- file.path(PROJECT_ROOT, "src")
 DATA_DIR     <- file.path(PROJECT_ROOT, "data")
 METADATA     <- file.path(DATA_DIR, "wirbel_meta.csv")
 # Figures next to this document, as in document 02:
-#   figures/           run-tagged PDF + SVG (Inkscape)
+#   figures/           PDF + SVG named by the number of routes (Inkscape)
 #   figures/overleaf/  the files to upload to Overleaf
 FIG_DIR          <- file.path(SCRIPT_DIR, "figures")
 FIG_OVERLEAF_DIR <- file.path(FIG_DIR, "overleaf")
@@ -153,9 +153,6 @@ cat("Document:", SCRIPT_DIR, "\nProject root:", PROJECT_ROOT, "\nFigures:", FIG_
 DICT_TAXA_FILE <- file.path(DATA_DIR, "newNAMS.rda")        # contains newNAMS
 DICT_CHEM_FILE <- file.path(DATA_DIR, "CHEMnamsKEGGCMPD.rda")   # contains CHEMnamsKEGGCMPD
 
-# ── Run to load ──────────────────────────────────────────────────────────────
-RUN_TAG_lockMod <- "5Oct2026"
-RUN_TAG_current <- "22Oct2026"
 # ── Parameters ───────────────────────────────────────────────────────────────
 VIEW_TRAJ    <- "hat_minus_start"   # reconstruction contrast view: start -> estimate
 VIEW_CNVRGNZ <- "hat_minus_ref"     # residual contrast view: estimate vs reference
@@ -187,11 +184,10 @@ source(file.path(SRC_DIR, "mofa_dGRNLR_build_metadata_optimal.v2.R"))
 ```{r multi-panel-fig-loadInput, echo=TRUE, eval=TRUE}
 
 # ── 1. Input and output ──────────────────────────────────────────────────────
-# Run tag and number of routes come from the setup chunk (RUN_TAG_current, HC_K)
-RUN_TAG   <- RUN_TAG_current
+# The number of routes comes from the setup chunk (HC_K)
 INPUT_DIR <- Sys.getenv("MOFA_FIG_DIR", unset = DATA_DIR)   # default: data/ of the project root
 
-INPUT_RDS <- file.path(INPUT_DIR, sprintf("mofa_dgrnlr_%s_figure_inputs_k%d.rds", RUN_TAG, HC_K))
+INPUT_RDS <- file.path(INPUT_DIR, sprintf("mofa_dgrnlr_figure_inputs_k%d.rds", HC_K))
 if (!file.exists(INPUT_RDS))
   stop(INPUT_RDS, " not found: render 02_factors_routes_mofa_final.qmd with HC_K <- ", HC_K, " first.")
 
@@ -801,8 +797,8 @@ draw_figure(fig_res)
 
 ## Save the figures (PDF and SVG)
 
-The same figures, saved at 180 × 250 mm: run-tagged PDF and SVG
-(Inkscape) in `figures/`, and, for the 7-route manuscript version, the
+The same figures, saved at 180 × 250 mm: PDF and SVG named by the
+number of routes (Inkscape) in `figures/`, and, for the 7-route manuscript version, the
 two PDFs to upload to Overleaf in `figures/overleaf/` under fixed names.
 
 ```{r multi-panel-save, echo=TRUE, eval=TRUE}
@@ -820,8 +816,8 @@ save_figure <- function(fig, file_stem) {
   cat("Saved", paste0(file_stem, c(".pdf", ".svg")), sep = "\n  ")
 }
 
-# Run-tagged copies (7 and 6 routes do not overwrite each other)
-FIG_PREFIX <- file.path(FIG_DIR, sprintf("mofa_dgrnlr_%s_k%d", RUN_TAG, HC_K))
+# Copies named by the number of routes (7 and 6 routes do not overwrite each other)
+FIG_PREFIX <- file.path(FIG_DIR, sprintf("mofa_dgrnlr_k%d", HC_K))
 save_figure(fig_rec, paste0(FIG_PREFIX, "_drivers_reconstruction_contrast"))
 save_figure(fig_res, paste0(FIG_PREFIX, "_drivers_residual_contrast"))
 

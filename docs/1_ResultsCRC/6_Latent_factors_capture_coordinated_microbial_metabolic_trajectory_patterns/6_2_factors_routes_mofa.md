@@ -1,4 +1,4 @@
-# Cohort level: multi-omics factor analysis (2/4) — factors and reconstruction routes
+# Cohort level: multi-omics factor analysis (2/3) — factors and reconstruction routes
 
 
 - [Purpose](#purpose)
@@ -62,18 +62,18 @@ flowchart TD
 
 # Inputs
 
-All in `data/`: the locked bundle `mofa_lock_<RUN_TAG_lockMod>.rds`
-written by `01_mofa_model.qmd`, `wirbel_meta.csv`, and the name
-dictionaries of taxa and KEGG compounds.
+All in `data/`: the locked bundle `mofa_lock.rds` written by
+`01_mofa_model.qmd`, `wirbel_meta.csv`, and the name dictionaries of
+taxa and KEGG compounds.
 
 # Outputs
 
-- `data/mofa_dgrnlr_<RUN_TAG_current>_figure_inputs_k<HC_K>.rds`: the
-  only input of `03_draw_multipanel_figure.qmd` (also read by `04_*`);
+- `data/mofa_dgrnlr_figure_inputs_k<HC_K>.rds`: the only input of
+  `03_draw_multipanel_figure.qmd` (also read by `04_*`);
 - next to this document, in `results/csv/` the tables as CSV and in
   `results/tex/` the combined LaTeX manuscript table, ready to include
-  in Overleaf without rendering again (file names carry the run tag and
-  the number of routes: `mofa_dgrnlr_<RUN_TAG_current>_k<HC_K>_*`);
+  in Overleaf without rendering again (file names carry the number of
+  routes: `mofa_dgrnlr_k<HC_K>_*`);
 - in `figures/overleaf/`: the five loading figures at eLife page size,
   `mofa_loadings_F1.pdf` … `F5.pdf` and the same as PNG (300 dpi), and
   in `results/tex/mofa_loadings_figsupp.tex` the five `\figsupp` entries
@@ -164,19 +164,16 @@ cat("Document:", SCRIPT_DIR, "\nProject root:", PROJECT_ROOT,
     "\nFigures:", FIG_DIR, "\nResults:", RESULTS_DIR, "\n")
 ```
 
-    Document: /home/maria/fresh_clone/l1_docs 
-    Project root: /home/maria/fresh_clone 
-    Figures: /home/maria/fresh_clone/l1_docs/figures 
-    Results: /home/maria/fresh_clone/l1_docs/results 
+    Document: C:/deconvolve_FULLvignette-main/docs/ResultsCRC/6_Latent_factors_capture_coordinated_microbial_metabolic_trajectory_patterns 
+    Project root: C:/deconvolve_FULLvignette-main 
+    Figures: C:/deconvolve_FULLvignette-main/docs/ResultsCRC/6_Latent_factors_capture_coordinated_microbial_metabolic_trajectory_patterns/figures 
+    Results: C:/deconvolve_FULLvignette-main/docs/ResultsCRC/6_Latent_factors_capture_coordinated_microbial_metabolic_trajectory_patterns/results 
 
 ``` r
 # Name dictionaries (id -> name). Adjust the file names to yours.
 DICT_TAXA_FILE <- file.path(DATA_DIR, "newNAMS.rda")        # contains newNAMS
 DICT_CHEM_FILE <- file.path(DATA_DIR, "CHEMnamsKEGGCMPD.rda")   # contains CHEMnamsKEGGCMPD
 
-# ── Run to load ──────────────────────────────────────────────────────────────
-RUN_TAG_lockMod <- "5Oct2026"
-RUN_TAG_current <- "22Oct2026"
 # ── Parameters ───────────────────────────────────────────────────────────────
 VIEW_TRAJ    <- "hat_minus_start"   # reconstruction contrast view: start -> estimate
 VIEW_CNVRGNZ <- "hat_minus_ref"     # residual contrast view: estimate vs reference
@@ -191,7 +188,7 @@ VIEW_LABELS  <- setNames(c("Reconstruction contrast", "Residual contrast"),
 
 # ── Check inputs and packages before starting ────────────────────────────────
 needed_files <- c(METADATA, DICT_TAXA_FILE, DICT_CHEM_FILE,
-                  file.path(DATA_DIR, sprintf("mofa_lock_%s.rds", RUN_TAG_lockMod)),
+                  file.path(DATA_DIR, "mofa_lock.rds"),
                   file.path(SRC_DIR, "mofa_dGRNLR_build_metadata_optimal.v2.R"))
 if (any(!file.exists(needed_files)))
   stop("Missing input files:\n  ", paste(needed_files[!file.exists(needed_files)], collapse = "\n  "))
@@ -219,7 +216,7 @@ library(knitr)
 source(file.path(SRC_DIR, "mofa_dGRNLR_build_metadata_optimal.v2.R"))
 
 # Outputs carry the number of routes, so the 7- and 6-route renders do not overwrite each other
-RUN_STEM   <- paste0("mofa_dgrnlr_", RUN_TAG_current, "_k", HC_K)
+RUN_STEM   <- paste0("mofa_dgrnlr_k", HC_K)
 OUT_PREFIX <- file.path(FIG_DIR, RUN_STEM)   # figures (PDF)
 CSV_PREFIX <- file.path(CSV_DIR, RUN_STEM)   # tables as CSV
 TEX_PREFIX <- file.path(TEX_DIR, RUN_STEM)   # LaTeX manuscript table, ready for Overleaf
@@ -269,7 +266,7 @@ role_labels <- c(extra_used            = "Extra, used",
 ## The locked model
 
 ``` r
-lock <- readRDS(file.path(DATA_DIR, sprintf("mofa_lock_%s.rds", RUN_TAG_lockMod)))
+lock <- readRDS(file.path(DATA_DIR, "mofa_lock.rds"))
 
 mofa_model <- lock$final_model
 manifest   <- lock$manifest
@@ -286,22 +283,22 @@ N_FACT         <- length(FACTOR_NAMES)
 needed_in_lock <- c("delta_w_traj", "delta_w_conv", "delta_w_base", "taxon_role")
 missing_in_lock <- setdiff(needed_in_lock, names(lock))
 if (length(missing_in_lock) > 0)
-  stop(sprintf(paste0("The bundle mofa_lock_%s.rds was written by an older version of ",
+  stop(sprintf(paste0("The bundle mofa_lock.rds was written by an older version of ",
                       "document 1 and lacks: %s. Re-render 01_mofa_model.qmd ",
-                      "(RUN_TAG = \"%s\"): only Step 6 and the lock will run."),
-               RUN_TAG_lockMod, paste(missing_in_lock, collapse = ", "), RUN_TAG_lockMod))
+                      "(cached steps are reloaded: only Step 6 and the lock will run)."),
+               paste(missing_in_lock, collapse = ", ")))
 
 stopifnot(identical(samples, manifest$samples),
           all(vapply(lock[needed_in_lock], function(m) identical(rownames(m), samples), logical(1))))
 
 stopifnot(setequal(names(role_cols), manifest$roles))      # roles as defined in document 1
 
-cat(sprintf("Run %s | configuration: %s | %d factors | %d trajectories | created %s\n",
-            manifest$run_tag, names(manifest$configuration), N_FACT,
+cat(sprintf("Configuration: %s | %d factors | %d trajectories | created %s\n",
+            names(manifest$configuration), N_FACT,
             length(samples), format(manifest$created, "%Y-%m-%d")))
 ```
 
-    Run 5Oct2026 | configuration: hat-ref + hat-start | 5 factors | 32 trajectories | created 2026-12-16
+    Configuration: hat-ref + hat-start | 5 factors | 32 trajectories | created 2026-12-18
 
 ## Name dictionaries
 
@@ -324,7 +321,7 @@ round(c(taxa_named = mean(taxa_all %in% names(newNAMS)),
 ```
 
     taxa_named kegg_named 
-             1          1 
+         1.000      0.962 
 
 ## Metadata
 
@@ -567,10 +564,10 @@ knitr::kable(driver_summary, row.names = FALSE,
 | Factor | Class | Reconstruction contrast R2 (%) | Reconstruction contrast view | Residual contrast R2 (%) | Residual contrast view |
 |:---|:---|---:|:---|---:|:---|
 | F1 | mixed | 10.2 | M. gnavus (55; 1.440) | 14.3 | S. salivarius (22; 0.872), \[C.\] nexile (21; 1.661), B. cellulosilyticus (8; 0.770), \[C.\] clostridioforme (3; 0.734), L. helveticus (1; 0.669) |
-| F2 | reconstruction-driven | 6.5 | B. eggerthii (55; 1.834) | 1.2 | S. gordonii (23; 0.413), Oscillibacter sp. (16; 0.288), P. dorei (14; 0.300), F. sanfranciscensis (1; 0.298), \[C.\] nexile (1; 0.266) |
+| F2 | reconstruction-driven | 6.5 | B. eggerthii (55; 1.834) | 1.2 | S. gordonii (23; 0.413), Oscillibacter sp. (16; 0.288), P. dorei (14; 0.301), F. sanfranciscensis (1; 0.298), \[C.\] nexile (1; 0.267) |
 | F3 | mixed | 2.0 | B. eggerthii (37; 1.055), A. rectalis (18; 0.788) | 3.7 | P. dorei (55; 1.581) |
-| F4 | mixed | 1.6 | A. rectalis (55; 1.335) | 2.6 | P. dorei (55; 1.410) |
-| F5 | mixed | 2.1 | P. merdae (28; 2.161), M. gnavus (23; 1.312), B. ovatus (4; 1.195) | 1.8 | \[C.\] nexile (14; 1.498), F. vincentii (13; 1.924), \[C.\] clostridioforme (9; 0.938), P. merdae (6; 0.751), G. morbillorum (4; 0.877), H. hathewayi (4; 0.757), T. ramosa (3; 0.952), F. necrophorum (2; 1.017) |
+| F4 | mixed | 1.6 | A. rectalis (55; 1.336) | 2.6 | P. dorei (55; 1.410) |
+| F5 | mixed | 2.1 | P. merdae (28; 2.160), M. gnavus (23; 1.312), B. ovatus (4; 1.195) | 1.8 | \[C.\] nexile (14; 1.499), F. vincentii (13; 1.924), \[C.\] clostridioforme (9; 0.938), P. merdae (6; 0.750), G. morbillorum (4; 0.877), H. hathewayi (4; 0.757), T. ramosa (3; 0.952), F. necrophorum (2; 1.017) |
 
 Variance explained and bacterial representation among the 55 strongest
 absolute loadings per factor and view. Values in parentheses: number of
@@ -614,7 +611,7 @@ tex_driver_table <- c(
 )
 writeLines(tex_driver_table, paste0(TEX_PREFIX, "_table_mofa_factor_summary.tex"))
 # Stable filename for the manuscript: \input{mofa_factor_summary.tex}.
-# The run-tagged copy above is retained for reproducibility.
+# The copy named after the number of routes (above) is kept for both versions.
 if (HC_K == 7L) {
   writeLines(tex_driver_table, file.path(TEX_DIR, "mofa_factor_summary.tex"))
 }
@@ -635,13 +632,13 @@ cat(tex_driver_table, sep = "\n")
     \midrule
     F1 & mixed & 10.2 & \textit{M. gnavus} (55; 1.440) & 14.3 & \textit{S. salivarius} (22; 0.872), \textit{[C.] nexile} (21; 1.661), \textit{B. cellulosilyticus} (8; 0.770), \textit{[C.] clostridioforme} (3; 0.734), \textit{L. helveticus} (1; 0.669) \\
     \addlinespace
-    F2 & reconstruction-driven & 6.5 & \textit{B. eggerthii} (55; 1.834) & 1.2 & \textit{S. gordonii} (23; 0.413), \textit{Oscillibacter} sp. (16; 0.288), \textit{P. dorei} (14; 0.300), \textit{F. sanfranciscensis} (1; 0.298), \textit{[C.] nexile} (1; 0.266) \\
+    F2 & reconstruction-driven & 6.5 & \textit{B. eggerthii} (55; 1.834) & 1.2 & \textit{S. gordonii} (23; 0.413), \textit{Oscillibacter} sp. (16; 0.288), \textit{P. dorei} (14; 0.301), \textit{F. sanfranciscensis} (1; 0.298), \textit{[C.] nexile} (1; 0.267) \\
     \addlinespace
     F3 & mixed & 2.0 & \textit{B. eggerthii} (37; 1.055), \textit{A. rectalis} (18; 0.788) & 3.7 & \textit{P. dorei} (55; 1.581) \\
     \addlinespace
-    F4 & mixed & 1.6 & \textit{A. rectalis} (55; 1.335) & 2.6 & \textit{P. dorei} (55; 1.410) \\
+    F4 & mixed & 1.6 & \textit{A. rectalis} (55; 1.336) & 2.6 & \textit{P. dorei} (55; 1.410) \\
     \addlinespace
-    F5 & mixed & 2.1 & \textit{P. merdae} (28; 2.161), \textit{M. gnavus} (23; 1.312), \textit{B. ovatus} (4; 1.195) & 1.8 & \textit{[C.] nexile} (14; 1.498), \textit{F. vincentii} (13; 1.924), \textit{[C.] clostridioforme} (9; 0.938), \textit{P. merdae} (6; 0.751), \textit{G. morbillorum} (4; 0.877), \textit{H. hathewayi} (4; 0.757), \textit{T. ramosa} (3; 0.952), \textit{F. necrophorum} (2; 1.017) \\
+    F5 & mixed & 2.1 & \textit{P. merdae} (28; 2.160), \textit{M. gnavus} (23; 1.312), \textit{B. ovatus} (4; 1.195) & 1.8 & \textit{[C.] nexile} (14; 1.499), \textit{F. vincentii} (13; 1.924), \textit{[C.] clostridioforme} (9; 0.938), \textit{P. merdae} (6; 0.750), \textit{G. morbillorum} (4; 0.877), \textit{H. hathewayi} (4; 0.757), \textit{T. ramosa} (3; 0.952), \textit{F. necrophorum} (2; 1.017) \\
     \bottomrule
     \end{tabular}
     \end{table}
@@ -846,7 +843,7 @@ overleaf_files <- bind_rows(lapply(FACTOR_NAMES, function(fc) {
              pdf = basename(paste0(stem, ".pdf")), png = basename(paste0(stem, ".png")))
 }))
 kable(overleaf_files, row.names = FALSE,
-      caption = sprintf("Files written to %s (run %s)", FIG_OVERLEAF_DIR, RUN_TAG_current))
+      caption = sprintf("Files written to %s", FIG_OVERLEAF_DIR))
 ```
 
 | factor | pairs_shown | width_mm | height_mm | pdf | png |
@@ -857,8 +854,8 @@ kable(overleaf_files, row.names = FALSE,
 | Factor4 | 30 | 180 | 150 | mofa_loadings_F4.pdf | mofa_loadings_F4.png |
 | Factor5 | 30 | 180 | 150 | mofa_loadings_F5.pdf | mofa_loadings_F5.png |
 
-Files written to /home/maria/fresh_clone/l1_docs/figures/overleaf (run
-22Oct2026)
+Files written to
+C:/deconvolve_FULLvignette-main/docs/ResultsCRC/6_Latent_factors_capture_coordinated_microbial_metabolic_trajectory_patterns/figures/overleaf
 
 ``` r
 # LaTeX: one figure supplement per factor, to \input inside the figure environment
@@ -985,15 +982,15 @@ kable(k_check, digits = 3, row.names = FALSE,
 
 |   k | mean_silhouette | smallest_route | single_routes | merge_height |
 |----:|----------------:|---------------:|--------------:|-------------:|
-|   2 |           0.547 |             11 |             0 |        4.218 |
-|   3 |           0.630 |              3 |             0 |        2.668 |
+|   2 |           0.547 |             11 |             0 |        4.220 |
+|   3 |           0.630 |              3 |             0 |        2.667 |
 |   4 |           0.650 |              3 |             0 |        2.265 |
 |   5 |           0.720 |              2 |             0 |        1.590 |
-|   6 |           0.735 |              2 |             0 |        1.065 |
+|   6 |           0.735 |              2 |             0 |        1.064 |
 |   7 |           0.710 |              1 |             2 |        0.574 |
-|   8 |           0.663 |              1 |             3 |        0.538 |
-|   9 |           0.618 |              1 |             3 |        0.310 |
-|  10 |           0.660 |              1 |             3 |        0.299 |
+|   8 |           0.663 |              1 |             3 |        0.539 |
+|   9 |           0.619 |              1 |             3 |        0.310 |
+|  10 |           0.661 |              1 |             3 |        0.299 |
 
 Number of routes: average silhouette, smallest route and dendrogram
 merge heights
@@ -1100,13 +1097,13 @@ kable(diablo3_tab %>% filter(block == "clinical") %>% arrange(component, desc(ab
 |:---------|----------:|:--------------------|--------:|:----------|
 | clinical |         1 | Attractor pat6      |   0.787 | Route_6   |
 | clinical |         1 | Attractor BMI       |   0.420 | Route_6   |
-| clinical |         1 | Approximation error |   0.411 | Route_6   |
+| clinical |         1 | Approximation error |   0.410 | Route_6   |
 | clinical |         1 | Healthy BMI         |   0.111 | Route_5   |
 | clinical |         1 | Attractor male      |  -0.105 | Route_5   |
 | clinical |         1 | Attractor pat1      |  -0.080 | Route_4   |
-| clinical |         1 | Attractor stage     |  -0.050 | Route_3   |
-| clinical |         1 | Attractor pat10     |  -0.044 | Route_3   |
-| clinical |         1 | Attractor pat8      |  -0.025 | Route_5   |
+| clinical |         1 | Attractor stage     |  -0.049 | Route_3   |
+| clinical |         1 | Attractor pat10     |  -0.042 | Route_3   |
+| clinical |         1 | Attractor pat8      |  -0.026 | Route_5   |
 | clinical |         1 | Attractor pat9      |  -0.017 | Route_1   |
 | clinical |         2 | Attractor pat1      |   0.808 | Route_4   |
 | clinical |         2 | Attractor male      |  -0.361 | Route_5   |
@@ -1114,7 +1111,7 @@ kable(diablo3_tab %>% filter(block == "clinical") %>% arrange(component, desc(ab
 | clinical |         2 | Attractor age       |  -0.205 | Route_5   |
 | clinical |         2 | Attractor pat10     |  -0.195 | Route_3   |
 | clinical |         2 | Attractor pat8      |  -0.169 | Route_5   |
-| clinical |         2 | Attractor pat9      |  -0.145 | Route_1   |
+| clinical |         2 | Attractor pat9      |  -0.144 | Route_1   |
 | clinical |         2 | Healthy age         |   0.114 | Route_4   |
 | clinical |         2 | Attractor pat11     |  -0.048 | Route_1   |
 | clinical |         2 | Healthy BMI         |  -0.024 | Route_5   |
@@ -1194,12 +1191,12 @@ fig_inputs <- list(
   weights_df = weights_df %>% select(view, factor, taxon_id, kegg_id, weight),
   strip_df = strip_df,                            # DIABLO correlations, all three blocks
   newNAMS = newNAMS, CHEMnamsKEGGCMPD = CHEMnamsKEGGCMPD)
-f_inputs <- file.path(DATA_DIR, sprintf("mofa_dgrnlr_%s_figure_inputs_k%d.rds", RUN_TAG_current, HC_K))
+f_inputs <- file.path(DATA_DIR, sprintf("mofa_dgrnlr_figure_inputs_k%d.rds", HC_K))
 saveRDS(fig_inputs, f_inputs)
 cat("Figure inputs saved to", f_inputs, "\n")
 ```
 
-    Figure inputs saved to /home/maria/fresh_clone/data/mofa_dgrnlr_22Oct2026_figure_inputs_k7.rds 
+    Figure inputs saved to C:/deconvolve_FULLvignette-main/data/mofa_dgrnlr_figure_inputs_k7.rds 
 
 # Interpretation
 
@@ -1296,7 +1293,7 @@ cat("MOFA2 training options:\n"); show_list(slot_or(mofa_model, "training_option
       maxiter                  1000
       freqELBO                 5
       stochastic               0
-      seed                     2024
+      seed                     42
 
 ``` r
 elbo <- tryCatch(as.numeric(slot_or(mofa_model, "training_stats")$elbo), error = function(e) NULL)
@@ -1305,14 +1302,14 @@ if (length(elbo)) cat(sprintf("ELBO: final %.1f (%d values recorded, one every f
                               tail(elbo, 1), length(elbo)))
 ```
 
-    ELBO: final -124783.2 (47 values recorded, one every freqELBO iterations)
+    ELBO: final -124786.0 (45 values recorded, one every freqELBO iterations)
 
 ``` r
 if (!is.null(sess)) cat(sprintf("Training session (document 01): %s; MOFA2 %s; reticulate %s\n",
                                 sess$R.version$version.string, pkg_version(sess, "MOFA2"), pkg_version(sess, "reticulate")))
 ```
 
-    Training session (document 01): R version 4.6.2 (2026-10-29); MOFA2 1.23.1; reticulate 1.46.0
+    Training session (document 01): R version 4.6.1 (2026-06-24 ucrt); MOFA2 1.22.1; reticulate 1.46.0
 
 ``` r
 # mofapy2 (Python backend used by document 01 for training). Read without loading Python:
@@ -1334,7 +1331,7 @@ if (is.null(mofapy2_version) || is.na(mofapy2_version)) {
 } else cat("mofapy2 version (recorded by document 01):", mofapy2_version, "\n")
 ```
 
-    mofapy2 in /home/maria/anaconda3/envs/mofa_env/bin/python: 0.7.3
+    mofapy2 in C:/Users/40822/AppData/Local/miniconda3/envs/mofa_env/python.exe: 0.7.5
 
 ``` r
 cat("\n== VERIFY 2: excluded pair of views, factor matching, seeds (document 01) ==\n")
@@ -1343,34 +1340,34 @@ cat("\n== VERIFY 2: excluded pair of views, factor matching, seeds (document 01)
     == VERIFY 2: excluded pair of views, factor matching, seeds (document 01) ==
 
 ``` r
-f_screen <- latest_csv("^mofa_config_screen_.*\\.csv$")
+f_screen <- latest_csv("^mofa_config_screen\\.csv$")
 if (!is.na(f_screen)) {
   print(kable(read.csv(f_screen), digits = 3, caption = basename(f_screen)))
-} else cat("mofa_config_screen_<RUN_TAG>.csv not found in data/: see document 01, Step 4.\n")
+} else cat("mofa_config_screen.csv not found in data/: see document 01, Step 4.\n")
 ```
 
-    Table: mofa_config_screen_22Oct2026.csv
+    Table: mofa_config_screen.csv
 
     |run               |option                | total_r2| view_redundancy_cor| max_factor_cor| mean_factor_cor| silhouette| weak_frac| n_factors_requested| n_factors_retained| n_factors_dropped|had_warnings |warnings_text |
     |:-----------------|:---------------------|--------:|-------------------:|--------------:|---------------:|----------:|---------:|-------------------:|------------------:|-----------------:|:------------|:-------------|
     |screen_nf5_seed42 |hat-start + ref-start |   51.770|               1.000|          0.046|           0.018|      0.655|         0|                   5|                  5|                 0|FALSE        |NA            |
-    |screen_nf5_seed42 |hat-start + hat-ref   |   45.840|               0.770|          0.045|           0.016|      0.710|         0|                   5|                  5|                 0|FALSE        |NA            |
+    |screen_nf5_seed42 |hat-start + hat-ref   |   45.841|               0.770|          0.045|           0.016|      0.710|         0|                   5|                  5|                 0|FALSE        |NA            |
     |screen_nf5_seed42 |hat-ref + ref-start   |   45.962|               0.766|          0.045|           0.016|      0.675|         0|                   5|                  5|                 0|FALSE        |NA            |
 
 ``` r
-f_grid <- latest_csv("^mofa_nf_seed_grid_.*\\.csv$")
+f_grid <- latest_csv("^mofa_nf_seed_grid\\.csv$")
 if (!is.na(f_grid)) {
   print(kable(read.csv(f_grid), digits = 3, caption = basename(f_grid)))
-} else cat("mofa_nf_seed_grid_<RUN_TAG>.csv not found in data/: see document 01, Step 5.\n")
+} else cat("mofa_nf_seed_grid.csv not found in data/: see document 01, Step 5.\n")
 ```
 
-    Table: mofa_nf_seed_grid_22Oct2026.csv
+    Table: mofa_nf_seed_grid.csv
 
     | nf| total_r2_sd| total_r2_mean| max_factor_cor| dropped| r2_gain| seed_stability|
     |--:|-----------:|-------------:|--------------:|-------:|-------:|--------------:|
-    |  3|       0.007|        35.165|          0.039|       0|      NA|              1|
-    |  4|       0.000|        38.237|          0.034|       0|   3.071|              1|
-    |  5|       0.000|        45.840|          0.045|       0|   7.604|              1|
+    |  3|       0.008|        35.166|          0.039|       0|      NA|              1|
+    |  4|       0.000|        38.236|          0.035|       0|   3.070|              1|
+    |  5|       0.000|        45.841|          0.045|       0|   7.605|              1|
     |  6|       0.000|        48.218|          0.042|       0|   2.378|              1|
 
 ``` r
@@ -1415,15 +1412,15 @@ print(kable(k_check, digits = 3, row.names = FALSE))
 
     |  k| mean_silhouette| smallest_route| single_routes| merge_height|
     |--:|---------------:|--------------:|-------------:|------------:|
-    |  2|           0.547|             11|             0|        4.218|
-    |  3|           0.630|              3|             0|        2.668|
+    |  2|           0.547|             11|             0|        4.220|
+    |  3|           0.630|              3|             0|        2.667|
     |  4|           0.650|              3|             0|        2.265|
     |  5|           0.720|              2|             0|        1.590|
-    |  6|           0.735|              2|             0|        1.065|
+    |  6|           0.735|              2|             0|        1.064|
     |  7|           0.710|              1|             2|        0.574|
-    |  8|           0.663|              1|             3|        0.538|
-    |  9|           0.618|              1|             3|        0.310|
-    | 10|           0.660|              1|             3|        0.299|
+    |  8|           0.663|              1|             3|        0.539|
+    |  9|           0.619|              1|             3|        0.310|
+    | 10|           0.661|              1|             3|        0.299|
 
 ``` r
 cat("UMAP (umap package):\n")
@@ -1462,7 +1459,7 @@ cat(sprintf("mixOmics %s, block.splsda(); outcome: routes with >= %d trajectorie
             as.character(packageVersion("mixOmics")), MIN_GROUP_N, nlevels(y3), length(y3)))
 ```
 
-    mixOmics 6.37.0, block.splsda(); outcome: routes with >= 2 trajectories (5 routes, 30 trajectories)
+    mixOmics 6.36.0, block.splsda(); outcome: routes with >= 2 trajectories (5 routes, 30 trajectories)
 
 ``` r
 cat(sprintf("Blocks: %s (variables: %s)\n", paste(BLOCK_LABELS[names(X3)], collapse = ", "),
@@ -1501,78 +1498,76 @@ cat("No tuning (keepX fixed) and no resampling (no tune()/perf()): the analysis 
 sessionInfo()
 ```
 
-    R version 4.6.2 (2026-10-29)
-    Platform: x86_64-pc-linux-gnu
-    Running under: Ubuntu 26.04.1 LTS
+    R version 4.6.1 (2026-06-24 ucrt)
+    Platform: x86_64-w64-mingw32/x64
+    Running under: Windows 11 x64 (build 26200)
 
     Matrix products: default
-    BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-    LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
+      LAPACK version 3.12.1
 
     locale:
-     [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
-     [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    
-     [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
-     [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
-     [9] LC_ADDRESS=C               LC_TELEPHONE=C            
-    [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+    [1] LC_COLLATE=Czech_Czechia.utf8  LC_CTYPE=Czech_Czechia.utf8   
+    [3] LC_MONETARY=Czech_Czechia.utf8 LC_NUMERIC=C                  
+    [5] LC_TIME=Czech_Czechia.utf8    
 
     time zone: Europe/Prague
-    tzcode source: system (glibc)
+    tzcode source: internal
 
     attached base packages:
     [1] grid      stats     graphics  grDevices utils     datasets  methods  
     [8] base     
 
     other attached packages:
-     [1] cluster_2.1.8.3       readr_2.2.0           knitr_1.51           
-     [4] umap_0.2.10.0         circlize_0.4.18       ComplexHeatmap_2.29.0
+     [1] cluster_2.1.8.2       readr_2.2.0           knitr_1.51           
+     [4] umap_0.2.10.0         circlize_0.4.18       ComplexHeatmap_2.28.0
      [7] RColorBrewer_1.1-3    ggrepel_0.9.8         tibble_3.3.1         
-    [10] tidyr_1.3.2           dplyr_1.2.1           mixOmics_6.37.0      
-    [13] ggplot2_4.0.3         lattice_0.22-9        MASS_7.3-66          
-    [16] MOFA2_1.23.1         
+    [10] tidyr_1.3.2           dplyr_1.2.1           mixOmics_6.36.0      
+    [13] ggplot2_4.0.3         lattice_0.22-9        MASS_7.3-65          
+    [16] MOFA2_1.22.1         
 
     loaded via a namespace (and not attached):
-     [1] gridExtra_2.3.1       rlang_1.3.0           magrittr_2.0.5       
+     [1] gridExtra_2.3         rlang_1.3.0           magrittr_2.0.5       
      [4] clue_0.3-68           GetoptLong_1.1.1      otel_0.2.0           
-     [7] matrixStats_1.5.0     compiler_4.6.2        dir.expiry_1.21.0    
+     [7] matrixStats_1.5.0     compiler_4.6.1        dir.expiry_1.20.0    
     [10] png_0.1-9             systemfonts_1.3.2     vctrs_0.7.3          
     [13] reshape2_1.4.5        stringr_1.6.0         pkgconfig_2.0.3      
     [16] shape_1.4.6.1         crayon_1.5.3          fastmap_1.2.0        
-    [19] XVector_0.53.0        labeling_0.4.3        rmarkdown_2.31       
+    [19] XVector_0.52.0        labeling_0.4.3        rmarkdown_2.31       
     [22] tzdb_0.5.0            ragg_1.5.2            purrr_1.2.2          
-    [25] bit_4.6.0             xfun_0.60             jsonlite_2.0.0       
-    [28] rhdf5filters_1.25.3   DelayedArray_0.39.3   Rhdf5lib_2.1.0       
-    [31] BiocParallel_1.47.0   parallel_4.6.2        R6_2.6.1             
-    [34] stringi_1.8.7         reticulate_1.46.0     Rcpp_1.1.2           
-    [37] iterators_1.0.14      IRanges_2.47.2        Matrix_1.7-6         
-    [40] igraph_2.3.3          tidyselect_1.2.1      rstudioapi_0.19.0    
+    [25] bit_4.6.0             xfun_0.59             jsonlite_2.0.0       
+    [28] rhdf5filters_1.24.1   DelayedArray_0.38.2   Rhdf5lib_2.0.0       
+    [31] BiocParallel_1.46.0   parallel_4.6.1        R6_2.6.1             
+    [34] stringi_1.8.7         reticulate_1.46.0     Rcpp_1.1.1-1.1       
+    [37] iterators_1.0.14      IRanges_2.46.0        Matrix_1.7-5         
+    [40] igraph_2.3.2          tidyselect_1.2.1      rstudioapi_0.19.0    
     [43] abind_1.4-8           yaml_2.3.12           doParallel_1.0.17    
-    [46] codetools_0.2-20      plyr_1.8.9            withr_3.0.3          
+    [46] codetools_0.2-20      plyr_1.8.9            withr_3.0.2          
     [49] rARPACK_0.11-0        S7_0.2.2              askpass_1.2.1        
     [52] evaluate_1.0.5        Rtsne_0.17            pillar_1.11.1        
-    [55] filelock_1.0.3        MatrixGenerics_1.25.0 corrplot_0.95        
-    [58] foreach_1.5.2         stats4_4.6.2          ellipse_0.5.0        
-    [61] generics_0.1.4        vroom_1.7.1           S4Vectors_0.51.6     
+    [55] filelock_1.0.3        MatrixGenerics_1.24.0 corrplot_0.95        
+    [58] foreach_1.5.2         stats4_4.6.1          ellipse_0.5.0        
+    [61] generics_0.1.4        vroom_1.7.1           S4Vectors_0.50.2     
     [64] hms_1.1.4             scales_1.4.0          glue_1.8.1           
-    [67] pheatmap_1.0.13       tools_4.6.2           RSpectra_0.16-2      
-    [70] forcats_1.0.1         cowplot_1.2.0         rhdf5_2.57.3         
-    [73] colorspace_2.1-3      basilisk_1.25.0       HDF5Array_1.41.0     
-    [76] cli_3.6.6             textshaping_1.0.5     S4Arrays_1.13.0      
-    [79] corpcor_1.6.10        uwot_0.2.4            gtable_0.3.6         
-    [82] digest_0.6.39         BiocGenerics_0.59.10  SparseArray_1.13.2   
+    [67] pheatmap_1.0.13       tools_4.6.1           RSpectra_0.16-2      
+    [70] forcats_1.0.1         cowplot_1.2.0         rhdf5_2.56.1         
+    [73] colorspace_2.1-2      basilisk_1.24.0       HDF5Array_1.40.0     
+    [76] cli_3.6.6             textshaping_1.0.5     S4Arrays_1.12.1      
+    [79] corpcor_1.6.10        uwot_0.2.5            gtable_0.3.6         
+    [82] digest_0.6.39         BiocGenerics_0.58.1   SparseArray_1.12.3   
     [85] rjson_0.2.23          farver_2.1.2          htmltools_0.5.9      
-    [88] lifecycle_1.0.5       h5mread_1.5.0         GlobalOptions_0.1.4  
-    [91] openssl_2.4.2         bit64_4.8.2          
+    [88] lifecycle_1.0.5       h5mread_1.4.1         GlobalOptions_0.1.4  
+    [91] openssl_2.4.1         bit64_4.8.2          
 
 # References
 
 <div id="refs" class="references csl-bib-body hanging-indent">
 
-<div id="ref-argelaguet2018" class="csl-entry">
+<div id="ref-mofa2" class="csl-entry">
 
-<span class="nocase">Argelaguet, Ricard et al.</span> 2018. “Multi-Omics
-Factor Analysis.” *Molecular Systems Biology* 14 (8): e8124.
+Argelaguet, Ricard, Damien Arnol, Danila Bredikhin, et al. 2020. “MOFA+:
+A Statistical Framework for Comprehensive Integration of Multi-Modal
+Single-Cell Data.” *Genome Biology* 21 (1): 111.
+<https://doi.org/10.1186/s13059-020-02015-1>.
 
 </div>
 

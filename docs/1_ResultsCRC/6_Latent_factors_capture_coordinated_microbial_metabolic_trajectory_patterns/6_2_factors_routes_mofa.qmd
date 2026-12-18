@@ -1,5 +1,5 @@
 ---
-title: "Cohort level: multi-omics factor analysis (2/4) — factors and reconstruction routes"
+title: "Cohort level: multi-omics factor analysis (2/3) — factors and reconstruction routes"
 format:
   gfm:
     toc: true
@@ -65,18 +65,18 @@ flowchart TD
 
 # Inputs
 
-All in `data/`: the locked bundle `mofa_lock_<RUN_TAG_lockMod>.rds`
+All in `data/`: the locked bundle `mofa_lock.rds`
 written by `01_mofa_model.qmd`, `wirbel_meta.csv`, and the name
 dictionaries of taxa and KEGG compounds.
 
 # Outputs
 
-- `data/mofa_dgrnlr_<RUN_TAG_current>_figure_inputs_k<HC_K>.rds`: the
+- `data/mofa_dgrnlr_figure_inputs_k<HC_K>.rds`: the
   only input of `03_draw_multipanel_figure.qmd` (also read by `04_*`);
 - next to this document, in `results/csv/` the tables as CSV and in
   `results/tex/` the combined LaTeX manuscript table, ready to include in
-  Overleaf without rendering again (file names carry the run tag and
-  the number of routes: `mofa_dgrnlr_<RUN_TAG_current>_k<HC_K>_*`);
+  Overleaf without rendering again (file names carry the number of
+  routes: `mofa_dgrnlr_k<HC_K>_*`);
 - in `figures/overleaf/`: the five loading figures at eLife page size,
   `mofa_loadings_F1.pdf` … `F5.pdf` and the same as PNG (300 dpi), and
   in `results/tex/mofa_loadings_figsupp.tex` the five `\figsupp`
@@ -171,9 +171,6 @@ cat("Document:", SCRIPT_DIR, "\nProject root:", PROJECT_ROOT,
 DICT_TAXA_FILE <- file.path(DATA_DIR, "newNAMS.rda")        # contains newNAMS
 DICT_CHEM_FILE <- file.path(DATA_DIR, "CHEMnamsKEGGCMPD.rda")   # contains CHEMnamsKEGGCMPD
 
-# ── Run to load ──────────────────────────────────────────────────────────────
-RUN_TAG_lockMod <- "5Oct2026"
-RUN_TAG_current <- "22Oct2026"
 # ── Parameters ───────────────────────────────────────────────────────────────
 VIEW_TRAJ    <- "hat_minus_start"   # reconstruction contrast view: start -> estimate
 VIEW_CNVRGNZ <- "hat_minus_ref"     # residual contrast view: estimate vs reference
@@ -188,7 +185,7 @@ VIEW_LABELS  <- setNames(c("Reconstruction contrast", "Residual contrast"),
 
 # ── Check inputs and packages before starting ────────────────────────────────
 needed_files <- c(METADATA, DICT_TAXA_FILE, DICT_CHEM_FILE,
-                  file.path(DATA_DIR, sprintf("mofa_lock_%s.rds", RUN_TAG_lockMod)),
+                  file.path(DATA_DIR, "mofa_lock.rds"),
                   file.path(SRC_DIR, "mofa_dGRNLR_build_metadata_optimal.v2.R"))
 if (any(!file.exists(needed_files)))
   stop("Missing input files:\n  ", paste(needed_files[!file.exists(needed_files)], collapse = "\n  "))
@@ -216,7 +213,7 @@ library(knitr)
 source(file.path(SRC_DIR, "mofa_dGRNLR_build_metadata_optimal.v2.R"))
 
 # Outputs carry the number of routes, so the 7- and 6-route renders do not overwrite each other
-RUN_STEM   <- paste0("mofa_dgrnlr_", RUN_TAG_current, "_k", HC_K)
+RUN_STEM   <- paste0("mofa_dgrnlr_k", HC_K)
 OUT_PREFIX <- file.path(FIG_DIR, RUN_STEM)   # figures (PDF)
 CSV_PREFIX <- file.path(CSV_DIR, RUN_STEM)   # tables as CSV
 TEX_PREFIX <- file.path(TEX_DIR, RUN_STEM)   # LaTeX manuscript table, ready for Overleaf
@@ -267,7 +264,7 @@ role_labels <- c(extra_used            = "Extra, used",
 
 ```{r load-lock, echo=TRUE, eval=TRUE}
 
-lock <- readRDS(file.path(DATA_DIR, sprintf("mofa_lock_%s.rds", RUN_TAG_lockMod)))
+lock <- readRDS(file.path(DATA_DIR, "mofa_lock.rds"))
 
 mofa_model <- lock$final_model
 manifest   <- lock$manifest
@@ -284,18 +281,18 @@ N_FACT         <- length(FACTOR_NAMES)
 needed_in_lock <- c("delta_w_traj", "delta_w_conv", "delta_w_base", "taxon_role")
 missing_in_lock <- setdiff(needed_in_lock, names(lock))
 if (length(missing_in_lock) > 0)
-  stop(sprintf(paste0("The bundle mofa_lock_%s.rds was written by an older version of ",
+  stop(sprintf(paste0("The bundle mofa_lock.rds was written by an older version of ",
                       "document 1 and lacks: %s. Re-render 01_mofa_model.qmd ",
-                      "(RUN_TAG = \"%s\"): only Step 6 and the lock will run."),
-               RUN_TAG_lockMod, paste(missing_in_lock, collapse = ", "), RUN_TAG_lockMod))
+                      "(cached steps are reloaded: only Step 6 and the lock will run)."),
+               paste(missing_in_lock, collapse = ", ")))
 
 stopifnot(identical(samples, manifest$samples),
           all(vapply(lock[needed_in_lock], function(m) identical(rownames(m), samples), logical(1))))
 
 stopifnot(setequal(names(role_cols), manifest$roles))      # roles as defined in document 1
 
-cat(sprintf("Run %s | configuration: %s | %d factors | %d trajectories | created %s\n",
-            manifest$run_tag, names(manifest$configuration), N_FACT,
+cat(sprintf("Configuration: %s | %d factors | %d trajectories | created %s\n",
+            names(manifest$configuration), N_FACT,
             length(samples), format(manifest$created, "%Y-%m-%d")))
 ```
 
@@ -540,7 +537,7 @@ tex_driver_table <- c(
 )
 writeLines(tex_driver_table, paste0(TEX_PREFIX, "_table_mofa_factor_summary.tex"))
 # Stable filename for the manuscript: \input{mofa_factor_summary.tex}.
-# The run-tagged copy above is retained for reproducibility.
+# The copy named after the number of routes (above) is kept for both versions.
 if (HC_K == 7L) {
   writeLines(tex_driver_table, file.path(TEX_DIR, "mofa_factor_summary.tex"))
 }
@@ -737,7 +734,7 @@ overleaf_files <- bind_rows(lapply(FACTOR_NAMES, function(fc) {
              pdf = basename(paste0(stem, ".pdf")), png = basename(paste0(stem, ".png")))
 }))
 kable(overleaf_files, row.names = FALSE,
-      caption = sprintf("Files written to %s (run %s)", FIG_OVERLEAF_DIR, RUN_TAG_current))
+      caption = sprintf("Files written to %s", FIG_OVERLEAF_DIR))
 
 # LaTeX: one figure supplement per factor, to \input inside the figure environment
 # of the main figure (eLife template, \figsupp as in fig:mofadiabloViewtrajRR).
@@ -988,7 +985,7 @@ fig_inputs <- list(
   weights_df = weights_df %>% select(view, factor, taxon_id, kegg_id, weight),
   strip_df = strip_df,                            # DIABLO correlations, all three blocks
   newNAMS = newNAMS, CHEMnamsKEGGCMPD = CHEMnamsKEGGCMPD)
-f_inputs <- file.path(DATA_DIR, sprintf("mofa_dgrnlr_%s_figure_inputs_k%d.rds", RUN_TAG_current, HC_K))
+f_inputs <- file.path(DATA_DIR, sprintf("mofa_dgrnlr_figure_inputs_k%d.rds", HC_K))
 saveRDS(fig_inputs, f_inputs)
 cat("Figure inputs saved to", f_inputs, "\n")
 ```
@@ -1063,14 +1060,14 @@ if (is.null(mofapy2_version) || is.na(mofapy2_version)) {
 } else cat("mofapy2 version (recorded by document 01):", mofapy2_version, "\n")
 
 cat("\n== VERIFY 2: excluded pair of views, factor matching, seeds (document 01) ==\n")
-f_screen <- latest_csv("^mofa_config_screen_.*\\.csv$")
+f_screen <- latest_csv("^mofa_config_screen\\.csv$")
 if (!is.na(f_screen)) {
   print(kable(read.csv(f_screen), digits = 3, caption = basename(f_screen)))
-} else cat("mofa_config_screen_<RUN_TAG>.csv not found in data/: see document 01, Step 4.\n")
-f_grid <- latest_csv("^mofa_nf_seed_grid_.*\\.csv$")
+} else cat("mofa_config_screen.csv not found in data/: see document 01, Step 4.\n")
+f_grid <- latest_csv("^mofa_nf_seed_grid\\.csv$")
 if (!is.na(f_grid)) {
   print(kable(read.csv(f_grid), digits = 3, caption = basename(f_grid)))
-} else cat("mofa_nf_seed_grid_<RUN_TAG>.csv not found in data/: see document 01, Step 5.\n")
+} else cat("mofa_nf_seed_grid.csv not found in data/: see document 01, Step 5.\n")
 cat(sprintf("Bundle: configuration %s; factors tested %s; seeds %s\n",
             paste(names(manifest$configuration), collapse = ", "),
             paste(manifest$nf_grid, collapse = ", "), paste(manifest$seeds, collapse = ", ")))

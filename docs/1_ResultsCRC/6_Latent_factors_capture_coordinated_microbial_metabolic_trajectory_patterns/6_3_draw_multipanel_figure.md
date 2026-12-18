@@ -1,4 +1,4 @@
-# Cohort level: multi-omics factor analysis (3/4) — multipanel driver figures
+# Cohort level: multi-omics factor analysis (3/3) — multipanel driver figures
 
 
 - [Purpose](#purpose)
@@ -28,7 +28,7 @@
 
 ``` mermaid
 flowchart TD
-    A["Locked bundle<br>mofa_lock_RUN_TAG_lockMod.rds"]
+    A["Locked bundle<br>mofa_lock.rds"]
     B["Metadata of attractors<br>and healthy origins"]
     C["Variance explained<br>factor classes"]
     D["Drivers: weights of<br>metabolite–bacterium features"]
@@ -71,8 +71,9 @@ Outputs, next to this document (folders created if missing):
   `figures/overleaf/mofa_drivers_residual_contrast.pdf`: the two figures
   for Overleaf (main figure and its figure supplement), 180 × 250 mm,
   written only for the 7-route manuscript version;
-- `figures/mofa_dgrnlr_<RUN_TAG>_k<HC_K>_drivers_{reconstruction,residual}_contrast.{pdf,svg}`:
-  run-tagged copies (SVG for Inkscape), also for the 6-route appendix;
+- `figures/mofa_dgrnlr_k<HC_K>_drivers_{reconstruction,residual}_contrast.{pdf,svg}`:
+  copies named by the number of routes (SVG for Inkscape), also for the
+  6-route appendix;
 - the figures embedded in the `.md` for GitHub, written by Quarto to
   `figures/github/` when rendering with
   `quarto render 03_draw_multipanel_figure.qmd --to gfm` (commit that
@@ -124,7 +125,7 @@ SRC_DIR      <- file.path(PROJECT_ROOT, "src")
 DATA_DIR     <- file.path(PROJECT_ROOT, "data")
 METADATA     <- file.path(DATA_DIR, "wirbel_meta.csv")
 # Figures next to this document, as in document 02:
-#   figures/           run-tagged PDF + SVG (Inkscape)
+#   figures/           PDF + SVG named by the number of routes (Inkscape)
 #   figures/overleaf/  the files to upload to Overleaf
 FIG_DIR          <- file.path(SCRIPT_DIR, "figures")
 FIG_OVERLEAF_DIR <- file.path(FIG_DIR, "overleaf")
@@ -132,18 +133,15 @@ for (d in c(FIG_DIR, FIG_OVERLEAF_DIR)) dir.create(d, showWarnings = FALSE, recu
 cat("Document:", SCRIPT_DIR, "\nProject root:", PROJECT_ROOT, "\nFigures:", FIG_DIR, "\n")
 ```
 
-    Document: /home/maria/fresh_clone/l1_docs 
-    Project root: /home/maria/fresh_clone 
-    Figures: /home/maria/fresh_clone/l1_docs/figures 
+    Document: C:/deconvolve_FULLvignette-main/docs/ResultsCRC/6_Latent_factors_capture_coordinated_microbial_metabolic_trajectory_patterns 
+    Project root: C:/deconvolve_FULLvignette-main 
+    Figures: C:/deconvolve_FULLvignette-main/docs/ResultsCRC/6_Latent_factors_capture_coordinated_microbial_metabolic_trajectory_patterns/figures 
 
 ``` r
 # Name dictionaries (id -> name). Adjust the file names to yours.
 DICT_TAXA_FILE <- file.path(DATA_DIR, "newNAMS.rda")        # contains newNAMS
 DICT_CHEM_FILE <- file.path(DATA_DIR, "CHEMnamsKEGGCMPD.rda")   # contains CHEMnamsKEGGCMPD
 
-# ── Run to load ──────────────────────────────────────────────────────────────
-RUN_TAG_lockMod <- "5Oct2026"
-RUN_TAG_current <- "22Oct2026"
 # ── Parameters ───────────────────────────────────────────────────────────────
 VIEW_TRAJ    <- "hat_minus_start"   # reconstruction contrast view: start -> estimate
 VIEW_CNVRGNZ <- "hat_minus_ref"     # residual contrast view: estimate vs reference
@@ -172,11 +170,10 @@ source(file.path(SRC_DIR, "mofa_dGRNLR_build_metadata_optimal.v2.R"))
 
 ``` r
 # ── 1. Input and output ──────────────────────────────────────────────────────
-# Run tag and number of routes come from the setup chunk (RUN_TAG_current, HC_K)
-RUN_TAG   <- RUN_TAG_current
+# The number of routes comes from the setup chunk (HC_K)
 INPUT_DIR <- Sys.getenv("MOFA_FIG_DIR", unset = DATA_DIR)   # default: data/ of the project root
 
-INPUT_RDS <- file.path(INPUT_DIR, sprintf("mofa_dgrnlr_%s_figure_inputs_k%d.rds", RUN_TAG, HC_K))
+INPUT_RDS <- file.path(INPUT_DIR, sprintf("mofa_dgrnlr_figure_inputs_k%d.rds", HC_K))
 if (!file.exists(INPUT_RDS))
   stop(INPUT_RDS, " not found: render 02_factors_routes_mofa_final.qmd with HC_K <- ", HC_K, " first.")
 
@@ -792,9 +789,10 @@ wRef).](figures/github/6_3_draw_multipanel_figure-multi-panel-fig-residual-contr
 
 ## Save the figures (PDF and SVG)
 
-The same figures, saved at 180 × 250 mm: run-tagged PDF and SVG
-(Inkscape) in `figures/`, and, for the 7-route manuscript version, the
-two PDFs to upload to Overleaf in `figures/overleaf/` under fixed names.
+The same figures, saved at 180 × 250 mm: PDF and SVG named by the number
+of routes (Inkscape) in `figures/`, and, for the 7-route manuscript
+version, the two PDFs to upload to Overleaf in `figures/overleaf/` under
+fixed names.
 
 ``` r
 # PDF through cairo (keeps \u0394, \u2212 and \u00b2 as text) and SVG (editable in Inkscape)
@@ -811,22 +809,22 @@ save_figure <- function(fig, file_stem) {
   cat("Saved", paste0(file_stem, c(".pdf", ".svg")), sep = "\n  ")
 }
 
-# Run-tagged copies (7 and 6 routes do not overwrite each other)
-FIG_PREFIX <- file.path(FIG_DIR, sprintf("mofa_dgrnlr_%s_k%d", RUN_TAG, HC_K))
+# Copies named by the number of routes (7 and 6 routes do not overwrite each other)
+FIG_PREFIX <- file.path(FIG_DIR, sprintf("mofa_dgrnlr_k%d", HC_K))
 save_figure(fig_rec, paste0(FIG_PREFIX, "_drivers_reconstruction_contrast"))
 ```
 
     Saved
-      /home/maria/fresh_clone/l1_docs/figures/mofa_dgrnlr_22Oct2026_k7_drivers_reconstruction_contrast.pdf
-      /home/maria/fresh_clone/l1_docs/figures/mofa_dgrnlr_22Oct2026_k7_drivers_reconstruction_contrast.svg
+      C:/deconvolve_FULLvignette-main/docs/ResultsCRC/6_Latent_factors_capture_coordinated_microbial_metabolic_trajectory_patterns/figures/mofa_dgrnlr_k7_drivers_reconstruction_contrast.pdf
+      C:/deconvolve_FULLvignette-main/docs/ResultsCRC/6_Latent_factors_capture_coordinated_microbial_metabolic_trajectory_patterns/figures/mofa_dgrnlr_k7_drivers_reconstruction_contrast.svg
 
 ``` r
 save_figure(fig_res, paste0(FIG_PREFIX, "_drivers_residual_contrast"))
 ```
 
     Saved
-      /home/maria/fresh_clone/l1_docs/figures/mofa_dgrnlr_22Oct2026_k7_drivers_residual_contrast.pdf
-      /home/maria/fresh_clone/l1_docs/figures/mofa_dgrnlr_22Oct2026_k7_drivers_residual_contrast.svg
+      C:/deconvolve_FULLvignette-main/docs/ResultsCRC/6_Latent_factors_capture_coordinated_microbial_metabolic_trajectory_patterns/figures/mofa_dgrnlr_k7_drivers_residual_contrast.pdf
+      C:/deconvolve_FULLvignette-main/docs/ResultsCRC/6_Latent_factors_capture_coordinated_microbial_metabolic_trajectory_patterns/figures/mofa_dgrnlr_k7_drivers_residual_contrast.svg
 
 ``` r
 # Overleaf: fixed names, manuscript version (7 routes) only
@@ -840,31 +838,27 @@ if (HC_K == 7L) {
 }
 ```
 
-    For Overleaf: /home/maria/fresh_clone/l1_docs/figures/overleaf/mofa_drivers_reconstruction_contrast.pdf 
-    For Overleaf: /home/maria/fresh_clone/l1_docs/figures/overleaf/mofa_drivers_residual_contrast.pdf 
+    For Overleaf: C:/deconvolve_FULLvignette-main/docs/ResultsCRC/6_Latent_factors_capture_coordinated_microbial_metabolic_trajectory_patterns/figures/overleaf/mofa_drivers_reconstruction_contrast.pdf 
+    For Overleaf: C:/deconvolve_FULLvignette-main/docs/ResultsCRC/6_Latent_factors_capture_coordinated_microbial_metabolic_trajectory_patterns/figures/overleaf/mofa_drivers_residual_contrast.pdf 
 
 ``` r
 sessionInfo()
 ```
 
-    R version 4.6.2 (2026-10-29)
-    Platform: x86_64-pc-linux-gnu
-    Running under: Ubuntu 26.04.1 LTS
+    R version 4.6.1 (2026-06-24 ucrt)
+    Platform: x86_64-w64-mingw32/x64
+    Running under: Windows 11 x64 (build 26200)
 
     Matrix products: default
-    BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-    LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
+      LAPACK version 3.12.1
 
     locale:
-     [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
-     [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    
-     [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
-     [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
-     [9] LC_ADDRESS=C               LC_TELEPHONE=C            
-    [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+    [1] LC_COLLATE=Czech_Czechia.utf8  LC_CTYPE=Czech_Czechia.utf8   
+    [3] LC_MONETARY=Czech_Czechia.utf8 LC_NUMERIC=C                  
+    [5] LC_TIME=Czech_Czechia.utf8    
 
     time zone: Europe/Prague
-    tzcode source: system (glibc)
+    tzcode source: internal
 
     attached base packages:
     [1] grid      stats     graphics  grDevices utils     datasets  methods  
@@ -872,52 +866,54 @@ sessionInfo()
 
     other attached packages:
      [1] readr_2.2.0           knitr_1.51            umap_0.2.10.0        
-     [4] circlize_0.4.18       ComplexHeatmap_2.29.0 RColorBrewer_1.1-3   
+     [4] circlize_0.4.18       ComplexHeatmap_2.28.0 RColorBrewer_1.1-3   
      [7] ggrepel_0.9.8         tibble_3.3.1          tidyr_1.3.2          
-    [10] dplyr_1.2.1           mixOmics_6.37.0       ggplot2_4.0.3        
-    [13] lattice_0.22-9        MASS_7.3-66           MOFA2_1.23.1         
+    [10] dplyr_1.2.1           mixOmics_6.36.0       ggplot2_4.0.3        
+    [13] lattice_0.22-9        MASS_7.3-65           MOFA2_1.22.1         
 
     loaded via a namespace (and not attached):
      [1] tidyselect_1.2.1      farver_2.1.2          filelock_1.0.3       
      [4] S7_0.2.2              fastmap_1.2.0         digest_0.6.39        
-     [7] lifecycle_1.0.5       cluster_2.1.8.3       Cairo_1.7-0          
-    [10] magrittr_2.0.5        compiler_4.6.2        rlang_1.3.0          
-    [13] tools_4.6.2           igraph_2.3.3          yaml_2.3.12          
+     [7] lifecycle_1.0.5       cluster_2.1.8.2       Cairo_1.7-0          
+    [10] magrittr_2.0.5        compiler_4.6.1        rlang_1.3.0          
+    [13] tools_4.6.1           igraph_2.3.2          yaml_2.3.12          
     [16] corrplot_0.95         labeling_0.4.3        askpass_1.2.1        
-    [19] S4Arrays_1.13.0       rARPACK_0.11-0        reticulate_1.46.0    
-    [22] DelayedArray_0.39.3   plyr_1.8.9            abind_1.4-8          
-    [25] BiocParallel_1.47.0   HDF5Array_1.41.0      Rtsne_0.17           
-    [28] withr_3.0.3           purrr_1.2.2           BiocGenerics_0.59.10 
-    [31] stats4_4.6.2          colorspace_2.1-3      Rhdf5lib_2.1.0       
+    [19] S4Arrays_1.12.1       rARPACK_0.11-0        reticulate_1.46.0    
+    [22] DelayedArray_0.38.2   plyr_1.8.9            abind_1.4-8          
+    [25] BiocParallel_1.46.0   HDF5Array_1.40.0      Rtsne_0.17           
+    [28] withr_3.0.2           purrr_1.2.2           BiocGenerics_0.58.1  
+    [31] stats4_4.6.1          colorspace_2.1-2      Rhdf5lib_2.0.0       
     [34] scales_1.4.0          iterators_1.0.14      cli_3.6.6            
     [37] ellipse_0.5.0         rmarkdown_2.31        crayon_1.5.3         
     [40] generics_0.1.4        otel_0.2.0            rstudioapi_0.19.0    
     [43] RSpectra_0.16-2       tzdb_0.5.0            reshape2_1.4.5       
-    [46] rjson_0.2.23          rhdf5_2.57.3          stringr_1.6.0        
-    [49] parallel_4.6.2        XVector_0.53.0        matrixStats_1.5.0    
-    [52] basilisk_1.25.0       vctrs_0.7.3           Matrix_1.7-6         
-    [55] jsonlite_2.0.0        dir.expiry_1.21.0     hms_1.1.4            
-    [58] IRanges_2.47.2        GetoptLong_1.1.1      S4Vectors_0.51.6     
-    [61] clue_0.3-68           systemfonts_1.3.2     h5mread_1.5.0        
+    [46] rjson_0.2.23          rhdf5_2.56.1          stringr_1.6.0        
+    [49] parallel_4.6.1        XVector_0.52.0        matrixStats_1.5.0    
+    [52] basilisk_1.24.0       vctrs_0.7.3           Matrix_1.7-5         
+    [55] jsonlite_2.0.0        dir.expiry_1.20.0     hms_1.1.4            
+    [58] IRanges_2.46.0        GetoptLong_1.1.1      S4Vectors_0.50.2     
+    [61] clue_0.3-68           systemfonts_1.3.2     h5mread_1.4.1        
     [64] foreach_1.5.2         glue_1.8.1            codetools_0.2-20     
-    [67] cowplot_1.2.0         uwot_0.2.4            shape_1.4.6.1        
+    [67] cowplot_1.2.0         uwot_0.2.5            shape_1.4.6.1        
     [70] stringi_1.8.7         gtable_0.3.6          pillar_1.11.1        
-    [73] htmltools_0.5.9       rhdf5filters_1.25.3   openssl_2.4.2        
+    [73] htmltools_0.5.9       rhdf5filters_1.24.1   openssl_2.4.1        
     [76] R6_2.6.1              textshaping_1.0.5     doParallel_1.0.17    
     [79] evaluate_1.0.5        png_0.1-9             pheatmap_1.0.13      
-    [82] corpcor_1.6.10        Rcpp_1.1.2            svglite_2.2.2        
-    [85] gridExtra_2.3.1       SparseArray_1.13.2    xfun_0.60            
-    [88] MatrixGenerics_1.25.0 forcats_1.0.1         pkgconfig_2.0.3      
+    [82] corpcor_1.6.10        Rcpp_1.1.1-1.1        svglite_2.2.2        
+    [85] gridExtra_2.3         SparseArray_1.12.3    xfun_0.59            
+    [88] MatrixGenerics_1.24.0 forcats_1.0.1         pkgconfig_2.0.3      
     [91] GlobalOptions_0.1.4  
 
 # References
 
 <div id="refs" class="references csl-bib-body hanging-indent">
 
-<div id="ref-argelaguet2018" class="csl-entry">
+<div id="ref-mofa2" class="csl-entry">
 
-<span class="nocase">Argelaguet, Ricard et al.</span> 2018. “Multi-Omics
-Factor Analysis.” *Molecular Systems Biology* 14 (8): e8124.
+Argelaguet, Ricard, Damien Arnol, Danila Bredikhin, et al. 2020. “MOFA+:
+A Statistical Framework for Comprehensive Integration of Multi-Modal
+Single-Cell Data.” *Genome Biology* 21 (1): 111.
+<https://doi.org/10.1186/s13059-020-02015-1>.
 
 </div>
 
