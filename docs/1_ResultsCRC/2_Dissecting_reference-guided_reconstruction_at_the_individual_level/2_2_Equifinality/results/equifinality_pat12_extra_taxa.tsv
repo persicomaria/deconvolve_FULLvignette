@@ -1,0 +1,12 @@
+individual	taxon_id	taxon	wHat	in_reference
+hea14	2100482	Escherichia_coli_O83:H31	0.120629098742972	FALSE
+hea14	326425	Lactobacillus_helveticus_CNRZ32	0.0665020111139706	FALSE
+hea14	644042	Lactiplantibacillus_plantarum_JDM1	0.136896329519141	FALSE
+hea14	469607	Fusobacterium_animalis_4_8	0.164565576988769	FALSE
+hea14	556263	Fusobacterium_necrophorum_D12	0.22902778926621	FALSE
+hea9	316435	Escherichia_coli_Nissle_1917	0.539124970920836	FALSE
+hea9	706433	Solobacterium_moorei_F0204	0.365693824195241	FALSE
+hea32	1042402	Lactococcus_lactis_subsp._lactis_CNCM_I-1631	0.545265134324897	FALSE
+hea32	1408260	Lactococcus_lactis_subsp._lactis_bv._diacetylactis_LD61	0.704568875805722	FALSE
+hea32	316435	Escherichia_coli_Nissle_1917	1.26422010628614	FALSE
+hea32	644042	Lactiplantibacillus_plantarum_JDM1	1.13069595032745	FALSE
