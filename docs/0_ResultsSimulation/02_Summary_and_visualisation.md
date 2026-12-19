@@ -475,105 +475,20 @@ derived from the reference abundance vector (k_true).
 
 ``` r
 cat("\n============================================================\n")
-```
-
-
-    ============================================================
-
-``` r
 cat("SIMULATION SUMMARY\n")
-```
-
-    SIMULATION SUMMARY
-
-``` r
 cat("============================================================\n")
-```
-
-    ============================================================
-
-``` r
 cat("Rows:", nrow(simulation_summary), "\n")
-```
-
-    Rows: 14400 
-
-``` r
 cat("Unique iterations:", length(unique(simulation_summary$iteration)), "\n")
-```
-
-    Unique iterations: 100 
-
-``` r
 cat("Unique scenarios:", length(unique(simulation_summary$scenario)), "\n\n")
-```
-
-    Unique scenarios: 12 
-
-``` r
 cat("Rows by k_true:\n")
-```
-
-    Rows by k_true:
-
-``` r
 print(table(simulation_summary$k_true, useNA = "ifany"))
-```
-
-
-       5   10   25   50  100  200 
-    2400 2400 2400 2400 2400 2400 
-
-``` r
 cat("\nRows by scenario:\n")
-```
-
-
-    Rows by scenario:
-
-``` r
 print(table(simulation_summary$scenario, useNA = "ifany"))
-```
-
-
-       delSetIsEqActive  distbasedDelSet010  distbasedDelSet020  distbasedDelSet030 
-                   1200                1200                1200                1200 
-     distbasedDelSet040  distbasedDelSet050  distbasedDelSet060  distbasedDelSet070 
-                   1200                1200                1200                1200 
-     distbasedDelSet080  distbasedDelSet090 potentialIsEqActive                zero 
-                   1200                1200                1200                1200 
-
-``` r
 cat("\nRows by status:\n")
-```
-
-
-    Rows by status:
-
-``` r
 print(table(simulation_summary$status, useNA = "ifany"))
-```
-
-
-    empty_dictionary               ok 
-                3626            10774 
-
-``` r
 cat("\nSolver status:\n")
-```
-
-
-    Solver status:
-
-``` r
 print(table(simulation_summary$solver_status, useNA = "ifany"))
-```
 
-
-               optimal optimal_inaccurate         user_limit               <NA> 
-                 10581                 56                137               3626 
-
-``` r
 bad_pred <- simulation_summary[
   simulation_summary$status == "ok" &
     !is.finite(simulation_summary$predErr),
@@ -991,7 +906,7 @@ grid::grid.newpage()
 grid::grid.draw(p_final)
 ```
 
-![](summary_files/figure-commonmark/figure-1-1.png)
+![](Figures/Fig1_complete_scenario_predErr.png)
 
 ``` r
 ggsave(
@@ -1125,7 +1040,7 @@ grid::grid.newpage()
 grid::grid.draw(p_final)
 ```
 
-![](summary_files/figure-commonmark/figure-2-1.png)
+![](Figures/Fig2_complete_scenario_kHat.png)
 
 ``` r
 ggsave(
