@@ -1821,7 +1821,7 @@ grid::grid.newpage()
 grid::grid.draw(p_concentration_final)
 ```
 
-![](summary_files/figure-commonmark/abundance-concentration-1.png)
+![](Figures/Fig_taxa_required_for_cumulative_abundance.png)
 
 ``` r
 ggsave(
