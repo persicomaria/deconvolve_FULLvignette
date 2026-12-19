@@ -499,6 +499,10 @@ normalize_module_reactions <- function(mod_entry) {
   if (is.null(mod_entry$REACTION) || length(mod_entry$REACTION) == 0) return(mod_entry)
   
   rx <- mod_entry$REACTION
+  if (is.null(names(rx))) {                       # unnamed form: "R00001,R00002 C1 -> C2"
+    rx <- setNames(trimws(sub("^\\S+\\s+", "", rx)), sub("\\s.*$", "", rx))
+  }
+
   new_rx <- setNames(character(0), character(0))
   
   for (nm in names(rx)) {
