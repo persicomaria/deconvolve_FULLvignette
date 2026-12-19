@@ -1,5 +1,4 @@
-# KEGG module trajectories reveal recurrent functional changes across
-the cohort
+# KEGG module trajectories reveal recurrent functional changes across the cohort
 
 
 - [Workflow overview](#workflow-overview)
@@ -40,7 +39,7 @@ uses the reusable composition profiles and approximation errors produced
 by the reference-selection workflow.
 
 Save this document in
-`docs/ResultsCRC/KEGGModuleTrajectoriesRevealRecurrentFunctionalChangesAcrossCohort/`.
+`docs/1_ResultsCRC/3_Cohort_level_analysis/3_2_Cohort-level_patterns_of_KEGG_module_activity/`.
 The default `work_dir: "../../.."` resolves the repository root relative
 to this document; an absolute repository path can also be supplied. All
 other path parameters are relative to `work_dir`. Tables and R objects
@@ -81,7 +80,7 @@ execution.
 | Taxon-to-KO mapping | `data/kosbyspe_25816_331.rda`: `kosbyspe` | Input to the existing individual KO-profile builder. |
 | KEGG module definitions | `data/keggModules_detailed_flat.rda`: `detailed_flat` | Input to module-cache construction and topology classification. |
 | Module structure and engines | `src/kegg_module_structure.R`, `src/kegg_module_engines.R`, `src/kegg_module_activity.R` | Existing module definitions, KO-profile construction and activity evaluation. |
-| Triplet classification | `src/FunctionsTripletAnalysis_corrected.R` | Existing classification of activity in the starting, reconstructed and reference states. |
+| Triplet classification | `src/FunctionsTripletAnalysis.R` | Existing classification of activity in the starting, reconstructed and reference states. |
 
 # Outputs
 
@@ -166,7 +165,6 @@ execution.
 library(dplyr)
 ```
 
-
     Attaching package: 'dplyr'
 
     The following objects are masked from 'package:stats':
@@ -186,7 +184,7 @@ library(ComplexHeatmap)
     Loading required package: grid
 
     ========================================
-    ComplexHeatmap version 2.26.0
+    ComplexHeatmap version 2.28.0
     Bioconductor page: http://bioconductor.org/packages/ComplexHeatmap/
     Github page: https://github.com/jokergoo/ComplexHeatmap
     Documentation: http://jokergoo.github.io/ComplexHeatmap-reference
@@ -218,7 +216,7 @@ max_label_length <- params$max_label_length
 source(file.path(src_dir, "kegg_module_structure.R"))
 source(file.path(src_dir, "kegg_module_engines.R"))
 source(file.path(src_dir, "kegg_module_activity.R"))
-source(file.path(src_dir, "FunctionsTripletAnalysis_corrected.R"))
+source(file.path(src_dir, "FunctionsTripletAnalysis.R"))
 ```
 
 ## Load reusable inputs
@@ -270,13 +268,11 @@ print(trajectory_info)
 cat("\nAttractor sizes:\n")
 ```
 
-
     Attractor sizes:
 
 ``` r
 print(table(trajectory_info$attractor))
 ```
-
 
      pat1 pat10 pat11 pat13 pat17 pat18  pat6  pat8  pat9 
         8     5     2     1     1     1     3     6     5 
@@ -410,227 +406,195 @@ for (i in seq_len(nrow(trajectory_info))) {
 
     [1/32] hea1_pat17
 
-
     === Triplet analysis: hea1_pat17 ===
 
-      Active  — start: 78 | reconstructed: 84 | reference: 76
+      Active  — start: 79 | reconstructed: 86 | reference: 77
 
     [2/32] hea2_pat1
 
-
     === Triplet analysis: hea2_pat1 ===
 
-      Active  — start: 82 | reconstructed: 67 | reference: 89
+      Active  — start: 83 | reconstructed: 68 | reference: 91
 
     [3/32] hea3_pat9
 
-
     === Triplet analysis: hea3_pat9 ===
 
-      Active  — start: 84 | reconstructed: 84 | reference: 80
+      Active  — start: 85 | reconstructed: 86 | reference: 82
 
     [4/32] hea4_pat8
 
-
     === Triplet analysis: hea4_pat8 ===
 
-      Active  — start: 86 | reconstructed: 100 | reference: 90
+      Active  — start: 87 | reconstructed: 102 | reference: 92
 
     [5/32] hea5_pat9
 
-
     === Triplet analysis: hea5_pat9 ===
 
-      Active  — start: 77 | reconstructed: 89 | reference: 80
+      Active  — start: 78 | reconstructed: 91 | reference: 82
 
     [6/32] hea6_pat1
 
-
     === Triplet analysis: hea6_pat1 ===
 
-      Active  — start: 77 | reconstructed: 85 | reference: 89
+      Active  — start: 78 | reconstructed: 87 | reference: 91
 
     [7/32] hea7_pat6
 
-
     === Triplet analysis: hea7_pat6 ===
 
-      Active  — start: 64 | reconstructed: 78 | reference: 80
+      Active  — start: 65 | reconstructed: 80 | reference: 83
 
     [8/32] hea8_pat10
 
-
     === Triplet analysis: hea8_pat10 ===
 
-      Active  — start: 84 | reconstructed: 83 | reference: 74
+      Active  — start: 85 | reconstructed: 85 | reference: 75
 
     [9/32] hea9_pat1
 
-
     === Triplet analysis: hea9_pat1 ===
 
-      Active  — start: 83 | reconstructed: 82 | reference: 89
+      Active  — start: 84 | reconstructed: 83 | reference: 91
 
     [10/32] hea10_pat13
 
-
     === Triplet analysis: hea10_pat13 ===
 
-      Active  — start: 83 | reconstructed: 71 | reference: 74
+      Active  — start: 84 | reconstructed: 72 | reference: 75
 
     [11/32] hea11_pat18
 
-
     === Triplet analysis: hea11_pat18 ===
 
-      Active  — start: 70 | reconstructed: 82 | reference: 74
+      Active  — start: 72 | reconstructed: 84 | reference: 76
 
     [12/32] hea12_pat10
 
-
     === Triplet analysis: hea12_pat10 ===
 
-      Active  — start: 81 | reconstructed: 79 | reference: 74
+      Active  — start: 82 | reconstructed: 81 | reference: 75
 
     [13/32] hea13_pat1
 
-
     === Triplet analysis: hea13_pat1 ===
 
-      Active  — start: 95 | reconstructed: 66 | reference: 89
+      Active  — start: 97 | reconstructed: 67 | reference: 91
 
     [14/32] hea14_pat1
 
-
     === Triplet analysis: hea14_pat1 ===
 
-      Active  — start: 85 | reconstructed: 82 | reference: 89
+      Active  — start: 87 | reconstructed: 85 | reference: 91
 
     [15/32] hea15_pat9
 
-
     === Triplet analysis: hea15_pat9 ===
 
-      Active  — start: 78 | reconstructed: 83 | reference: 80
+      Active  — start: 79 | reconstructed: 85 | reference: 82
 
     [16/32] hea16_pat10
 
-
     === Triplet analysis: hea16_pat10 ===
 
-      Active  — start: 80 | reconstructed: 93 | reference: 74
+      Active  — start: 81 | reconstructed: 95 | reference: 75
 
     [17/32] hea17_pat1
 
-
     === Triplet analysis: hea17_pat1 ===
 
-      Active  — start: 78 | reconstructed: 82 | reference: 89
+      Active  — start: 79 | reconstructed: 84 | reference: 91
 
     [18/32] hea18_pat9
 
-
     === Triplet analysis: hea18_pat9 ===
 
-      Active  — start: 82 | reconstructed: 81 | reference: 80
+      Active  — start: 83 | reconstructed: 83 | reference: 82
 
     [19/32] hea19_pat1
 
-
     === Triplet analysis: hea19_pat1 ===
 
-      Active  — start: 79 | reconstructed: 83 | reference: 89
+      Active  — start: 81 | reconstructed: 85 | reference: 91
 
     [20/32] hea20_pat9
 
-
     === Triplet analysis: hea20_pat9 ===
 
-      Active  — start: 70 | reconstructed: 87 | reference: 80
+      Active  — start: 71 | reconstructed: 89 | reference: 82
 
     [21/32] hea21_pat11
 
-
     === Triplet analysis: hea21_pat11 ===
 
-      Active  — start: 85 | reconstructed: 76 | reference: 80
+      Active  — start: 87 | reconstructed: 77 | reference: 81
 
     [22/32] hea22_pat10
 
-
     === Triplet analysis: hea22_pat10 ===
 
-      Active  — start: 84 | reconstructed: 76 | reference: 74
+      Active  — start: 86 | reconstructed: 78 | reference: 75
 
     [23/32] hea23_pat11
 
-
     === Triplet analysis: hea23_pat11 ===
 
-      Active  — start: 77 | reconstructed: 70 | reference: 80
+      Active  — start: 78 | reconstructed: 71 | reference: 81
 
     [24/32] hea24_pat6
 
-
     === Triplet analysis: hea24_pat6 ===
 
-      Active  — start: 74 | reconstructed: 80 | reference: 80
+      Active  — start: 75 | reconstructed: 82 | reference: 83
 
     [25/32] hea25_pat1
 
-
     === Triplet analysis: hea25_pat1 ===
 
-      Active  — start: 79 | reconstructed: 84 | reference: 89
+      Active  — start: 79 | reconstructed: 86 | reference: 91
 
     [26/32] hea26_pat8
 
-
     === Triplet analysis: hea26_pat8 ===
 
-      Active  — start: 78 | reconstructed: 90 | reference: 90
+      Active  — start: 79 | reconstructed: 92 | reference: 92
 
     [27/32] hea27_pat6
 
-
     === Triplet analysis: hea27_pat6 ===
 
-      Active  — start: 64 | reconstructed: 78 | reference: 80
+      Active  — start: 65 | reconstructed: 80 | reference: 83
 
     [28/32] hea28_pat8
 
-
     === Triplet analysis: hea28_pat8 ===
 
-      Active  — start: 82 | reconstructed: 89 | reference: 90
+      Active  — start: 83 | reconstructed: 91 | reference: 92
 
     [29/32] hea29_pat8
 
-
     === Triplet analysis: hea29_pat8 ===
 
-      Active  — start: 84 | reconstructed: 82 | reference: 90
+      Active  — start: 85 | reconstructed: 84 | reference: 92
 
     [30/32] hea30_pat10
 
-
     === Triplet analysis: hea30_pat10 ===
 
-      Active  — start: 77 | reconstructed: 84 | reference: 74
+      Active  — start: 78 | reconstructed: 86 | reference: 75
 
     [31/32] hea31_pat8
 
-
     === Triplet analysis: hea31_pat8 ===
 
-      Active  — start: 90 | reconstructed: 81 | reference: 90
+      Active  — start: 92 | reconstructed: 83 | reference: 92
 
     [32/32] hea32_pat8
 
-
     === Triplet analysis: hea32_pat8 ===
 
-      Active  — start: 81 | reconstructed: 81 | reference: 90
+      Active  — start: 83 | reconstructed: 83 | reference: 92
 
 ``` r
 module_trajectory_cohort <- bind_rows(module_trajectory_list) %>%
@@ -651,8 +615,7 @@ module_trajectory_cohort <- bind_rows(module_trajectory_list) %>%
 cat("\nCohort table dimensions:", dim(module_trajectory_cohort), "\n")
 ```
 
-
-    Cohort table dimensions: 15808 10 
+    Cohort table dimensions: 16000 10 
 
 ``` r
 cat("Trajectories:", n_distinct(module_trajectory_cohort$pair_id), "\n")
@@ -664,7 +627,7 @@ cat("Trajectories:", n_distinct(module_trajectory_cohort$pair_id), "\n")
 cat("Modules:", n_distinct(module_trajectory_cohort$module_id), "\n")
 ```
 
-    Modules: 494 
+    Modules: 500 
 
 ``` r
 modules_per_trajectory <- module_trajectory_cohort %>%
@@ -673,38 +636,38 @@ print(modules_per_trajectory)
 ```
 
            pair_id n_modules
-    1  hea10_pat13       494
-    2  hea11_pat18       494
-    3  hea12_pat10       494
-    4   hea13_pat1       494
-    5   hea14_pat1       494
-    6   hea15_pat9       494
-    7  hea16_pat10       494
-    8   hea17_pat1       494
-    9   hea18_pat9       494
-    10  hea19_pat1       494
-    11  hea1_pat17       494
-    12  hea20_pat9       494
-    13 hea21_pat11       494
-    14 hea22_pat10       494
-    15 hea23_pat11       494
-    16  hea24_pat6       494
-    17  hea25_pat1       494
-    18  hea26_pat8       494
-    19  hea27_pat6       494
-    20  hea28_pat8       494
-    21  hea29_pat8       494
-    22   hea2_pat1       494
-    23 hea30_pat10       494
-    24  hea31_pat8       494
-    25  hea32_pat8       494
-    26   hea3_pat9       494
-    27   hea4_pat8       494
-    28   hea5_pat9       494
-    29   hea6_pat1       494
-    30   hea7_pat6       494
-    31  hea8_pat10       494
-    32   hea9_pat1       494
+    1  hea10_pat13       500
+    2  hea11_pat18       500
+    3  hea12_pat10       500
+    4   hea13_pat1       500
+    5   hea14_pat1       500
+    6   hea15_pat9       500
+    7  hea16_pat10       500
+    8   hea17_pat1       500
+    9   hea18_pat9       500
+    10  hea19_pat1       500
+    11  hea1_pat17       500
+    12  hea20_pat9       500
+    13 hea21_pat11       500
+    14 hea22_pat10       500
+    15 hea23_pat11       500
+    16  hea24_pat6       500
+    17  hea25_pat1       500
+    18  hea26_pat8       500
+    19  hea27_pat6       500
+    20  hea28_pat8       500
+    21  hea29_pat8       500
+    22   hea2_pat1       500
+    23 hea30_pat10       500
+    24  hea31_pat8       500
+    25  hea32_pat8       500
+    26   hea3_pat9       500
+    27   hea4_pat8       500
+    28   hea5_pat9       500
+    29   hea6_pat1       500
+    30   hea7_pat6       500
+    31  hea8_pat10       500
+    32   hea9_pat1       500
 
 ## Cohort and attractor summaries
 
@@ -750,25 +713,25 @@ reconstruction_specific_modules <- module_trajectory_cohort %>%
 print(module_trajectory_summary)
 ```
 
-                   trajectory     n  proportion
-    1     retained_inactivity 12618 0.798203441
-    2       retained_activity  2092 0.132338057
-    3       failed_activation   306 0.019357287
-    4         lost_inactivity   250 0.015814777
-    5     failed_deactivation   187 0.011829453
-    6           lost_activity   165 0.010437753
-    7 successful_deactivation   107 0.006768725
-    8   successful_activation    83 0.005250506
+                   trajectory     n proportion
+    1     retained_inactivity 12732  0.7957500
+    2       retained_activity  2124  0.1327500
+    3       failed_activation   322  0.0201250
+    4         lost_inactivity   264  0.0165000
+    5     failed_deactivation   191  0.0119375
+    6           lost_activity   166  0.0103750
+    7 successful_deactivation   109  0.0068125
+    8   successful_activation    92  0.0057500
 
 ``` r
 print(module_group_summary)
 ```
 
                            trajectory_group     n proportion
-    1                                Stable 14710 0.93054150
-    2 Unresolved start-reference difference   493 0.03118674
-    3     Reconstruction-specific deviation   415 0.02625253
-    4                Successful convergence   190 0.01201923
+    1                                Stable 14856  0.9285000
+    2 Unresolved start-reference difference   513  0.0320625
+    3     Reconstruction-specific deviation   430  0.0268750
+    4                Successful convergence   201  0.0125625
 
 ## Module-oriented recurrence and recovery
 
@@ -878,7 +841,7 @@ print(module_recurrence_overview)
     # A tibble: 1 × 10
       n_modules n_stable_all_trajector…¹ n_any_successful_gain n_any_successful_loss
           <int>                    <int>                 <int>                 <int>
-    1       494                      414                    27                    46
+    1       500                      417                    29                    47
     # ℹ abbreviated name: ¹​n_stable_all_trajectories
     # ℹ 6 more variables: n_any_successful_change <int>,
     #   n_any_unresolved_difference <int>,
@@ -888,7 +851,6 @@ print(module_recurrence_overview)
 ``` r
 cat("\nMost frequent successful module gains:\n")
 ```
-
 
     Most frequent successful module gains:
 
@@ -904,26 +866,25 @@ print(module_gain_ranking %>%
        <chr>     <chr>                                    <int>                <int>
      1 M01019    GDP-6-deoxy-Tal biosynthesi…                 9                   11
      2 M00001    Glycolysis (Embden-Meyerhof…                 8                   10
-     3 M00063    CMP-KDO biosynthesis, ribul…                 7                   11
-     4 M00985    Sulfide oxidation, sulfide …                 6                    6
-     5 M00982    Methylcitrate cycle                          6                    9
-     6 M01025    dTDP-D-Fuc4NAc biosynthesis…                 6                    9
-     7 M00555    Betaine biosynthesis, choli…                 5                    8
-     8 M00620    Incomplete reductive citrat…                 5                    9
-     9 M00923    UDP-L-FucNAc biosynthesis, …                 4                    4
-    10 M01044    Astaxanthin biosynthesis, b…                 3                    9
-    11 M01015    GDP-Man biosynthesis, Man =…                 3                   10
-    12 M00924    Cobalamin biosynthesis, ana…                 2                    2
-    13 M00082    Fatty acid biosynthesis, in…                 2                    3
-    14 M00083    Fatty acid biosynthesis, el…                 2                    3
-    15 M00141    C1-unit interconversion, eu…                 2                    3
+     3 M00549    UDP-Glc biosynthesis, Glc =…                 8                   10
+     4 M00063    CMP-KDO biosynthesis, ribul…                 7                   11
+     5 M00985    Sulfide oxidation, sulfide …                 6                    6
+     6 M00982    Methylcitrate cycle                          6                    9
+     7 M01025    dTDP-D-Fuc4NAc biosynthesis…                 6                    9
+     8 M00555    Betaine biosynthesis, choli…                 5                    8
+     9 M00620    Incomplete reductive citrat…                 5                    9
+    10 M00923    UDP-L-FucNAc biosynthesis, …                 4                    4
+    11 M01044    Astaxanthin biosynthesis, b…                 3                    9
+    12 M01015    GDP-Man biosynthesis, Man =…                 3                   10
+    13 M00924    Cobalamin biosynthesis, ana…                 2                    2
+    14 M00082    Fatty acid biosynthesis, in…                 2                    3
+    15 M00083    Fatty acid biosynthesis, el…                 2                    3
     # ℹ 2 more variables: gain_recovery_rate <dbl>,
     #   n_references_successful_gain <int>
 
 ``` r
 cat("\nMost frequent successful module losses:\n")
 ```
-
 
     Most frequent successful module losses:
 
@@ -1065,8 +1026,8 @@ print(module_activation_summary)
     # A tibble: 2 × 2
       activation_type       n_events
       <chr>                    <int>
-    1 lost_inactivity            250
-    2 successful_activation       83
+    1 lost_inactivity            264
+    2 successful_activation       92
 
 ``` r
 print(module_repertoire_overview)
@@ -1075,10 +1036,10 @@ print(module_repertoire_overview)
     # A tibble: 5 × 2
       metric                               n_modules
       <chr>                                    <int>
-    1 modules_total                              494
-    2 active_in_any_start                        110
-    3 active_in_any_reference                    109
-    4 active_in_any_reconstruction               122
+    1 modules_total                              500
+    2 active_in_any_start                        113
+    3 active_in_any_reference                    112
+    4 active_in_any_reconstruction               125
     5 newly_active_in_reconstructions_only        12
 
 ``` r
@@ -1190,8 +1151,7 @@ module_transition_display <- module_transition_matrix[
 cat("\nModules omitted as uniformly stable:", sum(!keep_modules), "\n")
 ```
 
-
-    Modules omitted as uniformly stable: 414 
+    Modules omitted as uniformly stable: 417 
 
 ``` r
 cat("Further modules omitted due to long names:",
@@ -1204,7 +1164,7 @@ cat("Further modules omitted due to long names:",
 cat("Modules displayed:", nrow(module_transition_display), "\n")
 ```
 
-    Modules displayed: 78 
+    Modules displayed: 81 
 
 ## Common module order: Hamming distance and average linkage
 
@@ -1367,12 +1327,11 @@ writeLines(capture.output(sessionInfo()), file.path(output_dir, "sessionInfo.txt
 cat("\nCohort KEGG module trajectory analysis completed.\n")
 ```
 
-
     Cohort KEGG module trajectory analysis completed.
 
 ``` r
 cat("Tables:", output_dir, "\nFigures:", figure_dir, "\n")
 ```
 
-    Tables: /home/eva/Documents/microbiomeDeconvolve/docs/ResultsCRC/KEGGModuleTrajectoriesRevealRecurrentFunctionalChangesAcrossCohort/results 
-    Figures: /home/eva/Documents/microbiomeDeconvolve/docs/ResultsCRC/KEGGModuleTrajectoriesRevealRecurrentFunctionalChangesAcrossCohort/figures 
+    Tables: C:/deconvolve_FULLvignette-main/docs//1_ResultsCRC/3_Cohort_level_analysis/3_2_Cohort-level_patterns_of_KEGG_module_activity/results 
+    Figures: C:/deconvolve_FULLvignette-main/docs/1_ResultsCRC/3_Cohort_level_analysis/3_2_Cohort-level_patterns_of_KEGG_module_activity/figures 

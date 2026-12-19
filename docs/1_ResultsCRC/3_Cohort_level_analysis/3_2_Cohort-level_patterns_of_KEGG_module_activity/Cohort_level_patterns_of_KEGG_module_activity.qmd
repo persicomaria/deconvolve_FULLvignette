@@ -9,11 +9,11 @@ execute:
   warning: true
   message: false
 params:
-  work_dir: "../../.."
-  chapter_dir: "docs/ResultsCRC/KEGGModuleTrajectoriesRevealRecurrentFunctionalChangesAcrossCohort"
+  work_dir: "../../../.."
+  chapter_dir: "docs/1_ResultsCRC/3_Cohort_level_analysis/3_2_Cohort-level_patterns_of_KEGG_module_activity"
   data_dir: "data/"
   src_dir: "src/"
-  output_dir: "docs/ResultsCRC/KEGGModuleTrajectoriesRevealRecurrentFunctionalChangesAcrossCohort/results"
+  output_dir: "docs//1_ResultsCRC/3_Cohort_level_analysis/3_2_Cohort-level_patterns_of_KEGG_module_activity/results"
   bacterial_presence_threshold: 0
   png_dpi: 300
   remove_uniform_stable_modules: true
@@ -22,7 +22,7 @@ params:
 
 This workflow evaluates KEGG module activity along one optimal starting–reconstructed–reference trajectory per healthy individual. It uses the reusable composition profiles and approximation errors produced by the reference-selection workflow.
 
-Save this document in `docs/ResultsCRC/KEGGModuleTrajectoriesRevealRecurrentFunctionalChangesAcrossCohort/`. The default `work_dir: "../../.."` resolves the repository root relative to this document; an absolute repository path can also be supplied. All other path parameters are relative to `work_dir`. Tables and R objects are exported to `output_dir`; PNG figures are exported to `chapter_dir/figures/`. Upload the rendered `.md` and `figures/` together with the `.qmd`, preserving their relative locations.
+Save this document in `docs/1_ResultsCRC/3_Cohort_level_analysis/3_2_Cohort-level_patterns_of_KEGG_module_activity/`. The default `work_dir: "../../.."` resolves the repository root relative to this document; an absolute repository path can also be supplied. All other path parameters are relative to `work_dir`. Tables and R objects are exported to `output_dir`; PNG figures are exported to `chapter_dir/figures/`. Upload the rendered `.md` and `figures/` together with the `.qmd`, preserving their relative locations.
 
 # Workflow overview
 
@@ -58,7 +58,7 @@ No analysis objects need to be present in the R environment before execution.
 | Taxon-to-KO mapping | `data/kosbyspe_25816_331.rda`: `kosbyspe` | Input to the existing individual KO-profile builder. |
 | KEGG module definitions | `data/keggModules_detailed_flat.rda`: `detailed_flat` | Input to module-cache construction and topology classification. |
 | Module structure and engines | `src/kegg_module_structure.R`, `src/kegg_module_engines.R`, `src/kegg_module_activity.R` | Existing module definitions, KO-profile construction and activity evaluation. |
-| Triplet classification | `src/FunctionsTripletAnalysis_corrected.R` | Existing classification of activity in the starting, reconstructed and reference states. |
+| Triplet classification | `src/FunctionsTripletAnalysis.R` | Existing classification of activity in the starting, reconstructed and reference states. |
 
 # Outputs
 
@@ -168,7 +168,7 @@ max_label_length <- params$max_label_length
 source(file.path(src_dir, "kegg_module_structure.R"))
 source(file.path(src_dir, "kegg_module_engines.R"))
 source(file.path(src_dir, "kegg_module_activity.R"))
-source(file.path(src_dir, "FunctionsTripletAnalysis_corrected.R"))
+source(file.path(src_dir, "FunctionsTripletAnalysis.R"))
 ```
 
 ## Load reusable inputs
