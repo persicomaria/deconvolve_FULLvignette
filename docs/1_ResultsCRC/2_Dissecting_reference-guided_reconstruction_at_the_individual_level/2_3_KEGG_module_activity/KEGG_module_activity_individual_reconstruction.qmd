@@ -1204,7 +1204,7 @@ plot_module_overlay(
   show_bacteria_lines = TRUE,
   profile = healthy_profile_plot,
   ko_list = names(healthy_profile_plot$ko_present),
-  max_bacteria_shown = 3,
+  max_bacteria_shown = 2,
   show_legends = TRUE
 )
 dev.off()
@@ -1224,7 +1224,7 @@ plot_module_overlay(
   show_bacteria_lines = TRUE,
   profile = healthy_profile_plot,
   ko_list = names(healthy_profile_plot$ko_present),
-  max_bacteria_shown = 3,
+  max_bacteria_shown = 2,
   show_legends = TRUE
 )
 
@@ -1267,7 +1267,7 @@ plot_module_overlay(
   show_bacteria_lines = TRUE,
   profile = reconstructed_profile_plot,
   ko_list = names(reconstructed_profile_plot$ko_present),
-  max_bacteria_shown = 3,
+  max_bacteria_shown = 2,
   show_legends = TRUE
 )
 dev.off()

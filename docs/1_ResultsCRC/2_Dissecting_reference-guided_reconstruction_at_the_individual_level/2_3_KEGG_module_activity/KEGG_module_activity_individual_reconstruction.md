@@ -376,9 +376,9 @@ kable(topology_summary)
 
 | module_category       | route_engine_class                      | n_modules |
 |:----------------------|:----------------------------------------|----------:|
-| terminal_acyclic      | routes_terminal_acyclic                 |       455 |
+| terminal_acyclic      | routes_terminal_acyclic                 |       460 |
 | terminal_cycle_hybrid | routes_terminal_cycle_hybrid_productive |        23 |
-| pure_cycle            | cycles_pure_cycle                       |        16 |
+| pure_cycle            | cycles_pure_cycle                       |        17 |
 
 ## Compound coverage of the KEGG modules
 
@@ -410,7 +410,7 @@ kable(
 
 | n_compounds_reconstruction | n_compounds_in_kegg_modules | percent |
 |---------------------------:|----------------------------:|--------:|
-|                       4195 |                        1293 |    30.8 |
+|                       4195 |                        1305 |    31.1 |
 
 # Healthy starting community: hea27
 
@@ -752,9 +752,9 @@ kable(
 
 | profile                      | n_modules | n_active | n_inactive | fraction_active |
 |:-----------------------------|----------:|---------:|-----------:|----------------:|
-| Healthy start: hea27         |       494 |       64 |        430 |           0.130 |
-| Reconstructed: hea27 to pat6 |       494 |       78 |        416 |           0.158 |
-| CRC reference: pat6          |       494 |       80 |        414 |           0.162 |
+| Healthy start: hea27         |       500 |       65 |        435 |           0.130 |
+| Reconstructed: hea27 to pat6 |       500 |       80 |        420 |           0.160 |
+| CRC reference: pat6          |       500 |       83 |        417 |           0.166 |
 
 ## Example of the detailed module activity table
 
@@ -941,11 +941,11 @@ kable(
 
 | trajectory              | n_modules | fraction_modules |
 |:------------------------|----------:|-----------------:|
-| retained_inactivity     |       399 |            0.808 |
-| retained_activity       |        58 |            0.117 |
-| failed_activation       |        14 |            0.028 |
+| retained_inactivity     |       402 |            0.804 |
+| retained_activity       |        59 |            0.118 |
+| failed_activation       |        15 |            0.030 |
 | lost_inactivity         |        12 |            0.024 |
-| successful_activation   |         5 |            0.010 |
+| successful_activation   |         6 |            0.012 |
 | lost_activity           |         3 |            0.006 |
 | failed_deactivation     |         3 |            0.006 |
 | successful_deactivation |         0 |            0.000 |
@@ -982,6 +982,7 @@ kable(successful_activation)
 | M00001    | Glycolysis (Embden-Meyerhof pathway), glucose =\> pyruvate     |
 | M00082    | Fatty acid biosynthesis, initiation                            |
 | M00083    | Fatty acid biosynthesis, elongation                            |
+| M00549    | UDP-Glc biosynthesis, Glc =\> UDP-Glc                          |
 | M01015    | GDP-Man biosynthesis, Man =\> GDP-Man                          |
 | M01022    | dTDP-6-deoxy-L-Tal biosynthesis, Glc-1P =\> dTDP-6-deoxy-L-Tal |
 
@@ -1005,6 +1006,7 @@ kable(unrecovered_gains)
 | M00087 | beta-Oxidation |
 | M00136 | GABA biosynthesis, prokaryotes, putrescine =\> GABA |
 | M00555 | Betaine biosynthesis, choline =\> betaine |
+| M00565 | Trehalose biosynthesis, D-glucose-1P =\> trehalose |
 | M00633 | Semi-phosphorylative Entner-Doudoroff pathway, gluconate/galactonate =\> glycerate-3P |
 | M00637 | Anthranilate degradation, anthranilate =\> catechol |
 | M00638 | Salicylate degradation, salicylate =\> gentisate |
@@ -1113,14 +1115,14 @@ kable(
 
 | Trajectory category | Start | Reconstructed | Reference | n | Example KEGG modules |
 |:---|:--:|:--:|:--:|:--:|:---|
-| Retained activity | 1 | 1 | 1 | 58 | M00002 (Glycolysis, core module involving three-carbon compounds); M00003 (Gluconeogenesis, oxaloacetate =\> fructose-6P); M00004 (Pentose phosphate pathway (Pentose phosphate cycle)); M00005 (PRPP biosynthesis, ribose-5P =\> PRPP); M00006 (Pentose phosphate pathway, oxidative phase, glucose-6P =\> ribulose-5P) |
-| Retained inactivity | 0 | 0 | 0 | 399 | M00007 (Pentose phosphate pathway, non-oxidative phase, fructose-6P =\> ribose-5P); M00008 (Entner-Doudoroff pathway, glucose-6P =\> glyceraldehyde-3P + pyruvate); M00011 (Citrate cycle, second carbon oxidation, 2-oxoglutarate =\> oxaloacetate); M00012 (Glyoxylate cycle); M00013 (Malonate semialdehyde pathway, propanoyl-CoA =\> acetyl-CoA) |
-| Successful activation | 0 | 1 | 1 | 5 | M00001 (Glycolysis (Embden-Meyerhof pathway), glucose =\> pyruvate); M00082 (Fatty acid biosynthesis, initiation); M00083 (Fatty acid biosynthesis, elongation); M01015 (GDP-Man biosynthesis, Man =\> GDP-Man); M01022 (dTDP-6-deoxy-L-Tal biosynthesis, Glc-1P =\> dTDP-6-deoxy-L-Tal) |
-| Failed activation | 0 | 0 | 1 | 14 | M00087 (beta-Oxidation); M00136 (GABA biosynthesis, prokaryotes, putrescine =\> GABA); M00555 (Betaine biosynthesis, choline =\> betaine); M00633 (Semi-phosphorylative Entner-Doudoroff pathway, gluconate/galactonate =\> glycerate-3P); M00637 (Anthranilate degradation, anthranilate =\> catechol) |
+| Retained activity | 1 | 1 | 1 | 59 | M00002 (Glycolysis, core module involving three-carbon compounds); M00003 (Gluconeogenesis, oxaloacetate =\> fructose-6P); M00004 (Pentose phosphate pathway (Pentose phosphate cycle)); M00005 (PRPP biosynthesis, ribose-5P =\> PRPP); M00006 (Pentose phosphate pathway, oxidative phase, glucose-6P =\> ribulose-5P) |
+| Retained inactivity | 0 | 0 | 0 | 402 | M00007 (Pentose phosphate pathway, non-oxidative phase, fructose-6P =\> ribose-5P); M00008 (Entner-Doudoroff pathway, glucose-6P =\> glyceraldehyde-3P + pyruvate); M00011 (Citrate cycle, second carbon oxidation, 2-oxoglutarate =\> oxaloacetate); M00012 (Glyoxylate cycle); M00013 (Malonate semialdehyde pathway, propanoyl-CoA =\> acetyl-CoA) |
+| Successful activation | 0 | 1 | 1 | 6 | M00001 (Glycolysis (Embden-Meyerhof pathway), glucose =\> pyruvate); M00082 (Fatty acid biosynthesis, initiation); M00083 (Fatty acid biosynthesis, elongation); M00549 (UDP-Glc biosynthesis, Glc =\> UDP-Glc); M01015 (GDP-Man biosynthesis, Man =\> GDP-Man) |
+| Failed activation | 0 | 0 | 1 | 15 | M00087 (beta-Oxidation); M00136 (GABA biosynthesis, prokaryotes, putrescine =\> GABA); M00555 (Betaine biosynthesis, choline =\> betaine); M00565 (Trehalose biosynthesis, D-glucose-1P =\> trehalose); M00633 (Semi-phosphorylative Entner-Doudoroff pathway, gluconate/galactonate =\> glycerate-3P) |
 | Failed deactivation | 1 | 1 | 0 | 3 | M00086 (beta-Oxidation, acyl-CoA synthesis); M00141 (C1-unit interconversion, eukaryotes); M00972 (Proline metabolism) |
 | Lost inactivity | 0 | 1 | 0 | 12 | M00017 (Methionine biosynthesis, aspartate =\> homoserine =\> methionine); M00034 (Methionine salvage pathway); M00035 (Methionine degradation); M00064 (ADP-LDmanHep biosynthesis, sedoheptulose-7P =\> ADP-LDmanHep); M00072 (N-glycosylation by oligosaccharyltransferase) |
 | Lost activity | 1 | 0 | 1 | 3 | M00569 (Catechol meta-cleavage, catechol =\> acetyl-CoA / 4-methylcatechol =\> propanoyl-CoA); M00893 (Lovastatin biosynthesis, malonyl-CoA =\> lovastatin acid); M00986 (Sulfur reduction, sulfur =\> sulfide) |
-| Total | NA | NA | NA | 494 | NA |
+| Total | NA | NA | NA | 500 | NA |
 
 Classification of KEGG modules according to their activity across the
 Start–Reconstructed–Reference trajectory.
@@ -1234,7 +1236,7 @@ cat(tex_table, sep = "\n")
     \begin{table}[!p]
     \begin{fullwidth}
     \centering
-    \caption{Classification of KEGG modules according to their activity across the start--reconstructed--reference trajectory. For each trajectory category, up to five example KEGG modules are listed. Modules classified as retained inactivity (n = 399) are not listed but are included in the total.}
+    \caption{Classification of KEGG modules according to their activity across the start--reconstructed--reference trajectory. For each trajectory category, up to five example KEGG modules are listed. Modules classified as retained inactivity (n = 402) are not listed but are included in the total.}
     \label{tab:module_trajectories}
     \small
     \begin{tabular}{p{2.5cm}ccccp{9cm}}
@@ -1248,7 +1250,7 @@ cat(tex_table, sep = "\n")
     \midrule
 
     Retained \\ activity
-    & 1 & 1 & 1 & 58
+    & 1 & 1 & 1 & 59
     & M00002 -- Glycolysis, core module involving three-carbon compounds \\
     &&&&& M00003 -- Gluconeogenesis, oxaloacetate $\Rightarrow$ fructose-6P \\
     &&&&& M00004 -- Pentose phosphate pathway (Pentose phosphate cycle) \\
@@ -1257,21 +1259,21 @@ cat(tex_table, sep = "\n")
     \addlinespace
 
     Successful \\ activation
-    & 0 & 1 & 1 & 5
+    & 0 & 1 & 1 & 6
     & M00001 -- Glycolysis (Embden--Meyerhof pathway), glucose $\Rightarrow$ pyruvate \\
     &&&&& M00082 -- Fatty acid biosynthesis, initiation \\
     &&&&& M00083 -- Fatty acid biosynthesis, elongation \\
+    &&&&& M00549 -- UDP-Glc biosynthesis, Glc $\Rightarrow$ UDP-Glc \\
     &&&&& M01015 -- GDP-Man biosynthesis, Man $\Rightarrow$ GDP-Man \\
-    &&&&& M01022 -- dTDP-6-deoxy-L-Tal biosynthesis, Glc-1P $\Rightarrow$ dTDP-6-deoxy-L-Tal \\
     \addlinespace
 
     Failed \\ activation
-    & 0 & 0 & 1 & 14
+    & 0 & 0 & 1 & 15
     & M00087 -- beta-Oxidation \\
     &&&&& M00136 -- GABA biosynthesis, prokaryotes, putrescine $\Rightarrow$ GABA \\
     &&&&& M00555 -- Betaine biosynthesis, choline $\Rightarrow$ betaine \\
+    &&&&& M00565 -- Trehalose biosynthesis, D-glucose-1P $\Rightarrow$ trehalose \\
     &&&&& M00633 -- Semi-phosphorylative Entner--Doudoroff pathway, gluconate/galactonate $\Rightarrow$ glycerate-3P \\
-    &&&&& M00637 -- Anthranilate degradation, anthranilate $\Rightarrow$ catechol \\
     \addlinespace
 
     Failed \\ deactivation
@@ -1297,7 +1299,7 @@ cat(tex_table, sep = "\n")
     &&&&& M00986 -- Sulfur reduction, sulfur $\Rightarrow$ sulfide \\
 
     \midrule
-    \textbf{Total} & & & & \textbf{494} & \\
+    \textbf{Total} & & & & \textbf{500} & \\
     \bottomrule
 
     \end{tabular}
@@ -1434,7 +1436,7 @@ plot_module_overlay(
   show_bacteria_lines = TRUE,
   profile = healthy_profile_plot,
   ko_list = names(healthy_profile_plot$ko_present),
-  max_bacteria_shown = 3,
+  max_bacteria_shown = 2,
   show_legends = TRUE
 )
 dev.off()
@@ -1459,7 +1461,7 @@ plot_module_overlay(
   show_bacteria_lines = TRUE,
   profile = healthy_profile_plot,
   ko_list = names(healthy_profile_plot$ko_present),
-  max_bacteria_shown = 3,
+  max_bacteria_shown = 2,
   show_legends = TRUE
 )
 
@@ -1499,7 +1501,7 @@ plot_module_overlay(
   show_bacteria_lines = TRUE,
   profile = reconstructed_profile_plot,
   ko_list = names(reconstructed_profile_plot$ko_present),
-  max_bacteria_shown = 3,
+  max_bacteria_shown = 2,
   show_legends = TRUE
 )
 dev.off()
@@ -1758,20 +1760,20 @@ cat("\n```\n")
 
 | quantity                          |  value |
 |:----------------------------------|-------:|
-| n_modules                         |  494.0 |
-| n_active_start                    |   64.0 |
-| n_active_reconstructed            |   78.0 |
-| n_active_reference                |   80.0 |
-| n_failed_activation               |   14.0 |
+| n_modules                         |  500.0 |
+| n_active_start                    |   65.0 |
+| n_active_reconstructed            |   80.0 |
+| n_active_reference                |   83.0 |
+| n_failed_activation               |   15.0 |
 | n_failed_deactivation             |    3.0 |
 | n_lost_activity                   |    3.0 |
 | n_lost_inactivity                 |   12.0 |
-| n_retained_activity               |   58.0 |
-| n_retained_inactivity             |  399.0 |
-| n_successful_activation           |    5.0 |
+| n_retained_activity               |   59.0 |
+| n_retained_inactivity             |  402.0 |
+| n_successful_activation           |    6.0 |
 | n_compounds_reconstruction        | 4195.0 |
-| n_compounds_in_kegg_modules       | 1293.0 |
-| percent_compounds_in_kegg_modules |   30.8 |
+| n_compounds_in_kegg_modules       | 1305.0 |
+| percent_compounds_in_kegg_modules |   31.1 |
 
 </div>
 
