@@ -1,6 +1,7 @@
 module_id	module_name	retained_activity	retained_inactivity	successful_activation	successful_deactivation	failed_activation	failed_deactivation	lost_inactivity	lost_activity	n_trajectories	n_stable	n_successful_gain	n_successful_loss	n_successful_total	n_unresolved_gain	n_unresolved_loss	n_unresolved_total	n_reconstruction_specific	n_gain_opportunities	n_loss_opportunities	n_change_opportunities	gain_recovery_rate	loss_recovery_rate	overall_recovery_rate	stable_in_all_trajectories	any_successful_change	n_references_successful_gain	n_references_successful_loss	n_references_successful_any
 M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	12	0	9	0	2	4	5	0	32	12	9	0	9	2	4	6	5	11	4	15	0.818181818181818	0	0.6	FALSE	TRUE	3	0	3
 M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	1	3	8	0	2	3	14	1	32	4	8	0	8	2	3	5	15	10	3	13	0.8	0	0.615384615384615	FALSE	TRUE	2	0	2
+M00549	UDP-Glc biosynthesis, Glc => UDP-Glc	1	3	8	0	2	3	14	1	32	4	8	0	8	2	3	5	15	10	3	13	0.8	0	0.615384615384615	FALSE	TRUE	2	0	2
 M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	4	4	7	0	4	6	7	0	32	8	7	0	7	4	6	10	7	11	6	17	0.636363636363636	0	0.411764705882353	FALSE	TRUE	4	0	4
 M00985	Sulfide oxidation, sulfide => sulfur	5	6	6	8	0	4	2	1	32	11	6	8	14	0	4	4	3	6	12	18	1	0.666666666666667	0.777777777777778	FALSE	TRUE	2	5	7
 M00982	Methylcitrate cycle	15	0	6	2	3	0	1	5	32	15	6	2	8	3	0	3	6	9	2	11	0.666666666666667	1	0.727272727272727	FALSE	TRUE	4	2	6
@@ -16,6 +17,7 @@ M00083	Fatty acid biosynthesis, elongation	18	0	2	0	1	4	1	6	32	18	2	0	2	1	4	5	7	
 M00141	C1-unit interconversion, eukaryotes	12	1	2	0	1	12	4	0	32	13	2	0	2	1	12	13	4	3	12	15	0.666666666666667	0	0.133333333333333	FALSE	TRUE	2	0	2
 M00072	N-glycosylation by oligosaccharyltransferase	4	6	2	2	6	4	4	4	32	10	2	2	4	6	4	10	8	8	6	14	0.25	0.333333333333333	0.285714285714286	FALSE	TRUE	2	2	4
 M00086	beta-Oxidation, acyl-CoA synthesis	18	1	1	1	0	9	0	2	32	19	1	1	2	0	9	9	2	1	10	11	1	0.1	0.181818181818182	FALSE	TRUE	1	1	2
+M00554	UDP-Gal biosynthesis, Gal => UDP-Gal	31	0	1	0	0	0	0	0	32	31	1	0	1	0	0	0	0	1	0	1	1	NA	1	FALSE	TRUE	1	0	1
 M01022	dTDP-6-deoxy-L-Tal biosynthesis, Glc-1P => dTDP-6-deoxy-L-Tal	28	0	1	0	0	0	0	3	32	28	1	0	1	0	0	0	3	1	0	1	1	NA	1	FALSE	TRUE	1	0	1
 M00115	NAD biosynthesis, aspartate => quinolinate => NAD	20	0	1	0	1	8	1	1	32	20	1	0	1	1	8	9	2	2	8	10	0.5	0	0.1	FALSE	TRUE	1	0	1
 M00017	Methionine biosynthesis, aspartate => homoserine => methionine	0	15	1	1	6	1	7	1	32	15	1	1	2	6	1	7	8	7	2	9	0.142857142857143	0.5	0.222222222222222	FALSE	TRUE	1	1	2

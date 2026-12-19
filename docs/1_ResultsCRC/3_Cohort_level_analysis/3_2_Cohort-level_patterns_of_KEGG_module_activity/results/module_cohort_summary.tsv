@@ -97,6 +97,7 @@ M00049	Adenine ribonucleotide biosynthesis, IMP => ADP,ATP	retained_inactivity	3
 M00050	Guanine ribonucleotide biosynthesis, IMP => GDP,GTP	retained_inactivity	32
 M00051	De novo pyrimidine biosynthesis, glutamine (+ PRPP) => UMP	retained_activity	32
 M00052	Pyrimidine ribonucleotide biosynthesis, UMP => UDP/UTP,CDP/CTP	retained_inactivity	32
+M00053	Deoxyribonucleotide biosynthesis, ADP/GDP/CDP/UDP => dATP/dGTP/dCTP/dUTP	retained_inactivity	32
 M00055	N-glycan precursor biosynthesis	retained_inactivity	32
 M00056	O-glycan biosynthesis, mucin type core	retained_inactivity	32
 M00057	Glycosaminoglycan biosynthesis, linkage tetrasaccharide	retained_inactivity	32
@@ -263,6 +264,7 @@ M00169	CAM (Crassulacean acid metabolism), light	retained_activity	32
 M00170	C4-dicarboxylic acid cycle, phosphoenolpyruvate carboxykinase type	retained_activity	32
 M00171	C4-dicarboxylic acid cycle, NAD - malic enzyme type	retained_inactivity	32
 M00172	C4-dicarboxylic acid cycle, NADP - malic enzyme type	retained_inactivity	32
+M00173	Reductive citrate cycle (Arnon-Buchanan cycle)	retained_inactivity	32
 M00174	Methane oxidation, methanotroph, methane => formaldehyde	retained_inactivity	32
 M00175	Nitrogen fixation, nitrogen => ammonia	retained_inactivity	21
 M00175	Nitrogen fixation, nitrogen => ammonia	failed_activation	7
@@ -344,12 +346,22 @@ M00541	Benzoyl-CoA degradation, benzoyl-CoA => 3-hydroxypimeloyl-CoA	retained_in
 M00543	Biphenyl degradation, biphenyl => 2-oxopent-4-enoate + benzoate	retained_inactivity	32
 M00544	Carbazole degradation, carbazole => 2-oxopent-4-enoate + anthranilate	retained_inactivity	32
 M00545	Trans-cinnamate degradation, trans-cinnamate => acetyl-CoA	retained_inactivity	32
+M00546	Purine degradation, xanthine => urea	retained_inactivity	32
 M00547	Benzene/toluene degradation, benzene => catechol / toluene => 3-methylcatechol	retained_inactivity	32
 M00548	Benzene degradation, benzene => catechol	retained_inactivity	32
+M00549	UDP-Glc biosynthesis, Glc => UDP-Glc	lost_inactivity	14
+M00549	UDP-Glc biosynthesis, Glc => UDP-Glc	successful_activation	8
+M00549	UDP-Glc biosynthesis, Glc => UDP-Glc	failed_deactivation	3
+M00549	UDP-Glc biosynthesis, Glc => UDP-Glc	retained_inactivity	3
+M00549	UDP-Glc biosynthesis, Glc => UDP-Glc	failed_activation	2
+M00549	UDP-Glc biosynthesis, Glc => UDP-Glc	lost_activity	1
+M00549	UDP-Glc biosynthesis, Glc => UDP-Glc	retained_activity	1
 M00550	Ascorbate degradation, ascorbate => D-xylulose-5P	retained_inactivity	31
 M00550	Ascorbate degradation, ascorbate => D-xylulose-5P	lost_inactivity	1
 M00551	Benzoate degradation, benzoate => catechol / methylbenzoate => methylcatechol	retained_inactivity	32
 M00552	D-galactonate degradation, De Ley-Doudoroff pathway, D-galactonate => glycerate-3P	retained_inactivity	32
+M00554	UDP-Gal biosynthesis, Gal => UDP-Gal	retained_activity	31
+M00554	UDP-Gal biosynthesis, Gal => UDP-Gal	successful_activation	1
 M00555	Betaine biosynthesis, choline => betaine	retained_activity	16
 M00555	Betaine biosynthesis, choline => betaine	lost_activity	5
 M00555	Betaine biosynthesis, choline => betaine	successful_activation	5
@@ -357,6 +369,10 @@ M00555	Betaine biosynthesis, choline => betaine	failed_activation	3
 M00555	Betaine biosynthesis, choline => betaine	successful_deactivation	2
 M00555	Betaine biosynthesis, choline => betaine	lost_inactivity	1
 M00563	Methanogenesis, methylamine/dimethylamine/trimethylamine => methane	retained_inactivity	32
+M00565	Trehalose biosynthesis, D-glucose-1P => trehalose	retained_inactivity	15
+M00565	Trehalose biosynthesis, D-glucose-1P => trehalose	failed_activation	14
+M00565	Trehalose biosynthesis, D-glucose-1P => trehalose	successful_deactivation	2
+M00565	Trehalose biosynthesis, D-glucose-1P => trehalose	failed_deactivation	1
 M00567	Methanogenesis, CO2 => methane	retained_inactivity	32
 M00568	Catechol ortho-cleavage, catechol => 3-oxoadipate	retained_inactivity	32
 M00569	Catechol meta-cleavage, catechol => acetyl-CoA / 4-methylcatechol => propanoyl-CoA	retained_activity	19

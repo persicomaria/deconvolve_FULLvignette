@@ -1,6 +1,7 @@
 module_id	module_name	trajectory	n_trajectories
 M00934	Mycinamicin biosynthesis, malonyl-CoA + methylmalonyl-CoA => protomycinolide IV => mycinamicin II	failed_activation	17
 M00878	Phenylacetate degradation, phenylaxetate => acetyl-CoA/succinyl-CoA	failed_activation	15
+M00565	Trehalose biosynthesis, D-glucose-1P => trehalose	failed_activation	14
 M00633	Semi-phosphorylative Entner-Doudoroff pathway, gluconate/galactonate => glycerate-3P	failed_activation	14
 M00046	Pyrimidine degradation, uracil => beta-alanine, thymine => 3-aminoisobutanoate	failed_activation	12
 M00141	C1-unit interconversion, eukaryotes	failed_deactivation	12
@@ -64,6 +65,7 @@ M00024	Phenylalanine biosynthesis, chorismate => phenylpyruvate => phenylalanine
 M00025	Tyrosine biosynthesis, chorismate => HPP => tyrosine	failed_deactivation	3
 M00040	Tyrosine biosynthesis, chorismate => arogenate => tyrosine	failed_deactivation	3
 M00046	Pyrimidine degradation, uracil => beta-alanine, thymine => 3-aminoisobutanoate	failed_deactivation	3
+M00549	UDP-Glc biosynthesis, Glc => UDP-Glc	failed_deactivation	3
 M00555	Betaine biosynthesis, choline => betaine	failed_activation	3
 M00782	Mithramycin biosynthesis, 4-demethylpremithramycinone => mithramycin	failed_deactivation	3
 M00831	Kedarcidin 2-hydroxynaphthoate moiety biosynthesis, malonyl-CoA => 3,6,8-trihydroxy-2-naphthoate => 3-hydroxy-7,8-dimethoxy-6-isopropoxy-2-naphthoyl-CoA	failed_activation	3
@@ -75,6 +77,7 @@ M01025	dTDP-D-Fuc4NAc biosynthesis, Glc-1P => dTDP-D-Fuc4NAc	failed_activation	3
 M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	failed_activation	2
 M00087	beta-Oxidation	failed_deactivation	2
 M00535	Isoleucine biosynthesis, pyruvate => 2-oxobutanoate	failed_deactivation	2
+M00549	UDP-Glc biosynthesis, Glc => UDP-Glc	failed_activation	2
 M00569	Catechol meta-cleavage, catechol => acetyl-CoA / 4-methylcatechol => propanoyl-CoA	failed_activation	2
 M00633	Semi-phosphorylative Entner-Doudoroff pathway, gluconate/galactonate => glycerate-3P	failed_deactivation	2
 M00776	Pikromycin/methymycin biosynthesis, methylmalonyl-CoA + malonyl-CoA => narbonolide/10-deoxymethynolide => pikromycin/methymycin	failed_deactivation	2
@@ -98,6 +101,7 @@ M00115	NAD biosynthesis, aspartate => quinolinate => NAD	failed_activation	1
 M00141	C1-unit interconversion, eukaryotes	failed_activation	1
 M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	failed_deactivation	1
 M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	failed_deactivation	1
+M00565	Trehalose biosynthesis, D-glucose-1P => trehalose	failed_deactivation	1
 M00785	Cycloserine biosynthesis, arginine/serine => cycloserine	failed_deactivation	1
 M00893	Lovastatin biosynthesis, malonyl-CoA => lovastatin acid	failed_deactivation	1
 M00900	Crocin biosynthesis, crocetin => crocin	failed_activation	1

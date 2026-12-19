@@ -1,5 +1,5 @@
 trajectory_group	n	proportion
-Stable	14710	0.930541497975709
-Unresolved start-reference difference	493	0.0311867408906883
-Reconstruction-specific deviation	415	0.0262525303643725
-Successful convergence	190	0.0120192307692308
+Stable	14856	0.9285
+Unresolved start-reference difference	513	0.0320625
+Reconstruction-specific deviation	430	0.026875
+Successful convergence	201	0.0125625

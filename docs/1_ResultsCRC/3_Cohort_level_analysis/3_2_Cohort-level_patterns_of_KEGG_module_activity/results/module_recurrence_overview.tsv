@@ -1,2 +1,2 @@
 n_modules	n_stable_all_trajectories	n_any_successful_gain	n_any_successful_loss	n_any_successful_change	n_any_unresolved_difference	n_any_reconstruction_specific_change	n_any_gain_opportunity	n_any_loss_opportunity	n_any_change_opportunity
-494	414	27	46	57	61	74	58	59	65
+500	417	29	47	60	63	75	61	61	68

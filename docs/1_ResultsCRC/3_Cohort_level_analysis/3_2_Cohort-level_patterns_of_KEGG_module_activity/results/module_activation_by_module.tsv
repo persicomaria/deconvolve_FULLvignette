@@ -1,6 +1,7 @@
 module_id	module_name	successful_activation	lost_inactivity	total_activations
 M00140	C1-unit interconversion, prokaryotes	0	28	28
 M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	8	14	22
+M00549	UDP-Glc biosynthesis, Glc => UDP-Glc	8	14	22
 M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	0	20	20
 M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	0	17	17
 M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	0	14	14
@@ -41,5 +42,6 @@ M00046	Pyrimidine degradation, uracil => beta-alanine, thymine => 3-aminoisobuta
 M00086	beta-Oxidation, acyl-CoA synthesis	1	0	1
 M00087	beta-Oxidation	1	0	1
 M00550	Ascorbate degradation, ascorbate => D-xylulose-5P	0	1	1
+M00554	UDP-Gal biosynthesis, Gal => UDP-Gal	1	0	1
 M00993	Dimethylsulfoniopropionate (DMSP) degradation, cleavage pathway, DMSP => propionyl-CoA	1	0	1
 M01022	dTDP-6-deoxy-L-Tal biosynthesis, Glc-1P => dTDP-6-deoxy-L-Tal	1	0	1

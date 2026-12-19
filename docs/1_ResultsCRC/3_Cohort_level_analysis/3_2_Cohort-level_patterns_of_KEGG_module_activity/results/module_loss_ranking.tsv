@@ -17,6 +17,7 @@ M00637	Anthranilate degradation, anthranilate => catechol	14	1	0	2	10	0	0	5	32	1
 M00638	Salicylate degradation, salicylate => gentisate	4	13	0	2	12	0	0	1	32	17	0	2	2	12	0	12	1	12	2	14	0	1	0.142857142857143	FALSE	TRUE	0	2	2
 M00982	Methylcitrate cycle	15	0	6	2	3	0	1	5	32	15	6	2	8	3	0	3	6	9	2	11	0.666666666666667	1	0.727272727272727	FALSE	TRUE	4	2	6
 M01025	dTDP-D-Fuc4NAc biosynthesis, Glc-1P => dTDP-D-Fuc4NAc	15	0	6	2	3	0	1	5	32	15	6	2	8	3	0	3	6	9	2	11	0.666666666666667	1	0.727272727272727	FALSE	TRUE	4	2	6
+M00565	Trehalose biosynthesis, D-glucose-1P => trehalose	0	15	0	2	14	1	0	0	32	15	0	2	2	14	1	15	0	14	3	17	0	0.666666666666667	0.117647058823529	FALSE	TRUE	0	2	2
 M00785	Cycloserine biosynthesis, arginine/serine => cycloserine	0	21	0	2	7	1	0	1	32	21	0	2	2	7	1	8	1	7	3	10	0	0.666666666666667	0.2	FALSE	TRUE	0	2	2
 M00087	beta-Oxidation	14	1	1	2	7	2	0	5	32	15	1	2	3	7	2	9	5	8	4	12	0.125	0.5	0.25	FALSE	TRUE	1	1	2
 M00535	Isoleucine biosynthesis, pyruvate => 2-oxobutanoate	1	21	0	2	6	2	0	0	32	22	0	2	2	6	2	8	0	6	4	10	0	0.5	0.2	FALSE	TRUE	0	2	2

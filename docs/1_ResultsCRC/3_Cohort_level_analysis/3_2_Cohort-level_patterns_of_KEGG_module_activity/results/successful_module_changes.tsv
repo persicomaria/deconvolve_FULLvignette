@@ -1,6 +1,7 @@
 module_id	module_name	trajectory	n_trajectories
 M01019	GDP-6-deoxy-Tal biosynthesis, GDP-Man => GDP-6-deoxy-Tal	successful_activation	9
 M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	successful_activation	8
+M00549	UDP-Glc biosynthesis, Glc => UDP-Glc	successful_activation	8
 M00985	Sulfide oxidation, sulfide => sulfur	successful_deactivation	8
 M00063	CMP-KDO biosynthesis, ribulose-5P => CMP-KDO	successful_activation	7
 M00846	Siroheme biosynthesis, glutamyl-tRNA => siroheme	successful_deactivation	7
@@ -31,6 +32,7 @@ M00087	beta-Oxidation	successful_deactivation	2
 M00141	C1-unit interconversion, eukaryotes	successful_activation	2
 M00535	Isoleucine biosynthesis, pyruvate => 2-oxobutanoate	successful_deactivation	2
 M00555	Betaine biosynthesis, choline => betaine	successful_deactivation	2
+M00565	Trehalose biosynthesis, D-glucose-1P => trehalose	successful_deactivation	2
 M00633	Semi-phosphorylative Entner-Doudoroff pathway, gluconate/galactonate => glycerate-3P	successful_deactivation	2
 M00637	Anthranilate degradation, anthranilate => catechol	successful_deactivation	2
 M00638	Salicylate degradation, salicylate => gentisate	successful_deactivation	2
@@ -64,6 +66,7 @@ M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	successful_activ
 M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	successful_deactivation	1
 M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	successful_activation	1
 M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	successful_deactivation	1
+M00554	UDP-Gal biosynthesis, Gal => UDP-Gal	successful_activation	1
 M00569	Catechol meta-cleavage, catechol => acetyl-CoA / 4-methylcatechol => propanoyl-CoA	successful_deactivation	1
 M00580	Pentose phosphate pathway, archaea, fructose-6P => ribose-5P	successful_deactivation	1
 M00794	dTDP-6-deoxy-D-allose biosynthesis	successful_deactivation	1

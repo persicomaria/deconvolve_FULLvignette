@@ -4,6 +4,7 @@ M00122	Cobalamin biosynthesis, cobyrinate a,c-diamide => cobalamin	lost_inactivi
 M01004	UDP-Galf biosynthesis, UDP-Glc => UDP-Galf	lost_inactivity	17
 M00001	Glycolysis (Embden-Meyerhof pathway), glucose => pyruvate	lost_inactivity	14
 M00048	De novo purine biosynthesis, PRPP + glutamine => IMP	lost_inactivity	14
+M00549	UDP-Glc biosynthesis, Glc => UDP-Glc	lost_inactivity	14
 M00776	Pikromycin/methymycin biosynthesis, methylmalonyl-CoA + malonyl-CoA => narbonolide/10-deoxymethynolide => pikromycin/methymycin	lost_activity	13
 M01017	GDP-L-Col biosynthesis, GDP-Man => GDP-L-Col	lost_inactivity	12
 M00064	ADP-LDmanHep biosynthesis, sedoheptulose-7P => ADP-LDmanHep	lost_inactivity	11
@@ -77,6 +78,7 @@ M00115	NAD biosynthesis, aspartate => quinolinate => NAD	lost_inactivity	1
 M00338	Cysteine biosynthesis, homocysteine + serine => cysteine	lost_activity	1
 M00345	Formaldehyde assimilation, ribulose monophosphate pathway	lost_activity	1
 M00433	Lysine biosynthesis, 2-oxoglutarate => 2-oxoadipate	lost_activity	1
+M00549	UDP-Glc biosynthesis, Glc => UDP-Glc	lost_activity	1
 M00550	Ascorbate degradation, ascorbate => D-xylulose-5P	lost_inactivity	1
 M00555	Betaine biosynthesis, choline => betaine	lost_inactivity	1
 M00633	Semi-phosphorylative Entner-Doudoroff pathway, gluconate/galactonate => glycerate-3P	lost_activity	1
