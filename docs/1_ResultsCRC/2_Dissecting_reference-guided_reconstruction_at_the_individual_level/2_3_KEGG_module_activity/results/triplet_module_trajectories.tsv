@@ -50,6 +50,7 @@ hea27_pat6	M00049	Adenine ribonucleotide biosynthesis, IMP => ADP,ATP	FALSE	FALS
 hea27_pat6	M00050	Guanine ribonucleotide biosynthesis, IMP => GDP,GTP	FALSE	FALSE	FALSE	retained_inactivity
 hea27_pat6	M00051	De novo pyrimidine biosynthesis, glutamine (+ PRPP) => UMP	TRUE	TRUE	TRUE	retained_activity
 hea27_pat6	M00052	Pyrimidine ribonucleotide biosynthesis, UMP => UDP/UTP,CDP/CTP	FALSE	FALSE	FALSE	retained_inactivity
+hea27_pat6	M00053	Deoxyribonucleotide biosynthesis, ADP/GDP/CDP/UDP => dATP/dGTP/dCTP/dUTP	FALSE	FALSE	FALSE	retained_inactivity
 hea27_pat6	M00055	N-glycan precursor biosynthesis	FALSE	FALSE	FALSE	retained_inactivity
 hea27_pat6	M00056	O-glycan biosynthesis, mucin type core	FALSE	FALSE	FALSE	retained_inactivity
 hea27_pat6	M00057	Glycosaminoglycan biosynthesis, linkage tetrasaccharide	FALSE	FALSE	FALSE	retained_inactivity
@@ -159,6 +160,7 @@ hea27_pat6	M00169	CAM (Crassulacean acid metabolism), light	TRUE	TRUE	TRUE	retai
 hea27_pat6	M00170	C4-dicarboxylic acid cycle, phosphoenolpyruvate carboxykinase type	TRUE	TRUE	TRUE	retained_activity
 hea27_pat6	M00171	C4-dicarboxylic acid cycle, NAD - malic enzyme type	FALSE	FALSE	FALSE	retained_inactivity
 hea27_pat6	M00172	C4-dicarboxylic acid cycle, NADP - malic enzyme type	FALSE	FALSE	FALSE	retained_inactivity
+hea27_pat6	M00173	Reductive citrate cycle (Arnon-Buchanan cycle)	FALSE	FALSE	FALSE	retained_inactivity
 hea27_pat6	M00174	Methane oxidation, methanotroph, methane => formaldehyde	FALSE	FALSE	FALSE	retained_inactivity
 hea27_pat6	M00175	Nitrogen fixation, nitrogen => ammonia	FALSE	FALSE	FALSE	retained_inactivity
 hea27_pat6	M00176	Assimilatory sulfate reduction, sulfate => H2S	FALSE	FALSE	FALSE	retained_inactivity
@@ -213,13 +215,17 @@ hea27_pat6	M00541	Benzoyl-CoA degradation, benzoyl-CoA => 3-hydroxypimeloyl-CoA	
 hea27_pat6	M00543	Biphenyl degradation, biphenyl => 2-oxopent-4-enoate + benzoate	FALSE	FALSE	FALSE	retained_inactivity
 hea27_pat6	M00544	Carbazole degradation, carbazole => 2-oxopent-4-enoate + anthranilate	FALSE	FALSE	FALSE	retained_inactivity
 hea27_pat6	M00545	Trans-cinnamate degradation, trans-cinnamate => acetyl-CoA	FALSE	FALSE	FALSE	retained_inactivity
+hea27_pat6	M00546	Purine degradation, xanthine => urea	FALSE	FALSE	FALSE	retained_inactivity
 hea27_pat6	M00547	Benzene/toluene degradation, benzene => catechol / toluene => 3-methylcatechol	FALSE	FALSE	FALSE	retained_inactivity
 hea27_pat6	M00548	Benzene degradation, benzene => catechol	FALSE	FALSE	FALSE	retained_inactivity
+hea27_pat6	M00549	UDP-Glc biosynthesis, Glc => UDP-Glc	FALSE	TRUE	TRUE	successful_activation
 hea27_pat6	M00550	Ascorbate degradation, ascorbate => D-xylulose-5P	FALSE	FALSE	FALSE	retained_inactivity
 hea27_pat6	M00551	Benzoate degradation, benzoate => catechol / methylbenzoate => methylcatechol	FALSE	FALSE	FALSE	retained_inactivity
 hea27_pat6	M00552	D-galactonate degradation, De Ley-Doudoroff pathway, D-galactonate => glycerate-3P	FALSE	FALSE	FALSE	retained_inactivity
+hea27_pat6	M00554	UDP-Gal biosynthesis, Gal => UDP-Gal	TRUE	TRUE	TRUE	retained_activity
 hea27_pat6	M00555	Betaine biosynthesis, choline => betaine	FALSE	FALSE	TRUE	failed_activation
 hea27_pat6	M00563	Methanogenesis, methylamine/dimethylamine/trimethylamine => methane	FALSE	FALSE	FALSE	retained_inactivity
+hea27_pat6	M00565	Trehalose biosynthesis, D-glucose-1P => trehalose	FALSE	FALSE	TRUE	failed_activation
 hea27_pat6	M00567	Methanogenesis, CO2 => methane	FALSE	FALSE	FALSE	retained_inactivity
 hea27_pat6	M00568	Catechol ortho-cleavage, catechol => 3-oxoadipate	FALSE	FALSE	FALSE	retained_inactivity
 hea27_pat6	M00569	Catechol meta-cleavage, catechol => acetyl-CoA / 4-methylcatechol => propanoyl-CoA	TRUE	FALSE	TRUE	lost_activity

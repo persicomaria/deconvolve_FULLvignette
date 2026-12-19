@@ -1,10 +1,10 @@
 trajectory	n_modules	fraction_modules
-retained_inactivity	399	0.8076923076923077
-retained_activity	58	0.11740890688259109
-failed_activation	14	0.02834008097165992
-lost_inactivity	12	0.024291497975708502
-successful_activation	5	0.010121457489878543
-lost_activity	3	0.006072874493927126
-failed_deactivation	3	0.006072874493927126
+retained_inactivity	402	0.804
+retained_activity	59	0.118
+failed_activation	15	0.03
+lost_inactivity	12	0.024
+successful_activation	6	0.012
+lost_activity	3	0.006
+failed_deactivation	3	0.006
 successful_deactivation	0	0
 other	0	0
