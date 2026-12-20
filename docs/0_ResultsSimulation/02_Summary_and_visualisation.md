@@ -116,10 +116,7 @@ invisible(
 
 # Configuration
 
-Before running this workflow, set the working directory to the root
-directory of the project. The project directory must contain the
-simulation output directory (`Results`) and the `R` directory with
-the utility functions file (`utils.R`).
+Before running this workflow, set the working directory to the root directory of the project. The project directory must contain the simulation output directory (`Results`) and the `R` directory with the utility functions file (`utils.R`).
 
 The analysis processes simulation results generated for both abundance
 distributions (`gammamix` and `uniform`).
