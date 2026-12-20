@@ -31,11 +31,6 @@ GTRUTHPath <- file.path(
 
 ancillarFilesPath <- data_dir
 
-pathForSRC <- file.path(
-  project_dir,
-  "Scripts"
-)
-
 output_root <- file.path(
   project_dir,
   "Results"
@@ -90,9 +85,9 @@ dir.create(
   showWarnings = FALSE
 )
 
-source(file.path(pathForSRC, "deconvoluteCORE2.R"))
-source(file.path(pathForSRC, "distanceSimulationUtils.R"))
-source(file.path(project_dir, "utils.R"))
+source(file.path(project_dir, "R", "deconvoluteCORE2.R"))
+source(file.path(project_dir, "R", "distanceSimulationUtils.R"))
+source(file.path(project_dir, "R", "utils.R"))
 ```
 
 # Reference matrix
