@@ -1,16 +1,16 @@
 ---
 title: "Simulation framework for microbiome deconvolution"
 format:
-  html:
+  gfm:
     toc: true
     toc-depth: 3
     number-sections: true
-    code-fold: false
+
 execute:
   echo: true
+  eval: true
   warning: false
   message: false
-  error: false
 ---
 
 # Overview
@@ -35,14 +35,13 @@ if (!dir.exists(file.path(project_dir, "Scripts"))) {
 }
 
 # ---- input and output directories ------------------------------------------
-data_dir <- file.path(project_dir, "Data")
 
 GTRUTHPath <- file.path(
-  data_dir,
+  project_dir,
+  "Data",
   "GROUND_TRUTH_DATA"
 )
 
-ancillarFilesPath <- data_dir
 
 output_root <- file.path(
   project_dir,
@@ -55,12 +54,14 @@ if (!dir.exists(GTRUTHPath)) {
 }
 
 smat_file <- file.path(
-  ancillarFilesPath,
+  project_dir,
+  "Data",
   "CorrANDsmat.rda"
 )
 
 distance_file <- file.path(
-  ancillarFilesPath,
+  project_dir,
+  "Data",
   "SmatDIST_euclidean_normalized_0_1.rda"
 )
 
@@ -98,8 +99,7 @@ dir.create(
   showWarnings = FALSE
 )
 
-source(file.path(project_dir, "R", "deconvoluteCORE2.R"))
-source(file.path(project_dirC, "R", "distanceSimulationUtils.R"))
+source(file.path(project_dir, "R","deconvoluteCORE2.R"))
 source(file.path(project_dir, "R", "utils.R"))
 ```
 
@@ -107,7 +107,11 @@ source(file.path(project_dir, "R", "utils.R"))
 
 The reference matrix `Smat` is loaded from the existing project data file. Its row and column names are required for matching measured features, microbial reference profiles, and ground-truth abundance vectors.
 
+#\| results: hide
+
 ```{r load-reference-matrix}
+#| results: hide
+
 load(smat_file)
 
 if (!exists("Smat")) {
@@ -131,6 +135,8 @@ cat("Smat dimensions:", nrow(Smat), "x", ncol(Smat), "\n")
 The pairwise Euclidean distance matrix is loaded from a cached file when available. If the cache is not available, distances are computed from Smat using normalized Euclidean distances and saved for subsequent runs. The matrix is checked for consistency with the reference matrix, including its dimensions, taxon ordering, and diagonal values. The empirical distribution of pairwise distances is also summarized using quantiles to support the selection and inspection of dictionary-reduction thresholds.
 
 ```{r distance-matrix}
+#| results: hide
+
 if (file.exists(distance_file)) {
   
   cat("Loading cached Euclidean distance matrix:\n", distance_file, "\n")
@@ -196,6 +202,8 @@ For each community richness level and abundance distribution, the workflow selec
 The simulation results are saved separately for each iteration and abundance distribution. The original nested output structure is preserved to ensure compatibility with the subsequent analysis workflow.
 
 ```{r simulations}
+#| results: hide
+
 # ---- simulation settings ----------------------------------------------------
 
 # Original study design described communities of these sizes.
