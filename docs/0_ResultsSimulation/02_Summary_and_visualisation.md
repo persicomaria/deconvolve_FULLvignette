@@ -118,8 +118,8 @@ invisible(
 
 Before running this workflow, set the working directory to the root
 directory of the project. The project directory must contain the
-simulation output directory (`Results`) and the utility functions file
-(`utils.R`).
+simulation output directory (`Results`) and the `R` directory with
+the utility functions file (`utils.R`).
 
 The analysis processes simulation results generated for both abundance
 distributions (`gammamix` and `uniform`).
@@ -134,7 +134,7 @@ if (!dir.exists(file.path(project_dir, "Results"))) {
 }
 
 # Load utility functions
-source(file.path(project_dir, "utils.R"))
+source(file.path(project_dir, "R", "utils.R"))
 
 # Abundance distributions included in the analysis
 distributions <- c("gammamix", "uniform")
