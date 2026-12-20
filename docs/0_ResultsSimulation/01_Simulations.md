@@ -1,18 +1,42 @@
 # Simulation framework for microbiome deconvolution
 
+
+- [<span class="toc-section-number">1</span> Overview](#overview)
+- [<span class="toc-section-number">2</span>
+  Configuration](#configuration)
+- [<span class="toc-section-number">3</span>
+  Initialization](#initialization)
+- [<span class="toc-section-number">4</span> Reference
+  matrix](#reference-matrix)
+- [<span class="toc-section-number">5</span> Normalized Euclidean
+  distance matrix](#normalized-euclidean-distance-matrix)
+- [<span class="toc-section-number">6</span> Simulation
+  workflow](#simulation-workflow)
+
 # Overview
 
-This document implements the simulation framework used to evaluate the microbiome deconvolution approach under different synthetic community compositions and dictionary-reduction scenarios.
+This document implements the simulation framework used to evaluate the
+microbiome deconvolution approach under different synthetic community
+compositions and dictionary-reduction scenarios.
 
-The simulations use existing ground-truth communities and evaluate reconstruction performance after removing reference profiles from the dictionary. Dictionary reduction is defined using normalized pairwise Euclidean distances between columns of the reference matrix.
+The simulations use existing ground-truth communities and evaluate
+reconstruction performance after removing reference profiles from the
+dictionary. Dictionary reduction is defined using normalized pairwise
+Euclidean distances between columns of the reference matrix.
 
-Two ground-truth abundance distributions are considered: `uniform` and `gammamix`. Both distributions are processed within the same workflow; their results are saved in separate output directories.
+Two ground-truth abundance distributions are considered: `uniform` and
+`gammamix`. Both distributions are processed within the same workflow;
+their results are saved in separate output directories.
 
 # Configuration
 
-This section defines the project paths, input files, output directory, and simulation parameters. All paths are constructed relative to the project root, allowing the workflow to be executed without modifying machine-specific file paths. The required input data and scripts must be available in the corresponding project directories.
+This section defines the project paths, input files, output directory,
+and simulation parameters. All paths are constructed relative to the
+project root, allowing the workflow to be executed without modifying
+machine-specific file paths. The required input data and scripts must be
+available in the corresponding project directories.
 
-```{r configuration}
+``` r
 # ---- project paths ----------------------------------------------------------
 project_dir <- getwd()
 
@@ -22,14 +46,13 @@ if (!dir.exists(file.path(project_dir, "Scripts"))) {
 }
 
 # ---- input and output directories ------------------------------------------
-data_dir <- file.path(project_dir, "Data")
 
 GTRUTHPath <- file.path(
-  data_dir,
+  project_dir,
+  "Data",
   "GROUND_TRUTH_DATA"
 )
 
-ancillarFilesPath <- data_dir
 
 output_root <- file.path(
   project_dir,
@@ -42,12 +65,14 @@ if (!dir.exists(GTRUTHPath)) {
 }
 
 smat_file <- file.path(
-  ancillarFilesPath,
+  project_dir,
+  "Data",
   "CorrANDsmat.rda"
 )
 
 distance_file <- file.path(
-  ancillarFilesPath,
+  project_dir,
+  "Data",
   "SmatDIST_euclidean_normalized_0_1.rda"
 )
 
@@ -76,25 +101,32 @@ solver <- "ECOS"
 
 # Initialization
 
-Create the output directory and load the functions required by the simulation workflow. The deconvolution algorithm, distance-related utilities, and general helper functions are maintained in separate R scripts to keep the simulation workflow modular and reusable.
+Create the output directory and load the functions required by the
+simulation workflow. The deconvolution algorithm, distance-related
+utilities, and general helper functions are maintained in separate R
+scripts to keep the simulation workflow modular and reusable.
 
-```{r initialization}
+``` r
 dir.create(
   output_root,
   recursive = TRUE,
   showWarnings = FALSE
 )
 
-source(file.path(project_dir, "R", "deconvoluteCORE2.R"))
-source(file.path(project_dir, "R", "distanceSimulationUtils.R"))
+source(file.path(project_dir, "R","deconvoluteCORE2.R"))
 source(file.path(project_dir, "R", "utils.R"))
 ```
 
 # Reference matrix
 
-The reference matrix `Smat` is loaded from the existing project data file. Its row and column names are required for matching measured features, microbial reference profiles, and ground-truth abundance vectors.
+The reference matrix `Smat` is loaded from the existing project data
+file. Its row and column names are required for matching measured
+features, microbial reference profiles, and ground-truth abundance
+vectors.
 
-```{r load-reference-matrix}
+\#\| results: hide
+
+``` r
 load(smat_file)
 
 if (!exists("Smat")) {
@@ -115,9 +147,16 @@ cat("Smat dimensions:", nrow(Smat), "x", ncol(Smat), "\n")
 
 # Normalized Euclidean distance matrix
 
-The pairwise Euclidean distance matrix is loaded from a cached file when available. If the cache is not available, distances are computed from Smat using normalized Euclidean distances and saved for subsequent runs. The matrix is checked for consistency with the reference matrix, including its dimensions, taxon ordering, and diagonal values. The empirical distribution of pairwise distances is also summarized using quantiles to support the selection and inspection of dictionary-reduction thresholds.
+The pairwise Euclidean distance matrix is loaded from a cached file when
+available. If the cache is not available, distances are computed from
+Smat using normalized Euclidean distances and saved for subsequent runs.
+The matrix is checked for consistency with the reference matrix,
+including its dimensions, taxon ordering, and diagonal values. The
+empirical distribution of pairwise distances is also summarized using
+quantiles to support the selection and inspection of
+dictionary-reduction thresholds.
 
-```{r distance-matrix}
+``` r
 if (file.exists(distance_file)) {
   
   cat("Loading cached Euclidean distance matrix:\n", distance_file, "\n")
@@ -178,11 +217,18 @@ gc()
 
 # Simulation workflow
 
-For each community richness level and abundance distribution, the workflow selects the required number of valid ground-truth communities. Each selected community is reconstructed under a set of dictionary-reduction scenarios. These scenarios vary in the number and identity of reference profiles removed from the dictionary, including distance-based removal relative to the active ground-truth taxa.
+For each community richness level and abundance distribution, the
+workflow selects the required number of valid ground-truth communities.
+Each selected community is reconstructed under a set of
+dictionary-reduction scenarios. These scenarios vary in the number and
+identity of reference profiles removed from the dictionary, including
+distance-based removal relative to the active ground-truth taxa.
 
-The simulation results are saved separately for each iteration and abundance distribution. The original nested output structure is preserved to ensure compatibility with the subsequent analysis workflow.
+The simulation results are saved separately for each iteration and
+abundance distribution. The original nested output structure is
+preserved to ensure compatibility with the subsequent analysis workflow.
 
-```{r simulations}
+``` r
 # ---- simulation settings ----------------------------------------------------
 
 # Original study design described communities of these sizes.
