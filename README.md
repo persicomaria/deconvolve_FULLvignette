@@ -171,6 +171,8 @@ without overwriting the frozen one.
 
 ## 0 · Simulations (`0_ResultsSimulation/`)
 
+- [Ground-truth
+  communities](docs/0_ResultsSimulation/00_Ground_truth.md)
 - [Simulations](docs/0_ResultsSimulation/01_Simulations.md)
 - [Tidy tables of the
   results](docs/0_ResultsSimulation/02_Tidy_results.md)
@@ -195,6 +197,8 @@ From the raw cohort data to the deconvolution results.
   results](docs/1_ResultsCRC/0_Preamble/0_5_generate_deconvolution_results.md)
 - 0.6 [KEGG module
   definitions](docs/1_ResultsCRC/0_Preamble/0_6_kegg_module_definitions.md)
+- 0.7 [Cohort
+  characteristics](docs/1_ResultsCRC/0_Preamble/0_7_cohort_characteristics.md)
 
 ### 1.1 · Reference selection
 
