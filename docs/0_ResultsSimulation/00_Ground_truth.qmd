@@ -1,0 +1,392 @@
+---
+title: "Simulation study: ground-truth communities"
+format:
+  gfm:
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: true
+  message: false
+  cache: false
+params:
+  work_dir: "../.."
+  chapter_dir: "docs/0_ResultsSimulation"
+  data_dir: "data"
+  src_dir: "src"
+  output_dir: "docs/0_ResultsSimulation/results"
+  seed: 2026
+  n_iter: 100
+  k_values: [5, 10, 25, 50, 100, 200]
+  distributions: ["uniform", "gammamix"]
+  distance_threshold: 0
+---
+
+# Purpose
+
+This document generates the **ground-truth (GT) communities** of the simulation study and describes how they are built. A GT community is a known bacterial composition; its metabolic profile is computed from the simulation matrix $S$, and the deconvolution (`01_Simulations.qmd`) tries to recover the composition from that profile.
+
+Run from start to end, the document
+
+1. checks the simulation matrix $S$ and finds bacteria with identical metabolic profiles,
+2. draws `n_iter` valid communities for every combination of richness $k$ and abundance distribution,
+3. saves them, together with the generation summary and a figure of their abundance distributions.
+
+All random draws depend on one seed (`seed` in the header), so the same seed gives the same communities.
+
+# Workflow overview
+
+````{=markdown}
+```mermaid
+flowchart TD
+    A["data/Smat_simulation.rda<br>(1,296 compounds × 6,252 KEGG organisms)"] --> B["Check S and find<br>identical columns"]
+    B --> C["Normalized Euclidean distance<br>between all pairs of taxa"]
+    C --> D["Draw a community:<br>k active taxa + abundances"]
+    D --> E{"Two active taxa<br>at distance 0?"}
+    E -- yes --> D
+    E -- no --> F["Accepted community"]
+    F --> G["results/ground_truth_communities.csv"]
+    F --> H["results/ground_truth_generation_summary.csv"]
+    F --> I["figures/ground_truth_abundance_distributions"]
+```
+````
+
+# Inputsf
+
+| Input | File / object | Description |
+|-------|---------------|-------------|
+| Simulation matrix | `data/Smat_simulation.rda` (object `Smat`) | Metabolic-potential matrix $S$ of the simulation study: 1,296 compounds (rows, KEGG compound identifiers) × 6,252 bacteria (columns, KEGG organism codes). It is **not** the matrix of the CRC analysis (`Smat2026`). |
+| Distance functions | `src/distanceSimulationUtils.R` | Normalized Euclidean distance between the columns of $S$ |
+| GT generators | `src/groundTruthGenerators.R` | Uniform and gamma-mixture communities, rejection of invalid draws |
+| Parameters | header of this document | `seed`, `n_iter`, `k_values`, `distributions`, `distance_threshold` |
+
+# Outputs
+
+| Output | Type | Description |
+|--------|------|-------------|
+| `results/ground_truth_communities.csv` | table | One row per active taxon of every accepted community: `distribution`, `k`, `iteration`, `taxon`, `abundance` (the abundance of all other taxa is 0) |
+| `results/ground_truth_generation_summary.csv` | table | Per distribution and $k$: draws, rejections, smallest distance between two active taxa |
+| `results/smat_identical_columns.csv` | table | Bacteria of $S$ that have exactly the same column as another bacterium |
+| `figures/ground_truth_abundance_distributions.pdf` (+ `.png`) | figure | Rank-abundance curves of the accepted communities |
+| `results/sessionInfo_00_Ground_truth.txt`, `results/readme_00_Ground_truth.txt`, `figures/readme_00_Ground_truth.txt` | text | R environment and description of the files |
+
+# Methodological decisions
+
+- **Simulation matrix.** The simulations use `Smat_simulation.rda`: 1,296 compounds × 6,252 bacteria. Columns are named by KEGG organism code. R renames a code that is a reserved word (`for` becomes `for.`).
+- **Richness.** The communities have $k \in \{5, 10, 25, 50, 100, 200\}$ active taxa.
+- **Active taxa.** The $k$ active taxa are sampled uniformly and without replacement from the 6,252 bacteria.
+- **Abundances.** Two distributions are used. After drawing, abundances are divided by their sum and multiplied by 100, so every community sums to 100.
+    - `uniform`: $a_i \sim \mathrm{U}(0, 1)$, independently for each active taxon.
+    - `gammamix`: each active taxon is *dominant* with probability 0.05 and then $a_i \sim \mathrm{Gamma}(\text{shape}=3,\ \text{scale}=10)$; otherwise it is *rare* and $a_i \sim \mathrm{Gamma}(\text{shape}=1,\ \text{scale}=0.5)$. This gives a few abundant taxa and many rare ones.
+- **Valid communities.** A draw is rejected if two of its active taxa are at normalized Euclidean distance $\le 0$, i.e. if they have identical metabolic profiles. Such taxa cannot be separated by any deconvolution, so a community containing both would make the recovery of the true taxa impossible by construction. Rejected draws are discarded and drawing continues until `n_iter` communities are accepted.
+- **Distance.** The distance between two bacteria is the Euclidean distance between their columns of $S$, divided by the largest such distance in the matrix (so all distances lie in $[0, 1]$). Distances between identical columns are set to exactly 0, to avoid differences caused by rounding.
+- **Reproducibility.** `set.seed()` is called once for every combination of distribution and $k$, with `seed + 100000 * (index of distribution) + k`. Each combination is therefore reproducible independently of the others, and increasing `n_iter` keeps the communities already generated (the first `n_iter` accepted draws are kept). Random numbers come from R's default generators (Mersenne-Twister, Inversion, Rejection sampling); `sessionInfo_00_Ground_truth.txt` records the R version.
+
+# Analysis
+
+```{r}
+#| label: working-directory
+#| include: false
+# Resolve the repository root relative to the document, independently of getwd().
+document_dir <- tryCatch(
+  dirname(normalizePath(knitr::current_input(dir = TRUE), winslash = "/", mustWork = TRUE)),
+  error = function(e) normalizePath(getwd(), winslash = "/")
+)
+work_dir <- path.expand(params$work_dir)
+if (!grepl("^(/|[A-Za-z]:[/\\\\])", work_dir)) {
+  work_dir <- file.path(document_dir, work_dir)
+}
+work_dir <- normalizePath(work_dir, winslash = "/", mustWork = TRUE)
+
+# Every remaining parameter is relative to the repository root.
+chapter_dir <- file.path(work_dir, params$chapter_dir)
+data_dir    <- file.path(work_dir, params$data_dir)
+src_dir     <- file.path(work_dir, params$src_dir)
+output_dir  <- file.path(work_dir, params$output_dir)
+figure_dir  <- file.path(chapter_dir, "figures")
+
+# Execute chunks beside the document so figures/... links also work on GitHub.
+knitr::opts_knit$set(root.dir = chapter_dir)
+```
+
+## Packages and settings
+
+```{r}
+#| label: settings
+library(ggplot2)
+
+source(file.path(src_dir, "distanceSimulationUtils.R"))
+source(file.path(src_dir, "groundTruthGenerators.R"))
+
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(figure_dir, recursive = TRUE, showWarnings = FALSE)
+
+seed               <- params$seed
+n_iter             <- params$n_iter
+k_values           <- params$k_values
+distributions      <- params$distributions
+distance_threshold <- params$distance_threshold
+
+generators <- list(
+  uniform  = generate_uniform_community,
+  gammamix = generate_gammamix_community
+)
+stopifnot(all(distributions %in% names(generators)))
+```
+
+## Step 1 — The simulation matrix
+
+```{r}
+#| label: load-smat
+load(file.path(data_dir, "Smat_simulation.rda"))
+stopifnot(exists("Smat"))
+
+Smat <- as.matrix(Smat)
+stopifnot(!is.null(rownames(Smat)), !is.null(colnames(Smat)))
+stopifnot(!anyNA(Smat), !anyDuplicated(colnames(Smat)))
+
+p <- ncol(Smat)
+taxa <- colnames(Smat)
+
+data.frame(
+  compounds = nrow(Smat),
+  bacteria  = p,
+  nonzero_fraction = round(mean(Smat != 0), 3),
+  min = min(Smat),
+  max = max(Smat)
+)
+```
+
+Several bacteria have exactly the same column in $S$, i.e. the same metabolic profile.
+
+```{r}
+#| label: identical-columns
+identical_groups <- identicalColumnGroups(Smat)
+
+identical_table <- data.frame(
+  group = rep(seq_along(identical_groups), lengths(identical_groups)),
+  taxon = unlist(identical_groups)
+)
+write.csv(identical_table, file.path(output_dir, "smat_identical_columns.csv"),
+          row.names = FALSE)
+
+n_identical_taxa  <- nrow(identical_table)
+n_identical_pairs <- sum(choose(lengths(identical_groups), 2))
+```
+
+`r n_identical_taxa` of the `r p` bacteria (`r round(100 * n_identical_taxa / p, 1)` %) share their profile with at least one other bacterium. They form `r length(identical_groups)` groups (largest group: `r max(lengths(identical_groups))` bacteria), which gives `r n_identical_pairs` pairs of identical bacteria (`results/smat_identical_columns.csv`).
+
+## Step 2 — Distances between bacteria
+
+```{r}
+#| label: distances
+SmatDIST <- computeSmatDistance(Smat, normalize = TRUE)
+SmatDIST <- setIdenticalToZero(SmatDIST, identical_groups)
+
+stopifnot(
+  identical(rownames(SmatDIST), taxa),
+  max(abs(base::diag(SmatDIST))) == 0
+)
+
+raw_max_distance <- attr(SmatDIST, "raw_max_distance")
+
+dist_upper <- SmatDIST[upper.tri(SmatDIST)]
+n_zero_pairs <- sum(dist_upper == 0)
+smallest_nonzero <- min(dist_upper[dist_upper > 0])
+rm(dist_upper)
+
+# Pairs at distance 0 are exactly the identical pairs
+stopifnot(n_zero_pairs == n_identical_pairs)
+```
+
+The largest Euclidean distance between two columns of $S$ is `r round(raw_max_distance, 2)`; dividing by it gives distances in $[0, 1]$. There are `r n_zero_pairs` pairs at distance 0 (the identical pairs above); the smallest non-zero distance is `r signif(smallest_nonzero, 2)`. A threshold of `r distance_threshold` therefore rejects exactly the communities that contain an identical pair.
+
+## Step 3 — Draw valid communities
+
+```{r}
+#| label: generate
+gt <- list()        # gt[[distribution]][[as.character(k)]]
+summary_rows <- list()
+
+for (di in seq_along(distributions)) {
+
+  distribution <- distributions[di]
+  gt[[distribution]] <- list()
+
+  for (k in k_values) {
+
+    set.seed(seed + 100000L * di + k)
+
+    res <- generate_valid_communities(
+      generator = generators[[distribution]],
+      taxa      = taxa,
+      k         = k,
+      n         = n_iter,
+      SmatDIST  = SmatDIST,
+      threshold = distance_threshold
+    )
+
+    gt[[distribution]][[as.character(k)]] <- res$communities
+
+    summary_rows[[length(summary_rows) + 1]] <- data.frame(
+      distribution          = distribution,
+      k                     = k,
+      n_communities         = n_iter,
+      n_draws               = res$n_draws,
+      n_rejected            = res$n_draws - n_iter,
+      rejected_fraction     = (res$n_draws - n_iter) / res$n_draws,
+      min_active_distance   = if (all(is.na(res$min_dist))) NA_real_ else min(res$min_dist)
+    )
+  }
+}
+
+generation_summary <- do.call(rbind, summary_rows)
+write.csv(generation_summary,
+          file.path(output_dir, "ground_truth_generation_summary.csv"),
+          row.names = FALSE)
+
+knitr::kable(transform(generation_summary,
+                       rejected_fraction = round(rejected_fraction, 3),
+                       min_active_distance = signif(min_active_distance, 3)))
+```
+
+## Step 4 — Check the communities
+
+Every accepted community is checked: abundances are non-negative and sum to 100, there are exactly $k$ active taxa, all taxa belong to $S$, and no two active taxa have identical profiles.
+
+```{r}
+#| label: checks
+n_checked <- 0L
+
+for (distribution in distributions) {
+  for (k in k_values) {
+    for (w in gt[[distribution]][[as.character(k)]]) {
+      stopifnot(
+        identical(names(w), taxa),
+        all(w >= 0),
+        isTRUE(all.equal(sum(w), 100, tolerance = 1e-8)),
+        sum(w > 0) == k,
+        is.na(min_active_distance(w, SmatDIST)) ||
+          min_active_distance(w, SmatDIST) > distance_threshold
+      )
+      n_checked <- n_checked + 1L
+    }
+  }
+}
+
+n_checked
+```
+
+All `r n_checked` communities pass the checks. The abundance distributions are compared in the figure below (rank-abundance curves; one thin line per community, the thick line is the median over communities at each rank).
+
+## Step 5 — Save the communities
+
+Only the non-zero abundances are stored; all other taxa have abundance 0.
+
+```{r}
+#| label: save
+gt_table <- do.call(rbind, lapply(distributions, function(distribution) {
+  do.call(rbind, lapply(k_values, function(k) {
+    comms <- gt[[distribution]][[as.character(k)]]
+    do.call(rbind, lapply(seq_along(comms), function(i) {
+      w <- comms[[i]]
+      active <- which(w > 0)
+      data.frame(
+        distribution = distribution,
+        k            = k,
+        iteration    = i,
+        taxon        = names(w)[active],
+        abundance    = unname(w[active])
+      )
+    }))
+  }))
+}))
+
+write.csv(gt_table, file.path(output_dir, "ground_truth_communities.csv"),
+          row.names = FALSE)
+
+# The file reproduces the communities (read back and compare)
+back <- read.csv(file.path(output_dir, "ground_truth_communities.csv"),
+                 stringsAsFactors = FALSE)
+w1 <- gt[[distributions[1]]][[as.character(k_values[1])]][[1]]
+b1 <- back[back$distribution == distributions[1] & back$k == k_values[1] &
+             back$iteration == 1, ]
+stopifnot(all.equal(w1[b1$taxon], setNames(b1$abundance, b1$taxon)))
+
+c(rows = nrow(gt_table),
+  communities = nrow(unique(gt_table[c("distribution", "k", "iteration")])))
+```
+
+## Step 6 — Abundance distributions
+
+```{r}
+#| label: ground-truth-abundance-distributions
+gt_table$distribution <- factor(gt_table$distribution, levels = distributions)
+gt_table$rank <- ave(-gt_table$abundance,
+                     gt_table$distribution, gt_table$k, gt_table$iteration,
+                     FUN = rank, ties.method = "first")
+
+median_curve <- aggregate(abundance ~ distribution + k + rank, gt_table, median)
+
+gt_table$curve <- with(gt_table, paste(distribution, k, iteration))
+gt_table$k_label <- factor(paste0("k = ", gt_table$k),
+                           levels = paste0("k = ", k_values))
+median_curve$k_label <- factor(paste0("k = ", median_curve$k),
+                               levels = paste0("k = ", k_values))
+
+p_gt <- ggplot() +
+  geom_line(data = gt_table,
+            aes(rank, abundance, group = curve, colour = distribution),
+            alpha = 0.15, linewidth = 0.2) +
+  geom_line(data = median_curve,
+            aes(rank, abundance, colour = distribution), linewidth = 0.8) +
+  facet_wrap(~ k_label, scales = "free_x", nrow = 2) +
+  scale_x_continuous(breaks = function(x) unique(round(pretty(x)))) +
+  scale_y_log10(labels = scales::label_number(drop0trailing = TRUE)) +
+  scale_colour_manual(values = c(uniform = "#0072B2", gammamix = "#D55E00")) +
+  labs(x = "Rank of the active taxon", y = "Abundance (sum = 100)",
+       colour = "Distribution") +
+  theme_bw(base_size = 9) +
+  theme(legend.position = "bottom", strip.background = element_blank())
+
+ggsave(file.path(figure_dir, "ground_truth_abundance_distributions.pdf"),
+       p_gt, width = 7.5, height = 4.2)
+ggsave(file.path(figure_dir, "ground_truth_abundance_distributions.png"),
+       p_gt, width = 7.5, height = 4.2, dpi = 300)
+```
+
+```{r}
+#| label: show-ground-truth-figure
+#| echo: false
+knitr::include_graphics("figures/ground_truth_abundance_distributions.png")
+```
+
+# Output files
+
+```{r}
+#| label: readme
+writeLines(c(
+  "Chapter 0_ResultsSimulation, document 00_Ground_truth.qmd",
+  "",
+  "ground_truth_communities.csv           non-zero abundances of every ground-truth community (distribution, k, iteration, taxon, abundance; sum = 100)",
+  "ground_truth_generation_summary.csv    draws, rejections and smallest distance between active taxa, per distribution and k",
+  "smat_identical_columns.csv             bacteria of Smat_simulation with identical metabolic profiles (group, taxon)",
+  "sessionInfo_00_Ground_truth.txt       R environment of the last run of 00_Ground_truth.qmd",
+  "",
+  "01_Simulations.qmd adds one file per distribution and k: deconvolution_<distribution>_k<k>.rds",
+  paste0("Generated with seed = ", seed, ", n_iter = ", n_iter)
+), file.path(output_dir, "readme_00_Ground_truth.txt"))
+
+writeLines(c(
+  "ground_truth_abundance_distributions.pdf / .png",
+  "  Rank-abundance curves of all ground-truth communities (00_Ground_truth.qmd)."
+), file.path(figure_dir, "readme_00_Ground_truth.txt"))
+```
+
+# Session information
+
+```{r}
+#| label: session-info
+sessionInfo()
+writeLines(capture.output(sessionInfo()), file.path(output_dir, "sessionInfo_00_Ground_truth.txt"))
+```

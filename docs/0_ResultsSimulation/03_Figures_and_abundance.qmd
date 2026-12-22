@@ -1,0 +1,703 @@
+---
+title: "Simulation study: performance across dictionary scenarios and abundance analysis"
+format:
+  gfm:
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: true
+  message: false
+  cache: false
+params:
+  work_dir: "../.."
+  chapter_dir: "docs/0_ResultsSimulation"
+  src_dir: "src"
+  output_dir: "docs/0_ResultsSimulation/results"
+  figure_dir: "docs/0_ResultsSimulation/figures"
+  write_outputs: true
+---
+
+# Purpose
+
+This document summarises how well the deconvolution recovers the simulated communities, and how the result depends on the dictionary that the algorithm may use. It reads the two tables of `02_Tidy_results.qmd` and produces
+
+1. a check of the experimental setup: the share of the dictionary that each distance-based scenario deletes (not a result of the deconvolution),
+2. the approximation error and the estimated richness for every dictionary scenario,
+3. an analysis of how the reconstructed abundance is spread over taxa (abundance cut-offs, taxa that carry most of the abundance),
+4. a diagnosis of the wide estimates with the full dictionary (solver status, dense solutions).
+
+# Workflow overview
+
+````{=markdown}
+```mermaid
+flowchart TD
+    A["results/simulation_summary.csv<br>(02_Tidy_results.qmd)"] --> B["Summary per distribution,<br>k and scenario (median, IQR)"]
+    B --> C["figures/approximation_error_by_scenario"]
+    B --> D["figures/estimated_richness_by_scenario"]
+    A --> E["Dictionary deletion<br>by threshold"]
+    E --> F["figures/dictionary_deletion_by_threshold"]
+    G["results/solution_abundance_summary.csv<br>(02_Tidy_results.qmd)"] --> H["Abundance cut-offs and<br>taxa carrying 50-99 % of abundance"]
+    H --> I["figures/taxa_for_cumulative_abundance"]
+```
+````
+
+# Inputs
+
+| Input | File | Description |
+|-------|------|-------------|
+| Solutions | `results/simulation_summary.csv` | One row per community and dictionary scenario (`02_Tidy_results.qmd`) |
+| Abundance structure | `results/solution_abundance_summary.csv` | One row per successful solution (`02_Tidy_results.qmd`) |
+
+# Outputs
+
+| Output | Type | Description |
+|--------|------|-------------|
+| `figures/approximation_error_by_scenario.pdf`, `.png` | figure | Relative approximation error (`predErr`) in every scenario, one panel per $k$ |
+| `figures/estimated_richness_by_scenario.pdf`, `.png` | figure | Estimated number of taxa (`kHat`) in every scenario, one panel per $k$ |
+| `figures/dictionary_deletion_by_threshold.pdf`, `.png` | figure | Setup check (not a result): share of the dictionary that the distance-based scenarios delete, both distributions pooled |
+| `figures/taxa_for_cumulative_abundance.pdf`, `.png` | figure | Number of taxa that carry 50, 90, 95 and 99 % of the reconstructed abundance |
+| `results/scenario_summary.csv` | table | Median and quartiles of the metrics per distribution, $k$ and scenario |
+| `results/dictionary_deletion_summary.csv` | table | Dictionary size and share deleted per distribution, $k$ and scenario |
+| `results/dictionary_deletion_pooled.csv` | table | The same, pooled over the two distributions, per $k$ and threshold (data of the setup figure) |
+| `results/abundance_threshold_counts.csv` | table | Number of estimated taxa above each abundance cut-off, per solution |
+| `results/abundance_concentration_summary.csv` | table | Median and quartiles of the number of taxa carrying a share of the abundance |
+| `results/full_dictionary_diagnostics.csv` | table | Per community with the full dictionary: `kHat`, taxa for 99 % of the abundance, solver status, taxa above each cut-off |
+| `results/readme_03_Figures_and_abundance.txt`, `results/sessionInfo_03_Figures_and_abundance.txt` | text | Description of the files; R environment |
+
+# Methodological decisions
+
+- **Scenarios on the horizontal axis.** From left to right: `True taxa only` (the dictionary holds only the true taxa), `Full dictionary` (all 6,252 bacteria), `True taxa removed` (all bacteria but the true taxa), and the distance-based scenarios with the thresholds 0.1 to 0.9. A distance-based scenario deletes every bacterium whose normalised distance to any true taxon is at most the threshold, the true taxa included.
+- **Statistics.** Points show the median over the simulated communities and error bars the interquartile range (IQR). Only successful solutions (`status == "ok"`) enter. The table under every panel gives the number of such solutions (`n`) and the median size of the dictionary over all 100 communities (`D`, empty dictionaries counted as 0).
+- **Large thresholds.** The dictionary shrinks with the threshold. Many of the larger thresholds delete almost the whole dictionary, and for small $k$ the dictionary can be empty, in which case no solution exists (`n = 0`). The decline in the number of solutions and in `D` is a result of the design, not a failure of the algorithm; `dictionary_deletion_by_threshold` shows it.
+- **Abundance cut-offs.** Abundances sum to 100, so a cut-off of 0.01 means 0.01 % of the community.
+
+# Analysis
+
+```{r}
+#| label: working-directory
+#| include: false
+document_dir <- tryCatch(
+  dirname(normalizePath(knitr::current_input(dir = TRUE), winslash = "/", mustWork = TRUE)),
+  error = function(e) normalizePath(getwd(), winslash = "/")
+)
+work_dir <- path.expand(params$work_dir)
+if (!grepl("^(/|[A-Za-z]:[/\\\\])", work_dir)) {
+  work_dir <- file.path(document_dir, work_dir)
+}
+work_dir <- normalizePath(work_dir, winslash = "/", mustWork = TRUE)
+
+chapter_dir <- file.path(work_dir, params$chapter_dir)
+src_dir     <- file.path(work_dir, params$src_dir)
+output_dir  <- file.path(work_dir, params$output_dir)
+figure_dir  <- file.path(work_dir, params$figure_dir)
+dir.create(figure_dir, showWarnings = FALSE, recursive = TRUE)
+
+knitr::opts_knit$set(root.dir = chapter_dir)
+```
+
+## Packages and settings
+
+```{r}
+#| label: settings
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(patchwork)
+
+write_outputs <- isTRUE(params$write_outputs)
+
+distribution_levels <- c("uniform", "gammamix")
+distribution_colors <- c(uniform = "#0072B2", gammamix = "#D55E00")
+distribution_linetypes <- c(uniform = "solid", gammamix = "dashed")
+
+k_levels <- c(5, 10, 25, 50, 100, 200)
+thresholds <- seq(0.1, 0.9, by = 0.1)
+
+scenario_levels <- c("True taxa only", "Full dictionary", "True taxa removed",
+                     sprintf("%.1f", thresholds))
+
+# Figure size: 7.5 in wide (full page width of the journal layout), the same as the
+# figure of 00_Ground_truth.qmd; all text is set for this size
+fig_width <- 7.5
+base_size <- 8
+
+# Legend at the bottom, compact
+legend_theme <- theme(legend.position = "bottom", legend.box = "horizontal",
+                      legend.key.width = grid::unit(1.6, "lines"),
+                      legend.text = element_text(size = 7),
+                      legend.title = element_text(size = 7),
+                      legend.spacing.x = grid::unit(0.8, "lines"),
+                      legend.margin = margin(0, 0, 0, 0))
+
+# Save a figure as PDF (manuscript) and PNG (shown below), return the PNG path
+save_figure <- function(plot, name, width, height) {
+  ggsave(file.path(figure_dir, paste0(name, ".pdf")), plot, width = width, height = height,
+         bg = "white")
+  ggsave(file.path(figure_dir, paste0(name, ".png")), plot, width = width, height = height,
+         dpi = 300, bg = "white")
+  file.path(figure_dir, paste0(name, ".png"))
+}
+```
+
+## Step 1 — Read the tables and label the scenarios
+
+```{r}
+#| label: read-tables
+simulation_summary <- read.csv(file.path(output_dir, "simulation_summary.csv"),
+                               stringsAsFactors = FALSE)
+solution_summary <- read.csv(file.path(output_dir, "solution_abundance_summary.csv"),
+                             check.names = FALSE, stringsAsFactors = FALSE)
+
+label_scenario <- function(scenario, threshold) {
+  factor(
+    case_when(
+      scenario == "potentialIsEqActive" ~ "True taxa only",
+      scenario == "zero" ~ "Full dictionary",
+      scenario == "delSetIsEqActive" ~ "True taxa removed",
+      grepl("^distbasedDelSet", scenario) ~ sprintf("%.1f", threshold)
+    ),
+    levels = scenario_levels
+  )
+}
+
+dat <- simulation_summary %>%
+  mutate(
+    distribution  = factor(distribution, levels = distribution_levels),
+    k_true        = factor(k_true, levels = k_levels),
+    scenario_plot = label_scenario(scenario, distanceThreshold),
+    kHat_ratio    = kHat / as.numeric(as.character(k_true))
+  )
+
+stopifnot(!anyNA(dat$scenario_plot), !anyNA(dat$distribution), !anyNA(dat$k_true))
+
+# One row per distribution x k x scenario; scenarios without a successful solution stay as n = 0
+scenario_summary <- dat %>%
+  filter(status == "ok") %>%
+  group_by(distribution, k_true, scenario_plot) %>%
+  summarise(
+    n = n(),
+    predErr_median = median(predErr), predErr_Q1 = quantile(predErr, 0.25),
+    predErr_Q3 = quantile(predErr, 0.75),
+    estErr_median = median(estErr),
+    kHat_median = median(kHat), kHat_Q1 = quantile(kHat, 0.25), kHat_Q3 = quantile(kHat, 0.75),
+    kHat_ratio_median = median(kHat_ratio),
+    recall_median = median(taxon_recall), precision_median = median(taxon_precision),
+    .groups = "drop"
+  ) %>%
+  complete(distribution, k_true, scenario_plot, fill = list(n = 0L)) %>%
+  # D: dictionary size over all communities of the scenario, empty dictionaries included
+  left_join(
+    dat %>% group_by(distribution, k_true, scenario_plot) %>%
+      summarise(D_median = median(n_admissible), .groups = "drop"),
+    by = c("distribution", "k_true", "scenario_plot")
+  )
+
+# Tables of all k: one row per distribution and k, one column per scenario
+scenario_table <- function(metric) {
+  scenario_summary %>%
+    mutate(scenario = as.character(scenario_plot)) %>%
+    select(distribution, k_true, scenario, value = all_of(metric)) %>%
+    pivot_wider(names_from = scenario, values_from = value) %>%
+    arrange(distribution, k_true) %>%
+    rename(k = k_true)
+}
+```
+
+## Step 2 — Experimental setup: dictionary deletion
+
+This step shows what the dictionary scenarios look like; it checks the design of the experiment and is not a result of the deconvolution. For every community, the distance-based scenarios delete all bacteria within the threshold of any true taxon (the true taxa included). The deletion depends only on which taxa are true and on the distances between bacteria, not on the abundance distribution, so the two distributions are pooled (200 communities per $k$). The figure shows the fraction of the 6,252 bacteria that is deleted (median and IQR), the table the dictionary size that remains.
+
+```{r}
+#| label: dictionary-deletion
+deletion_dat <- dat %>%
+  filter(scenario %in% c("zero", "delSetIsEqActive") | scenario_class == "distance_pruning")
+
+# Per distribution (saved), and pooled over the two distributions (figure)
+deletion_summary <- deletion_dat %>%
+  group_by(distribution, k_true, scenario_plot) %>%
+  summarise(
+    n_communities = n(),
+    n_successful = sum(status == "ok"),
+    n_empty_dictionary = sum(status == "empty_dictionary"),
+    D_median = median(n_admissible, na.rm = TRUE),
+    fractionDeleted_median = median(fractionDeleted, na.rm = TRUE),
+    fractionDeleted_Q1 = quantile(fractionDeleted, 0.25, na.rm = TRUE),
+    fractionDeleted_Q3 = quantile(fractionDeleted, 0.75, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+deletion_pooled <- deletion_dat %>%
+  filter(scenario_class == "distance_pruning") %>%
+  group_by(k_true, threshold = distanceThreshold) %>%
+  summarise(
+    n_communities = n(),
+    D_median = median(n_admissible, na.rm = TRUE),
+    fractionDeleted_median = median(fractionDeleted, na.rm = TRUE),
+    fractionDeleted_Q1 = quantile(fractionDeleted, 0.25, na.rm = TRUE),
+    fractionDeleted_Q3 = quantile(fractionDeleted, 0.75, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# The two distributions use the same deletion rule; largest difference between their medians
+deletion_summary %>%
+  filter(!scenario_plot %in% c("Full dictionary", "True taxa removed")) %>%
+  group_by(k_true, scenario_plot) %>%
+  summarise(difference = diff(range(fractionDeleted_median)), .groups = "drop") %>%
+  summarise(max_difference_between_distributions = max(difference)) %>%
+  knitr::kable(digits = 3)
+
+fig_deletion <- ggplot(deletion_pooled, aes(threshold, fractionDeleted_median)) +
+  geom_ribbon(aes(ymin = fractionDeleted_Q1, ymax = fractionDeleted_Q3),
+              fill = "grey40", alpha = 0.2) +
+  geom_line(linewidth = 0.55, color = "grey15") + geom_point(size = 1.2, color = "grey15") +
+  facet_wrap(~ k_true, nrow = 2, labeller = label_bquote(k[true] == .(as.character(k_true)))) +
+  scale_x_continuous(breaks = thresholds) +
+  labs(x = "Normalised Euclidean-distance threshold",
+       y = "Fraction of the dictionary deleted") +
+  theme_bw(base_size = base_size) +
+  theme(panel.grid.minor = element_blank(), axis.text.x = element_text(size = 6))
+
+png_deletion <- save_figure(fig_deletion, "dictionary_deletion_by_threshold", width = fig_width, height = 4.8)
+knitr::include_graphics(png_deletion)
+```
+
+Median fraction of the dictionary deleted, by $k$ and threshold (the points of the figure):
+
+```{r}
+#| label: deletion-table
+deletion_pooled %>%
+  select(k = k_true, threshold, fractionDeleted_median) %>%
+  pivot_wider(names_from = threshold, values_from = fractionDeleted_median) %>%
+  knitr::kable(digits = 3)
+```
+
+Median size of the dictionary that remains (`D`; empty dictionaries counted as 0):
+
+```{r}
+#| label: deletion-dictionary-size
+deletion_pooled %>%
+  select(k = k_true, threshold, D_median) %>%
+  pivot_wider(names_from = threshold, values_from = D_median) %>%
+  knitr::kable(digits = 0)
+```
+
+The table above compares the two distributions: the deletion rule is the same, and the medians differ only slightly (in the largest case by about one percentage point), because the true taxa are drawn separately for every community, so each distribution has its own random sample of 100 communities per $k$. This is sampling variation, not an effect of the abundance distribution, which is why the figure pools both.
+
+The fraction deleted increases with the threshold and with $k$, because more true taxa each remove their neighbourhood. For the largest thresholds almost the whole dictionary is deleted, so that fewer successful solutions remain (`n` in the figures below) and the remaining dictionary (`D`) becomes small. This decline is part of the design: the reconstruction is assessed over the range from a dictionary that still contains close relatives of the true taxa to a dictionary that contains hardly anything.
+
+## Step 3 — Approximation error and estimated richness
+
+### Summary tables
+
+Median relative approximation error (`predErr`; 0 = exact reconstruction) per distribution, $k$ and scenario:
+
+```{r}
+#| label: table-prederr
+knitr::kable(scenario_table("predErr_median"), digits = 3)
+```
+
+Median number of estimated taxa (`kHat`; the truth is $k$):
+
+```{r}
+#| label: table-khat
+knitr::kable(scenario_table("kHat_median"), digits = 1)
+```
+
+Number of successful solutions out of the 100 communities (`n`; the rest had an empty dictionary or failed):
+
+```{r}
+#| label: table-n
+knitr::kable(scenario_table("n"))
+```
+
+Median size of the dictionary (`D`; empty dictionaries counted as 0):
+
+```{r}
+#| label: table-dictionary-size
+knitr::kable(scenario_table("D_median"), digits = 0)
+```
+
+### Figures
+
+Each of the six panels (one per $k$) has two parts. Above: the median (point) and IQR (bar) over the 100 communities for the two distributions. Below, aligned with the same scenarios: the number of successful solutions `n` (out of 100; the rest had an empty dictionary) and the median dictionary size `D` (empty dictionaries counted as 0), for each distribution. Without `n` and `D` the curves cannot be interpreted, because at high thresholds the medians are computed from fewer and fewer communities on a dictionary that has almost disappeared.
+
+```{r}
+#| label: scenario-figure-function
+# One figure with a panel per k: median (point) and IQR (bar) over the scenarios, and under
+# each panel a table with n (successful solutions) and D (median dictionary size).
+fig_height <- 9.3   # inches; one full page
+
+scenario_figure <- function(metric, ymin, ymax, reference_k = FALSE, log_y = FALSE) {
+
+  row_levels <- rev(c("n uniform", "n gammamix", "D uniform", "D gammamix"))
+  row_colors <- distribution_colors[sub("^[nD] ", "", row_levels)]
+
+  panels <- lapply(levels(dat$k_true), function(k) {
+
+    d <- scenario_summary %>% filter(k_true == k)
+    d$y  <- d[[metric]]
+    d$lo <- d[[ymin]]
+    d$hi <- d[[ymax]]
+
+    p_main <- ggplot(d, aes(scenario_plot, y, group = distribution,
+                            color = distribution, linetype = distribution))
+    if (reference_k) {
+      p_main <- p_main + geom_hline(yintercept = as.numeric(k), linetype = "dotted",
+                                    color = "grey30", linewidth = 0.4)
+    }
+    p_main <- p_main +
+      geom_line(linewidth = 0.55, na.rm = TRUE, position = position_dodge(width = 0.5)) +
+      geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.25, linewidth = 0.45, linetype = "solid",
+                    na.rm = TRUE, position = position_dodge(width = 0.5)) +
+      geom_point(size = 1.4, na.rm = TRUE, position = position_dodge(width = 0.5)) +
+      scale_color_manual(values = distribution_colors, name = NULL) +
+      scale_linetype_manual(values = distribution_linetypes, name = NULL) +
+      scale_x_discrete(drop = FALSE) +
+      labs(title = bquote(k[true] == .(k)), x = NULL, y = NULL) +
+      theme_bw(base_size = base_size) +
+      theme(panel.grid.minor = element_blank(),
+            axis.text.x = element_blank(), axis.ticks.x = element_blank(),
+            plot.title = element_text(size = base_size, face = "bold", hjust = 0.5),
+            plot.margin = margin(2, 2, 0, 2))
+    p_main <- p_main + if (log_y) {
+      scale_y_log10(expand = expansion(mult = c(0.05, 0.12)),
+                    breaks = c(1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000))
+    } else {
+      scale_y_continuous(expand = expansion(mult = c(0.05, 0.12)))
+    }
+
+    # n and D under the panel, one row per quantity and distribution
+    tab <- d %>%
+      select(distribution, scenario_plot, n, D_median) %>%
+      pivot_longer(c(n, D_median), names_to = "quantity", values_to = "value") %>%
+      mutate(row = factor(paste(ifelse(quantity == "n", "n", "D"), distribution),
+                          levels = row_levels),
+             label = ifelse(is.na(value), "", as.character(round(value))))
+
+    p_tab <- ggplot(tab, aes(scenario_plot, row, label = label, color = distribution)) +
+      geom_text(size = 1.9) +
+      scale_color_manual(values = distribution_colors, guide = "none") +
+      scale_x_discrete(drop = FALSE,
+                       labels = c("True taxa only" = "True taxa\nonly",
+                                  "Full dictionary" = "Full\ndictionary",
+                                  "True taxa removed" = "True taxa\nremoved")) +
+      labs(x = NULL, y = NULL) +
+      theme_bw(base_size = base_size) +
+      theme(panel.grid = element_blank(), panel.border = element_blank(),
+            axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1, size = 5.5, lineheight = 0.8),
+            axis.text.y = element_text(size = 5.5, color = row_colors),
+            axis.ticks = element_blank(),
+            plot.margin = margin(0, 2, 2, 2))
+
+    (p_main / p_tab) + plot_layout(heights = c(1, 0.38))
+  })
+
+  wrap_plots(panels, ncol = 2, nrow = 3) +
+    plot_layout(guides = "collect") & legend_theme
+}
+
+# Add the common axis titles around a patchwork figure and return a grob
+add_axis_titles <- function(fig, ylab,
+                            xlab = "Dictionary scenario / normalised Euclidean-distance threshold") {
+  gridExtra::arrangeGrob(
+    grid::textGrob(ylab, rot = 90, gp = grid::gpar(fontsize = base_size)),
+    gridExtra::arrangeGrob(
+      patchwork::patchworkGrob(fig),
+      grid::textGrob(xlab, gp = grid::gpar(fontsize = base_size)),
+      ncol = 1, heights = c(40, 0.6)),
+    ncol = 2, widths = c(0.6, 20))
+}
+```
+
+#### Approximation error
+
+```{r}
+#| label: approximation-error
+fig_error <- add_axis_titles(
+  scenario_figure("predErr_median", "predErr_Q1", "predErr_Q3"),
+  "Relative approximation error")
+png_error <- save_figure(fig_error, "approximation_error_by_scenario",
+                         width = fig_width, height = fig_height)
+knitr::include_graphics(png_error)
+```
+
+#### Estimated richness
+
+The dotted line is the true number of taxa $k$. The vertical axis is logarithmic, because the estimated richness ranges from a few taxa (strong pruning) to thousands (full dictionary at large $k$).
+
+```{r}
+#| label: estimated-richness
+fig_richness <- add_axis_titles(
+  scenario_figure("kHat_median", "kHat_Q1", "kHat_Q3", reference_k = TRUE, log_y = TRUE),
+  expression(hat(k)))
+png_richness <- save_figure(fig_richness, "estimated_richness_by_scenario",
+                            width = fig_width, height = fig_height)
+knitr::include_graphics(png_richness)
+```
+
+```{r}
+#| label: save-scenario-tables
+if (write_outputs) {
+  write.csv(scenario_summary, file.path(output_dir, "scenario_summary.csv"), row.names = FALSE)
+  write.csv(deletion_summary, file.path(output_dir, "dictionary_deletion_summary.csv"),
+            row.names = FALSE)
+  write.csv(deletion_pooled, file.path(output_dir, "dictionary_deletion_pooled.csv"),
+            row.names = FALSE)
+}
+```
+
+## Step 4 — Abundance of the reconstructed solutions
+
+### Abundance cut-offs
+
+```{r}
+#| label: abundance-cutoffs
+cutoff_columns <- grep("^n_wHat_gt_", names(solution_summary), value = TRUE)
+cutoff_labels <- c("> 0", "> 1e-8", "> 1e-6", "> 1e-4", "> 0.01 %", "> 0.1 %", "> 1 %")
+stopifnot(length(cutoff_columns) == length(cutoff_labels))
+
+threshold_counts <- solution_summary %>%
+  select(distribution, k_true, iteration, scenario, scenario_class, distanceThreshold,
+         all_of(cutoff_columns)) %>%
+  pivot_longer(all_of(cutoff_columns), names_to = "abundance_cutoff", values_to = "n_taxa") %>%
+  mutate(abundance_cutoff = factor(abundance_cutoff, levels = cutoff_columns,
+                                   labels = cutoff_labels))
+
+threshold_reference <- threshold_counts %>%
+  filter(scenario %in% c("potentialIsEqActive", "zero", "delSetIsEqActive")) %>%
+  group_by(distribution, k_true, scenario, abundance_cutoff) %>%
+  summarise(median_n_taxa = median(n_taxa), .groups = "drop") %>%
+  pivot_wider(names_from = abundance_cutoff, values_from = median_n_taxa)
+
+knitr::kable(threshold_reference %>% filter(distribution == "gammamix"), digits = 1)
+
+if (write_outputs) {
+  write.csv(threshold_counts, file.path(output_dir, "abundance_threshold_counts.csv"),
+            row.names = FALSE)
+}
+```
+
+The table shows, for the three reference scenarios of one distribution, the median number of estimated taxa above each cut-off. The other distribution is in `abundance_threshold_counts.csv`.
+
+### Taxa that carry most of the reconstructed abundance
+
+```{r}
+#| label: abundance-concentration
+concentration_long <- solution_summary %>%
+  select(distribution, k_true, iteration, scenario,
+         starts_with("n_wHat_for_")) %>%
+  pivot_longer(starts_with("n_wHat_for_"), names_to = "cumulative_fraction",
+               values_to = "n_taxa") %>%
+  mutate(
+    cumulative_fraction = factor(cumulative_fraction,
+      levels = paste0("n_wHat_for_", c("50pct", "90pct", "95pct", "99pct")),
+      labels = c("50%", "90%", "95%", "99%")),
+    scenario_label = factor(
+      case_when(scenario == "potentialIsEqActive" ~ "True taxa only",
+                scenario == "zero" ~ "Full dictionary",
+                scenario == "delSetIsEqActive" ~ "True taxa removed"),
+      levels = c("True taxa only", "Full dictionary", "True taxa removed")),
+    distribution = factor(distribution, levels = distribution_levels),
+    k_true = factor(k_true, levels = k_levels)
+  ) %>%
+  filter(!is.na(scenario_label))
+
+concentration_summary <- concentration_long %>%
+  group_by(distribution, k_true, scenario_label, cumulative_fraction) %>%
+  summarise(n = n(), median_n_taxa = median(n_taxa, na.rm = TRUE),
+            Q1_n_taxa = quantile(n_taxa, 0.25, na.rm = TRUE),
+            Q3_n_taxa = quantile(n_taxa, 0.75, na.rm = TRUE), .groups = "drop")
+
+# Number of successful solutions (n) and median dictionary size (D) of the three reference scenarios
+reference_nD <- dat %>%
+  filter(scenario %in% c("potentialIsEqActive", "zero", "delSetIsEqActive")) %>%
+  group_by(distribution, k = k_true, scenario_plot) %>%
+  summarise(n_D = paste0(sum(status == "ok"), " / ", median(n_admissible)), .groups = "drop") %>%
+  pivot_wider(names_from = scenario_plot, values_from = n_D)
+knitr::kable(reference_nD)
+
+# One panel per k: median (point) and IQR (bar) of the number of taxa that carry a share of the
+# abundance, and under it the plotted medians as a table (one row per distribution and scenario)
+scenario_short <- c("True taxa only" = "true only", "Full dictionary" = "full",
+                    "True taxa removed" = "removed")
+conc_row_levels <- rev(paste0(rep(distribution_levels, each = 3), ", ", scenario_short))
+conc_row_colors <- distribution_colors[sub(",.*$", "", conc_row_levels)]
+
+panels <- lapply(levels(concentration_summary$k_true), function(k) {
+
+  d <- concentration_summary %>% filter(k_true == k)
+
+  p_main <- ggplot(d, aes(cumulative_fraction, median_n_taxa,
+                          group = interaction(distribution, scenario_label),
+                          color = distribution, linetype = scenario_label, shape = scenario_label)) +
+    geom_hline(yintercept = as.numeric(k), linetype = "dashed", color = "black", linewidth = 0.4) +
+    geom_line(linewidth = 0.55) + geom_point(size = 1.4) +
+    geom_errorbar(aes(ymin = Q1_n_taxa, ymax = Q3_n_taxa), width = 0.2, linewidth = 0.45,
+                  linetype = "solid") +
+    scale_color_manual(values = distribution_colors, name = NULL) +
+    scale_linetype_manual(values = c("True taxa only" = "solid", "Full dictionary" = "dashed",
+                                     "True taxa removed" = "dotted"), name = "Scenario") +
+    scale_shape_manual(values = c("True taxa only" = 16, "Full dictionary" = 17,
+                                  "True taxa removed" = 15), name = "Scenario") +
+    scale_y_continuous(expand = expansion(mult = c(0.05, 0.15))) +
+    labs(title = bquote(k[true] == .(k)), x = NULL, y = NULL) +
+    theme_bw(base_size = base_size) +
+    theme(panel.grid.minor = element_blank(),
+          axis.text.x = element_blank(), axis.ticks.x = element_blank(),
+          plot.title = element_text(size = base_size, face = "bold", hjust = 0.5),
+          plot.margin = margin(2, 2, 0, 2))
+
+  tab <- d %>%
+    mutate(row = factor(paste0(distribution, ", ", scenario_short[as.character(scenario_label)]),
+                        levels = conc_row_levels),
+           label = as.character(round(median_n_taxa)))
+
+  p_tab <- ggplot(tab, aes(cumulative_fraction, row, label = label, color = distribution)) +
+    geom_text(size = 1.9) +
+    scale_color_manual(values = distribution_colors, guide = "none") +
+    labs(x = NULL, y = NULL) +
+    theme_bw(base_size = base_size) +
+    theme(panel.grid = element_blank(), panel.border = element_blank(),
+          axis.text.x = element_text(size = 6),
+          axis.text.y = element_text(size = 5.5, color = conc_row_colors),
+          axis.ticks = element_blank(),
+          plot.margin = margin(0, 2, 2, 2))
+
+  (p_main / p_tab) + plot_layout(heights = c(1, 0.5))
+})
+
+fig_concentration <- add_axis_titles(
+  wrap_plots(panels, ncol = 2, nrow = 3) + plot_layout(guides = "collect") & legend_theme &
+    theme(legend.key.width = grid::unit(2, "lines"),
+          legend.text = element_text(size = 6.5, margin = margin(l = 2, r = 6))),
+  "Number of taxa required",
+  xlab = "Cumulative fraction of the reconstructed abundance")
+
+png_concentration <- save_figure(fig_concentration, "taxa_for_cumulative_abundance",
+                                 width = fig_width, height = fig_height)
+knitr::include_graphics(png_concentration)
+
+if (write_outputs) {
+  write.csv(concentration_summary, file.path(output_dir, "abundance_concentration_summary.csv"),
+            row.names = FALSE)
+}
+```
+
+The table above shows, for every distribution and the three reference scenarios, the number of successful solutions `n` and the median dictionary size `D` (`n / D`). Under each panel of the figure the plotted medians are written for the same rows. The dashed horizontal line is the true number of taxa. A solution with a spread-out estimate needs many more taxa than $k$ to reach 99 % of the abundance, while a solution that finds the true taxa needs about $k$.
+
+## Step 5 — Why is the estimate with the full dictionary so wide?
+
+With the full dictionary, `kHat` counts every taxon whose estimated abundance is at least 1e-5 % (`zero_threshold` of `deconvoluteCOREv2.R`). The dictionary matrix has 1,296 rows (compounds) and 6,252 columns (taxa), so the system has far more unknowns than equations. Many different non-negative combinations of taxa then reproduce the same profile exactly, and an interior-point solver (ECOS) returns a point in the middle of this set of solutions, which can be dense: thousands of taxa with tiny abundances. If this is the reason, `kHat` is large while the number of taxa needed for 99 % of the abundance stays close to $k$. The tables below separate the two cases for every community with the full dictionary.
+
+```{r}
+#| label: full-dictionary-diagnostics
+keys <- c("distribution", "k_true", "iteration", "scenario")
+
+full_dictionary <- simulation_summary %>%
+  filter(scenario == "zero") %>%
+  select(all_of(keys), status, solver_status, kHat, predErr, n_admissible) %>%
+  left_join(solution_summary %>%
+              select(all_of(keys), max_wHat, n_wHat_for_99pct, all_of(cutoff_columns)),
+            by = keys) %>%
+  mutate(distribution = factor(distribution, levels = distribution_levels),
+         share_of_dictionary = kHat / n_admissible)
+
+# 1. Distribution of kHat per distribution and k
+full_dictionary %>%
+  filter(status == "ok") %>%
+  group_by(distribution, k = k_true) %>%
+  summarise(n = n(), kHat_min = min(kHat), kHat_Q1 = quantile(kHat, 0.25),
+            kHat_median = median(kHat), kHat_Q3 = quantile(kHat, 0.75), kHat_max = max(kHat),
+            taxa_for_99pct_median = median(n_wHat_for_99pct), .groups = "drop") %>%
+  knitr::kable(digits = 0)
+```
+
+Median number of taxa above each abundance cut-off with the full dictionary (the truth is $k$):
+
+```{r}
+#| label: full-dictionary-cutoffs
+full_dictionary %>%
+  filter(status == "ok") %>%
+  group_by(distribution, k = k_true) %>%
+  summarise(across(all_of(cutoff_columns), median), .groups = "drop") %>%
+  setNames(c("distribution", "k", cutoff_labels)) %>%
+  knitr::kable(digits = 0)
+```
+
+Solver status. `optimal` means that the solver converged; `optimal_inaccurate` that it reached its tolerances only with reduced accuracy; `user_limit` that it stopped at its iteration limit before it converged. First the full-dictionary solutions, with the metrics by status (an estimate from a solver that stopped at its limit is not a converged solution):
+
+```{r}
+#| label: full-dictionary-solver
+full_dictionary %>%
+  group_by(distribution, k = k_true, status, solver_status) %>%
+  summarise(n = n(), predErr_median = median(predErr, na.rm = TRUE),
+            kHat_median = median(kHat, na.rm = TRUE),
+            taxa_for_99pct_median = median(n_wHat_for_99pct, na.rm = TRUE),
+            .groups = "drop") %>%
+  knitr::kable(digits = 3)
+```
+
+The same count for all scenarios (number of solutions per solver status), to see whether the solver limit is specific to the full dictionary:
+
+```{r}
+#| label: solver-status-all-scenarios
+simulation_summary %>%
+  filter(status == "ok") %>%
+  mutate(scenario_plot = label_scenario(scenario, distanceThreshold)) %>%
+  count(scenario_plot, solver_status) %>%
+  pivot_wider(names_from = solver_status, values_from = n, values_fill = 0) %>%
+  knitr::kable()
+```
+
+The ten communities with the largest `kHat` (share of the dictionary that is used in `share_of_dictionary`):
+
+```{r}
+#| label: full-dictionary-extremes
+full_dictionary %>%
+  filter(status == "ok") %>%
+  arrange(desc(kHat)) %>%
+  select(distribution, k = k_true, iteration, solver_status, kHat, share_of_dictionary,
+         n_wHat_for_99pct, max_wHat, predErr) %>%
+  head(10) %>%
+  knitr::kable(digits = 3)
+
+if (write_outputs) {
+  write.csv(full_dictionary, file.path(output_dir, "full_dictionary_diagnostics.csv"),
+            row.names = FALSE)
+}
+```
+
+# Output files
+
+```{r}
+#| label: readme
+if (write_outputs) {
+  writeLines(c(
+    "Chapter 0_ResultsSimulation, document 03_Figures_and_abundance.qmd",
+    "",
+    "figures/approximation_error_by_scenario.pdf|png     relative approximation error in every dictionary scenario, panel per k",
+    "figures/estimated_richness_by_scenario.pdf|png      estimated number of taxa in every dictionary scenario, panel per k",
+    "figures/dictionary_deletion_by_threshold.pdf|png     fraction of the dictionary deleted by the distance-based scenarios",
+    "figures/taxa_for_cumulative_abundance.pdf|png        number of taxa carrying 50, 90, 95 and 99 % of the reconstructed abundance",
+    "results/scenario_summary.csv                         median and IQR of the metrics per distribution, k and scenario",
+    "results/dictionary_deletion_summary.csv              dictionary size and fraction deleted per distribution, k and scenario",
+    "results/dictionary_deletion_pooled.csv               the same, pooled over the two distributions, per k and threshold",
+    "results/abundance_threshold_counts.csv               number of estimated taxa above each abundance cut-off, per solution",
+    "results/abundance_concentration_summary.csv          taxa needed for a share of the reconstructed abundance (median, quartiles)",
+    "results/full_dictionary_diagnostics.csv              per community with the full dictionary: kHat, taxa for 99 % of the abundance, solver status",
+    "results/sessionInfo_03_Figures_and_abundance.txt     R environment of the last run"
+  ), file.path(output_dir, "readme_03_Figures_and_abundance.txt"))
+}
+```
+
+# Session information
+
+```{r}
+#| label: session-info
+sessionInfo()
+if (write_outputs) {
+  writeLines(capture.output(sessionInfo()),
+             file.path(output_dir, "sessionInfo_03_Figures_and_abundance.txt"))
+}
+```

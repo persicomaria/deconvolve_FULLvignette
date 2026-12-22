@@ -1,504 +1,471 @@
 ---
-title: "Simulation framework for microbiome deconvolution"
+title: "Simulation study: deconvolution of ground-truth communities"
 format:
   gfm:
     toc: true
     toc-depth: 3
-    number-sections: true
-
 execute:
   echo: true
-  eval: true
-  warning: false
+  warning: true
   message: false
+  cache: false
+params:
+  work_dir: "../.."
+  chapter_dir: "docs/0_ResultsSimulation"
+  data_dir: "data"
+  src_dir: "src"
+  output_dir: "docs/0_ResultsSimulation/results"
+  solver: "ECOS"
+  distance_thresholds: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+  distance_threshold_gt: 0
+  n_cores: 1
+  checkpoint_every: 10
+  quick_test: false
+  only_distribution: null
+  only_k: null
 ---
 
-# Overview
+# Purpose
 
-This document implements the simulation framework used to evaluate the microbiome deconvolution approach under different synthetic community compositions and dictionary-reduction scenarios.
+This document runs the **deconvolution of the ground-truth communities** generated in `00_Ground_truth.qmd`. For every community, the metabolic profile $\mathbf d_{\mathrm{ref}} = S\,\mathbf w_{\mathrm{ref}}$ is computed and the deconvolution then estimates the composition $\hat{\mathbf w}$ from $\mathbf d_{\mathrm{ref}}$ and $S$, under 12 *dictionary scenarios* that differ in which bacteria the algorithm may use. The estimate is compared with the known composition in `02_Tidy_results.qmd`.
 
-The simulations use existing ground-truth communities and evaluate reconstruction performance after removing reference profiles from the dictionary. Dictionary reduction is defined using normalized pairwise Euclidean distances between columns of the reference matrix.
+The simulations call the same function, `deconvoluteCORE()` of `src/deconvoluteCOREv2.R`, as the analysis of the CRC cohorts.
 
-Two ground-truth abundance distributions are considered: `uniform` and `gammamix`. Both distributions are processed within the same workflow; their results are saved in separate output directories.
+# Workflow overview
 
-# Configuration
+````{=markdown}
+```mermaid
+flowchart TD
+    A["data/Smat_simulation.rda"] --> C["Normalized Euclidean<br>distance between taxa"]
+    B["results/ground_truth_communities.csv<br>(00_Ground_truth.qmd)"] --> D["For each community:<br>12 dictionary scenarios"]
+    C --> D
+    D --> E["deconvoluteCORE()<br>CVXR + ECOS, no OMP"]
+    A --> E
+    E --> F["results/deconvolution_DISTRIBUTION_kK.rds<br>(12 files)"]
+```
+````
 
-This section defines the project paths, input files, output directory, and simulation parameters. All paths are constructed relative to the project root, allowing the workflow to be executed without modifying machine-specific file paths. The required input data and scripts must be available in the corresponding project directories.
+# Inputs
 
-```{r configuration}
-# ---- project paths ----------------------------------------------------------
-project_dir <- getwd()
+| Input | File / object | Description |
+|-------|---------------|-------------|
+| Simulation matrix | `data/Smat_simulation.rda` (object `Smat`) | 1,296 compounds × 6,252 bacteria (KEGG organism codes), as in `00_Ground_truth.qmd` |
+| Ground-truth communities | `results/ground_truth_communities.csv` | Output of `00_Ground_truth.qmd`: 100 communities for each of 6 richness levels $k$ and 2 abundance distributions |
+| Deconvolution core | `src/deconvoluteCOREv2.R` | Constrained convex optimisation with `CVXR`; the core of the CRC analysis |
+| Distance functions | `src/distanceSimulationUtils.R` | Normalized Euclidean distance, dictionary deletion sets, distance-based difficulty |
+| Parameters | header of this document | `solver`, `distance_thresholds`, `n_cores`, `checkpoint_every`, `quick_test`, `only_distribution`, `only_k` |
 
-# Check project directory
-if (!dir.exists(file.path(project_dir, "Scripts"))) {
-  stop("The Scripts directory was not found. Please set the working directory to the project root.")
-}
+# Outputs
 
-# ---- input and output directories ------------------------------------------
+| Output | Type | Description |
+|--------|------|-------------|
+| `results/deconvolution_<distribution>_k<k>.rds` | 12 `.rds` files | One file per distribution and richness $k$ (`deconvolution_gammamix_k005.rds`, …). Each holds, for every community and scenario, the status of the run, errors, the estimated composition `wHat` (non-zero entries) and the difficulty descriptors. Read by `02_Tidy_results.qmd`. They are intermediate results: `02_Tidy_results.qmd` packs them into `results/deconvolution_results.tar` for the repository, and the `.rds` files are not committed. |
+| `results/sessionInfo_01_Simulations.txt`, `results/readme_01_Simulations.txt` | text | R and CVXR versions; description of the files |
 
-GTRUTHPath <- file.path(
-  project_dir,
-  "Data",
-  "GROUND_TRUTH_DATA"
+# Methodological decisions
+
+- **Same core as the CRC analysis.** `deconvoluteCORE()` (`src/deconvoluteCOREv2.R`) is called with `ompCall = FALSE`, `solver = "ECOS"`, no feature weights and renormalisation to 100: it minimises $\lVert S_{\mathrm{adm}}\,\mathbf b - \mathbf d_{\mathrm{ref}}\rVert_F$ subject to $\mathbf b \ge 0$ and $\sum b = 100$, where $S_{\mathrm{adm}}$ contains the admissible bacteria. Weights below `1e-5` are set to zero. No OMP pre-selection is used.
+- **Dictionary scenarios.** Let $A$ be the set of active (true) taxa of a community. The algorithm may use all bacteria except those in the *deletion set*:
+
+| Scenario | Deletion set | Admissible bacteria |
+|----------|--------------|---------------------|
+| `zero` | none | all 6,252 |
+| `potentialIsEqActive` | all bacteria except $A$ | only the true taxa $A$ |
+| `delSetIsEqActive` | $A$ | all but the true taxa |
+| `distbasedDelSet010` … `distbasedDelSet090` | every bacterium at normalized Euclidean distance $\le t$ from any taxon of $A$ (the taxa of $A$ included), $t = 0.1, \dots, 0.9$ | all others |
+
+- **Difficulty of a scenario.** For every true taxon, the distance to the nearest bacterium that stays in the dictionary is recorded (`MINS`); `SCORE` is the mean of these distances weighted by the true abundance. `SCORE = 0` means that a bacterium with an identical profile remains available; a larger score means that the true taxa have to be replaced by more different ones.
+- **Distance.** Euclidean distance between the columns of $S$, divided by the largest such distance (see `00_Ground_truth.qmd`). Identical columns are at distance exactly 0.
+- **Distance thresholds.** The thresholds $t = 0.1, \dots, 0.9$ cover the whole range of the normalized distance. Typical distances between two bacteria are small relative to the maximum (see Step 1), so the dictionary shrinks quickly as $t$ grows and is almost or completely deleted at the highest thresholds. This is intended: the scenarios show how the reconstruction deteriorates as the dictionary loses bacteria similar to the true ones, and finally how it behaves when almost nothing is left. The share of the dictionary that is deleted is recorded for every run (`fractionDeleted`) and summarised in `02_Tidy_results.qmd`.
+- **Empty dictionary.** If a scenario deletes every bacterium, the optimisation is not run and the status is `empty_dictionary`.
+- **Errors.** An optimisation that fails is recorded with status `error` and the message, and the run continues.
+- **Stored result.** To keep the files small, only the non-zero entries of `wHat` are stored (the true composition is in the ground-truth file; $\mathbf d_{\mathrm{ref}}$ and $\hat{\mathbf d}$ can be recomputed from $S$).
+- **Resuming.** Results are saved after every `checkpoint_every` communities. If the document is run again, finished communities are skipped, so an interrupted run continues where it stopped. To start from scratch, delete the `deconvolution_*.rds` files.
+- **Run time.** An optimisation with a (nearly) complete dictionary takes tens of seconds, and 14,400 are run in total (6 values of $k$ × 2 distributions × 100 communities × 12 scenarios). The total solver time is reported at the end. `n_cores` runs several optimisations in parallel; `only_distribution` and `only_k` restrict the run to one distribution and/or one richness level, so that the 12 result files can be computed by separate jobs on a cluster (each job must run in its own copy of the repository and the finished `.rds` files are copied back). Set `quick_test: true` for a short test run (one richness level, one distribution, two communities, results written to a temporary folder).
+
+# Analysis
+
+```{r}
+#| label: working-directory
+#| include: false
+# Resolve the repository root relative to the document, independently of getwd().
+document_dir <- tryCatch(
+  dirname(normalizePath(knitr::current_input(dir = TRUE), winslash = "/", mustWork = TRUE)),
+  error = function(e) normalizePath(getwd(), winslash = "/")
 )
-
-
-output_root <- file.path(
-  project_dir,
-  "Results"
-)
-
-# ---- check input directories and files -------------------------------------
-if (!dir.exists(GTRUTHPath)) {
-  stop("The GROUND_TRUTH_DATA directory was not found.")
+work_dir <- path.expand(params$work_dir)
+if (!grepl("^(/|[A-Za-z]:[/\\\\])", work_dir)) {
+  work_dir <- file.path(document_dir, work_dir)
 }
+work_dir <- normalizePath(work_dir, winslash = "/", mustWork = TRUE)
 
-smat_file <- file.path(
-  project_dir,
-  "Data",
-  "CorrANDsmat.rda"
-)
+# Every remaining parameter is relative to the repository root.
+chapter_dir <- file.path(work_dir, params$chapter_dir)
+data_dir    <- file.path(work_dir, params$data_dir)
+src_dir     <- file.path(work_dir, params$src_dir)
+output_dir  <- file.path(work_dir, params$output_dir)
 
-distance_file <- file.path(
-  project_dir,
-  "Data",
-  "SmatDIST_euclidean_normalized_0_1.rda"
-)
-
-if (!file.exists(smat_file)) {
-  stop("The CorrANDsmat.rda file was not found.")
-}
-
-if (!file.exists(distance_file)) {
-  stop("The normalized Euclidean distance matrix was not found.")
-}
-
-# ---- simulation settings ----------------------------------------------------
-# Abundance distributions included in the simulation workflow.
-distributions <- c("gammamix", "uniform")
-
-# Normalized Euclidean-distance thresholds used to define dictionary-reduction scenarios.
-distance_thresholds <- seq(0.1, 0.9, by = 0.1)
-
-# Minimum pairwise distance between active ground-truth taxa.
-groundtruth_distance_threshold <- 0
-
-# Simulation settings.
-maxit <- 200
-solver <- "ECOS"
+# Execute chunks beside the document.
+knitr::opts_knit$set(root.dir = chapter_dir)
 ```
 
-# Initialization
+## Packages and settings
 
-Create the output directory and load the functions required by the simulation workflow. The deconvolution algorithm, distance-related utilities, and general helper functions are maintained in separate R scripts to keep the simulation workflow modular and reusable.
+```{r}
+#| label: settings
+library(CVXR)
 
-```{r initialization}
-dir.create(
-  output_root,
-  recursive = TRUE,
-  showWarnings = FALSE
-)
+source(file.path(src_dir, "deconvoluteCOREv2.R"))
+source(file.path(src_dir, "distanceSimulationUtils.R"))
 
-source(file.path(project_dir, "R","deconvoluteCORE2.R"))
-source(file.path(project_dir, "R", "utils.R"))
+solver                <- params$solver
+distance_thresholds   <- params$distance_thresholds
+distance_threshold_gt <- params$distance_threshold_gt
+n_cores               <- params$n_cores
+checkpoint_every      <- params$checkpoint_every
+quick_test            <- isTRUE(params$quick_test)
+
+gt_file <- file.path(output_dir, "ground_truth_communities.csv")
+stopifnot(file.exists(gt_file))
+
+# A quick test never touches the chapter's results
+run_dir <- if (quick_test) file.path(tempdir(), "quick_test") else output_dir
+dir.create(run_dir, recursive = TRUE, showWarnings = FALSE)
+
+c(solver = solver, CVXR = as.character(packageVersion("CVXR")),
+  results_written_to = if (quick_test) "temporary folder (quick_test)" else "results/")
 ```
 
-# Reference matrix
+## Step 1 — Simulation matrix and distances
 
-The reference matrix `Smat` is loaded from the existing project data file. Its row and column names are required for matching measured features, microbial reference profiles, and ground-truth abundance vectors.
-
-#\| results: hide
-
-```{r load-reference-matrix}
-#| results: hide
-
-load(smat_file)
-
-if (!exists("Smat")) {
-  stop("Object 'Smat' was not found in: ", smat_file)
-}
+```{r}
+#| label: smat-distances
+load(file.path(data_dir, "Smat_simulation.rda"))
+stopifnot(exists("Smat"))
 
 Smat <- as.matrix(Smat)
-
-
-if (is.null(rownames(Smat)) || is.null(colnames(Smat))) {
-  stop("Smat must have row names and column names.")
-}
+stopifnot(!is.null(rownames(Smat)), !is.null(colnames(Smat)), !anyNA(Smat))
 
 p <- ncol(Smat)
+taxa <- colnames(Smat)
 
-cat("Smat dimensions:", nrow(Smat), "x", ncol(Smat), "\n")
+SmatDIST <- computeSmatDistance(Smat, normalize = TRUE)
+SmatDIST <- setIdenticalToZero(SmatDIST, identicalColumnGroups(Smat))
+stopifnot(identical(rownames(SmatDIST), taxa))
+
+dim(Smat)
 ```
 
-# Normalized Euclidean distance matrix
+The distances are small relative to their maximum, which is what determines how fast a threshold removes bacteria from the dictionary. The table gives the quantiles of all pairwise distances and, for every threshold, the average share of the dictionary within that distance of one bacterium (the bacterium itself included):
 
-The pairwise Euclidean distance matrix is loaded from a cached file when available. If the cache is not available, distances are computed from Smat using normalized Euclidean distances and saved for subsequent runs. The matrix is checked for consistency with the reference matrix, including its dimensions, taxon ordering, and diagonal values. The empirical distribution of pairwise distances is also summarized using quantiles to support the selection and inspection of dictionary-reduction thresholds.
+```{r}
+#| label: distance-distribution
+pairwise <- SmatDIST[upper.tri(SmatDIST)]
+q <- quantile(pairwise, probs = c(0, 0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99, 1))
+rm(pairwise)
 
-```{r distance-matrix}
-#| results: hide
+within_t <- sapply(distance_thresholds, function(t) mean(rowMeans(SmatDIST <= t)))
 
-if (file.exists(distance_file)) {
-  
-  cat("Loading cached Euclidean distance matrix:\n", distance_file, "\n")
-  load(distance_file)
-  
-  if (!exists("SmatDIST")) {
-    stop("distance_file does not contain object 'SmatDIST'.")
+knitr::kable(data.frame(quantile = names(q), distance = round(unname(q), 3)))
+knitr::kable(data.frame(threshold = distance_thresholds,
+                        share_of_dictionary_within_t = round(within_t, 3)))
+```
+
+## Step 2 — Ground-truth communities
+
+```{r}
+#| label: load-ground-truth
+gt_table <- read.csv(gt_file, stringsAsFactors = FALSE)
+gt_md5 <- unname(tools::md5sum(gt_file))
+
+distributions <- unique(gt_table$distribution)
+k_values      <- sort(unique(gt_table$k))
+n_iter        <- max(gt_table$iteration)
+
+if (!is.null(params$only_distribution)) {
+  distributions <- intersect(distributions, params$only_distribution)
+}
+if (!is.null(params$only_k)) {
+  k_values <- intersect(k_values, params$only_k)
+}
+stopifnot(length(distributions) > 0, length(k_values) > 0)
+
+if (quick_test) {
+  distributions <- distributions[1]
+  k_values      <- k_values[1]
+  n_iter        <- min(n_iter, 2L)
+}
+
+# One named vector over all p bacteria for every community
+get_community <- function(distribution, k, iteration) {
+  rows <- gt_table[gt_table$distribution == distribution & gt_table$k == k &
+                     gt_table$iteration == iteration, ]
+  stopifnot(nrow(rows) == k, all(rows$taxon %in% taxa))
+  w <- setNames(numeric(p), taxa)
+  w[rows$taxon] <- rows$abundance
+  w / sum(w) * 100            # the file stores abundances with 15 digits
+}
+
+# The communities must satisfy the validity rule of 00_Ground_truth.qmd
+for (distribution in distributions) {
+  for (k in k_values) {
+    for (i in seq_len(n_iter)) {
+      d <- min_active_distance <- {
+        act <- gt_table$taxon[gt_table$distribution == distribution &
+                                gt_table$k == k & gt_table$iteration == i]
+        if (length(act) < 2) NA_real_ else {
+          dd <- SmatDIST[act, act, drop = FALSE]; min(dd[upper.tri(dd)])
+        }
+      }
+      stopifnot(is.na(d) || d > distance_threshold_gt)
+    }
   }
-  
-} else {
-  
-  cat("Computing pairwise Euclidean distance matrix...\n")
-  
-  SmatDIST <- computeSmatDistance(
-    Smat,
-    normalize = TRUE
+}
+
+data.frame(distributions = paste(distributions, collapse = ", "),
+           k = paste(k_values, collapse = ", "), communities_per_cell = n_iter)
+```
+
+## Step 3 — Dictionary scenarios
+
+For one community, `make_scenarios()` returns the deletion set of each scenario and its difficulty descriptors.
+
+```{r}
+#| label: scenarios
+distance_scenarios <- paste0("distbasedDelSet", sprintf("%03d", round(distance_thresholds * 100)))
+scenario_names <- c("zero", "potentialIsEqActive", "delSetIsEqActive", distance_scenarios)
+
+make_scenarios <- function(w) {
+
+  active <- which(w > 0)
+
+  delsets <- list(
+    zero                = integer(0),
+    potentialIsEqActive = setdiff(seq_len(p), active),
+    delSetIsEqActive    = active
   )
-  
-  save(
-    SmatDIST,
-    file = distance_file
-  )
-  
-  cat("Distance matrix saved to:\n", distance_file, "\n")
+  for (j in seq_along(distance_thresholds)) {
+    delsets[[distance_scenarios[j]]] <- generateDistBasedDelSet(
+      SmatDIST = SmatDIST, W = active, distTHR = distance_thresholds[j]
+    )
+  }
+
+  lapply(scenario_names, function(s) {
+    del <- unique(delsets[[s]])
+    retained <- setdiff(seq_len(p), del)
+    diff <- Eval_Difficulties_Distance(p = p, SmatDIST = SmatDIST,
+                                       delSet = del, wTrue = w)
+    list(
+      scenario = s,
+      retained = retained,
+      numOfSmatReducedCol = diff$numOfSmatReducedCol,
+      fractionDeleted = diff$fractionDeleted,
+      MINS = diff$MINS,
+      SCORE = diff$SCORE,
+      distanceThreshold = if (s %in% distance_scenarios)
+        distance_thresholds[match(s, distance_scenarios)] else NA_real_
+    )
+  }) |> setNames(scenario_names)
 }
 
-
-# Basic consistency checks.
-if (!all(dim(SmatDIST) == c(p, p))) {
-  stop("SmatDIST dimensions do not match the number of Smat columns.")
-}
-
-if (!identical(rownames(SmatDIST), colnames(Smat)) ||
-    !identical(colnames(SmatDIST), colnames(Smat))) {
-  stop("SmatDIST taxon ordering does not match Smat.")
-}
-
-if (max(abs(diag(SmatDIST))) > 1e-12) {
-  stop("SmatDIST diagonal is not zero.")
-}
-
-
-# Inspect empirical distribution before trusting 0.1-wide thresholds.
-pairwise_distances <- SmatDIST[upper.tri(SmatDIST)]
-
-cat("\nNormalized pairwise Euclidean distance quantiles:\n")
-print(
-  quantile(
-    pairwise_distances,
-    probs = seq(0, 1, by = 0.05),
-    na.rm = TRUE
-  )
+# Example: sizes of the dictionaries of the first community
+example_w <- get_community(distributions[1], k_values[1], 1)
+example <- make_scenarios(example_w)
+data.frame(
+  scenario = scenario_names,
+  admissible = sapply(example, function(x) length(x$retained)),
+  SCORE = round(sapply(example, function(x) x$SCORE), 3),
+  row.names = NULL
 )
-
-rm(pairwise_distances)
-gc()
 ```
 
-# Simulation workflow
+## Step 4 — Run the deconvolution
 
-For each community richness level and abundance distribution, the workflow selects the required number of valid ground-truth communities. Each selected community is reconstructed under a set of dictionary-reduction scenarios. These scenarios vary in the number and identity of reference profiles removed from the dictionary, including distance-based removal relative to the active ground-truth taxa.
+`solve_task()` runs one optimisation and returns a compact record; it is also what the parallel workers run.
 
-The simulation results are saved separately for each iteration and abundance distribution. The original nested output structure is preserved to ensure compatibility with the subsequent analysis workflow.
+```{r}
+#| label: solve-task
+solve_task <- function(task) {
 
-```{r simulations}
-#| results: hide
+  base <- task[c("iteration", "scenario", "numOfSmatReducedCol", "fractionDeleted",
+                 "MINS", "SCORE", "distanceThreshold")]
 
-# ---- simulation settings ----------------------------------------------------
+  if (length(task$retained) == 0) {
+    return(c(base, list(status = "empty_dictionary")))
+  }
 
-# Original study design described communities of these sizes.
-ExpFlags <- c(5, 10, 25, 50, 100, 200)
-
-
-
-# Existing ground-truth files contain 1000 iterations.
-# Change this vector if you want a smaller test run first, e.g. 1:5.
-iterations_to_run <- 1:100
-
-
-for (ExpFlag in ExpFlags) {
-  
-  expflag <- paste0(ExpFlag, "_")
-  cat("\n============================================================\n")
-  cat("ExpFlag:", ExpFlag, "\n")
-  cat("============================================================\n")
-  
-  for (distrflag in distributions) {
-    
-    cat("\nDistribution:", distrflag, "\n")
-    
-    # Create a separate output directory for each distribution.
-    pathForOutput <- file.path(output_root, distrflag)
-    
-    dir.create(
-      pathForOutput,
-      recursive = TRUE,
-      showWarnings = FALSE
-    )
-    
-    distrtext <- if (distrflag == "gammamix") {
-      "gamma"
-    } else {
-      "uniform"
-    }
-    
-    valid_groundtruths <- load_valid_groundtruths(
-      GTRUTHPath = GTRUTHPath,
-      distrflag = distrflag,
-      ExpFlag = ExpFlag,
-      p = p,
+  res <- tryCatch(
+    deconvoluteCORE(
       Smat = Smat,
-      SmatDIST = SmatDIST,
-      threshold = groundtruth_distance_threshold
-    )
-    
-    # Check whether enough valid communities are available
-    if (length(valid_groundtruths) < length(iterations_to_run)) {
-      
-      stop(
-        "Not enough valid ground-truth communities for ExpFlag = ",
-        ExpFlag,
-        ". Required: ", length(iterations_to_run),
-        ", available: ", length(valid_groundtruths)
-      )
-      
+      wRef = task$wRef,
+      admissible_bacteria = colnames(Smat)[task$retained],
+      ompCall = FALSE,
+      solver = solver
+    ),
+    error = function(e) e
+  )
+
+  if (inherits(res, "error")) {
+    return(c(base, list(status = "error", message = conditionMessage(res))))
+  }
+
+  c(base, list(
+    status        = "ok",
+    solver_status = as.character(res$solver_info$status)[1],
+    solve_time    = as.numeric(res$solver_info$solve_time)[1],
+    num_iters     = as.integer(res$solver_info$num_iters)[1],
+    predErr       = res$predErr,
+    estErr        = res$estErr,
+    kHat          = res$kHat,
+    wHat          = res$wHat[res$wHat > 0]
+  ))
+}
+```
+
+```{r}
+#| label: cluster
+cl <- NULL
+if (n_cores > 1) {
+  library(parallel)
+  cl <- makeCluster(n_cores)
+  clusterExport(cl, c("Smat", "solver", "solve_task", "src_dir"))
+  clusterEvalQ(cl, {
+    library(CVXR)
+    source(file.path(src_dir, "deconvoluteCOREv2.R"))
+  })
+}
+```
+
+The loop below runs the 12 scenarios of every community. For each distribution and richness $k$ it writes one file, after every `checkpoint_every` communities.
+
+```{r}
+#| label: run
+run_started <- Sys.time()
+
+for (distribution in distributions) {
+  for (k in k_values) {
+
+    cell_file <- file.path(run_dir, sprintf("deconvolution_%s_k%03d.rds", distribution, k))
+
+    cell <- if (file.exists(cell_file)) readRDS(cell_file) else
+      list(distribution = distribution, k = k, scenarios = scenario_names,
+           solver = solver, CVXR_version = as.character(packageVersion("CVXR")),
+           ground_truth_md5 = gt_md5, records = list())
+
+    # Results can only be continued on the same ground truth
+    stopifnot(identical(cell$ground_truth_md5, gt_md5),
+              identical(cell$scenarios, scenario_names))
+
+    todo <- setdiff(seq_len(n_iter), as.integer(names(cell$records)))
+    cat(sprintf("\n%s, k = %d: %d of %d communities to run\n",
+                distribution, k, length(todo), n_iter))
+
+    for (block in split(todo, ceiling(seq_along(todo) / checkpoint_every))) {
+
+      tasks <- list()
+      for (i in block) {
+        w <- get_community(distribution, k, i)
+        for (sc in make_scenarios(w)) {
+          tasks[[length(tasks) + 1]] <- c(list(iteration = i, wRef = w[w > 0]), sc)
+        }
+      }
+
+      out <- if (is.null(cl)) lapply(tasks, solve_task) else
+        parLapplyLB(cl, tasks, solve_task)
+
+      for (rec in out) {
+        it <- as.character(rec$iteration)
+        cell$records[[it]][[rec$scenario]] <- rec[setdiff(names(rec), c("iteration", "scenario"))]
+      }
+
+      tmp <- paste0(cell_file, ".tmp")
+      saveRDS(cell, tmp)
+      file.rename(tmp, cell_file)
+
+      cat(sprintf("  communities %d-%d done (%.1f min since start)\n",
+                  min(block), max(block),
+                  as.numeric(difftime(Sys.time(), run_started, units = "mins"))))
     }
-    
-    # Randomly select the required number of communities
-    set.seed(123)
-    
-    selected_indices <- sample(
-      seq_along(valid_groundtruths),
-      length(iterations_to_run),
-      replace = FALSE
-    )
-    
-    selected_groundtruths <- valid_groundtruths[selected_indices]
-    
-    cat(
-      "\nSelected",
-      length(selected_groundtruths),
-      "valid ground-truth communities.\n"
-    )
-    
-    
-    for (iteration in iterations_to_run) {
-      
-      iter <- paste0(iteration, "_")
-      
-      cat("\niteration:", iteration, "\n")
-      
-      # ----------------------------------------------------------------------
-      # Ground truth/reference community
-      # ----------------------------------------------------------------------
-      
-      selected_gt <- selected_groundtruths[[match(
-        iteration,
-        iterations_to_run
-      )]]
-      
-      wvec.gtruth <- selected_gt$wvec
-      
-      groundtruth_source <- list(
-        file = selected_gt$source_file,
-        iteration = selected_gt$source_iteration
-      )
-      
-      cat(
-        "Ground truth source:",
-        groundtruth_source$file,
-        "| iteration:",
-        groundtruth_source$iteration,
-        "\n"
-      )
-      
-      if (is.null(wvec.gtruth)) {
-        stop(
-          "Ground truth iteration '", iter,
-          "' not found in selected_groundtruths."
-        )
-      }
-      
-      wvec.gtruth <- alignGroundTruthToSmat(
-        wvec.gtruth,
-        Smat
-      )
-      
-      # Keep the same convention as the optimization constraints.
-      if (!isTRUE(all.equal(sum(wvec.gtruth), 100, tolerance = 1e-8))) {
-        wvec.gtruth <- wvec.gtruth / sum(wvec.gtruth) * 100
-      }
-      
-      actives_positions <- which(wvec.gtruth > 0)
-      
-      if (length(actives_positions) == 0) {
-        stop("Ground truth contains no active bacteria.")
-      }
-      
-      
-      
-      # Reference metabolic profile. deconvoluteCORE() computes the same dRef
-      # internally; we retain this here for explicit simulation bookkeeping.
-      dVec <- as.numeric(Smat %*% wvec.gtruth)
-      names(dVec) <- rownames(Smat)
-      
-      
-      # ----------------------------------------------------------------------
-      # Output structure kept close to the original simulation framework
-      # ----------------------------------------------------------------------
-      
-      deconvoluteOUTPUT <- list()
-      deconvoluteOUTPUT[[expflag]] <- list()
-      deconvoluteOUTPUT[[expflag]][[distrflag]] <- list()
-      deconvoluteOUTPUT[[expflag]][[distrflag]][[iter]] <- list()
-      
-      current_output <- deconvoluteOUTPUT[[expflag]][[distrflag]][[iter]]
-      
-      
-      scenario_delsets <- list(
-        zero = integer(0),
-        potentialIsEqActive = setdiff(seq_len(p), actives_positions),
-        delSetIsEqActive = actives_positions
-      )
-      
-      for (thr in distance_thresholds) {
-        
-        scenario_name <- paste0(
-          "distbasedDelSet",
-          sprintf("%03d", round(thr * 100))
-        )
-        
-        scenario_delsets[[scenario_name]] <- generateDistBasedDelSet(
-          SmatDIST = SmatDIST,
-          W = actives_positions,
-          distTHR = thr
-        )
-      }
-      
-      
-      # ----------------------------------------------------------------------
-      # Run all scenarios
-      # ----------------------------------------------------------------------
-      
-      for (scenario_name in names(scenario_delsets)) {
-        
-        cat("case:", scenario_name, "\n")
-        
-        DelSet <- unique(
-          scenario_delsets[[scenario_name]]
-        )
-        
-        retained_positions <- setdiff(
-          seq_len(p),
-          DelSet
-        )
-        
-        # Do not run optimization if deletion removed the entire dictionary.
-        if (length(retained_positions) == 0) {
-          
-          current_output[[scenario_name]] <- list(
-            status = "empty_dictionary",
-            numOfSmatReducedCol = 0L,
-            fractionDeleted = 1,
-            MINS = rep(NA_real_, length(actives_positions)),
-            SCORE = NA_real_
-          )
-          
-          next
-        }
-        
-        admissible_bacteria <- colnames(Smat)[retained_positions]
-        
-        res <- try(
-          deconvoluteCORE(
-            Smat = Smat,
-            wRef = wvec.gtruth,
-            admissible_bacteria = admissible_bacteria,
-            maxit = maxit,
-            solver = solver,
-            dist_mat = SmatDIST,
-            dist_threshold = groundtruth_distance_threshold
-          ),
-          silent = TRUE
-        )
-        
-        if (inherits(res, "try-error")) {
-          
-          current_output[[scenario_name]] <- list(
-            status = "try-error",
-            error = as.character(res),
-            numOfSmatReducedCol = length(retained_positions),
-            fractionDeleted = length(DelSet) / p
-          )
-          
-          next
-        }
-        
-        difficulty <- Eval_Difficulties_Distance(
-          p = p,
-          SmatDIST = SmatDIST,
-          delSet = DelSet,
-          wTrue = wvec.gtruth
-        )
-        
-        # Add simulation-specific difficulty descriptors to the standard
-        # deconvolution result.
-        res$status <- "ok"
-        res$numOfSmatReducedCol <- difficulty$numOfSmatReducedCol
-        res$fractionDeleted <- difficulty$fractionDeleted
-        res$MINS <- difficulty$MINS
-        res$SCORE <- difficulty$SCORE
-        
-        if (grepl("^distbasedDelSet", scenario_name)) {
-          scenario_idx <- match(
-            scenario_name,
-            names(scenario_delsets)
-          ) - 3L
-          
-          res$distanceThreshold <- distance_thresholds[scenario_idx]
-        } else {
-          res$distanceThreshold <- NA_real_
-        }
-        
-        current_output[[scenario_name]] <- res
-      }
-      
-      
-      # Put modified iteration object back into the original nested structure.
-      deconvoluteOUTPUT[[expflag]][[distrflag]][[iter]] <- current_output
-      
-      
-      # ----------------------------------------------------------------------
-      # Save one iteration per file, as in the previous workflow
-      # ----------------------------------------------------------------------
-      
-      output_file <- file.path(
-        pathForOutput,
-        paste0(
-          "deconvoluteOUTPUT_flag_",
-          ExpFlag,
-          "_distr_",
-          distrtext,
-          "_iter_",
-          iteration,
-          ".rda"
-        )
-      )
-      
-      save(
-        deconvoluteOUTPUT,
-        groundtruth_source,
-        file = output_file
-      )
-      
-      rm(deconvoluteOUTPUT, current_output)
-      gc()
-    }
-    
-    rm(valid_groundtruths, selected_groundtruths)
-    gc()
   }
 }
 
-cat("\nAll requested simulations finished.\n")
+if (!is.null(cl)) stopCluster(cl)
+```
+
+## Step 5 — Check the results
+
+```{r}
+#| label: check-results
+cell_files <- file.path(run_dir, sprintf("deconvolution_%s_k%03d.rds",
+                                         rep(distributions, each = length(k_values)),
+                                         rep(k_values, times = length(distributions))))
+stopifnot(all(file.exists(cell_files)))
+
+status_table <- do.call(rbind, lapply(cell_files, function(f) {
+  cell <- readRDS(f)
+  do.call(rbind, lapply(names(cell$records), function(it) {
+    do.call(rbind, lapply(names(cell$records[[it]]), function(sc) {
+      r <- cell$records[[it]][[sc]]
+      data.frame(
+        distribution = cell$distribution, k = cell$k, iteration = as.integer(it),
+        scenario = sc, status = r$status,
+        solver_status = if (is.null(r$solver_status)) NA_character_ else r$solver_status,
+        solve_time = if (is.null(r$solve_time)) NA_real_ else r$solve_time
+      )
+    }))
+  }))
+}))
+
+expected <- length(distributions) * length(k_values) * n_iter * length(scenario_names)
+stopifnot(nrow(status_table) == expected)
+```
+
+All `r nrow(status_table)` expected runs are present (`r length(cell_files)` files). Status of the runs:
+
+```{r}
+#| label: status-summary
+status_summary <- as.data.frame(table(status = status_table$status,
+                                      solver_status = status_table$solver_status,
+                                      useNA = "ifany"))
+knitr::kable(status_summary[status_summary$Freq > 0, ], row.names = FALSE)
+
+cat(sprintf("Total solver time: %.1f h (sum over optimisations)\n",
+            sum(status_table$solve_time, na.rm = TRUE) / 3600))
+```
+
+```{r}
+#| label: errors
+errors <- status_table[status_table$status == "error", ]
+nrow(errors)
+```
+
+Runs with status `empty_dictionary` or `error`, and solver status other than `optimal`, are listed and handled in `02_Tidy_results.qmd`.
+
+# Output files
+
+```{r}
+#| label: readme
+full_run <- !quick_test && is.null(params$only_distribution) && is.null(params$only_k)
+if (full_run) {
+  writeLines(c(
+    "Chapter 0_ResultsSimulation, document 01_Simulations.qmd",
+    "",
+    "deconvolution_<distribution>_k<k>.rds   deconvolution results for the ground-truth communities of one distribution and richness k.",
+    "  list(distribution, k, scenarios, solver, CVXR_version, ground_truth_md5, records)",
+    "  records[[iteration]][[scenario]]: status (ok / empty_dictionary / error), solver_status, solve_time, num_iters,",
+    "  predErr, estErr, kHat, wHat (non-zero estimated abundances), numOfSmatReducedCol, fractionDeleted, MINS, SCORE, distanceThreshold",
+    "sessionInfo_01_Simulations.txt          R environment of the last run of 01_Simulations.qmd"
+  ), file.path(output_dir, "readme_01_Simulations.txt"))
+}
+```
+
+# Session information
+
+```{r}
+#| label: session-info
+sessionInfo()
+if (full_run) {
+  writeLines(capture.output(sessionInfo()),
+             file.path(output_dir, "sessionInfo_01_Simulations.txt"))
+}
 ```
