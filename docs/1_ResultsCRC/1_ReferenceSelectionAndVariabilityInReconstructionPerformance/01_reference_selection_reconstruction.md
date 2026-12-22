@@ -109,7 +109,7 @@ to be present in the R environment beforehand.
 
 | Input | File / object | Description |
 |----|----|----|
-| Pairwise reconstruction results | `data/dcvltn_results_2Oct2026/`: `.rda` or `.rdata` files containing `res` | One completed reconstruction for each of the 32 healthy × 22 CRC pairs; filenames contain `heaX_patY`. The directory is searched recursively. |
+| Pairwise reconstruction results | `data/dcvltn_results/`: `.rda` or `.rdata` files containing `res` | One completed reconstruction for each of the 32 healthy × 22 CRC pairs; filenames contain `heaX_patY`. The directory is searched recursively. |
 | Microbial-composition vectors | `res$wStart`, `res$wHat`, `res$wRef` | Named taxon-abundance vectors for the starting, reconstructed and reference communities. |
 | Metabolic-potential vectors | `res$dStart`, `res$dHat`, `res$dRef` | Named feature vectors for the corresponding metabolic-potential profiles. |
 | Admissible taxa | `res$admissible_bacteria` | IDs of the taxa that the optimisation could use for the pair: taxa present at start plus the added Extra set. Used to define missing reference taxa. |
