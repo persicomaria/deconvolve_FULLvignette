@@ -13,13 +13,11 @@
   - [Step 1 — Cohort data aligned with
     S](#step-1--cohort-data-aligned-with-s)
   - [Step 2 — Candidate extra taxa](#step-2--candidate-extra-taxa)
-  - [Step 3 — Directed pairs (design
-    ReverseB)](#step-3--directed-pairs-design-reverseb)
+  - [Step 3 — Directed pairs (design)](#step-3--directed-pairs-design)
   - [Step 4 — Deconvolution of every
     pair](#step-4--deconvolution-of-every-pair)
   - [Step 5 — Optimal trajectories](#step-5--optimal-trajectories)
-  - [Step 6 — Full results on
-    Figshare](#step-6--full-results-on-figshare)
+  - [Step 6 — Full results on Zenodo](#step-6--full-results-on-zenodo)
 - [Interpretation](#interpretation)
 - [Session information](#session-information)
 - [References](#references)
@@ -31,8 +29,8 @@
 > (*start*), the algorithm estimates the composition (*hat*) whose
 > metabolic profile best reproduces that of the patient (*reference*),
 > using the taxa of the healthy individual plus a set of candidate
-> *extra* taxa. This experimental design, named **ReverseB**, gives one
-> deconvolution per directed healthy → CRC pair.
+> *extra* taxa. This experimental design gives one deconvolution per
+> directed healthy → CRC pair.
 >
 > This document records how the full set of deconvolution results was
 > generated, and how its reproducibility subset, the **optimal
@@ -50,7 +48,7 @@ flowchart TD
     C["prepareCohortData()<br>pruning, rescaling, pairs"]
     D["704 directed pairs<br>hea1..32 → pat1..22"]
     E["deconvoluteMAIN()<br>one run per pair"]
-    F["Full results<br>dcvltn_reverseB_heaX_patY.rda<br>(704 files, Figshare)"]
+    F["Full results<br>dcvltn_res_CRC.tar<br>(704 files, Zenodo: https://zenodo.org/records/25531120)"]
     G["Optimal trajectory per healthy<br>lowest predErr"]
     H["data/optimal_traj_dcvltn_res<br>(32 files, GitHub)"]
     I["Cohort-level analyses<br>(e.g. MOFA)"]
@@ -79,10 +77,10 @@ in the repository folder `extdata/`.
 
 | Output | Type | Description |
 |----|----|----|
-| `dcvltn_results_2Oct2026/dcvltn_reverseB_heaX_patY.rda` | 704 `.rda` files, ~1.3 GB | Full set of deconvolution results, one object `res` per pair. Deposited on Figshare (**persico2026dcvltn?**): [doi:10.6084/m9.figshare.35243200](https://doi.org/10.6084/m9.figshare.35243200) |
-| `data/optimal_traj_dcvltn_res/dcvltn_reverseB_heaX_patY.rda` | 32 `.rda` files, ~32 MB (Git LFS) | Optimal trajectories: one pair per healthy individual |
+| `data/dcvltn_results/dcvltn_res_heaX_patY.rda` | 704 `.rda` files, ~1.3 GB | Full set of deconvolution results, one object `res` per pair. Deposited on Zenodo (**persico2026dcvltn?**) as `dcvltn_res_CRC.tar`: <https://zenodo.org/records/25531120> |
+| `data/optimal_traj_dcvltn_res/dcvltn_res_heaX_patY.rda` | 32 `.rda` files, ~32 MB (Git LFS) | Optimal trajectories: one pair per healthy individual |
 | `data/optimal_traj_dcvltn_res/optimal_pairs_manifest.csv` | table | `hea`, `pat`, `predErr`, `file` of each optimal pair |
-| `data/optimal_traj_dcvltn_res/optimal_pairs_md5.txt` | checksums | MD5 of the 32 files, to check them against the Figshare archive |
+| `data/optimal_traj_dcvltn_res/optimal_pairs_md5.txt` | checksums | MD5 of the 32 files, to check them against the Zenodo archive |
 
 # Assumptions
 
@@ -141,8 +139,8 @@ in the repository folder `extdata/`.
 
   stored as `predErr` in each result.
 
-- **Design ReverseB.** Every healthy individual is the *start* and every
-  CRC patient the *reference*: $32 \times 22 = 704$ directed pairs.
+- **Design.** Every healthy individual is the *start* and every CRC
+  patient the *reference*: $32 \times 22 = 704$ directed pairs.
 
 - **Candidate taxa.** In CRC, one biologically plausible source of
   perturbations of a healthy community is the acquisition of potentially
@@ -158,8 +156,10 @@ in the repository folder `extdata/`.
   them, and which ones it selects is itself a result.
 
 - **Solver settings.** Convex optimisation with `CVXR` and the ECOS
-  solver; no OMP pre-selection (`ompCall = FALSE`); no feature weights;
-  weights below `1e-5` set to zero, then renormalised to 100.
+  solver; no OMP pre-selection (`ompCall = FALSE`); no feature weights.
+  The sum-to-100 constraint is part of the optimisation
+  (`renormalize = TRUE`); afterwards, weights below `1e-5` are set to
+  zero.
 
 - **Dictionary.** All deconvolutions use the final $S$, `Smat2026`
   (`1.2`).
@@ -169,8 +169,8 @@ in the repository folder `extdata/`.
   *attractor* of that individual. Ties are broken by order.
 
 - **Data availability.** The full results (~1.3 GB) are deposited on
-  Figshare (**persico2026dcvltn?**); only the 32 optimal trajectories
-  are kept in the repository.
+  Zenodo (**persico2026dcvltn?**); only the 32 optimal trajectories are
+  kept in the repository.
 
 # Main functions
 
@@ -251,7 +251,7 @@ source(file.path(SRC_DIR, "deconvoluteMAINv3.R"))
 source(file.path(SRC_DIR, "flexible_data_ingestion.R"))
 
 EXTDATA_DIR <- file.path(PROJECT_ROOT, "extdata")                 # raw sources
-RES_DIR <- file.path(DATA_DIR, "dcvltn_results_2Oct2026")      # full results (Figshare)
+RES_DIR <- file.path(DATA_DIR, "dcvltn_results")               # full results (Zenodo)
 OPT_DIR <- file.path(DATA_DIR, "optimal_traj_dcvltn_res")      # optimal trajectories (GitHub)
 ```
 
@@ -290,7 +290,7 @@ extras.33 <- unique(c(extras_exp1_b_reverse, probiotics))
 length(extras.33)                                               # 33
 ```
 
-## Step 3 — Directed pairs (design ReverseB)
+## Step 3 — Directed pairs (design)
 
 ``` r
 healthy_ids <- paste0("hea", 1:32)
@@ -309,7 +309,7 @@ interrupted run restarts where it stopped.
 dir.create(RES_DIR, showWarnings = FALSE, recursive = TRUE)
 
 for (pair in pairs_list) {
-  file_path <- file.path(RES_DIR, paste0("dcvltn_reverseB_", pair, ".rda"))
+  file_path <- file.path(RES_DIR, paste0("dcvltn_res_", pair, ".rda"))
   if (file.exists(file_path)) next                              # already done
 
   ids    <- strsplit(pair, "_")[[1]]
@@ -370,18 +370,17 @@ patients**, and unevenly:
 Four attractors (pat1, pat8, pat9, pat10) collect 24 of the 32
 trajectories.
 
-## Step 6 — Full results on Figshare
+## Step 6 — Full results on Zenodo
 
-The 704 files are archived as `dcvltn_results_2Oct2026.tar.gz` (~1.3 GB)
-on Figshare,
-[doi:10.6084/m9.figshare.35243200](https://doi.org/10.6084/m9.figshare.35243200)
-(**persico2026dcvltn?**). To reuse them, extract the archive into
-`data/`:
+The 704 files are archived as `dcvltn_res_CRC.tar` (~1.3 GB) on Zenodo,
+<https://zenodo.org/records/25531120> (**persico2026dcvltn?**). To reuse
+them, extract the archive into `data/dcvltn_results/`:
 
 ``` bash
-tar xzf dcvltn_results_2Oct2026.tar.gz -C data/
+mkdir -p data/dcvltn_results
+tar xf dcvltn_res_CRC.tar -C data/dcvltn_results
 # the 32 optimal files of the archive match the repository copy
-cd data/dcvltn_results_2Oct2026 && md5sum -c ../optimal_traj_dcvltn_res/optimal_pairs_md5.txt
+cd data/dcvltn_results && md5sum -c ../optimal_traj_dcvltn_res/optimal_pairs_md5.txt
 ```
 
 # Interpretation
