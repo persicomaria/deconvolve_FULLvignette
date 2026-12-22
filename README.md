@@ -172,8 +172,10 @@ without overwriting the frozen one.
 ## 0 · Simulations (`0_ResultsSimulation/`)
 
 - [Simulations](docs/0_ResultsSimulation/01_Simulations.md)
-- [Summary and
-  visualisation](docs/0_ResultsSimulation/02_Summary_and_visualisation.md)
+- [Tidy tables of the
+  results](docs/0_ResultsSimulation/02_Tidy_results.md)
+- [Figures and abundance
+  analysis](docs/0_ResultsSimulation/03_Figures_and_abundance.md)
 
 ## 1 · CRC application (`1_ResultsCRC/`)
 
@@ -197,7 +199,7 @@ From the raw cohort data to the deconvolution results.
 ### 1.1 · Reference selection
 
 - [Reference selection and variability in reconstruction
-  performance](docs/1_ResultsCRC/1_ReferenceSelectionAndVariabilityInReconstructionPerformance/1_reference_selection_reconstruction.md)
+  performance](docs/1_ResultsCRC/1_ReferenceSelectionAndVariabilityInReconstructionPerformance/01_reference_selection_reconstruction.md)
 
 ### 1.2 · Individual level
 

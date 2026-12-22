@@ -389,7 +389,7 @@ ggsave(file.path(figure_dir, "ground_truth_abundance_distributions.png"),
        p_gt, width = 7.5, height = 4.2, dpi = 300)
 ```
 
-![](figures/ground_truth_abundance_distributions.png)
+![](Figures/ground_truth_abundance_distributions.png)
 
 # Output files
 
