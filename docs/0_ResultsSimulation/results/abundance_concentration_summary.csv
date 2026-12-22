@@ -1,0 +1,145 @@
+"distribution","k_true","scenario_label","cumulative_fraction","n","median_n_taxa","Q1_n_taxa","Q3_n_taxa"
+"uniform","5","True taxa only","50%",100,2,2,2
+"uniform","5","True taxa only","90%",100,4,4,5
+"uniform","5","True taxa only","95%",100,5,4,5
+"uniform","5","True taxa only","99%",100,5,5,5
+"uniform","5","Full dictionary","50%",100,2,2,2
+"uniform","5","Full dictionary","90%",100,4,4,5
+"uniform","5","Full dictionary","95%",100,5,4,5
+"uniform","5","Full dictionary","99%",100,5,5,5
+"uniform","5","True taxa removed","50%",100,6.5,5,9
+"uniform","5","True taxa removed","90%",100,31,25,35
+"uniform","5","True taxa removed","95%",100,39,33,44
+"uniform","5","True taxa removed","99%",100,51,45,58
+"uniform","10","True taxa only","50%",100,4,3,4
+"uniform","10","True taxa only","90%",100,8,7,8
+"uniform","10","True taxa only","95%",100,9,8,9
+"uniform","10","True taxa only","99%",100,10,9,10
+"uniform","10","Full dictionary","50%",100,4,3,4
+"uniform","10","Full dictionary","90%",100,8,7,9
+"uniform","10","Full dictionary","95%",100,9,8,11
+"uniform","10","Full dictionary","99%",100,10,10,12
+"uniform","10","True taxa removed","50%",100,12,9,14.25
+"uniform","10","True taxa removed","90%",100,52,46.75,57
+"uniform","10","True taxa removed","95%",100,65,59.75,71
+"uniform","10","True taxa removed","99%",100,85,78.75,92
+"uniform","25","True taxa only","50%",100,8,7,8
+"uniform","25","True taxa only","90%",100,18,17,18
+"uniform","25","True taxa only","95%",100,20,19,21
+"uniform","25","True taxa only","99%",100,23,22,24
+"uniform","25","Full dictionary","50%",100,8,7,9
+"uniform","25","Full dictionary","90%",100,18,17,20
+"uniform","25","Full dictionary","95%",100,21,20,23
+"uniform","25","Full dictionary","99%",100,25,23,31.25
+"uniform","25","True taxa removed","50%",100,27,25,29
+"uniform","25","True taxa removed","90%",100,97,90,107
+"uniform","25","True taxa removed","95%",100,117.5,111,130
+"uniform","25","True taxa removed","99%",100,148.5,139,163
+"uniform","50","True taxa only","50%",100,15,15,16
+"uniform","50","True taxa only","90%",100,35,34,36
+"uniform","50","True taxa only","95%",100,39,38,41
+"uniform","50","True taxa only","99%",100,45.5,45,46
+"uniform","50","Full dictionary","50%",100,15,15,16
+"uniform","50","Full dictionary","90%",100,36,35,38
+"uniform","50","Full dictionary","95%",100,42,40,44
+"uniform","50","Full dictionary","99%",100,50,47,55
+"uniform","50","True taxa removed","50%",100,45,43,49
+"uniform","50","True taxa removed","90%",100,151.5,146.75,161
+"uniform","50","True taxa removed","95%",100,181,176,192
+"uniform","50","True taxa removed","99%",100,225.5,218,237
+"uniform","100","True taxa only","50%",100,30,29,31
+"uniform","100","True taxa only","90%",100,69,67,71
+"uniform","100","True taxa only","95%",100,78,77,80
+"uniform","100","True taxa only","99%",100,90,90,91
+"uniform","100","Full dictionary","50%",100,30,29,31
+"uniform","100","Full dictionary","90%",100,73,71,75
+"uniform","100","Full dictionary","95%",100,84,81.75,88
+"uniform","100","Full dictionary","99%",100,102,97,110
+"uniform","100","True taxa removed","50%",100,69.5,66,73
+"uniform","100","True taxa removed","90%",100,222,215,230
+"uniform","100","True taxa removed","95%",100,266,256.75,273.25
+"uniform","100","True taxa removed","99%",100,327,315.5,336.25
+"uniform","200","True taxa only","50%",100,59,58,60
+"uniform","200","True taxa only","90%",100,137,135,139
+"uniform","200","True taxa only","95%",100,156,154,158
+"uniform","200","True taxa only","99%",100,181,179,182
+"uniform","200","Full dictionary","50%",100,63,61,66
+"uniform","200","Full dictionary","90%",100,189.5,160.75,221.25
+"uniform","200","Full dictionary","95%",100,278.5,217,345.25
+"uniform","200","Full dictionary","99%",100,523.5,459,676.25
+"uniform","200","True taxa removed","50%",100,99,96,103.25
+"uniform","200","True taxa removed","90%",100,310,300,319.5
+"uniform","200","True taxa removed","95%",100,368.5,356,379
+"uniform","200","True taxa removed","99%",100,452,437.75,462
+"gammamix","5","True taxa only","50%",100,2,1,2
+"gammamix","5","True taxa only","90%",100,3,3,4
+"gammamix","5","True taxa only","95%",100,4,3,5
+"gammamix","5","True taxa only","99%",100,5,4,5
+"gammamix","5","Full dictionary","50%",100,2,1,2
+"gammamix","5","Full dictionary","90%",100,3,3,4
+"gammamix","5","Full dictionary","95%",100,4,3,5
+"gammamix","5","Full dictionary","99%",100,5,4,5
+"gammamix","5","True taxa removed","50%",100,5,3,8
+"gammamix","5","True taxa removed","90%",100,24,17,32
+"gammamix","5","True taxa removed","95%",100,32,24,39
+"gammamix","5","True taxa removed","99%",100,44,34,53
+"gammamix","10","True taxa only","50%",100,2,1,3
+"gammamix","10","True taxa only","90%",100,6,2,7
+"gammamix","10","True taxa only","95%",100,7,4,8
+"gammamix","10","True taxa only","99%",100,9,7,9
+"gammamix","10","Full dictionary","50%",100,2,1,3
+"gammamix","10","Full dictionary","90%",100,6,2,7
+"gammamix","10","Full dictionary","95%",100,7,4,8
+"gammamix","10","Full dictionary","99%",100,9,7.75,10
+"gammamix","10","True taxa removed","50%",100,7.5,3,11
+"gammamix","10","True taxa removed","90%",100,35,17.75,46
+"gammamix","10","True taxa removed","95%",100,43,23.75,58.25
+"gammamix","10","True taxa removed","99%",100,56,32.75,75.25
+"gammamix","25","True taxa only","50%",100,2,1,3
+"gammamix","25","True taxa only","90%",100,9,5,13
+"gammamix","25","True taxa only","95%",100,13,10,17
+"gammamix","25","True taxa only","99%",100,20,18,21
+"gammamix","25","Full dictionary","50%",100,2,1,4
+"gammamix","25","Full dictionary","90%",100,9,5,14
+"gammamix","25","Full dictionary","95%",100,14,10,18
+"gammamix","25","Full dictionary","99%",100,21,19,24
+"gammamix","25","True taxa removed","50%",100,5,3,12.25
+"gammamix","25","True taxa removed","90%",100,31.5,22,62
+"gammamix","25","True taxa removed","95%",100,42,32.75,79.5
+"gammamix","25","True taxa removed","99%",100,59.5,43,119.25
+"gammamix","50","True taxa only","50%",100,2,1,3
+"gammamix","50","True taxa only","90%",100,18.5,12.75,22
+"gammamix","50","True taxa only","95%",100,26,21,29.25
+"gammamix","50","True taxa only","99%",100,39,36,41
+"gammamix","50","Full dictionary","50%",100,2,1,3
+"gammamix","50","Full dictionary","90%",100,20,13,24
+"gammamix","50","Full dictionary","95%",100,28,22,33.25
+"gammamix","50","Full dictionary","99%",100,43,38,47.25
+"gammamix","50","True taxa removed","50%",100,9,5,12
+"gammamix","50","True taxa removed","90%",100,46.5,36.75,64
+"gammamix","50","True taxa removed","95%",100,58.5,46,83.5
+"gammamix","50","True taxa removed","99%",100,78,61.5,108.25
+"gammamix","100","True taxa only","50%",100,3,3,4
+"gammamix","100","True taxa only","90%",100,29.5,21,36.25
+"gammamix","100","True taxa only","95%",100,47,40,54
+"gammamix","100","True taxa only","99%",100,74.5,71,79
+"gammamix","100","Full dictionary","50%",100,3,3,4
+"gammamix","100","Full dictionary","90%",100,31,23,39
+"gammamix","100","Full dictionary","95%",100,49,42.75,57
+"gammamix","100","Full dictionary","99%",100,80.5,76.75,88
+"gammamix","100","True taxa removed","50%",100,13,10,17
+"gammamix","100","True taxa removed","90%",100,65,55.75,74.25
+"gammamix","100","True taxa removed","95%",100,81.5,71,93
+"gammamix","100","True taxa removed","99%",100,105,89.75,122.25
+"gammamix","200","True taxa only","50%",100,5,5,6
+"gammamix","200","True taxa only","90%",100,56,46,66
+"gammamix","200","True taxa only","95%",100,90.5,82,99.25
+"gammamix","200","True taxa only","99%",100,147,143,152.25
+"gammamix","200","Full dictionary","50%",100,5,5,6
+"gammamix","200","Full dictionary","90%",100,63,49.75,73
+"gammamix","200","Full dictionary","95%",100,106,93,119.25
+"gammamix","200","Full dictionary","99%",100,242.5,194.75,301
+"gammamix","200","True taxa removed","50%",100,21,18,24
+"gammamix","200","True taxa removed","90%",100,87,81,99
+"gammamix","200","True taxa removed","95%",100,109,99.75,122
+"gammamix","200","True taxa removed","99%",100,138.5,126,154
