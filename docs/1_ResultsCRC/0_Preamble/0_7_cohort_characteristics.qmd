@@ -1,0 +1,271 @@
+---
+title: "Clinical and technical characteristics of the Wirbel CRC cohort"
+subtitle: "Preamble 0.7"
+format:
+  gfm:
+    toc: true
+    toc-depth: 2
+execute:
+  eval: true
+  echo: true
+  warning: false
+  message: false
+  cache: false
+bibliography: preamble_references.bib
+editor:
+  markdown:
+    wrap: 72
+---
+
+# Purpose
+
+> **Objective.** Describe the 32 healthy individuals and 22 CRC patients
+> of the Wirbel et al. cohort that are used throughout the CRC
+> application: demographic and clinical variables (age, sex, BMI, tumour
+> stage), the technical variables of the sequencing, and the variables
+> that are constant in the whole cohort. The table and the ready-made
+> sentences are meant for the Methods section, not for the Results.
+>
+> The description is descriptive only. Differences between the groups
+> are reported with nominal p-values, which are not used to select or
+> adjust anything in the reconstruction.
+
+# Workflow overview
+
+```{mermaid}
+flowchart TD
+    A["data/wirbel_meta.csv<br>(54 samples: hea1..32, pat1..22)"] --> B["Check sample identifiers<br>and group sizes"]
+    B --> C["Continuous variables<br>median (IQR), range, Wilcoxon test"]
+    B --> D["Categorical variables<br>n (%), Fisher exact test"]
+    B --> E["CRC stage (AJCC)"]
+    B --> F["Variables constant<br>in the whole cohort"]
+    C --> G["results/cohort_characteristics.csv"]
+    D --> G
+    E --> H["results/cohort_ajcc_stage.csv"]
+    F --> I["Methods text"]
+    G --> I
+    H --> I
+```
+
+# Inputs
+
+| Input | File / object | Description |
+|-------|---------------|-------------|
+| Sample metadata | `data/wirbel_meta.csv` | One row per sample (row names `hea1`..`hea32`, `pat1`..`pat22`) with the clinical variables (`disease`, `age`, `age_category`, `gender`, `BMI`, `ajcc`, `tnm`), the sequencing variables (`RUNS`, `number_reads`, `median_read_length`, `sequencing_platform`, `DNA_extraction_kit`) and the constant study variables (`country`, `body_site`, `antibiotics_current_use`). Curated metadata of the cohort of Wirbel et al. |
+
+# Outputs
+
+| Output | Type | Description |
+|--------|------|-------------|
+| `results/cohort_characteristics.csv` | table | One row per variable: value in the healthy group, value in the CRC group and nominal p-value of the comparison |
+| `results/cohort_ajcc_stage.csv` | table | Number of CRC patients in each AJCC stage |
+| `results/sessionInfo.txt` | text | R version and loaded packages |
+| `0_7_cohort_characteristics.md` | Markdown | Executed document with the tables and the text for the Methods |
+
+# Assumptions
+
+- The row names of the metadata are the sample identifiers used in the
+  reconstructions (`hea1`..`hea32`, `pat1`..`pat22`); the document stops
+  if they differ.
+- `disease` is `healthy` or `CRC`; `ajcc` is recorded for CRC patients
+  only.
+- `NA` means that the variable was not recorded. `antibiotics_current_use`
+  is `NA` for all samples, so no statement about antibiotic use is
+  possible.
+
+# Methodological decisions
+
+- **Continuous variables** (age, BMI, number of reads, median read length)
+  are given as median and interquartile range (IQR) with the range, and
+  compared between the groups with the Wilcoxon rank-sum test
+  (`exact = FALSE`, because of ties).
+- **Categorical variables** (sex, age category, BMI ≥ 25, samples from
+  several sequencing runs) are given as number and percentage and compared
+  with the two-sided Fisher exact test.
+- **Interpretation of p-values.** The groups were not matched by design
+  and the sample is small, so the p-values are nominal and are given only to
+  show which characteristics differ.
+- **Tumour stage** is given as the AJCC stage recorded in the metadata,
+  for CRC patients only, without a test.
+- **Samples from several runs.** `RUNS` lists the sequencing runs of a
+  sample (separated by commas); a sample with more than one run is counted
+  as sequenced in several runs.
+
+# Analysis
+
+{{< include _setup_paths.qmd >}}
+
+## Step 1 — Read the metadata and check it
+
+```{r step1-read}
+output_dir <- file.path(SCRIPT_DIR, "results")
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+
+meta <- read.csv(file.path(DATA_DIR, "wirbel_meta.csv"),
+                 row.names = 1, na.strings = "NA", stringsAsFactors = FALSE)
+
+expected_ids <- c(paste0("hea", 1:32), paste0("pat", 1:22))
+stopifnot(setequal(rownames(meta), expected_ids))
+meta <- meta[expected_ids, ]
+
+meta$group <- factor(ifelse(meta$disease == "CRC", "CRC", "Healthy"),
+                     levels = c("Healthy", "CRC"))
+stopifnot(identical(as.character(meta$group),
+                    rep(c("Healthy", "CRC"), c(32, 22))))
+
+meta$reads_millions <- meta$number_reads / 1e6
+meta$n_runs         <- lengths(strsplit(meta$RUNS, ","))
+meta$several_runs   <- meta$n_runs > 1
+meta$bmi_25_plus    <- meta$BMI >= 25
+meta$male           <- meta$gender == "male"
+meta$senior         <- meta$age_category == "senior"
+
+table(meta$group)
+```
+
+## Step 2 — Characteristics table
+
+```{r step2-table}
+healthy <- meta$group == "Healthy"
+crc     <- meta$group == "CRC"
+
+med_iqr <- function(x, d = 1) {
+  sprintf(paste0("%.", d, "f (%.", d, "f\u2013%.", d, "f)"),
+          median(x, na.rm = TRUE),
+          quantile(x, 0.25, na.rm = TRUE), quantile(x, 0.75, na.rm = TRUE))
+}
+range_txt <- function(x, d = 1) {
+  sprintf(paste0("%.", d, "f\u2013%.", d, "f"), min(x, na.rm = TRUE), max(x, na.rm = TRUE))
+}
+n_pct <- function(flag) sprintf("%d (%.0f%%)", sum(flag, na.rm = TRUE), 100 * mean(flag, na.rm = TRUE))
+fmt_p <- function(p) ifelse(p < 0.001, "<0.001", sprintf("%.3f", p))
+
+row_cont <- function(label, x, d = 1, with_range = TRUE) {
+  p <- wilcox.test(x ~ meta$group, exact = FALSE)$p.value
+  out <- data.frame(variable = paste0(label, ", median (IQR)"),
+                    healthy = med_iqr(x[healthy], d), crc = med_iqr(x[crc], d),
+                    p_value = fmt_p(p))
+  if (with_range) {
+    out <- rbind(out, data.frame(variable = paste0(label, ", range"),
+                                 healthy = range_txt(x[healthy], d), crc = range_txt(x[crc], d),
+                                 p_value = ""))
+  }
+  out
+}
+row_bin <- function(label, flag) {
+  p <- fisher.test(table(meta$group, flag))$p.value
+  data.frame(variable = paste0(label, ", n (%)"),
+             healthy = n_pct(flag[healthy]), crc = n_pct(flag[crc]), p_value = fmt_p(p))
+}
+
+characteristics <- rbind(
+  data.frame(variable = "Individuals, n",
+             healthy = sum(healthy), crc = sum(crc), p_value = ""),
+  row_cont("Age, years", meta$age, d = 1),
+  row_bin("Age category senior", meta$senior),
+  row_bin("Male sex", meta$male),
+  row_cont("BMI, kg/m2", meta$BMI, d = 1),
+  row_bin("BMI of 25 or more", meta$bmi_25_plus),
+  row_cont("Reads, millions", meta$reads_millions, d = 1),
+  row_cont("Median read length, bp", meta$median_read_length, d = 0),
+  row_bin("Sample sequenced in several runs", meta$several_runs)
+)
+names(characteristics) <- c("variable",
+                            sprintf("healthy (n = %d)", sum(healthy)),
+                            sprintf("CRC (n = %d)", sum(crc)),
+                            "p_value")
+
+write.csv(characteristics, file.path(output_dir, "cohort_characteristics.csv"),
+          row.names = FALSE)
+knitr::kable(characteristics,
+             caption = "Characteristics of the healthy individuals and CRC patients. p: Wilcoxon rank-sum test (continuous variables) or Fisher exact test (categorical variables); nominal, descriptive.")
+```
+
+## Step 3 — Tumour stage of the CRC patients
+
+```{r step3-stage}
+stage_levels <- c("0", "i", "ii", "iii", "iv")
+stage_labels <- c("0", "I", "II", "III", "IV")
+ajcc <- factor(meta$ajcc[crc], levels = stage_levels, labels = stage_labels)
+stopifnot(!anyNA(ajcc))
+
+stage_table <- data.frame(ajcc_stage = stage_labels,
+                          n_patients = as.integer(table(ajcc)),
+                          percent = round(100 * as.numeric(table(ajcc)) / sum(crc), 0))
+write.csv(stage_table, file.path(output_dir, "cohort_ajcc_stage.csv"), row.names = FALSE)
+knitr::kable(stage_table, caption = "AJCC stage of the CRC patients.")
+```
+
+## Step 4 — Variables constant in the whole cohort
+
+```{r step4-constant}
+constant_vars <- c("study_name", "body_site", "country", "non_westernized",
+                   "sequencing_platform", "DNA_extraction_kit", "antibiotics_current_use")
+constant_table <- data.frame(
+  variable = constant_vars,
+  values = vapply(constant_vars, function(v) {
+    u <- unique(meta[[v]])
+    if (all(is.na(u))) "not recorded (all NA)" else paste(sort(u), collapse = ", ")
+  }, character(1)),
+  row.names = NULL)
+knitr::kable(constant_table, caption = "Variables with a single value in all 54 samples.")
+```
+
+# Text for the Methods
+
+The sentences below are written from the tables above; the numbers are
+filled in by the code and can be copied to the manuscript. The origin of
+the data (Wirbel et al. [@wirbel2019]; stool metagenomes from Germany,
+Illumina HiSeq) is already stated in the Methods and is not repeated.
+
+```{r methods-text}
+#| results: asis
+# "57.5 (50.0-64.0)" -> "57.5, IQR 50.0-64.0"
+iqr_txt <- function(x, d = 1) sub("\\)$", "", sub(" \\(", ", IQR ", med_iqr(x, d)))
+age_h  <- iqr_txt(meta$age[healthy]);  age_c  <- iqr_txt(meta$age[crc])
+bmi_h  <- iqr_txt(meta$BMI[healthy]);  bmi_c  <- iqr_txt(meta$BMI[crc])
+rd_h   <- iqr_txt(meta$reads_millions[healthy]); rd_c <- iqr_txt(meta$reads_millions[crc])
+p_age  <- fmt_p(wilcox.test(meta$age ~ meta$group, exact = FALSE)$p.value)
+p_bmi  <- fmt_p(wilcox.test(meta$BMI ~ meta$group, exact = FALSE)$p.value)
+st <- table(ajcc)
+
+txt <- sprintf(paste0(
+  "The analysed cohort comprised %d healthy individuals and %d patients with colorectal cancer (CRC). ",
+  "The median age was %s years in healthy individuals and %s years in CRC patients (nominal p = %s), ",
+  "and %d of %d (%.0f%%) healthy individuals and %d of %d (%.0f%%) CRC patients were male. ",
+  "The median BMI was %s kg/m2 in healthy individuals (range %s) and %s kg/m2 in CRC patients (range %s; nominal p = %s). ",
+  "CRC patients were in AJCC stage 0 (n = %d), I (n = %d), II (n = %d), III (n = %d) or IV (n = %d). ",
+  "The median number of reads was %s million in healthy individuals and %s million in CRC patients, ",
+  "and %d of %d CRC samples were sequenced in several runs. ",
+  "Information on current antibiotic use was not available."),
+  sum(healthy), sum(crc),
+  age_h, age_c, p_age,
+  sum(meta$male[healthy]), sum(healthy), 100 * mean(meta$male[healthy]),
+  sum(meta$male[crc]), sum(crc), 100 * mean(meta$male[crc]),
+  bmi_h, range_txt(meta$BMI[healthy]), bmi_c, range_txt(meta$BMI[crc]), p_bmi,
+  st[["0"]], st[["I"]], st[["II"]], st[["III"]], st[["IV"]],
+  rd_h, rd_c,
+  sum(meta$several_runs[crc]), sum(crc))
+cat(strwrap(txt, width = 100), sep = "\n")
+```
+
+# Interpretation
+
+- **Groups differ in some characteristics.** The CRC patients are older
+  and have a higher BMI than the healthy individuals; the sex ratio is
+  the same in both groups. All healthy individuals have a BMI of 25 or
+  less, whereas a part of the CRC patients have a higher BMI.
+- **Technical variables differ between the groups.** The CRC samples have
+  more reads and a shorter median read length, and most of them were
+  sequenced in several runs. This is a property of the public data and
+  is not used in the reconstruction, but it should be kept in mind when
+  differences between the groups are interpreted.
+- The reconstructions towards a CRC patient use only the metabolic
+  potential of that patient, not these variables.
+
+# Session information
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(output_dir, "sessionInfo.txt"))
+sessionInfo()
+```
