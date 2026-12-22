@@ -943,6 +943,53 @@ if (write_outputs) {
 }
 ```
 
+``` r
+# ---- Figure for internal use: estimated richness (kHat) versus taxa needed for 99 % of the abundance ----
+# Paste at the end of Step 5 of 03_Figures_and_abundance.qmd (uses `full_dictionary`, `k_levels`,
+# `distribution_levels`, `base_size`, `fig_width`, `figure_dir`, `save_figure` defined there).
+
+quantity_levels <- c("kHat (all taxa >= 1e-5 %)", "Taxa carrying 99 % of the abundance")
+quantity_colors <- setNames(c("grey60", "#009E73"), quantity_levels)
+
+k99_long <- full_dictionary %>%
+  filter(status == "ok") %>%
+  transmute(distribution, k_true, solver_status,
+            `kHat (all taxa >= 1e-5 %)` = kHat,
+            `Taxa carrying 99 % of the abundance` = n_wHat_for_99pct) %>%
+  pivot_longer(all_of(quantity_levels), names_to = "quantity", values_to = "n_taxa") %>%
+  mutate(k_true = factor(k_true, levels = k_levels),
+         quantity = factor(quantity, levels = quantity_levels),
+         solver_status = factor(solver_status,
+                                levels = c("optimal", "optimal_inaccurate", "user_limit")))
+
+# True richness as a dashed segment over the pair of boxes of each k
+k_reference <- data.frame(k_true = factor(k_levels, levels = k_levels), k = k_levels)
+
+fig_k99 <- ggplot(k99_long, aes(k_true, n_taxa)) +
+  geom_boxplot(aes(fill = quantity), position = position_dodge(width = 0.8), width = 0.7,
+               outlier.shape = NA, linewidth = 0.3, alpha = 0.55) +
+  geom_point(aes(fill = quantity, shape = solver_status),
+             position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.8),
+             size = 0.7, alpha = 0.5, color = "grey15") +
+  geom_errorbar(data = k_reference, aes(x = k_true, ymin = k, ymax = k), inherit.aes = FALSE,
+                width = 0.85, linetype = "dashed", linewidth = 0.4) +
+  facet_wrap(~ distribution, ncol = 2) +
+  scale_y_log10(breaks = c(1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000)) +
+  scale_fill_manual(values = quantity_colors, name = NULL) +
+  scale_shape_manual(values = c(optimal = 21, optimal_inaccurate = 24, user_limit = 4),
+                     name = "Solver status", drop = FALSE) +
+  guides(fill = guide_legend(override.aes = list(shape = NA, alpha = 0.55))) +
+  labs(x = expression(k[true]), y = "Number of taxa (full dictionary; dashed = true richness)") +
+  theme_bw(base_size = base_size) +
+  theme(panel.grid.minor = element_blank(), legend.position = "bottom",
+        legend.text = element_text(size = 7), legend.title = element_text(size = 7))
+
+png_k99 <- save_figure(fig_k99, "khat_vs_taxa_for_99pct", width = fig_width, height = 3.8)
+knitr::include_graphics(png_k99)
+```
+
+![](Figures/khat_vs_taxa_for_99pct.png)
+
 # Output files
 
 ``` r
