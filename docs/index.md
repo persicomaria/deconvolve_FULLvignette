@@ -138,11 +138,11 @@ folder above them that contains `data/` and `src/`); set the environment
 variable `PROJECT_ROOT_OVERRIDE` to override.
 
 **Latent factors.** The fitted MOFA model is provided
-(`data/mofa_lock_5Oct2026.rds`), so the second and third MOFA documents
-can be rendered directly, without Python. The first one derives that
-model: it reuses the cached results in `data/mofa_runs_5Oct2026/` and
-retrains the models (Python required) only where a cache is missing.
-Retraining with the fixed seeds reproduces the same factors.
+(`data/mofa_lock.rds`), so the second and third MOFA documents can be
+rendered directly, without Python. The first one derives that model: it
+trains the models (Python required), stores the results in
+`data/mofa_runs/` and reuses them in later renders. Retraining with the
+fixed seeds reproduces the same factors.
 
 **KEGG module definitions.** The module definitions used in the results
 are frozen in `data/keggModules_detailed_flat.rda` (557 modules,
