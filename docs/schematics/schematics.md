@@ -5,8 +5,9 @@ The schematics of the manuscript, to see at a glance how
 size.
 
 - [Figure 1 · The microbiomeDeconvolution framework](#figure-1--the-microbiomedeconvolution-framework)
-- [Figure 2](#figure-2)
-- [Figure 3 · The deconvolution framework](#figure-3--the-deconvolution-framework)
+
+- [Figure 2 · The microbiome reconstruction framework](#figure-2--Overview--of--the--microbiome--reconstruction--framework)
+- [Figure 3](#figure-3--scheme--of--the--generation--of--taxon-and-community--speciﬁc--metabolic--potential--proﬁles)
 - [MOFA analysis](#mofa-analysis)
 
 ## Figure 1 · The microbiomeDeconvolution framework
@@ -15,11 +16,11 @@ size.
 
 ## Figure 2
 
-![Figure 2](figures/Figure_2_v2.png)
+![Figure 2](figures/Figure3Framework-deconvolution_v2.png)
 
-## Figure 3 · The deconvolution framework
+## Figure 3 · The scheme--of--the--generation--of--taxon-and-community--speciﬁc--metabolic--potential--proﬁles
 
-![Figure 3: the deconvolution framework](figures/Figure3Framework-deconvolution_v2.png)
+![Figure 3: the deconvolution framework](figures/Figure_2_v2.png)
 
 ## MOFA analysis
 
