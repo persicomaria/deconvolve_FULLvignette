@@ -8,14 +8,13 @@
 #   bash scripts/download_dcvltn_results.sh figshare    # only Figshare
 #   bash scripts/download_dcvltn_results.sh zenodo      # only Zenodo
 #
-# The files are always saved as dcvltn_res_heaX_patY.rda, whichever source is
-# used (the Figshare archive calls them dcvltn_reverseB_heaX_patY.rda).
+# Both sources provide the same archive, with files dcvltn_res_heaX_patY.rda.
 # An interrupted download is resumed when the script is run again.
 # ──────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
 # ── Where the archives are ────────────────────────────────────────────────────
-FIGSHARE_URL="${FIGSHARE_URL-https://ndownloader.figshare.com/files/72329863}"
+FIGSHARE_URL="${FIGSHARE_URL-https://ndownloader.figshare.com/files/73091509}"
 ZENODO_URL="${ZENODO_URL-https://zenodo.org/records/25721120/files/28Dec2026dcvltn_results_2Oct2026.tar.gz?download=1}"
 
 N_EXPECTED="${N_EXPECTED-704}"
