@@ -5,7 +5,7 @@ Maria Persico<sup>1</sup>, Daniela De Canditiis<sup>2</sup>, Kateřina Šumberov
 <sup>1</sup> RECETOX, Faculty of Science, Masaryk University, Brno, Czech Republic<br>
 <sup>2</sup> Istituto per le Applicazioni del Calcolo (IAC), CNR, Italy
 
-2026-09-06
+2026-12-14
 
 > Community metabolic potential is an emergent yet decomposable property. microbiomeDeconvolution enables reference-guided inverse design of personalized microbiomes.
 
@@ -236,7 +236,43 @@ From the raw cohort data to the deconvolution results.
 
 ## Schematics
 
-- [Schematics](docs/schematics/schematics.md)
+The three figures below show how `microbiomeDeconvolution` works, from
+the definition of the communities to the analysis of the results. Click
+on a figure to enlarge it.
+
+### Figure 1 · Concept of the microbiomeDeconvolution framework
+
+The framework can be applied to controlled communities, such as those
+established in bioreactors, and to microbiome data from cohort studies.
+Each reconstruction needs a *reference community*, whose predicted
+metabolic potential is the target, and a set of *admissible taxa* from
+which the new community can be assembled. In cohort studies, a *starting
+community* is also specified: its taxa can increase, decrease or be
+eliminated, and an optional set of additional taxa (*extras*) can be
+introduced.
+
+![Figure 1: scheme of the concept of the microbiomeDeconvolution framework](schematic/Figure1_microbiomeDeconvolve_framework_v6.png)
+
+### Figure 2 · Overview of the microbiome reconstruction framework
+
+The reference community defines the target metabolic profile, and the
+admissible dictionary defines the microorganisms available. Simplex-constrained
+least squares estimates the relative abundances whose
+metabolic potential best approximates the target. Only the metabolic
+profile of the reference is used, not its taxonomic composition, so the
+reconstructed community can contain different taxa.
+
+![Figure 2: overview of the microbiome reconstruction framework](schematic/Figure3Framework-deconvolution_v2.png)
+
+### Figure 3 · Generation of taxon- and community-specific metabolic potential profiles
+
+How the taxon profiles (matrix *S*) and the community profile (*d = Sw*)
+used above are derived. These preparatory steps are described in the
+Materials and methods of the manuscript and in the
+[`deconvolve_msmp`](https://github.com/persicomaria/deconvolve_msmp)
+repository.
+
+![Figure 3: generation of taxon- and community-specific metabolic potential profiles](schematic/Figure_2_v2.png)
 
 ---
 
@@ -244,7 +280,7 @@ From the raw cohort data to the deconvolution results.
 
 If you use this repository, please cite:
 
-Maria Persico, Eva Budinská, Kateřina Šumberová
+Maria Persico, Daniela De Canditiis, Kateřina Šumberová, Eva Budinská
 <https://zenodo.org/records/25198835>
 
 Paper reference: (paper reference)

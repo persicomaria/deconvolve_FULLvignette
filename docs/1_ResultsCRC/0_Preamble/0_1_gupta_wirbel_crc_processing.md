@@ -323,7 +323,8 @@ Biotechnology* 35: 81–89. <https://doi.org/10.1038/nbt.3703>.
 
 <div id="ref-persico2026" class="csl-entry">
 
-Persico, Maria, Daniela De Canditis, and Eva Budinska. 2026.
+Persico, Maria, Daniela De Canditiis, Kateřina Šumberová, and Eva
+Budinská. 2026.
 *microbiomeDeconvolution: Reference-Guided Reconstruction of Microbial
 Communities Towards a Target Metabolic Potential*. Zenodo.
 <https://doi.org/10.5281/zenodo.25198835>.

@@ -46,7 +46,7 @@
 ``` mermaid
 flowchart TD
     A["Approximation errors, all pairs<br>pred_err_matrix (shared with<br>the other chapters)"]
-    A2["Deconvolution results of the<br>best pairs<br>dcvltn_reverseB_hea#42;_pat#42;.rda"]
+    A2["Deconvolution results of the<br>best pairs<br>dcvltn_res_hea#42;_pat#42;.rda"]
     B["Best attractor per healthy individual<br>(lowest prediction error)"]
     C["Difference vectors per pair<br>hat − start, ref − start, hat − ref"]
     D["View matrices<br>filtering + scaling"]
@@ -64,7 +64,7 @@ flowchart TD
 | Input | File / object | Description |
 |----|----|----|
 | Approximation errors | `data/pairwise_reconstruction_errors_and_distances.rdata`: `pred_err_matrix` | 32 healthy × 22 CRC matrix of `predErr`, the same object that the other chapters read; the best pair of each healthy individual is selected from it |
-| Deconvolution results | `data/optimal_traj_dcvltn_res/dcvltn_reverseB_hea*_pat*.rda` (the 32 best pairs) | One object `res` per healthy–patient pair, with `C_Hat`, `C_Start`, `C_Ref` (compounds × bacteria) and `wRef`, `wStart` |
+| Deconvolution results | `data/optimal_traj_dcvltn_res/dcvltn_res_hea*_pat*.rda` (the 32 best pairs) | One object `res` per healthy–patient pair, with `C_Hat`, `C_Start`, `C_Ref` (compounds × bacteria) and `wRef`, `wStart` |
 | Check of the selection | `data/optimal_traj_dcvltn_res/optimal_pairs_manifest.csv` | `hea`, `pat`, `predErr` of each best pair; Step 1 stops if the selection differs from it |
 | Vectorisation | `src/vectorise_smat.R` | Turns a compounds × bacteria matrix into named features `dGRNLR_<KEGG>_<taxon>` |
 | View construction and MOFA training | `src/mofa_dGRNLR_view_selection_v14.R` | Filtering, training and evaluation of view configurations |
@@ -228,7 +228,7 @@ is_cached <- function(name) file.exists(file.path(run_dir, paste0(name, ".rds"))
 
 # Load the result object of one pair, whatever name it was saved under
 load_pair_result <- function(pair, dir = RES_DIR) {
-  f <- file.path(dir, paste0("dcvltn_reverseB_", pair, ".rda"))
+  f <- file.path(dir, paste0("dcvltn_res_", pair, ".rda"))
   if (!file.exists(f)) stop("Result file not found: ", f, call. = FALSE)
   # A Git LFS pointer (a ~130-byte text file) is what a clone without
   # `git lfs pull`, or a ZIP download from GitHub, contains instead of the data
@@ -303,7 +303,7 @@ stopifnot("selection differs from optimal_pairs_manifest.csv" =
             all(chk$pat == chk$pat_manifest) &&
             isTRUE(all.equal(chk$predErr, chk$predErr_manifest, tolerance = 1e-10)))
 # Every kept pair must have its result file
-stopifnot(all(file.exists(file.path(RES_DIR, paste0("dcvltn_reverseB_", indiStringPairs, ".rda")))))
+stopifnot(all(file.exists(file.path(RES_DIR, paste0("dcvltn_res_", indiStringPairs, ".rda")))))
 head(best_per_hea)
 ```
 
