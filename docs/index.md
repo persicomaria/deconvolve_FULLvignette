@@ -78,8 +78,9 @@ cd deconvolve_FULLvignette
   ```
 
 - The deconvolution results of all 704 healthy–CRC pairs (32 healthy ×
-  22 CRC individuals) are archived on Figshare:
-  [doi:10.6084/m9.figshare.35243200](https://doi.org/10.6084/m9.figshare.35243200).
+  22 CRC individuals) are archived on Figshare
+  ([dataset page](https://figshare.com/articles/dataset/deconvolution_results_for_the_microbiomeDeconvolution_project_CRC_application_section_To_understand_the_method_please_read_i_microbiomeDeconvolution_reference-guided_reconstruction_of_microbial_communities_towards_a_target_metabolic_potenti/35243200),
+  [doi:10.6084/m9.figshare.35243200](https://doi.org/10.6084/m9.figshare.35243200)).
   They are needed only to repeat the selection of the best pair for each
   healthy individual. To download them into
   `data/dcvltn_results_2Oct2026/`, run from anywhere inside the
@@ -97,7 +98,7 @@ cd deconvolve_FULLvignette
 
 ## Install the software
 
-The analyses were run with R 4.6.1 and Quarto \[version\] on Ubuntu
+The analyses were run with R 4.6.1 and Quarto 1.10.19 on Ubuntu
 24.04. The exact package versions used by each document are listed in
 the `sessionInfo.txt` file of its `results/` folder, or at the end of
 the rendered document.

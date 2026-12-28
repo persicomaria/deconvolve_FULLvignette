@@ -16,3 +16,7 @@
 
 *.tar.gz
 *.tgz
+
+# Full deconvolution results (1.3 GB): fetched by scripts/download_dcvltn_results.sh
+data/dcvltn_results_2Oct2026/
+data/.dcvltn_*
