@@ -12,7 +12,7 @@
 # Statuses:
 #   MISSING          required, not in the clone
 #   LFS-PLACEHOLDER  present only as a Git LFS pointer  → git lfs pull
-#   EXTERNAL         deliberately outside this repository (Figshare, other repo)
+#   EXTERNAL         deliberately outside this repository (Zenodo, other repo)
 #   PRODUCED         written by the document itself (not required beforehand)
 #   NON-PORTABLE     absolute or home-relative path that only works on one machine
 #   OK               present
@@ -26,7 +26,7 @@ VERBOSE="${VERBOSE:-0}"
 
 # Folders deliberately not in the repository (path prefix | where it lives)
 EXTERNAL_DIRS=(
-  "data/dcvltn_results_2Oct2026|Figshare, doi:10.6084/m9.figshare.35243200"
+  "data/dcvltn_results_2Oct2026|Zenodo, doi:10.5281/zenodo.25721120"
 )
 # Paths to ignore entirely (extended regular expressions)
 IGNORE=(

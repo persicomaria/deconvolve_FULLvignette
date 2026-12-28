@@ -55,7 +55,7 @@ flowchart TD
     C["prepareCohortData()<br>pruning, rescaling, pairs"]
     D["704 directed pairs<br>hea1..32 → pat1..22"]
     E["deconvoluteMAIN()<br>one run per pair"]
-    F["Full results<br>dcvltn_res_CRC.tar<br>(704 files, Zenodo: https://zenodo.org/records/25531120)"]
+    F["Full results<br>data/dcvltn_results_2Oct2026<br>(704 files, Zenodo)"]
     G["Optimal trajectory per healthy<br>lowest predErr"]
     H["data/optimal_traj_dcvltn_res<br>(32 files, GitHub)"]
     I["Cohort-level analyses<br>(e.g. MOFA)"]
@@ -84,10 +84,10 @@ are in the repository folder `extdata/`.
 
 | Output | Type | Description |
 |--------|------|-------------|
-| `data/dcvltn_res_heaX_patY.rda` | 704 `.rda` files, ~1.3 GB | Full set of deconvolution results, one object `res` per pair. Deposited on Figshare [@persico2026dcvltn]: [doi:10.6084/m9.figshare.35243200](https://doi.org/10.6084/m9.figshare.35243200) |
+| `data/dcvltn_results_2Oct2026/dcvltn_res_heaX_patY.rda` | 704 `.rda` files, ~1.3 GB | Full set of deconvolution results, one object `res` per pair. Deposited on Zenodo [@persico2026dcvltn]: [doi:10.5281/zenodo.25721120](https://doi.org/10.5281/zenodo.25721120) |
 | `data/optimal_traj_dcvltn_res/dcvltn_res_heaX_patY.rda` | 32 `.rda` files, ~32 MB (Git LFS) | Optimal trajectories: one pair per healthy individual |
 | `data/optimal_traj_dcvltn_res/optimal_pairs_manifest.csv` | table | `hea`, `pat`, `predErr`, `file` of each optimal pair |
-| `data/optimal_traj_dcvltn_res/optimal_pairs_md5.txt` | checksums | MD5 of the 32 files, to check them against the Figshare archive |
+| `data/optimal_traj_dcvltn_res/optimal_pairs_md5.txt` | checksums | MD5 of the 32 files, to check them against the Zenodo archive |
 
 # Assumptions
 
@@ -166,7 +166,7 @@ are in the repository folder `extdata/`.
   lowest prediction error (`predErr`) is kept; its patient is the
   *attractor* of that individual. Ties are broken by order.
 - **Data availability.** The full results (~1.3 GB) are deposited on
-  Figshare [@persico2026dcvltn]; only the 32 optimal trajectories are
+  Zenodo [@persico2026dcvltn]; only the 32 optimal trajectories are
   kept in the repository.
 
 # Main functions
@@ -197,7 +197,7 @@ source(file.path(SRC_DIR, "deconvoluteMAINv3.R"))
 source(file.path(SRC_DIR, "flexible_data_ingestion.R"))
 
 EXTDATA_DIR <- file.path(PROJECT_ROOT, "extdata")                 # raw sources
-RES_DIR <- file.path(DATA_DIR, "data/")      # full results (Figshare)
+RES_DIR <- file.path(DATA_DIR, "dcvltn_results_2Oct2026")      # full results (Zenodo)
 OPT_DIR <- file.path(DATA_DIR, "optimal_traj_dcvltn_res")      # optimal trajectories (GitHub)
 ```
 
@@ -316,18 +316,19 @@ patients**, and unevenly:
 Four attractors (pat1, pat8, pat9, pat10) collect 24 of the 32
 trajectories.
 
-## Step 6 — Full results on Figshare
+## Step 6 — Full results on Zenodo
 
-The 704 files are archived as `dcvltn_results_2Oct2026.tar.gz`
-(~1.3 GB) on Figshare,
-[doi:10.6084/m9.figshare.35243200](https://doi.org/10.6084/m9.figshare.35243200)
-[@persico2026dcvltn]. To reuse them, extract the archive into `data/`:
+The 704 files are archived as `28Dec2026dcvltn_results_2Oct2026.tar.gz`
+(~1.3 GB) on Zenodo,
+[doi:10.5281/zenodo.25721120](https://doi.org/10.5281/zenodo.25721120)
+[@persico2026dcvltn]. To download them into
+`data/dcvltn_results_2Oct2026/`, run from anywhere inside the repository:
 
 ```bash
-tar xzf dcvltn_results_2Oct2026.tar.gz -C data/
-# the 32 optimal files of the archive match the repository copy
-cd data/dcvltn_results_2Oct2026 && md5sum -c ../optimal_traj_dcvltn_res/optimal_pairs_md5.txt
+bash scripts/download_dcvltn_results.sh
 ```
+
+The script also checks that the 32 optimal files match the repository copy.
 
 # Interpretation
 

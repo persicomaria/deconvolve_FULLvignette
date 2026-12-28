@@ -78,7 +78,9 @@ cd deconvolve_FULLvignette
   ```
 
 - The deconvolution results of all 704 healthy–CRC pairs (32 healthy ×
-  22 CRC individuals) are archived on Figshare
+  22 CRC individuals) are archived on Zenodo
+  ([doi:10.5281/zenodo.25721120](https://doi.org/10.5281/zenodo.25721120)),
+  with a copy on Figshare
   ([dataset page](https://figshare.com/articles/dataset/deconvolution_results_for_the_microbiomeDeconvolution_project_CRC_application_section_To_understand_the_method_please_read_i_microbiomeDeconvolution_reference-guided_reconstruction_of_microbial_communities_towards_a_target_metabolic_potenti/35243200),
   [doi:10.6084/m9.figshare.35243200](https://doi.org/10.6084/m9.figshare.35243200)).
   They are needed only to repeat the selection of the best pair for each

@@ -4,7 +4,7 @@
 # unpack them into data/dcvltn_results_2Oct2026/.
 #
 # Usage (from anywhere inside the repository):
-#   bash scripts/download_dcvltn_results.sh             # Zenodo if available, else Figshare
+#   bash scripts/download_dcvltn_results.sh             # Zenodo; Figshare if Zenodo fails
 #   bash scripts/download_dcvltn_results.sh figshare    # only Figshare
 #   bash scripts/download_dcvltn_results.sh zenodo      # only Zenodo
 #
@@ -16,9 +16,7 @@ set -euo pipefail
 
 # ── Where the archives are ────────────────────────────────────────────────────
 FIGSHARE_URL="${FIGSHARE_URL-https://ndownloader.figshare.com/files/72329863}"
-# TODO: when the Zenodo record is published, paste the link of the file here:
-#   https://zenodo.org/records/<RECORD_ID>/files/<FILE_NAME>.tar.gz?download=1
-ZENODO_URL="${ZENODO_URL-}"
+ZENODO_URL="${ZENODO_URL-https://zenodo.org/records/25721120/files/28Dec2026dcvltn_results_2Oct2026.tar.gz?download=1}"
 
 N_EXPECTED="${N_EXPECTED-704}"
 SOURCE="${1:-auto}"
@@ -28,7 +26,7 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 case "$SOURCE" in
   auto)     if [[ -n "$ZENODO_URL" ]]; then SOURCES="zenodo figshare"; else SOURCES="figshare"; fi ;;
   figshare) SOURCES="figshare" ;;
-  zenodo)   [[ -n "$ZENODO_URL" ]] || die "The Zenodo link is not available yet. Use: figshare"
+  zenodo)   [[ -n "$ZENODO_URL" ]] || die "ZENODO_URL is empty. Use: figshare"
             SOURCES="zenodo" ;;
   *)        die "Unknown source '$SOURCE'. Use: auto, figshare or zenodo" ;;
 esac
